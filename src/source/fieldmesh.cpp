@@ -215,6 +215,7 @@ void FIELD_MESH::SetMESH2( int x, int y, int , int  )
 FIELD_MESH::Arrange
 ================
 */
+// invented name: places the piece at grid cell x, y and builds its mesh
 inline void FIELD_MESH::Arrange( int x, int y )
 {
     dispSW = 1;
