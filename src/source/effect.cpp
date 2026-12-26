@@ -177,12 +177,23 @@ void ccSetQuaternion( float *q, float *v, float w )
     sceVu0CopyVector( q, t );
 }
 
+// invented name: the sum of the squares of a vector's x, y and z (retail adds z's square to a sum already formed, in
+// ccQuaternionToMatrix and in its expansion in ccEffect::Main)
+static inline float LengthSquare( float *v )
+{
+    float n;
+
+    n = v[0] * v[0] + v[1] * v[1];
+    n += v[2] * v[2];
+    return n;
+}
+
 /*
 ================
 ccQuaternionToMatrix
 ================
 */
-#ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf OPEN: 67 of 91 words, register/schedule: retail inlines it into ccEffect::Main and its out-of-line copy keeps a different float allocation; STALL
+#ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf OPEN: 12 of 91 words, register/schedule: q[0], q[1], q[2] take other registers than retail's f4, f3, f2; LengthSquare's own sum gives retail's adda.s order here and in ccEffect::Main
 void ccQuaternionToMatrix( float (*m)[4], float *q )
 {
     float norm;
@@ -197,7 +208,7 @@ void ccQuaternionToMatrix( float (*m)[4], float *q )
     float wy;
     float wz;
 
-    norm = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3],
+    norm = LengthSquare( q ) + q[3] * q[3],
     s = ( norm > 0.0f ) ? ( 2.0f / norm ) : 0.0f,
     xx = s * ( q[0] * q[0] ),
     yy = s * ( q[1] * q[1] ),
@@ -698,7 +709,7 @@ static inline void ccSetQuaternionFromVectors( float *q, float *a, float *b )
 ccEffect::Main
 ================
 */
-#ifdef NON_MATCHING // 001c3e10 Main__8ccEffectFv OPEN: 7966 of 8363 words, inline/call set: size 0x8074 vs 0x82ac, ccQuaternionToMatrix is not inlined, ccLandHitCheck2/effDarkSmoke/effSkillExecCircle/RAD2DEG calls sit at other statement positions, frame 1776 vs 1808
+#ifdef NON_MATCHING // 001c3e10 Main__8ccEffectFv OPEN: 3 of 8363 words, register/schedule: active is loaded after the constant at shadowLength = 450.0f, which an inline setter in ccDrawEnv would settle; it also needs ccQuaternionToMatrix, parked above, expanded in it
 void ccEffect::Main()
 {
     S *s;
@@ -7450,7 +7461,7 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: exact in the parked build, 7 words off in the default one, register/schedule: the slot search's registers follow a function still parked above it (AGENTS.md, inline context); unpark once that one matches
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: exact in the parked build, 7 words off in the default one, register/schedule: the helpers' register record that ccEffect::Main's double-precision calls set, parked above, moves the slot search's registers; unpark once Main matches
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;
