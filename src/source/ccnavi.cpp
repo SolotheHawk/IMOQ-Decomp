@@ -1327,19 +1327,29 @@ int ccNavi::LinkNum( short *bp, int x, int y )
     return n;
 }
 
+#ifdef NON_MATCHING
+// invented name: the beacon at step n of the route (both CheckBeaconPos functions compute the address twice)
+static inline ccNaviBeaconPos &ccRoutePos( ccNavi *navi, int n )
+{
+    int i = navi->route[n];
+    return navi->beacon.pos[i];
+}
+#endif
+
 /*
 ================
 ccNavi::CheckBeaconPos
 ================
 */
-#ifdef NON_MATCHING // 00515900 CheckBeaconPos__6ccNaviFPfi OPEN: 25 of 54 words, register/schedule: retail computes the route address twice
+#ifdef NON_MATCHING // 00515900 CheckBeaconPos__6ccNaviFPfi OPEN: 23 of 54 words, register/schedule: retail computes the address of route[n] afresh for the second coordinate (addu, lbu), ours keeps it; ruled out: reference, pointer, value and nested route/beacon accessors, *(route + n)
+
 void ccNavi::CheckBeaconPos( float *p, int n )
 {
     float b[4];
 
     *(u_long128 *)b = 0;
-    b[0] = beacon.pos[route[n]].x;
-    b[1] = beacon.pos[route[n]].y;
+    b[0] = ccRoutePos( this, n ).x;
+    b[1] = ccRoutePos( this, n ).y;
     worldman->Get3DPos( p, b );
 }
 #endif
@@ -1349,12 +1359,12 @@ void ccNavi::CheckBeaconPos( float *p, int n )
 ccNavi::CheckBeaconPos2D
 ================
 */
-#ifdef NON_MATCHING // 005159e0 CheckBeaconPos2D__6ccNaviFPfi OPEN: 25 of 45 words, register/schedule: retail computes the route address twice
+#ifdef NON_MATCHING // 005159e0 CheckBeaconPos2D__6ccNaviFPfi OPEN: 23 of 45 words, register/schedule: retail computes the address of route[n] afresh for the second coordinate (addu, lbu), ours keeps it; ruled out: reference, pointer, value and nested route/beacon accessors, *(route + n)
 void ccNavi::CheckBeaconPos2D( float *p, int n )
 {
     *(u_long128 *)p = 0;
-    p[0] = beacon.pos[route[n]].x;
-    p[1] = beacon.pos[route[n]].y;
+    p[0] = ccRoutePos( this, n ).x;
+    p[1] = ccRoutePos( this, n ).y;
 }
 #endif
 
