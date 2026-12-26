@@ -1441,7 +1441,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
         }
         else
         {
-            hit += ( bbt->pHit + sk->hit - tbt->pEva * 2 / 3 ) / 5;
+            hit += ( bbt->pHit + sk->hit - tbt->pEva * 2 / 3 ) / 10;
             if ( hit < 50 )
             {
                 dmg = -1;
@@ -1484,8 +1484,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     d0 = sat->soil;
                     if ( d0 != 0 )
                     {
-                        d0 = ( d0 + bat->soil ) / 5;
-                        d1 = tat->soil / 5;
+                        d0 = ( d0 + bat->soil ) / 10;
+                        d1 = tat->soil / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1502,7 +1502,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->soil >= 999 )
                     {
-                        rectemp = asodmg / 5;
+                        rectemp = asodmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1514,8 +1514,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->water != 0 )
                     {
-                        d0 = ( sat->water + bat->water ) / 5;
-                        d1 = tat->water / 5;
+                        d0 = ( sat->water + bat->water ) / 10;
+                        d1 = tat->water / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1532,7 +1532,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->water >= 999 )
                     {
-                        rectemp = awadmg / 5;
+                        rectemp = awadmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1544,8 +1544,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->fire != 0 )
                     {
-                        d0 = ( sat->fire + bat->fire ) / 5;
-                        d1 = tat->fire / 5;
+                        d0 = ( sat->fire + bat->fire ) / 10;
+                        d1 = tat->fire / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1562,7 +1562,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->fire >= 999 )
                     {
-                        rectemp = afidmg / 5;
+                        rectemp = afidmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1574,8 +1574,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->wind != 0 )
                     {
-                        d0 = ( sat->wind + bat->wind ) / 5;
-                        d1 = tat->wind / 5;
+                        d0 = ( sat->wind + bat->wind ) / 10;
+                        d1 = tat->wind / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1592,7 +1592,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->wind >= 999 )
                     {
-                        rectemp = awidmg / 5;
+                        rectemp = awidmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1604,8 +1604,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->thunder != 0 )
                     {
-                        d0 = ( sat->thunder + bat->thunder ) / 5;
-                        d1 = tat->thunder / 5;
+                        d0 = ( sat->thunder + bat->thunder ) / 10;
+                        d1 = tat->thunder / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1622,7 +1622,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->thunder >= 999 )
                     {
-                        rectemp = athdmg / 5;
+                        rectemp = athdmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1634,8 +1634,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->dark != 0 )
                     {
-                        d0 = ( sat->dark + bat->dark ) / 5;
-                        d1 = tat->dark / 5;
+                        d0 = ( sat->dark + bat->dark ) / 10;
+                        d1 = tat->dark / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1652,7 +1652,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->dark >= 999 )
                     {
-                        rectemp = adadmg / 5;
+                        rectemp = adadmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1871,7 +1871,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
         }
         else
         {
-            hit += ( bbt->mHit + sk->hit - tbt->mEva * 2 / 3 ) / 5;
+            hit += ( bbt->mHit + sk->hit - tbt->mEva * 2 / 3 ) / 10;
             if ( hit < 50 )
             {
                 dmg = -1;
@@ -1913,8 +1913,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->soil != 0 )
                     {
-                        d0 = ( sat->soil + bat->soil ) / 5;
-                        d1 = tat->soil / 5;
+                        d0 = ( sat->soil + bat->soil ) / 10;
+                        d1 = tat->soil / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1931,7 +1931,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->soil >= 999 )
                     {
-                        rectemp = asodmg / 5;
+                        rectemp = asodmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1943,8 +1943,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->water != 0 )
                     {
-                        d0 = ( sat->water + bat->water ) / 5;
-                        d1 = tat->water / 5;
+                        d0 = ( sat->water + bat->water ) / 10;
+                        d1 = tat->water / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1961,7 +1961,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->water >= 999 )
                     {
-                        rectemp = awadmg / 5;
+                        rectemp = awadmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -1973,8 +1973,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->fire != 0 )
                     {
-                        d0 = ( sat->fire + bat->fire ) / 5;
-                        d1 = tat->fire / 5;
+                        d0 = ( sat->fire + bat->fire ) / 10;
+                        d1 = tat->fire / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -1991,7 +1991,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->fire >= 999 )
                     {
-                        rectemp = afidmg / 5;
+                        rectemp = afidmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -2003,8 +2003,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->wind != 0 )
                     {
-                        d0 = ( sat->wind + bat->wind ) / 5;
-                        d1 = tat->wind / 5;
+                        d0 = ( sat->wind + bat->wind ) / 10;
+                        d1 = tat->wind / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -2021,7 +2021,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->wind >= 999 )
                     {
-                        rectemp = awidmg / 5;
+                        rectemp = awidmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -2033,8 +2033,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->thunder != 0 )
                     {
-                        d0 = ( sat->thunder + bat->thunder ) / 5;
-                        d1 = tat->thunder / 5;
+                        d0 = ( sat->thunder + bat->thunder ) / 10;
+                        d1 = tat->thunder / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -2051,7 +2051,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->thunder >= 999 )
                     {
-                        rectemp = athdmg / 5;
+                        rectemp = athdmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
@@ -2063,8 +2063,8 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( sat->dark != 0 )
                     {
-                        d0 = ( sat->dark + bat->dark ) / 5;
-                        d1 = tat->dark / 5;
+                        d0 = ( sat->dark + bat->dark ) / 10;
+                        d1 = tat->dark / 10;
                         if ( d0 <= 0 )
                         {
                             d0 = 1;
@@ -2081,7 +2081,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     }
                     else if ( tat->dark >= 999 )
                     {
-                        rectemp = adadmg / 5;
+                        rectemp = adadmg / 10;
                         if ( rectemp <= 0 )
                         {
                             rectemp = 1;
