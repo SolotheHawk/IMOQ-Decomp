@@ -479,12 +479,20 @@ static inline ccEvTarget *ccEvReadTarget( short *&eot )
 }
 
 
+static inline ccEvItem *ccEvReadItem( short *&eot )
+{
+    ccEvItem *eos = (ccEvItem *)eot;
+    eot = (short *)( eos + 1 );
+    return eos;
+}
+
+
 /*
 ================
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 200 of 1606 words, register/schedule: the instructions agree; eos pointers, the lobj loops num and lobj, imp (retail v0) and ret take other registers. Ruled out: declaration orders, an imp accessor
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 176 of 1606 words, register/schedule: the instructions agree; the eot pointer and loop counter of the point-number case, the eot and id registers of some member cases and lobj of case 30 take other registers than retail. Ruled out: declaration orders, a record-reading helper at the member cases
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
     int ret = 0;
@@ -898,7 +906,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     switch ( eos->comp )
                     {
                     case 0:
-                        if ( dist == bounds )
+                        if ( bounds == dist )
                         {
                             onum1++;
                         }
@@ -1332,8 +1340,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
         }
         case 33:
         {
-            ccEvItem *eos = (ccEvItem *)eot;
-            eot = (short *)( eos + 1 );
+            ccEvItem *eos = ccEvReadItem( eot );
             if ( lv > 0 )
             {
                 if ( onum0 == onum1 )
