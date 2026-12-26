@@ -215,10 +215,24 @@ int checkCameraType()
 
 /*
 ================
+ccCamEase
+
+Moves d the fraction rate of the way to the value to (invented name).
+================
+*/
+static inline void ccCamEase( float &d, float to, float rate )
+{
+    float t = to - d;
+
+    d += rate * t;
+}
+
+/*
+================
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv OPEN: 12 of 312 words, register/schedule: retail materializes 970 before it loads the distance. `lines`: only conditions split over two lines differ (`/ 4.0f` in place of the product reaches retail's order, but divides)
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv OPEN: 6 of 312 words, register: in the ease of the distance, 970, the distance and the difference take other float registers (f3, f2, f1 in retail); uninit sets change nothing
 void cameraMain()
 {
     int check;
@@ -315,7 +329,7 @@ reset:
         {
             tcam.dist = 970.0f;
         }
-        tcam.dist = tcam.dist + 0.25f * ( 970.0f - tcam.dist );
+        ccCamEase( tcam.dist, 970.0f, 0.25f );
         if ( tcam.deg[0] == memDircZ && tcam.deg[1] == 0x5e8 && tcam.dist == 970.0f )
         {
             camResetFlag = 0;
