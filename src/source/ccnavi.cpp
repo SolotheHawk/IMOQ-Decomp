@@ -1342,7 +1342,6 @@ ccNavi::CheckBeaconPos
 ================
 */
 #ifdef NON_MATCHING // 00515900 CheckBeaconPos__6ccNaviFPfi OPEN: 23 of 54 words, register/schedule: retail computes the address of route[n] afresh for the second coordinate (addu, lbu), ours keeps it; ruled out: reference, pointer, value and nested route/beacon accessors, *(route + n)
-
 void ccNavi::CheckBeaconPos( float *p, int n )
 {
     float b[4];
