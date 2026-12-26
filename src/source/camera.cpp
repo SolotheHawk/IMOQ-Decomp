@@ -738,7 +738,6 @@ set:
 cameraSetEyeLevel
 ================
 */
-#ifdef NON_MATCHING // 00162020 cameraSetEyeLevel__FPfPf OPEN: 253 of 265 words, size/frame: deg[4] promoted to saved registers, retail keeps it on the stack
 void cameraSetEyeLevel( float *pos, float *rot )
 {
     float view[4];
@@ -780,7 +779,7 @@ void cameraSetEyeLevel( float *pos, float *rot )
             }
             deg[0] += pow;
             float rateUD = 1.0f;
-            deg[1] += (int)( ccSys->pad[0].powR * ( rateUD * cosf( ccSys->pad[0].dircR ) ) );
+            deg[1] = deg[1] + (int)( ccSys->pad[0].powR * ( rateUD * cosf( ccSys->pad[0].dircR ) ) );
             if ( deg[1] < 0x7fff && deg[1] > 0x1f00 )
             {
                 deg[1] = 0x1f00;
@@ -796,10 +795,10 @@ void cameraSetEyeLevel( float *pos, float *rot )
         sceVu0CopyVector( view, pos );
         float r0 = rot[0];
         float r2 = rot[2];
-        *(u_long128 *)tcam.rot3 = 0;
+        ccVu0ZeroVector( tcam.rot3 );
         tcam.rot3[0] = r0;
         tcam.rot3[2] = r2;
-        *(u_long128 *)tcam.rot = 0;
+        ccVu0ZeroVector( tcam.rot );
         tcam.rot[0] = r0;
         tcam.rot[2] = r2;
         tcam.rot2[2] = r2;
@@ -814,7 +813,6 @@ void cameraSetEyeLevel( float *pos, float *rot )
         sceVu0CopyVector( tcam.view, view );
     }
 }
-#endif
 
 /*
 ================
