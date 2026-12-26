@@ -7243,12 +7243,29 @@ void ccEvent::CamzInpCtrl()
     ccSys->spadAdrs = (unsigned int)s;
 }
 
+// invented name: the four points of the first segment of a spline, the point
+// before the path mirrored from its second and third points
+static inline void ccCamzExtendStart( float ( *pos )[4], float *q0, float *q1, float *q2, float *q3 )
+{
+    float *p2;
+    float *p1;
+
+    p1 = pos[1];
+    p2 = pos[2];
+
+    sceVu0SubVector( q0, p1, p2 );
+    sceVu0AddVector( q0, q0, p1 );
+    sceVu0CopyVector( q1, pos[0] );
+    sceVu0CopyVector( q2, p1 );
+    sceVu0CopyVector( q3, p2 );
+}
+
+
 /*
 ================
 ccEvent::CamzInpMain
 ================
 */
-#ifdef NON_MATCHING // 001b4c80 CamzInpMain__7ccEventFP8ccEvCamz MATCH-PENDING: R17, byte-exact with block locals p1/p2 the debug info does not record (retail keeps the two inpPos addresses in saved registers); a point accessor in the first branch and plain members in the last leave 9 words; helpers for the mirrored end point or for a whole end segment leave 127
 void ccEvent::CamzInpMain( ccEvCamz *lzp )
 {
     struct S
@@ -7296,27 +7313,17 @@ void ccEvent::CamzInpMain( ccEvCamz *lzp )
     default:
         if ( lnum - 1 < 0 )
         {
-            float *p1 = lzp->inpPos[1];
-            float *p2 = lzp->inpPos[2];
-            sceVu0SubVector( s->p0, p1, p2 );
-            sceVu0AddVector( s->p0, s->p0, p1 );
-            sceVu0CopyVector( s->p1, lzp->inpPos[0] );
-            sceVu0CopyVector( s->p2, p1 );
-            sceVu0CopyVector( s->p3, p2 );
+            ccCamzExtendStart( lzp->inpPos, s->p0, s->p1, s->p2, s->p3 );
         }
         else if ( lzp->inpNum - 4 < lnum - 1 )
         {
             i = 1.0f + (float)( lnum - 1 );
             lper1 -= i;
             sceVu0CopyVector( s->p0, lzp->inpPos[lnum - 1] );
-            float *p2;
-            float *p1;
-            p1 = lzp->inpPos[lnum];
-            sceVu0CopyVector( s->p1, p1 );
-            p2 = lzp->inpPos[lnum + 1];
-            sceVu0CopyVector( s->p2, p2 );
-            sceVu0SubVector( s->p3, p1, p2 );
-            sceVu0AddVector( s->p3, s->p3, p2 );
+            sceVu0CopyVector( s->p1, lzp->inpPos[lnum] );
+            sceVu0CopyVector( s->p2, lzp->inpPos[lnum + 1] );
+            sceVu0SubVector( s->p3, lzp->inpPos[lnum], lzp->inpPos[lnum + 1] );
+            sceVu0AddVector( s->p3, s->p3, lzp->inpPos[lnum + 1] );
         }
         else
         {
@@ -7332,7 +7339,6 @@ void ccEvent::CamzInpMain( ccEvCamz *lzp )
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
