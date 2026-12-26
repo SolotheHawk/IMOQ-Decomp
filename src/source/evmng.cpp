@@ -1618,7 +1618,7 @@ static inline ccAI *ccEvGetAI( ccSpcChar *ch )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 4620 of 9685 words, size/frame: every case written, call count as retail; the stack frame is 16 bytes short; retail keeps two of the three message lines of case 8 and its like in memory, ours one; 9 and 137 load the float constants of SetFrame and EntryFlash in another order; 6, 37 to 39, 59 and 72 differ in registers; 45, 61 and 164 differ in a delay slot; 71 and 72 load ch->ai after the constant. Ruled out: a loop or helper for the message lines, accessors for the party and registry arrays
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 4374 of 9685 words, size/frame: the instructions agree but for stack offsets, registers and float load order; the frame is 32 bytes short (8 between the slots at sp+208 and sp+232, 24 after the first message lines); this and eot take s2 and s1 in retail and the record pointers s0, this build rotates them; the SetFrame and EntryFlash constants of 9 and 137 load in another order. Ruled out: record-reading helpers, larger line arrays, helpers for the message lines and turns (retail's line table puts them in the case blocks)
 // invented name: the same for OpenDoor
 static inline void ccOpenDungeonDoor( int dn, int floor, int block )
 {
