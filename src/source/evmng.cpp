@@ -7797,7 +7797,17 @@ void ccThEvent( ccTscb *tscb )
 eventSub
 ================
 */
-#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi OPEN: 2 of 153 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse. `lines`: the for and while headers each cover two lines
+#ifdef NON_MATCHING
+// stand-in, invented name: an inlined call that compiles to nothing but has a
+// local, such as a debug hook compiled out; without one the compiler inverts
+// the branch over the block that holds it
+static inline void ccEvNoCodeHook()
+{
+    int n = 0;
+}
+#endif
+
+#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block needs a statement that makes no code but holds a local (ccEvNoCodeHook)
 static void eventSub( int grp )
 {
     int ev;
@@ -7827,6 +7837,7 @@ static void eventSub( int grp )
     {
         if ( *eot == -1 )
         {
+            ccEvNoCodeHook();
             break;
         }
         while ( *eot == -2 )
@@ -7858,7 +7869,7 @@ static void eventSub( int grp )
 ccEventFlagSet
 ================
 */
-#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi OPEN: 2 of 96 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse. `lines`: the for and while headers each cover two lines
+#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block needs a statement that makes no code but holds a local (ccEvNoCodeHook)
 void ccEventFlagSet( int grp )
 {
     int ev;
@@ -7884,6 +7895,7 @@ void ccEventFlagSet( int grp )
     {
         if ( *eot == -1 )
         {
+            ccEvNoCodeHook();
             break;
         }
         while ( *eot == -2 )

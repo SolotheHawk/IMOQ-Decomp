@@ -20,7 +20,15 @@
 Acces_control::MainAcces_control
 ================
 */
-#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv OPEN: 1 of 66 words, control flow: retail branches case 2 to the break that ends case 1 (+0xa8), the compiler threads it to the end (+0xec) whatever the case 1 and case 2 bodies are. `lines`: retail has no code between the WallList call and the break; no statement difference
+#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv MATCH-PENDING: R17, exact with a stand-in: case 2's block needs a statement that makes no code but holds a local (ccNoCodeHook); what the original had there is unknown
+// stand-in, invented name: an inlined call that compiles to nothing but has a
+// local, such as a debug hook compiled out; without one the compiler threads
+// the jumps of the block that holds it
+static inline void ccNoCodeHook()
+{
+    int n = 0;
+}
+
 int Acces_control::MainAcces_control()
 {
     switch ( Accesmode )
@@ -39,8 +47,8 @@ int Acces_control::MainAcces_control()
         break;
     case 1:
         WallList();
-        break;
     case 2:
+        ccNoCodeHook();
         break;
     case 3:
         if ( KillFlg == 0 )
