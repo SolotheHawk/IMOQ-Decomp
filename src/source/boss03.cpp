@@ -1773,16 +1773,25 @@ void ccBoss03::OnThinkReturn()
 ccBoss03::OnThinkStop
 ================
 */
-#ifdef NON_MATCHING // 0048c8f0 OnThinkStop__8ccBoss03Fv OPEN: 64 of 72 words, size: retail tests the countdown at -27864 with a halfword load before the word decrement, this build tests the word
+// invented name: the stop time left, taken as a short (retail's two tests load
+// the halfword of the int member, the countdown the whole word)
+static inline int ccStopTimeLeft( short time )
+{
+    return time;
+}
+
 void ccBoss03::OnThinkStop()
 {
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
-    if ( m_stopTime )
+    if ( ccStopTimeLeft( m_stopTime ) )
     {
-        m_stopTime--;
+        if ( m_stopTime )
+        {
+            m_stopTime--;
+        }
     }
-    if ( !m_stopTime && anm->frameNow == 0 )
+    if ( !ccStopTimeLeft( m_stopTime ) && anm->frameNow == 0 )
     {
         if ( CheckEpitaph() )
         {
@@ -1795,7 +1804,6 @@ void ccBoss03::OnThinkStop()
         SetStopTime( 0 );
     }
 }
-#endif
 
 /*
 ================
