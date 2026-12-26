@@ -570,21 +570,32 @@ void cameraSetManual( float *target )
 cameraPosCalc
 ================
 */
-#ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA OPEN: 469 of 489 words, size/frame: ccSys held in a saved register (frame 192 vs 176)
+// invented name: raises the elevation angle deg to at least min
+static inline void ccCamDegMin( short &deg, float min )
+{
+    if ( deg < min )
+    {
+        deg = min;
+    }
+}
+
+#ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA OPEN: 16 of 489 words, register: exact once cameraMain, earlier in the unit, is compiled (it sets the helpers' register record)
 void cameraPosCalc( float *target, CAMERA *cam )
 {
+    float dist[4];
     float cp[4];
     float ap[4];
     float bp[4];
     float dd;
     float df;
     float dm;
-    float cofst;
+    // the debug info records cofst and deg0; nothing reads them
+    float cofst = 0.0f;
+    float deg0 = 0.0f;
     float temp[4];
     float deg1;
     float mp[4];
     float pp[4];
-    float dist[4];
 
     if ( !checkPartyAnnihilation() && camResetFlag != 1 )
     {
@@ -681,13 +692,9 @@ void cameraPosCalc( float *target, CAMERA *cam )
         {
             cam->deg[1] = 0x1fff;
         }
-        dm = 1950.0f;
-        df = ( dm - cam->dist ) / ( dm - 280.0f );
-        cofst = 896.0f;
-        if ( cam->deg[1] < cofst - cofst * df )
-        {
-            cam->deg[1] = cofst - cofst * df;
-        }
+        dd = 1950.0f;
+        df = ( dd - cam->dist ) / ( dd - 280.0f );
+        ccCamDegMin( cam->deg[1], 896.0f - 896.0f * df );
         cam->rot[2] = DEG2RAD( cam->deg[0] );
         cam->rot[0] = DEG2RAD( cam->deg[1] );
     }
@@ -709,12 +716,12 @@ void cameraPosCalc( float *target, CAMERA *cam )
     {
         sceVu0SubVector( ap, bp, target );
         sceVu0Normalize( ap, ap );
-        dd = hitResultNearest.dist - 10.0f;
-        if ( dd < 0.1f )
+        dm = hitResultNearest.dist - 10.0f;
+        if ( dm < 0.1f )
         {
-            dd = 0.1f;
+            dm = 0.1f;
         }
-        sceVu0ScaleVector( ap, ap, dd );
+        sceVu0ScaleVector( ap, ap, dm );
         sceVu0AddVector( cp, target, ap );
     }
     if ( game->area == 0 )
