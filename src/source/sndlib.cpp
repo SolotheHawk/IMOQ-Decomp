@@ -1881,7 +1881,7 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
 ccSndEvRequest
 ================
 */
-#ifdef NON_MATCHING // 0017de80 ccSndEvRequest__Fiiii OPEN: 104 of 257 words, control flow: retail expanded ccSeOn and ccSeOnNote leave a second jump after the retried message; no form of their exits gives it without losing their own match
+#ifdef NON_MATCHING // 0017de80 ccSndEvRequest__Fiiii OPEN: 104 of 257 words, control flow: the expansions of ccSeOn and ccSeOnNote lack a jump. Exact, with both still matching, when each is written `if ( !sceMSIn_PutMsg( ... ) ) { second message } else { inlined no-op holding a local }`; not applied, it would put a stand-in into two matched functions
 void ccSndEvRequest( int cmd, int param1, int param2, int param3 )
 {
     switch ( cmd )
