@@ -3402,10 +3402,24 @@ void ccSaveData::AddTradeCount( int charType, int id )
 
 /*
 ================
+ccGetErosionRate
+
+The table's rate for an enemy n levels above the player, from 5 below
+(invented name).
+================
+*/
+static inline int ccGetErosionRate( int *tbl, int n )
+{
+    int i = n + 5;
+
+    return tbl[i];
+}
+
+/*
+================
 ccSaveData::AddLvErosion
 ================
 */
-#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif OPEN: 12 of 50 words, register/schedule: retail works out n + 5 on its own and sign-extends the converted product to a short before adding. `lines`: three retail lines, apparently the lookup, the multiply (into f) and the add; written as `f *= ...; erosion += (short)f;` it is 24 words (no extension), as helpers with the index or the added value as parameters longer
 void ccSaveData::AddLvErosion( int n, float f )
 {
     int erosionTbl[16] =
@@ -3421,13 +3435,13 @@ void ccSaveData::AddLvErosion( int n, float f )
     {
         n = 10;
     }
-    erosion += f * erosionTbl[n + 5];
+    f *= ccGetErosionRate( erosionTbl, n );
+    erosion += (short)(int)f;
     if ( erosion > 100 )
     {
         erosion = 100;
     }
 }
-#endif
 
 /*
 ================
