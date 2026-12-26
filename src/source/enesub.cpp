@@ -2451,7 +2451,7 @@ static inline unsigned int ccScaleAlpha( unsigned int col, float rate )
 ccEnemyWeapon::makePacketCell
 ================
 */
-#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 18 of 266 words, register/schedule: the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments
+#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 18 of 266 words, register/schedule: the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments. Ruled out: a pointer or value-returning colour helper, another spelling of the argument
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
     struct S

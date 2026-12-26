@@ -3053,7 +3053,7 @@ void ccBoss03Leaf::PrepareExplode()
 ccBoss03Leaf::Order
 ================
 */
-#ifdef NON_MATCHING // 004905d0 Order__12ccBoss03LeafFi OPEN: 23 of 406 words, register/schedule: case 28 keeps 1.0f in $f1 across the anmChunk loads, ours loads it after (the 1.0f of m_transparency is shared in retail)
+#ifdef NON_MATCHING // 004905d0 Order__12ccBoss03LeafFi OPEN: 23 of 406 words, register/schedule: case 28 keeps 1.0f in $f1 across the anmChunk loads, ours loads it after (the 1.0f of m_transparency is shared in retail). Ruled out: assignment chains and commas, inline fade helpers, a member read, a (float) cast, uninit
 void ccBoss03Leaf::Order( int n )
 {
     float lpos[4];

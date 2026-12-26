@@ -6680,7 +6680,7 @@ void ccEvent::SetEventPoint( int floor, int block, int evnum )
 ccEvent::CamCtrl
 ================
 */
-#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 982 of 1086 words, register/schedule: retail reloads the enemy parameter in the inlined enemy search (charType 0x60 branch)
+#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 982 of 1086 words, register/schedule: retail reloads the enemy parameter in the inlined enemy search (charType 0x60 branch). Spellings of ccEvent::GetEnemy and no-op calls in it do not change the inlined copy
 void ccEvent::CamCtrl()
 {
     short tr1;
