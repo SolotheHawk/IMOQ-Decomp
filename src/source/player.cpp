@@ -738,12 +738,10 @@ float ccPlayer::PadLeverPower( float p )
 ccPlayer::AnimCtrl
 ================
 */
-#ifdef NON_MATCHING // 005993c0 AnimCtrl__8ccPlayerFv MATCH-PENDING: R17, a goto places the no-motion block after the skill case; no structured spelling found
 void ccPlayer::AnimCtrl()
 {
-    int st;                                  // v0
-    int mt;                                  // v1
-
+    int st;
+    int mt;
     SetTargetDist();
     if ( skillID == 1 && targetChar && ccCheckTarget( targetChar ) )
     {
@@ -870,6 +868,8 @@ void ccPlayer::AnimCtrl()
                     }
                 }
                 break;
+            // retail's line table has this block here, after the default case's break: nothing falls into it, and the switch
+            // has no value for it, so only a goto reaches it
             noMotion:
                 if ( actNumOld != 24 )
                 {
@@ -1309,7 +1309,6 @@ void ccPlayer::AnimCtrl()
         }
     }
 }
-#endif
 
 /*
 ================
