@@ -3489,7 +3489,7 @@ static inline void ccSubErosion( ccSaveData *s, int n )
 ccExpDistributor
 ================
 */
-#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 13 of 147 words, register/schedule: retail keeps the spc branch's exp in s3 and pc in v0 (the recorded v0 of a value set from an inline; ccGetPartyChar gives 18); the erosion clamp as a helper closed the rest
+#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 6 of 147 words, register: lv and the exp of the branch for characters in play take each other's saved registers (retail lv s2, exp s3); declaration orders and a permuter run do not move it
 void ccExpDistributor( short lv )
 {
     int n;
@@ -3525,7 +3525,7 @@ void ccExpDistributor( short lv )
                 ccEntryFlyFontNewExp( 19, exp, pos, pc );
             }
         }
-        else if ( ( saveData->partyMemberFlag & ( 1 << i ) ) && ( saveData->partyMemberExp & ( 1 << i ) ) )
+        else if ( saveData->CheckPartyMember( i ) && saveData->CheckPartyMemberExp( i ) )
         {
             int dlv;
             int exp;
