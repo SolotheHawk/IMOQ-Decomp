@@ -81,6 +81,9 @@ public:
     // invented name: the kind of the blow or spell it takes (the debug info records ccBoss05::SendMessage's atype in v0,
     // as a value set from an inline's result)
     short GetAffectType() { return affectType; }
+    // invented name: who the blow or spell it takes comes from (ccFellow::Influence loads it
+    // before the object it calls)
+    ccChar *GetAffectPerson() { return affectPerson; }
     char *GetName() { return base->name; }
     short GetID() { return base->id; }
     short GetLevel() { return base->level; }

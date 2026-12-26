@@ -395,11 +395,10 @@ void ccFellow::Move()
 ccFellow::Influence
 ================
 */
-#ifdef NON_MATCHING // 0041bdb0 Influence__8ccFellowFv OPEN: 347 of 560 words, size/frame: retail tests noDeathFlag after the survive block (a jump back into it; this build tests it inline) and loads affectPerson before the object at both ccHitMarkDisp calls
 void ccFellow::Influence()
 {
-    short sp;
     short hp;
+    short sp;
     short p0;
     ccCondition *cd;
 
@@ -416,7 +415,7 @@ void ccFellow::Influence()
         {
             break;
         }
-        ccHitMarkDisp( this, affectPerson );
+        DispHitMark( affectPerson );
         hp -= p0;
         if ( hp < 0 )
         {
@@ -436,14 +435,15 @@ void ccFellow::Influence()
             followSW = 0;
             targetChar = affectPerson;
         }
-        if ( hp > 0 || affectType == 1 )
+        if ( hp <= 0 || affectType == 1 )
         {
             if ( ccSkillCheck( this ) == 1 )
             {
                 ccSkillRequest( this, 0, 0 );
             }
-            if ( hp > 0 || ( hp == 0 && base->exp >= 1000 ) || noDeathFlag )
+            if ( hp > 0 || ( hp == 0 && base->exp > 999 ) )
             {
+            alive:
                 if ( actNum < 7 && affectType == 1 )
                 {
                     SetActNum( (short)( ( ( rand() >> 3 ) & 1 ) + 7 ) );
@@ -459,6 +459,11 @@ void ccFellow::Influence()
             }
             else
             {
+                // one who cannot die goes back to the block for the living
+                if ( noDeathFlag )
+                {
+                    goto alive;
+                }
                 SetActNum( 9 );
                 pauseSW = 1;
                 stopFlag = 1;
@@ -487,7 +492,7 @@ void ccFellow::Influence()
         {
             break;
         }
-        ccHitMarkDisp( this, affectPerson );
+        DispHitMark( affectPerson );
         if ( condition.dead == 0 )
         {
             sp -= p0;
@@ -509,11 +514,11 @@ void ccFellow::Influence()
             break;
         }
         hp += p0;
-        if ( hp > maxHP )
+        if ( hp > GetMaxHP() )
         {
-            hp = maxHP;
+            hp = GetMaxHP();
         }
-        if ( base->id != affectPerson->base->id )
+        if ( affectPerson->GetID() != GetID() )
         {
             ai->AffectMessages( affectType, affectPerson, hp );
         }
@@ -530,9 +535,9 @@ void ccFellow::Influence()
             break;
         }
         sp += p0;
-        if ( sp > maxSP )
+        if ( sp > GetMaxSP() )
         {
-            sp = maxSP;
+            sp = GetMaxSP();
         }
         break;
     case 20:
@@ -550,7 +555,7 @@ void ccFellow::Influence()
         bodyHit.HitEnable();
         cnt = 0;
         cloak = 0.0f;
-        if ( ccCheckTarget( affectPerson ) && base->id != affectPerson->base->id )
+        if ( ccCheckTarget( affectPerson ) && affectPerson->GetID() != GetID() )
         {
             ai->AffectMessages( affectType, affectPerson, 0 );
         }
@@ -558,25 +563,25 @@ void ccFellow::Influence()
         break;
     case 16:
     case 17:
-        if ( ccCheckTarget( affectPerson ) && base->id != affectPerson->base->id )
+        if ( ccCheckTarget( affectPerson ) && affectPerson->GetID() != GetID() )
         {
             ai->AffectMessages( affectType, affectPerson, 0 );
         }
         break;
     case 18:
-        if ( ccCheckTarget( affectPerson ) && base->id != affectPerson->base->id )
+        if ( ccCheckTarget( affectPerson ) && affectPerson->GetID() != GetID() )
         {
-            ai->AffectMessages( affectType, affectPerson, affectParam[1] );
+            ai->AffectMessages( affectType, affectPerson, GetAffectParam( 1 ) );
         }
         break;
     case 14:
-        ai->Greeting( affectPerson, 0 );
+        ai->Greeting( GetAffectPerson(), 0 );
         break;
     case 15:
-        ai->Greeting( affectPerson, 1 );
+        ai->Greeting( GetAffectPerson(), 1 );
         break;
     case 13:
-        effAfterDrain( affectPerson, 0 );
+        effAfterDrain( this, 0 );
         effDrainCtrl( affectPerson, this, 0, 5, 3 );
         effDrainCtrl( affectPerson, this, 1, 5, 3 );
         cd->poison = 5400;
@@ -588,13 +593,13 @@ void ccFellow::Influence()
         cd->speed = 900;
         cd->speedValue = 0.5f;
         cd->curse = 5400;
-        if ( hp > maxHP / 2 )
+        if ( hp > GetMaxHP() / 2 )
         {
-            hp = maxHP / 2;
+            hp = GetMaxHP() / 2;
         }
-        if ( sp > maxSP / 2 )
+        if ( sp > GetMaxSP() / 2 )
         {
-            sp = maxSP / 2;
+            sp = GetMaxSP() / 2;
         }
         break;
     case 0:
@@ -618,7 +623,6 @@ void ccFellow::Influence()
         SP = sp;
     }
 }
-#endif
 
 /*
 ================
