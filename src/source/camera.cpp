@@ -78,7 +78,6 @@ static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam );
 ccThCamera
 ================
 */
-#ifdef NON_MATCHING // 00160610 ccThCamera__FPv OPEN: 148 of 237 words, size/frame: retail keeps &ecam in one register for the whole bcam copy (ours a pointer per member) and reads tcam.cptr into v0; a chained assignment calls operator= out of line, and copy helpers taking references or pointers are further off
 void ccThCamera( void *data )
 {
     ccTscb *tsm = (ccTscb *)data;
@@ -102,8 +101,7 @@ void ccThCamera( void *data )
     tcam.cptr->viewRange = 45.0f;
     cameraInit( 0 );
     tcam.resetFlag = 0;
-    ecam = tcam;
-    bcam = ecam;
+    bcam = ecam = tcam;
     tsm->func = ccThCameraDelete;
     tsm->tmng = 0;
     for ( ;; )
@@ -112,7 +110,6 @@ void ccThCamera( void *data )
         cameraMain();
     }
 }
-#endif
 
 /*
 ================

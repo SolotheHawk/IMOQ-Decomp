@@ -39,7 +39,7 @@ source/bosscam.cpp	-O2,p -inline auto	11 of 12 match, CheckMoveCamera exact but 
 source/bosseff.cpp	-O2,p -inline auto,level=6	-O2,p: the loop-exit nop of ccBossEffManager::Init (probe); auto: ccEffSamonRing::BurstScale exists out of line and is expanded in ccBossEffAutoSamonRing::Draw; level: retail expands the ccBossEffDead constructor into ccBossEffDeadCreate (2 leaves a call) and the Eruption chain into ccBossEffWaveShockCreate, which matches from 5 up; 6: ccBossEffLightBallShockCreate's call set (5 leaves 85 more words; 8 equals 6)
 source/bosseff.h	-O2	default
 source/calc.cpp	-O2,p -inline auto	probe (ccGetDirc0, ccGetCameraTransparency and 14 more match; genrand's loops need ,p (139 of 184 words differ without); ccGetDist3D is out of line and inlined into ccGetCameraTransparency, which only -inline auto does)
-source/camera.cpp	-O2,p	probe: ccThCamera (the loop-exit nop needs ,p)
+source/camera.cpp	-O2,p -inline level=3	ccThCamera: bcam = ecam = tcam (one retail line) is expanded only with an inline level; the loop-exit nop needs ,p
 source/ccnavi.cpp	-O2,p -inline auto	probe: ccSetNaviMap, ccNavi::ccNavi (the loop-exit nop needs ,p); -inline auto: RouteSearchByMap expands ccNaviGetLandmarkPos
 source/common.cpp	-O2,p -inline auto	matched under -O2 and -O2,p: the accessors (ccGetItemParam, ccGetEquipParam), ccAdd*/ccMul*, ClearCondition family; ,p: loop-exit nop of ccStoreSpcCondition
 source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddRequestFileListDemo, ccThDemoDelete, __sinit_demo.cpp match)
