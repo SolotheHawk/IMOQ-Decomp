@@ -672,7 +672,7 @@ static void ccSortCmnd( ccChar *cmnd )
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 83 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3); retail records cmnd in v0, as from an inline result (none found)
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 83 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3); retail records cmnd in v0, as from an inline result (none found). Ruled out: declaration orders, sort-list accessors, cmnd = ct[i] in the pick loops, cmnd = 0 returned at the end
 static ccChar *ccSelectTarget( int f )
 {
     int cn;
@@ -1033,7 +1033,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0. Ruled out: while form, assignment in the if, declaration orders
 void ccDeleteCmnd( ccChar *cmnd )
 {
     int ct;

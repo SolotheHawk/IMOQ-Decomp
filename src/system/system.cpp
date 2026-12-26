@@ -535,7 +535,7 @@ void ccSystem::SetScreenMode( unsigned short w, unsigned short h, unsigned int h
 ccSystem::SetScreenModeMain
 ================
 */
-#ifdef NON_MATCHING // 0010ad40 SetScreenModeMain__8ccSystemFv OPEN: 545 of 569 words, control flow: statements, locals, calls and registers agree; retail lacks one last cleanup of the compiler: ternaries keep the dead copy of their second value, six delay slots stay empty, no nop follows the clearing loop. An `if` that ends the function with a return in it switches the cleanup off (as in ccDLSort::Add) and leaves only its own branch, but retail's end has no branch; ruled out: empty ifs, inline helpers with returns, loop forms
+#ifdef NON_MATCHING // 0010ad40 SetScreenModeMain__8ccSystemFv OPEN: 545 of 569 words, control flow: statements, locals, calls and registers agree; retail lacks one last cleanup of the compiler: ternaries keep the dead copy of their second value, six delay slots stay empty, no nop follows the clearing loop. An `if` that ends the function with a return in it switches the cleanup off (as in ccDLSort::Add) and leaves only its own branch, but retail's end has no branch; ruled out: empty ifs, inline helpers with returns, loop forms, an inlined no-op with a local at the end, start, in the loop or an if
 // invented name: moves the start of the free frame buffer up to adrs (retail files all of it under one line of
 // SetScreenModeMain)
 static inline void ccSetFreeTop( ccFrameBuffer &fb, int adrs )

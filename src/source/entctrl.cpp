@@ -1063,7 +1063,7 @@ void ccRegisterEnemyOne( int lid )
 ccRegisterEnemyList
 ================
 */
-#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii OPEN: 26 of 328 words, register/schedule: the inlined ccRegisterEnemyOne keeps its entry pointer in t3 where retail uses t4
+#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii OPEN: 26 of 328 words, register/schedule: the inlined ccRegisterEnemyOne keeps its entry pointer in t3 where retail uses t4. Ruled out: declaration orders, spellings of ccSetEnemyExist's address
 void ccRegisterEnemyList( int lsv, int ltp, int lrk )
 {
     int eneListEnd;
@@ -1513,7 +1513,7 @@ static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 ccEntryCtrl::initEntryCCS
 ================
 */
-#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv OPEN: 38 of 210 words, size/frame: retail puts the inlined name helper's buffers below the function-scope ccsName (sp+64.. then sp+232), compiled puts ccsName first; arguments load in the other order
+#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv OPEN: 38 of 210 words, size/frame: retail puts the inlined name helper's buffers below the function-scope ccsName (sp+64.. then sp+232), compiled puts ccsName first; arguments load in the other order. Ruled out: the helper's declaration order or a returning form, ccsName in each loop
 void ccEntryCtrl::initEntryCCS()
 {
     ccEntry *ent;                            // s0
