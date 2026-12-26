@@ -476,7 +476,7 @@ int ccEvent::CheckCurrentOpen( int grp )
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 202 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; the instructions agree
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 200 of 1606 words, register/schedule: the instructions agree; eos pointers, the lobj loops num and lobj, imp (retail v0) and ret take other registers. Ruled out: declaration orders, an imp accessor
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
     int ret = 0;
@@ -1152,8 +1152,8 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    ccEntryObj *lobj = 0;
                     int num = 0;
+                    ccEntryObj *lobj = 0;
                     switch ( eos->type )
                     {
                     case 2:
@@ -1216,8 +1216,8 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    ccEntryObj *lobj = 0;
                     int num = 0;
+                    ccEntryObj *lobj = 0;
                     switch ( eos->type )
                     {
                     case 6:
