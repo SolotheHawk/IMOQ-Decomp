@@ -318,14 +318,15 @@ The name and kill count of each enemy the list shows (invented name).
 static inline void SetEnemyInfo( ENEMYINFO *enemyinfo )
 {
     int i;
+    ENEMYINFO *e = enemyinfo;
 
-    for ( i = 0; i < 303; enemyinfo++, i++ )
+    for ( i = 0; i < 303; e++, i++ )
     {
-        strcpy( enemyinfo->name, enemyTbl[i].param.base.name );
-        enemyinfo->killCnt = saveData->enemyKillCount[i];
-        if ( enemyinfo->killCnt == 0 )
+        strcpy( e->name, enemyTbl[i].param.base.name );
+        e->killCnt = saveData->enemyKillCount[i];
+        if ( e->killCnt == 0 )
         {
-            strcpy( enemyinfo->name, hiddenName );
+            strcpy( e->name, hiddenName );
         }
     }
 }
@@ -785,7 +786,6 @@ int BOOK::CheckBookLimit( int idx, int val )
 BOOK::BOOK
 ================
 */
-#ifdef NON_MATCHING // 0040c7b0 __ct__4BOOKFi OPEN: 34 of 241 words, register/schedule: the enemy loop swaps two saved registers and the message loop base sits in another register; SetViewFrameDesktop with uninit 3,5,8 changes the size
 BOOK::BOOK( int t )
 {
     int i;
@@ -808,19 +808,18 @@ BOOK::BOOK( int t )
     win->SetLayer( ccMenu->menuLayer );
     win->SetType( 1 );
     buttonLayer = new ccLayer( 243, 0 );
-    buttonLayer->view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f,
-                                 6.0f / 7.0f );
+    buttonLayer->SetViewFrameDesktop( 0.0f, 0.0f, 512.0f, 384.0f );
     button = new ccMenuWindow;
     button->SetPrim( 256, 0 );
     button->SetLayer( buttonLayer );
     button->SetType( 1 );
     title = ccInitKanji( 32, 2 );
-    title->ctrl |= 0x10;
+    SetSpriteCtrl( title, 0x10, 1 );
     title->SetLayer( ccMenu->menuLayer );
     for ( i = 0; i < 140; i++ )
     {
         msg[i] = ccInitKanji( 16, 0 );
-        msg[i]->ctrl |= 0x10;
+        SetSpriteCtrl( msg[i], 0x10, 1 );
         msg[i]->SetLayer( ccMenu->menuLayer );
     }
     SetCharInfo( charData );
@@ -853,7 +852,6 @@ BOOK::BOOK( int t )
         break;
     }
 }
-#endif
 
 /*
 ================

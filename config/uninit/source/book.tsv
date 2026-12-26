@@ -1,3 +1,4 @@
 # source/book.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
+__ct__4BOOKFi	3,5,8
 ccThBook__FPv	4,8
