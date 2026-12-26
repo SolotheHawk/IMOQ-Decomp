@@ -116,7 +116,7 @@ void ccUprollStr::AddStr( char const *str, int fontColor, int fontType, float _s
 ccUprollStr::Draw
 ================
 */
-#ifdef NON_MATCHING // 0051b320 Draw__11ccUprollStrFv OPEN: 15 of 130 words, register/schedule: colour temporaries in a0/a1 for a2/a3, and ly is updated before the font and its height are loaded (retail after)
+#ifdef NON_MATCHING // 0051b320 Draw__11ccUprollStrFv OPEN: 10 of 130 words, register/schedule: only the colour temporaries in a0/a1 for a2/a3; exact with a row in config/helper-regs.tsv (gamectrl.cpp's run; `helperregs source/gamectrl.cpp` shows it)
 void ccUprollStr::Draw()
 {
     int lnum;
@@ -136,12 +136,12 @@ void ccUprollStr::Draw()
         for ( i = 0; i < lnum; i++ )
         {
             font->SetType( now->ftype & 15 );
-            sy = now->sy;
-            sx = now->sx;
-            ScaleFont( font, sx, sy );
+            ScaleFont( font, now->sx, now->sy );
             font->ctrl |= 0x10;
             SetFontColor( font, now->color );
-            font->SetPosInt( ( lx + now->lx ) >> 4, ( ( ly -= now->ly ) >> 4 ) - (int)font->sy );
+            sx = font->sx;
+            sy = font->sy;
+            font->SetPosInt( ( lx + now->lx ) >> 4, ( ( ly -= now->ly ) >> 4 ) - (int)sy );
             SetFontAlpha( font, now->alpha );
             font->MakePacketStr( now->str, 0 );
             now--;
