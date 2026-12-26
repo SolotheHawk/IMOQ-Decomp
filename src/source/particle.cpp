@@ -2254,7 +2254,7 @@ void ccParticleCtrl::Main()
 ccConditionEffect::ccConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 65 of 988 words, register/schedule: the temporary retail keeps in s1 (the effect index, -1 sentinel) lives in s5 here and the pointer retail keeps in s5 in s1
+#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 61 of 988 words, register: tx1 and the gp2/ep pair take each other's saved registers (retail s1 and s5); declaration orders and the placing of the first assignments do not move it
 ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
 {
     int i;
@@ -2478,6 +2478,27 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
     }
     switch ( num )
     {
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+        eff = effAbilityUp( cp, num );
+        if ( eff )
+        {
+            effSN = ( (ccEffect *)eff )->sn;
+        }
+        break;
     case 0:
     case 1:
     case 2:
@@ -2498,27 +2519,6 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
     case 17:
     case 18:
         eff = effAbilityDown( cp, num );
-        if ( eff )
-        {
-            effSN = ( (ccEffect *)eff )->sn;
-        }
-        break;
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 31:
-    case 32:
-    case 33:
-    case 34:
-        eff = effAbilityUp( cp, num );
         if ( eff )
         {
             effSN = ( (ccEffect *)eff )->sn;
