@@ -3306,7 +3306,7 @@ void ccSkill::UpheavalSystem()
 ccSkill::SummonsSystem
 ================
 */
-#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 117 of 465 words, register/schedule: opcodes identical, retail keeps s and sp in s3, ours in s0
+#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 114 of 465 words, register: s and sp share s3 in retail, s0 here; declaration orders do not move it
 void ccSkill::SummonsSystem()
 {
     int s;
@@ -3369,7 +3369,7 @@ void ccSkill::SummonsSystem()
             level = ID - 284;
             break;
         default:
-            if ( ID > 290 )
+            if ( ID >= 291 )
             {
                 level = ID - 290;
             }
