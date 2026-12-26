@@ -471,6 +471,14 @@ int ccEvent::CheckCurrentOpen( int grp )
     return ret;
 }
 
+static inline ccEvTarget *ccEvReadTarget( short *&eot )
+{
+    ccEvTarget *eos = (ccEvTarget *)eot;
+    eot = (short *)( eos + 1 );
+    return eos;
+}
+
+
 /*
 ================
 ccEvent::CheckOpen
@@ -1145,15 +1153,14 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
         }
         case 28:
         {
-            ccEvTarget *eos = (ccEvTarget *)eot;
-            eot = (short *)( eos + 1 );
+            ccEvTarget *eos = ccEvReadTarget( eot );
             if ( lv > 0 )
             {
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int num = 0;
                     ccEntryObj *lobj = 0;
+                    int num = 0;
                     switch ( eos->type )
                     {
                     case 2:
@@ -1209,15 +1216,14 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
         }
         case 29:
         {
-            ccEvTarget *eos = (ccEvTarget *)eot;
-            eot = (short *)( eos + 1 );
+            ccEvTarget *eos = ccEvReadTarget( eot );
             if ( lv > 0 )
             {
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int num = 0;
                     ccEntryObj *lobj = 0;
+                    int num = 0;
                     switch ( eos->type )
                     {
                     case 6:
