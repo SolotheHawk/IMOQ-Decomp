@@ -113,6 +113,11 @@ every tracked function.
   - **`*(u_long128 *)v = 0` written by hand is often a missing `ccVu0ZeroVector( v )`** (`system.h`): the bytes of the store are the
     same, but the helper's asm is `volatile`, so retail works addresses out again after it, keeps small arrays on the stack and
     leaves constants unfolded. Walls that closed on this alone: `ccNavi::CheckBeaconPos`, `cameraSetEyeLevel`.
+  - **A parameter of an inline helper gets a higher register priority** than the caller's own variable. Where only the saved
+    registers of parameters are rotated, look for a call that passes one of them through a helper the class would have
+    (`CopyCharPos( v, ch )`, `ccEffect::SetOffset( p )`): that alone closed `effDrain` and two others.
+  - **A typed `static const int` index isn't a literal one.** `q[QUAT_Z]` with a typed constant takes other registers than `q[2]`
+    or an enum's `q[Z]` (`ccQuaternionToMatrix`). A permuter state that puts an index into `new_var` points to it.
   - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
   - **A gap in retail's line numbers can be statements with no code.** Recorded locals nobody seems to use, and a run of
