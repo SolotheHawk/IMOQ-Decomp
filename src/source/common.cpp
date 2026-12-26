@@ -3509,7 +3509,7 @@ static inline void ccSubErosion( ccSaveData *s, int n )
 ccExpDistributor
 ================
 */
-#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 6 of 147 words, register: lv and the exp of the branch for characters in play take each other's saved registers (retail lv s2, exp s3); declaration orders and a permuter run do not move it
+#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 11 of 147 words, register: lv, pc and the exp of the branch for characters in play take each other's saved registers (retail lv s2, pc s1, exp s3). pc comes from ccGetPartyChar (the debug info records it in v0). Ruled out: declaration orders, a permuter run, clamp helpers; a plain memberChar read is 6 words, with pc kept in a saved register
 void ccExpDistributor( short lv )
 {
     int n;
@@ -3527,7 +3527,7 @@ void ccExpDistributor( short lv )
             int exp;
             float pos[4];
 
-            pc = ccPartyManager.memberChar[n];
+            pc = ccGetPartyChar( n );
             if ( pc->condition.dead == 0 && pc->base->level < 99 )
             {
                 dlv = lv - pc->base->level;
