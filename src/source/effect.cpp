@@ -1511,7 +1511,7 @@ void ccEffect::Main()
             }
             else
             {
-                scale[2] = SZ_M - ( sxyOutTime - ( lifeTime - cnt ) ) * ( ( SZ_M - SZ_E ) / sxyOutTime );
+                scale[2] = SZ_M - ( sxyOutTime - ( lifeTime - cnt ) ) * ( SZ_M / sxyOutTime );
             }
             if ( cnt < sxyInTime )
             {
@@ -1555,8 +1555,9 @@ void ccEffect::Main()
             int startTime = 3;
             short os0;
             short os1;
-            int vibrateCycle = 5;
-            float vibrateOffset = 0.7f;
+            int vibrateCycle;
+            float vibrateOffset;
+
 
             if ( cnt < startTime )
             {
@@ -1576,12 +1577,14 @@ void ccEffect::Main()
                 }
                 sceVu0CopyVector( pos, offset );
                 ccTransPosW2CZW( pos, pos, panelCamDist );
+                vibrateCycle = 5;
                 os0 = temp[0].s[0];
                 temp[0].i += 0x10000 / vibrateCycle;
                 os1 = temp[0].s[0];
                 pos[2] -= velocity * sinf( DEG2RAD( os1 ) );
                 if ( ( os0 >= 0 && os1 < 0 ) || ( os0 < 0 && os1 >= 0 ) )
                 {
+                    vibrateOffset = 0.7f;
                     velocity *= vibrateOffset;
                 }
                 if ( velocity < 0.5f )
@@ -1599,8 +1602,9 @@ void ccEffect::Main()
             int startTime = 3;
             short os0;
             short os1;
-            int vibrateCycle = 5;
-            float vibrateOffset = 0.7f;
+            int vibrateCycle;
+            float vibrateOffset;
+
 
             if ( cnt < startTime )
             {
@@ -1626,12 +1630,14 @@ void ccEffect::Main()
                 sceVu0AddVector( pos, pos, offset );
                 pos[3] = 1.0f;
                 ccTransPosW2CZW( pos, pos, panelCamDist );
+                vibrateCycle = 5;
                 os0 = temp[0].s[0];
                 temp[0].i += 0x10000 / vibrateCycle;
                 os1 = temp[0].s[0];
                 pos[2] -= velocity * sinf( DEG2RAD( os1 ) );
                 if ( ( os0 >= 0 && os1 < 0 ) || ( os0 < 0 && os1 >= 0 ) )
                 {
+                    vibrateOffset = 0.7f;
                     velocity *= vibrateOffset;
                 }
                 if ( velocity < 0.5f )
@@ -1648,8 +1654,9 @@ void ccEffect::Main()
             int fadeOutTime = 5;
             short os0;
             short os1;
-            int vibrateCycle = 5;
-            float vibrateOffset = 0.7f;
+            int vibrateCycle;
+            float vibrateOffset;
+
 
             if ( cnt < 50 )
             {
@@ -1674,12 +1681,14 @@ void ccEffect::Main()
                 sceVu0CopyVector( pos, posT );
                 pos[2] += temp[1].f;
                 ccTransPosW2CZW( pos, pos, panelCamDist );
+                vibrateCycle = 5;
                 os0 = temp[0].s[0];
                 temp[0].i += 0x10000 / vibrateCycle;
                 os1 = temp[0].s[0];
                 pos[2] -= velocity * sinf( DEG2RAD( os1 ) );
                 if ( ( os0 >= 0 && os1 < 0 ) || ( os0 < 0 && os1 >= 0 ) )
                 {
+                    vibrateOffset = 0.7f;
                     velocity *= vibrateOffset;
                 }
                 if ( velocity < 0.5f )
@@ -1811,7 +1820,7 @@ void ccEffect::Main()
                     ccVu0ClearVector( sp );
                     sp[0] = DEG2RAD( -0x4000 );
                     sceVu0CopyVector( pp, pos );
-                    pp[2] = offset[3] - TC_DRILL_RADIUS - 30.0f;
+                    pp[2] = offset[3] - 53.5f - 30.0f;
                     effSmmonsFragment( pp, sp, 40.0f, 3, 4 );
                     sceVu0CopyVector( pp, pos );
                     pp[2] += 150.0f;
@@ -1887,7 +1896,7 @@ void ccEffect::Main()
                     {
                         pos[2] = rd;
                     }
-                    pos[2] += TC_DRILL_RADIUS;
+                    pos[2] += 53.5f;
                     rot[2] = DEG2RAD( param + 0x8000 );
                     if ( temp[2].i == 0 && cnt % 25 == 1 )
                     {
@@ -1992,7 +2001,7 @@ void ccEffect::Main()
                 goto done;
             }
             anm = (ccAnm *)temp[texAnmPat].i;
-            ccDrawEnv::active->shadowAlpha = 0x80;
+            ccDrawEnv::active->SetShadowAlpha( 1.0f );
             ccDrawEnv::active->shadowLength = 450.0f;
         }
         break;
@@ -2367,7 +2376,7 @@ void ccEffect::Main()
 
             if ( flags != 0 )
             {
-                if ( pos[2] <= temp[0].f )
+                if ( temp[0].f >= pos[2] )
                 {
                     int sr = -1;
                     int rc;
@@ -2465,7 +2474,7 @@ void ccEffect::Main()
             ccParticleGenerator *gp;
             float pp[4];
 
-            if ( !ccCheckTarget( targetPtr ) || ( targetPtr->condition.dead != 0 && targetPtr->condition.dead != 5 ) )
+            if ( ccCheckTarget( targetPtr ) == 0 || ( targetPtr->condition.dead != 0 && targetPtr->condition.dead != 5 ) )
             {
                 endFlag = 1;
             }
@@ -2585,7 +2594,7 @@ void ccEffect::Main()
             int pgt4[3] = { 98, 102, 106 };
             ccParticleGenerator *gp;
 
-            if ( !ccCheckTarget( targetPtr ) )
+            if ( ccCheckTarget( targetPtr ) == 0 )
             {
                 endFlag = 1;
             }
@@ -3018,7 +3027,7 @@ void ccEffect::Main()
         }
     case -12:
     case -13:
-        if ( !ccCheckTarget( targetPtr ) )
+        if ( ccCheckTarget( targetPtr ) == 0 )
         {
             endFlag = 1;
         }
@@ -3167,7 +3176,7 @@ void ccEffect::Main()
                     rr += 100.0f;
                     if ( ccCheckTarget( targetPtr ) )
                     {
-                        effSkillChargeObj( targetPtr, rr, param, &temp[0].i, cnt >> 1 );
+                        effSkillChargeObj( targetPtr, rr, param, (int *)temp, cnt >> 1 );
                     }
                     b--;
                     if ( ++temp[1].i >= maxTbl[level - 1] )
@@ -3209,7 +3218,7 @@ void ccEffect::Main()
         {
             ccParticleGenerator *gp;
 
-            if ( !ccCheckTarget( targetPtr ) )
+            if ( ccCheckTarget( targetPtr ) == 0 )
             {
                 endFlag = 1;
             }
@@ -3241,7 +3250,7 @@ void ccEffect::Main()
             ccParticleGenerator *gp;
             float p[4];
 
-            if ( !ccCheckTarget( targetPtr ) )
+            if ( ccCheckTarget( targetPtr ) == 0 )
             {
                 endFlag = 1;
             }
@@ -3273,7 +3282,7 @@ void ccEffect::Main()
             ccParticleGenerator *gp;
             float p[4];
 
-            if ( !ccCheckTarget( targetPtr ) )
+            if ( ccCheckTarget( targetPtr ) == 0 )
             {
                 endFlag = 1;
             }
@@ -3378,7 +3387,7 @@ void ccEffect::Main()
             ccParticleGenerator *gp;
             float op[4];
 
-            if ( cnt == startTime )
+            if ( cnt == 0 )
             {
                 effSBLockonMark( pos );
                 ccSeOn3D( 0x66, pos );
@@ -3425,7 +3434,7 @@ void ccEffect::Main()
             break;
         }
     case 168:
-        ccDrawEnv::active->shadowAlpha = 0x80;
+        ccDrawEnv::active->SetShadowAlpha( 1.0f );
         break;
     }
 done:
