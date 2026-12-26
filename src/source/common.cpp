@@ -1241,6 +1241,56 @@ int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
     return CalcBattleDamage( t, ccGetSkillParam( s ), mag, h );
 }
 
+static inline void ccRealBattleParam( ccSpcParam *b, ccBattleAbility *&bt, ccAttribute *&at )
+{
+    bt = &b->real.battleAbility;
+    at = &b->real.attribute;
+}
+
+static inline void ccRealBattleParam( ccEnemyParam *b, ccBattleAbility *&bt, ccAttribute *&at )
+{
+    bt = &b->real.battleAbility;
+    at = &b->real.attribute;
+}
+
+static inline void ccRealBattleParam( ccBossParam *b, ccBattleAbility *&bt, ccAttribute *&at )
+{
+    bt = &b->real.battleAbility;
+    at = &b->real.attribute;
+}
+
+
+static inline ccBattleAbility *ccRealAbility( ccSpcParam *b )
+{
+    return &b->real.battleAbility;
+}
+
+static inline ccAttribute *ccRealAttribute( ccSpcParam *b )
+{
+    return &b->real.attribute;
+}
+
+static inline ccBattleAbility *ccRealAbility( ccEnemyParam *b )
+{
+    return &b->real.battleAbility;
+}
+
+static inline ccAttribute *ccRealAttribute( ccEnemyParam *b )
+{
+    return &b->real.attribute;
+}
+
+static inline ccBattleAbility *ccRealAbility( ccBossParam *b )
+{
+    return &b->real.battleAbility;
+}
+
+static inline ccAttribute *ccRealAttribute( ccBossParam *b )
+{
+    return &b->real.attribute;
+}
+
+
 /*
 ================
 ccChar::CalcBattleDamage
@@ -1317,27 +1367,18 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     charType = GetType();
     if ( charType & 0x7 )
     {
-        ccSpcParam *b;
-
-        b = (ccSpcParam *)personality;
-        bbt = &b->real.battleAbility;
-        bat = &b->real.attribute;
+        bbt = ccRealAbility( (ccSpcParam *)personality );
+        bat = &( (ccSpcParam *)personality )->real.attribute;
     }
     else if ( charType & 0x60 )
     {
-        ccEnemyParam *b;
-
-        b = (ccEnemyParam *)personality;
-        bbt = &b->real.battleAbility;
-        bat = &b->real.attribute;
+        bbt = ccRealAbility( (ccEnemyParam *)personality );
+        bat = &( (ccEnemyParam *)personality )->real.attribute;
     }
     else if ( charType & 0x80 )
     {
-        ccBossParam *b;
-
-        b = (ccBossParam *)personality;
-        bbt = &b->real.battleAbility;
-        bat = &b->real.attribute;
+        bbt = ccRealAbility( (ccBossParam *)personality );
+        bat = &( (ccBossParam *)personality )->real.attribute;
     }
     else
     {
@@ -1378,31 +1419,21 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     adef = 0;
     if ( charType & 0x7 )
     {
-        ccSpcParam *b;
-
-        b = (ccSpcParam *)t->personality;
-        tbt = &b->real.battleAbility;
-        tat = &b->real.attribute;
+        ccRealBattleParam( (ccSpcParam *)t->personality, tbt, tat );
     }
     else if ( charType & 0x60 )
     {
-        ccEnemyParam *ep;
-
-        ep = (ccEnemyParam *)t->personality;
-        tbt = &ep->real.battleAbility;
+        tbt = ccRealAbility( (ccEnemyParam *)t->personality );
         tbtElm = &ccGetEnemyParam( t->base->id )->elm.battleAbility;
-        tat = &ep->real.attribute;
+        tat = ccRealAttribute( (ccEnemyParam *)t->personality );
         tatElm = &ccGetEnemyParam( t->base->id )->elm.attribute;
         adef = ccGetEnemyParam( t->base->id )->Exdefense;
     }
     else if ( charType & 0x80 )
     {
-        ccBossParam *ep;
-
-        ep = (ccBossParam *)t->personality;
-        tbt = &ep->real.battleAbility;
+        tbt = ccRealAbility( (ccBossParam *)t->personality );
         tbtElm = &ccGetBossParam( t->base->id )->elm.battleAbility;
-        tat = &ep->real.attribute;
+        tat = ccRealAttribute( (ccBossParam *)t->personality );
         tatElm = &ccGetBossParam( t->base->id )->elm.attribute;
         adef = ccGetBossParam( t->base->id )->Exdefense;
     }
@@ -1662,7 +1693,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 dmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
                 dmg = dmg * sk->dmgRate / 100;
                 dmg = (int)( dmg * mag );
-                if ( dmg >= 10000 )
+                if ( dmg > 9999 )
                 {
                     dmg = 9999;
                 }
@@ -1709,7 +1740,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                                 pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
                                 pdmg = pdmg * sk->dmgRate / 100;
                                 pdmg = (int)( pdmg * mag );
-                                if ( pdmg >= 10000 )
+                                if ( pdmg > 9999 )
                                 {
                                     pdmg = 9999;
                                 }
@@ -1762,7 +1793,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                             }
                             pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
                             pdmg = pdmg * sk->dmgRate / 100;
-                            if ( pdmg >= 10000 )
+                            if ( pdmg > 9999 )
                             {
                                 pdmg = 9999;
                             }
@@ -2091,7 +2122,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 dmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
                 dmg = dmg * sk->dmgRate / 100;
                 dmg = (int)( dmg * mag );
-                if ( dmg >= 10000 )
+                if ( dmg > 9999 )
                 {
                     dmg = 9999;
                 }
@@ -2138,7 +2169,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                                 pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
                                 pdmg = pdmg * sk->dmgRate / 100;
                                 pdmg = (int)( pdmg * mag );
-                                if ( pdmg >= 10000 )
+                                if ( pdmg > 9999 )
                                 {
                                     pdmg = 9999;
                                 }
@@ -2191,7 +2222,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                             }
                             pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
                             pdmg = pdmg * sk->dmgRate / 100;
-                            if ( pdmg >= 10000 )
+                            if ( pdmg > 9999 )
                             {
                                 pdmg = 9999;
                             }
