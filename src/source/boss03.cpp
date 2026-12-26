@@ -2874,7 +2874,20 @@ void ccBoss03Leaf::OnThinkFire()
 ccBoss03Leaf::OnThinkCountDown
 ================
 */
-#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv OPEN: 325 of 407 words, size: retail keeps the dead chain of n (10 - x * 10 / 450 / 2 as char, then a bare slti against 11) that no spelling keeps; the font colour load takes a0/a1 where retail has a2/a3
+#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv MATCH-PENDING: R17, exact only with a stand-in (the empty `n < 11` test holds ccLeafNoCodeHook) and with a boss03.cpp row in config/helper-regs.tsv (a2/a3 for the font colour)
+// stand-in, invented name: an inlined call that compiles to nothing but has a
+// local, such as a debug print compiled out; without one the compiler drops
+// the test of n, and n's calculation with it
+static inline void ccLeafNoCodeHook()
+{
+    int n = 0;
+}
+
+static inline void ccLeafNoHook()
+{
+    int n = 0;
+}
+
 void ccBoss03Leaf::OnThinkCountDown()
 {
     float p[4];
@@ -2895,6 +2908,10 @@ void ccBoss03Leaf::OnThinkCountDown()
             {
                 n = m_expCntr * 10 / 450 / 2;
                 n = 10 - n;
+                if ( n < 11 )
+                {
+                    ccLeafNoHook();
+                }
             }
             EntryAfterImageAnm( anm, pos, dirc, &m_eai );
         }
