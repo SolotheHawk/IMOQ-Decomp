@@ -298,7 +298,7 @@ void FIREFLY::Init( ccStream *c, int l )
 FIREFLY::Move
 ================
 */
-#ifdef NON_MATCHING // 005b30a0 Move__7FIREFLYFv OPEN: 24 of 621 words, register/schedule: float registers in the random step of vec, and a2 where ours loads a0 (the helpers' register record closes part of it)
+#ifdef NON_MATCHING // 005b30a0 Move__7FIREFLYFv OPEN: 8 of 621 words, register: a2 where this build loads a0. Exact with the helpers' register record set (helperregs): needs a row of config/helper-regs.tsv
 void FIREFLY::Move()
 {
     float lp[4];
@@ -374,11 +374,17 @@ void FIREFLY::Move()
             {
                 sceVu0Normalize( vec, vec );
                 r = fieldrand( 100 );
-                vec[0] += r / 100.0f - 0.5f;
+                l = r / 100.0f;
+                l -= 0.5f;
+                vec[0] += l;
                 r = fieldrand( 100 );
-                vec[1] += r / 100.0f - 0.5f;
+                l = r / 100.0f;
+                l -= 0.5f;
+                vec[1] += l;
                 r = fieldrand( 100 );
-                vec[2] += r / 100.0f - 0.5f;
+                l = r / 100.0f;
+                l -= 0.5f;
+                vec[2] += l;
                 if ( worldman->GetFieldType() == 9 )
                 {
                     spark[i]->Init( ccs, "EFF_sfzfir1", pos, vec );
@@ -396,7 +402,9 @@ void FIREFLY::Move()
                 for ( j = 0; j < 3; j++ )
                 {
                     r = fieldrand( 200 );
-                    vec[j] = r / 100.0f - 1.0f;
+                    l = r / 100.0f;
+                    l -= 1.0f;
+                    vec[j] = l;
                 }
                 if ( worldman->GetFieldType() == 9 )
                 {
