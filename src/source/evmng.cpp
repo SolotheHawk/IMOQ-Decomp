@@ -578,7 +578,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     onum0++;
                     for ( i = 0; i < 16; i++ )
                     {
-                        ccEvPoint *p = &evPoint[i];
+                        ccEvPoint *p = GetEvPoint( i );
                         if ( p->evnum == eos->num )
                         {
                             if ( p->floor == game->GetFloor() && p->block == game->GetBlock() )
@@ -873,7 +873,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     {
                         for ( int i = 0; i < 16; i++ )
                         {
-                            ccEvPos *ep = &evPos[i];
+                            ccEvPos *ep = GetEvPos( i );
                             if ( ep->posnum == eos->marker )
                             {
                                 sceVu0CopyVector( pos, ep->pos );
@@ -1349,7 +1349,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         }
                         if ( !eos->code && !ret )
                         {
-                            char *imp = saveData->impItemList;
+                            char *imp = saveData->GetImpItemList();
                             if ( eos->category == 15 && imp[eos->id] > 0 )
                             {
                                 break;
@@ -1394,7 +1394,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         }
                         if ( !eos->code && !ret )
                         {
-                            char *imp = saveData->impItemList;
+                            char *imp = saveData->GetImpItemList();
                             if ( eos->category == 15 && imp[eos->id] > 0 )
                             {
                                 switch ( eos->comp )

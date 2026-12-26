@@ -80,6 +80,8 @@ public:
     ccEvEntry *GetEntry( int n ) { return &entry[n]; }
     ccEvEntryMc *GetEntryMc( int n ) { return &entryMc[n]; }
     ccEvPos *GetEvPos( int n ) { return &evPos[n]; }
+    // invented name: retail records the pointer in CheckOpen as an inline function's result
+    ccEvPoint *GetEvPoint( int n ) { return &evPoint[n]; }
     ccEvTarget *GetTarget( int n ) { return &target[n]; }
     void DelEntry( int n ) { entry[n].type = -1; }
     void DelEntryMc( int n ) { entryMc[n].type = -1; }

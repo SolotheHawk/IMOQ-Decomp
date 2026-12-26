@@ -287,6 +287,9 @@ public:
     void DelNpcTradeList( int pid, int n );
     void DelSpcTradeList( int pid, int n );
 
+    // invented name: retail records the pointer in ccEvent::CheckOpen as an inline function's result
+    char *GetImpItemList() { return impItemList; }
+
     char plName[24];                             // 0x00
     char plRealName[24];                         // 0x18
     ccItemList itemList[18][40];                 // 0x30
