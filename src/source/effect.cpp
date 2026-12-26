@@ -562,6 +562,7 @@ void ccEffectCtrl::MainStr()
 {
     ccLayer *alp;
     int i;
+
     alp = GetActiveLayer();
     for ( i = 0; i < 50; i++ )
     {
@@ -3553,7 +3554,7 @@ void ccEffect2::Main()
 {
     if ( endFlag == 1 )
     {
-        ccThunderBoltElement *bep;           // v0
+        ccThunderBoltElement *bep;
 
         status = 0;
         switch ( id )
@@ -3571,7 +3572,7 @@ void ccEffect2::Main()
     }
     else
     {
-        ccThunderBoltElement *bep;           // v0
+        ccThunderBoltElement *bep;
 
         switch ( id )
         {
