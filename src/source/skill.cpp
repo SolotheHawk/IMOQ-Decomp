@@ -2680,7 +2680,7 @@ void ccSkill::RecoverySystem()
 ccSkill::TornadoSystem
 ================
 */
-#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 104 of 315 words, register/schedule: retail spills TC1 and BLUR (30 materialized by li each time, unfolded) and keeps TC2..TC9 in s8..s3; the TC1/BLUR initialization form and declaration order are unsettled
+#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 104 of 315 words, register/schedule: retail spills BLUR and TC1 (30 loaded into a scratch register each time) and keeps TC2..TC9 in s8..s3. A local holding 30 once for both (not in the debug info) gives every word but the two loads; declaration orders, spellings of the initialisation, an inline add helper and a permuter run do not give the spill choice
 void ccSkill::TornadoSystem()
 {
     int TC9;
