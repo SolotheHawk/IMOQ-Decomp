@@ -1594,13 +1594,6 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 }
 #endif
 
-// invented name: the same for a change of the message
-static inline void ccEvChangeMsg( ccMsgData *m, char *name, int grp, int msg )
-{
-    ccMsg->Change( m, name, grp, msg );
-}
-
-
 // invented name: opens a message window; retail loads the arguments before
 // ccMsg
 static inline void ccEvOpenMsg( ccMsgData *m, char *name, int grp, int msg )
@@ -1608,13 +1601,17 @@ static inline void ccEvOpenMsg( ccMsgData *m, char *name, int grp, int msg )
     ccMsg->Open( m, name, grp, msg );
 }
 
+// invented name: the same for a change of the message
+static inline void ccEvChangeMsg( ccMsgData *m, char *name, int grp, int msg )
+{
+    ccMsg->Change( m, name, grp, msg );
+}
 
 // invented name: retail loads ch->ai before the value it stores there
 static inline ccAI *ccEvGetAI( ccSpcChar *ch )
 {
     return ch->ai;
 }
-
 
 /*
 ================
