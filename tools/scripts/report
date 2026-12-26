@@ -1,11 +1,13 @@
 #!/bin/bash
-# report     both progress numbers, from a fresh build: matched under the rules (headline) and bytes matched.
+# report [-d]     both progress numbers, from a fresh build: matched under the rules (headline) and bytes matched.
 #
 # A function is "bytes matched" when fcheck reports MATCH. It is "matched under the rules" when, in
 # addition, rules reports no [match] finding for it. A [match] finding outside any function (a file-scope
 # extern, a duplicated type) makes every matched function of that unit MATCH-PENDING: conservative. So does a
 # local the function declares that retail's debug info doesn't record (tools/scripts/census: invented).
 # Writes build/report.tsv (one row per function: unit, symbol, status) and prints the totals.
+#   -d   then what changed since the last report run: `+` matched now, `-` no longer (the effect of a header change on
+#        every unit: run `report`, change it, `make`, run `report -d`)
 source "$(dirname "$0")/common.sh"
 make -s -j"$(nproc)" all >/dev/null || { echo "build failed"; exit 1; }
 # names, shared by the two awk programs that join rules' rows (Class::name) to fcheck's (mangled symbols)
@@ -20,7 +22,8 @@ NAMES='
       return (sym ~ /^__dt/ ? "~" : "") substr(s, 1, n) }
     s = sym; sub(/__.*/, "", s); return s }
 '
-out=build/report.tsv; : > "$out.match"; : > "$out.rules"
+out=build/report.tsv; [ "$1" != -d ] || cp "$out" "$out.last" || exit 2
+: > "$out.match"; : > "$out.rules"
 objs=$(find build/obj -name '*.o' 2>/dev/null | sort)
 # one fcheck run: -U prefixes each line with the object's unit
 [ -z "$objs" ] || tools/build/fcheck -U $objs | awk -F'\t' '$2 ~ /^(MATCH|DIFF)/ { split($2, w, " "); print $1 "\t" w[2] "\t" w[1] }' > "$out.match"
@@ -56,8 +59,9 @@ echo ", $pp parked (#ifdef NON_MATCHING ... MATCH-PENDING)"
 # functions counted only by a provisional ruling (marked at the code; rules lists them as advisories)
 prov=$(awk -F'\t' "$NAMES"'
   FNR==NR { if ($3=="advisory" && $5 ~ /^provisional:/) { split($1,f,":"); u=f[1]; sub(/^src\//,"",u)
+      if (u ~ /^include\//) u = "*"   # defined in a header: any unit may hold the copy that counts
       p[u SUBSEP rname($2)] = ($5 ~ /VOLATILE/) ? "volatile" : "pragma" } next }
-  $3=="MATCH" { k = $1 SUBSEP short($2); if (!(k in p)) k = $1 SUBSEP qual($2); if (k in p) { c++; n[p[k]]++ } }
+  $3=="MATCH" { k = $1 SUBSEP short($2); if (!(k in p)) k = $1 SUBSEP qual($2); if (!(k in p)) k = "*" SUBSEP qual($2); if (k in p) { c++; n[p[k]]++ } }
   END { printf "%d %d %d\n", c, n["pragma"], n["volatile"] }' "$out.rules" "$out")
 read -r prov pr vo <<< "$prov"
 [ "$prov" = 0 ] || printf 'provisional:             %d of the matched count under provisional rulings (PROVISIONAL-PRAGMA %d, PROVISIONAL-VOLATILE %d)\n' "$prov" "$pr" "$vo"
@@ -72,3 +76,8 @@ ut=$(awk -F'\t' '
 hr=$(awk -F'\t' 'FNR==NR { if ($0 !~ /^#/ && NF >= 2) t[$1 SUBSEP $2]=1; next }
   $3=="MATCH" && (($1 SUBSEP $2) in t) { c++ } END { print c + 0 }' config/helper-regs.tsv "$out")
 [ "$hr" = 0 ] || printf 'helper registers:        %d of the matched count rest on config/helper-regs.tsv\n' "$hr"
+if [ "$1" = -d ]; then
+  ok() { awk -F'\t' '$3 == "MATCH" { print $1 "  " $2 }' "$1" | sort; }
+  diff <(ok "$out.last") <(ok "$out") | sed -n 's/^</-/p; s/^>/+/p' > "$out.diff"
+  echo "since the last report:   $(grep -c '^+' "$out.diff") gained, $(grep -c '^-' "$out.diff") lost"; cat "$out.diff"
+fi

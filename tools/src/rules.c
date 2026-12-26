@@ -409,7 +409,8 @@ static void CheckFile( const char *path )
             {
                 schedOff = strstr( s, "off" ) != NULL;
                 if ( schedOff ) schedMarked = ln - markLine <= 6;
-                if ( schedOff && !isSource ) Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header" );
+                if ( schedOff && !isSource && !schedMarked )
+                    Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header, without the PROVISIONAL-PRAGMA marker" );
             }
             if ( !parked && !if0 && SteeringPragma( s, hit, sizeof hit ) ) Finding( path, ln, fn, "match", "R17", hit );
             if ( Token( s, "INCLUDE_ASM" ) ) Finding( path, ln, fn, "match", "R18", "INCLUDE_ASM" );
@@ -419,7 +420,7 @@ static void CheckFile( const char *path )
         if ( parked || if0 ) goto count;
 
         /* function start: an identifier followed by ( at depth 0, the body opening on this or a later line */
-        if ( depth == 0 && isSource && strchr( s, '(' ) && !strchr( s, ';' ) && !Token( s, "typedef" ) )
+        if ( depth == 0 && ( isSource || schedOff ) && strchr( s, '(' ) && !strchr( s, ';' ) && !Token( s, "typedef" ) )
         {
             char *p = strchr( s, '(' ), *e = p;
             while ( e > s && isspace( (unsigned char)e[-1] ) ) e--;
@@ -628,10 +629,10 @@ static void CheckFile( const char *path )
 
     count:
         for ( s = line; *s; s++ ) { if ( *s == '{' ) opens++; if ( *s == '}' ) closes++; }
-        if ( depth == 0 && opens && pendingName[0] && isSource && !parked && !if0 )
+        if ( depth == 0 && opens && pendingName[0] && ( isSource || schedOff ) && !parked && !if0 )
         {
             snprintf( fn, sizeof fn, "%s", pendingName );
-            if ( !recentBanner ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
+            if ( !recentBanner && isSource ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
             if ( schedOff && schedMarked && PROVISIONAL_PRAGMA )
                 Finding( path, ln, fn, "advisory", "R17", "provisional: counted under the PROVISIONAL-PRAGMA ruling" );
             else if ( schedOff )

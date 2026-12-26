@@ -3,6 +3,10 @@
 # stand-in in tools/scripts/permuter-shim, e.g. permuter -j6 build/permute/SYMBOL
 source "$(dirname "$0")/common.sh"
 P=$ROOT/tools/permuter
+# in a lane a function past the stall limit isn't searched either (AGENTS.md, "The stall limit")
+case $(git rev-parse --abbrev-ref HEAD) in lane-*)
+  for a in "$@"; do case $a in *build/permute/*) a=${a%/}; tools/build/stall check "${a##*/}" || exit 3;; esac; done;;
+esac
 [ -f "$P/permuter.py" ] || { echo "no $P: git clone https://github.com/simonlindholm/decomp-permuter $P"; exit 2; }
 exec python3 -I -c 'import sys, runpy
 sys.path[:0] = [sys.argv[1], sys.argv[2]]

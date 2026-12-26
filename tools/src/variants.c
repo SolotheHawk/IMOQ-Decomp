@@ -20,6 +20,12 @@
  * puts back what the one of the same number stood for: a long block needs only its first and last lines.
  * `<<<< all` replaces every occurrence in the parked block (`<<<< all include/...`: in that header).
  *
+ * Two short forms. A line `OLD ==> NEW` outside such a section replaces part of a line (both sides exactly as written,
+ * the leading blanks included). `<<<< above`, a text and `>>>>`, with no `====`, puts the text before the parked
+ * function's banner: a helper to try.
+ *
+ * SYMBOL `-`: SOURCE is any file, and every text is looked for in the whole of it (tools/scripts/probe).
+ *
  * Writes OUTDIR/NAME.cpp and prints each NAME. Exit 2 with a message naming the variant when a text isn't found.
  */
 #include <ctype.h>
@@ -97,6 +103,29 @@ static int Block( const char *text, const char *sym, const char **lo, const char
         p++;
     }
     return 0;
+}
+
+/* where a helper of the parked block at LO goes: before the function's banner, if one ends right above the block */
+static const char *AboveBanner( const char *text, const char *lo )
+{
+    const char *p;
+
+    if ( lo - text < 4 || strncmp( lo - 3, "*/\n", 3 ) )
+    {
+        return lo;
+    }
+    for ( p = lo - 4; p > text; p-- )
+    {
+        if ( !strncmp( p, "/*\n", 3 ) )
+        {
+            return p;
+        }
+        if ( !strncmp( p, "*/", 2 ) )
+        {
+            break;
+        }
+    }
+    return lo;
 }
 
 /* the only occurrence of OLD in [lo, hi); *n counts them */
@@ -265,6 +294,7 @@ int main( int argc, char **argv )
     char *spec, *unit, *p, *text = NULL, *header[MAX_HEADERS], *common[MAX_HEADERS];
     char name[64] = "", hpath[MAX_HEADERS][512], path[1024];
     int count = 0, headers = 0, commons = 0, shared = 0, h;
+    char *arrow;
 
     if ( argc != 5 )
     {
@@ -277,6 +307,11 @@ int main( int argc, char **argv )
         char *nl = strchr( p, '\n' );
         int end = !*p;
 
+        arrow = strstr( p, " ==> " );
+        if ( arrow && nl && arrow > nl )
+        {
+            arrow = NULL;
+        }
         if ( end || !strncmp( p, "@@ ", 3 ) )
         {
             if ( text && shared )
@@ -322,7 +357,28 @@ int main( int argc, char **argv )
             headers = commons;
             memcpy( header, common, sizeof header );
         }
-        else if ( !strncmp( p, "<<<<", 4 ) )
+        else if ( !strncmp( p, "<<<< above", 10 ) && strchr( " \r\n", p[10] ) )
+        {
+            const char *lo, *hi, *at;
+            char *add, *out;
+
+            if ( !text )
+            {
+                Die( NULL, "a replacement before the first `@@ NAME`", NULL );
+            }
+            if ( !Block( text, argv[2], &lo, &hi ) )
+            {
+                Die( name, "`<<<< above` is for a parked function", NULL );
+            }
+            p = nl ? nl + 1 : p + strlen( p );
+            add = Part( &p, ">>>>", name );
+            at = AboveBanner( text, lo );
+            out = malloc( strlen( text ) + strlen( add ) + 3 );
+            sprintf( out, "%.*s%s\n\n%s", (int)( at - text ), text, add, at );
+            text = out;
+            continue;
+        }
+        else if ( !strncmp( p, "<<<<", 4 ) || arrow )
         {
             char file[512] = "", **buf = &text, *old, *new, *out, *skip[MAX_GAPS];
             const char *at = NULL, *lo, *hi, *till = NULL;
@@ -332,11 +388,21 @@ int main( int argc, char **argv )
             {
                 Die( NULL, "a replacement before the first `@@ NAME`", NULL );
             }
-            all = !strncmp( p + 4, " all", 4 ) && strchr( " \r\n", p[8] );
-            sscanf( p + ( all ? 8 : 4 ), "%*[ ]%511[^\r\n]", file );
-            p = nl ? nl + 1 : p + strlen( p );
-            old = Part( &p, "====", name );
-            new = Part( &p, ">>>>", name );
+            if ( strncmp( p, "<<<<", 4 ) )
+            {
+                all = 0;
+                old = strndup( p, arrow - p );
+                new = strndup( arrow + 5, strcspn( arrow + 5, "\r\n" ) );
+                p = nl ? nl + 1 : p + strlen( p );
+            }
+            else
+            {
+                all = !strncmp( p + 4, " all", 4 ) && strchr( " \r\n", p[8] );
+                sscanf( p + ( all ? 8 : 4 ), "%*[ ]%511[^\r\n]", file );
+                p = nl ? nl + 1 : p + strlen( p );
+                old = Part( &p, "====", name );
+                new = Part( &p, ">>>>", name );
+            }
             if ( !*old )
             {
                 Die( name, "empty text to replace", NULL );

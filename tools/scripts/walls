@@ -58,7 +58,7 @@ one() {
   local u sym w cls key why note=ok
   IFS=$'\t' read -r u sym w cls key why < <(sed -n "$1p" "$JOBDIR/jobs")
   if [ "$cls" = - ]; then
-    cls=$(STALL_OFF=1 tools/scripts/diff -n -c 0 "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//')
+    cls=$(tools/scripts/diff -n -k "$u" "$sym" 2>/dev/null | sed -n 's/^class: //p' | sed 's/ (.*//')
     [ -z "$cls" ] || printf '%s\t%s\n' "$sym" "$cls" > "$JOBDIR/c$1.$key"; fi
   # the note: a written body needs a reason; a word count it quotes ("N words", "N of M words") must be today's
   if [ "$w" = "not compiled" ]; then note="wrong signature: symbol not produced"

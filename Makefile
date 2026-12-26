@@ -36,7 +36,12 @@ HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 # checks read every object under build/obj
 MEMBERS  := $(shell awk -F'\t' 'NF == 2 && $$1 ~ /\// { print $$1 }' config/groups.tsv)
 STALE    := $(wildcard $(foreach m,$(basename $(MEMBERS)),build/obj/$(m).o build/parked/$(m).o))
-$(if $(STALE),$(shell rm -f $(STALE)))
+# so is the parked object of a unit that parks nothing any more: it would show functions as open that match
+STALE    += $(shell { grep -rl '^.ifdef NON_MATCHING' src | sed 's/^src/parks &/'; find build/parked -name '*.o' 2>/dev/null; } | \
+              awk 'FNR == NR { if (NF == 2 && $$1 ~ "/") host[$$1] = $$2; next } \
+                $$1 == "parks" { u = substr($$2, 5); if (u in host) u = host[u]; sub(/\.[A-Za-z]*$$/, "", u); keep["build/parked/" u ".o"]; next } \
+                !($$1 in keep)' config/groups.tsv -)
+$(if $(strip $(STALE)),$(shell rm -f $(STALE)))
 SRCS     := $(filter-out $(addprefix src/,$(MEMBERS)),$(shell find src -name '*.cpp' 2>/dev/null))
 # a unit the original tree names with an upper-case extension (source/sndSYS.CPP) keeps it
 SRCS     += $(shell find src -name '*.CPP' -o -name '*.c' 2>/dev/null)

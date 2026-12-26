@@ -15,6 +15,9 @@
 #                             a header the variant changes is written too: a shared one reaches other units, so build them all and
 #                             compare `report`, and in a lane only write the headers the lane owns)
 # Each variant is compiled from a scratch copy, parked bodies in, side by side: only -w touches src/.
+#      @@ swapped, the short way: part of a line
+#      a <= b ==> b >= a
+# `<<<< above` ... `>>>>` puts a helper before the parked function.
 # The format is in tools/src/variants.c (several replacements per variant, header variants, at most 24).
 # Prints each variant's unpaired words (common.sh, `distance`), fewest first, then the source's own count. `breaks` names functions of the
 # unit that match now and don't in that variant, `also matches` the other way round.
