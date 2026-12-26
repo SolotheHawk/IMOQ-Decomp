@@ -98,7 +98,7 @@ void ccThCamera( void *data )
         sfList[i].dirc = 0;
     }
     vibrateForce = 0.0f;
-    *(u_long128 *)vibrateOffset = 0;
+    ccVu0ZeroVector( vibrateOffset );
     tcam.cptr->viewRange = 45.0f;
     cameraInit( 0 );
     tcam.resetFlag = 0;
@@ -178,8 +178,8 @@ void cameraInit( int type )
         {
             tcam.dist = 970.0f;
         }
-        *(u_long128 *)tcam.rot2 = 0;
-        *(u_long128 *)tcam.rot3 = 0;
+        ccVu0ZeroVector( tcam.rot2 );
+        ccVu0ZeroVector( tcam.rot3 );
         df = tcam.rot[0];
         t[2] = tcam.dist * sinf( df );
         dd = tcam.dist * cosf( df );
@@ -719,7 +719,7 @@ void cameraPosCalc( float *target, CAMERA *cam )
     }
     if ( game->area == 0 )
     {
-        *(u_long128 *)mp = 0;
+        ccVu0ZeroVector( mp );
         sceVu0CopyVector( pp, cp );
         if ( ccModelHitCheckQZ( mp, pp, 25.0f, 1, 0 ) != -1.0f )
         {
@@ -940,7 +940,6 @@ void cameraParamChange( float *view, float *pos )
 cameraShockAbsorber
 ================
 */
-#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv OPEN: 39 of 200 words, register/schedule: registers of p, t, c, r only; retail sign-extends os in both halves of the zero-crossing test (the (short) cast stands for that and is not explained)
 void cameraShockAbsorber()
 {
     int mp;
@@ -980,9 +979,9 @@ void cameraShockAbsorber()
     }
     os = oscillator;
     oscillator += (short)( 0x10000 / vibrateCycle );
-    *(u_long128 *)vibrateOffset = 0;
+    ccVu0ZeroVector( vibrateOffset );
     vibrateOffset[2] = vibrateForce * sinf( DEG2RAD( oscillator ) );
-    if ( ( os >= 0 && oscillator < 0 ) || ( (short)os < 0 && oscillator >= 0 ) )
+    if ( ( os >= 0 && oscillator < 0 ) || ( os < 0 && oscillator >= 0 ) )
     {
         vibrateForce *= 0.2f;
     }
@@ -1003,7 +1002,6 @@ void cameraShockAbsorber()
         }
     }
 }
-#endif
 
 /*
 ================
