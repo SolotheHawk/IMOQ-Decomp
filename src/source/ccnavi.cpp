@@ -945,7 +945,7 @@ int ccNavi::PathFindingInDungeon( int sx, int sy, int gx, int gy )
 ccNavi::HeuristicType1
 ================
 */
-#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs OPEN: 148 of 167 words, register/schedule: apart from registers only two extra nops at the x and y loop heads; the cell values go through result and a to reach retail's load order and frame
+#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs OPEN: 148 of 167 words, register/schedule: apart from registers only two extra nops at the x and y loop heads; the cell values go through result and a to reach retail's load order and frame. Ruled out for the nops: assignment inside the direction tests, while and do forms, the != continue as an if, a cell accessor
 int ccNavi::HeuristicType1( short *bp )
 {
     int a;
