@@ -6,6 +6,7 @@ source/NameEntry.cpp	DrawCur__17NameEntry_ControlFv
 source/acces.cpp	TimeAlphaCurDraw__13Acces_controlFiii
 source/audio.cpp	TimeAlphaCurDraw__13Audio_controlFiii
 source/bosseff.cpp	Draw__19ccBossEffIceMissileFv
+source/common.cpp	CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi
 source/dungeon.cpp	DrawMap__7DUNGEONFv
 source/dungeon.cpp	MakeMiniMap__7DUNGEONFi
 source/dungeon.cpp	__ct__7DUNGEONFi

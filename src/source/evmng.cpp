@@ -471,6 +471,7 @@ int ccEvent::CheckCurrentOpen( int grp )
     return ret;
 }
 
+// invented names: an event record read from the script, which moves on past it
 static inline ccEvTarget *ccEvReadTarget( short *&eot )
 {
     ccEvTarget *eos = (ccEvTarget *)eot;
@@ -478,14 +479,12 @@ static inline ccEvTarget *ccEvReadTarget( short *&eot )
     return eos;
 }
 
-
 static inline ccEvItem *ccEvReadItem( short *&eot )
 {
     ccEvItem *eos = (ccEvItem *)eot;
     eot = (short *)( eos + 1 );
     return eos;
 }
-
 
 /*
 ================
@@ -4194,7 +4193,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     int p = eos->chg;
                     if ( p != 0 )
                     {
-                        p = (short)p;
+                        p = (short)p;   // the bytes narrow it here; how the original did is not known
                         if ( p == 1 )
                         {
                             p = 64;
@@ -4248,7 +4247,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         int p = eos->chg;
                         if ( p != 0 )
                         {
-                            p = (short)p;
+                            p = (short)p;   // the bytes narrow it here; how the original did is not known
                             if ( p == 1 )
                             {
                                 p = 64;

@@ -459,7 +459,8 @@ void ccFellow::Influence()
             }
             else
             {
-                // one who cannot die goes back to the block for the living
+                // one who cannot die goes back to the block for the living (retail's line table has this test after that
+                // block, and its branch goes back into it)
                 if ( noDeathFlag )
                 {
                     goto alive;

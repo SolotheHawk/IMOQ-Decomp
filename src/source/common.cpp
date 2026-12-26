@@ -1241,34 +1241,15 @@ int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
     return CalcBattleDamage( t, ccGetSkillParam( s ), mag, h );
 }
 
-// invented names: the battle ability and the element attributes of a character's working parameters.
-// CalcBattleDamage records its ability pointers as values set from inline functions
-static inline ccBattleAbility *ccRealAbility( ccSpcParam *b )
+// invented names: a character's working parameters by its kind, as ccGetBossParam( ccChar * ) in boss.h is
+static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
 {
-    return &b->real.battleAbility;
+    return (ccSpcParam *)ch->personality;
 }
 
-static inline ccBattleAbility *ccRealAbility( ccEnemyParam *b )
+static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
 {
-    return &b->real.battleAbility;
-}
-
-static inline ccBattleAbility *ccRealAbility( ccBossParam *b )
-{
-    return &b->real.battleAbility;
-}
-
-// invented name: both at once, the attributes through at
-static inline ccBattleAbility *ccRealBoth( ccEnemyParam *b, ccAttribute *&at )
-{
-    at = &b->real.attribute;
-    return &b->real.battleAbility;
-}
-
-static inline ccBattleAbility *ccRealBoth( ccBossParam *b, ccAttribute *&at )
-{
-    at = &b->real.attribute;
-    return &b->real.battleAbility;
+    return (ccEnemyParam *)ch->personality;
 }
 
 /*
@@ -1276,7 +1257,6 @@ static inline ccBattleAbility *ccRealBoth( ccBossParam *b, ccAttribute *&at )
 ccChar::CalcBattleDamage
 ================
 */
-#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi OPEN: 171 of 2064 words, register/schedule: exact when the unit is built with the helpers' register record (a0 and a1 taken; needs its row in config/helper-regs.tsv)
 int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
 {
     int dmg;
@@ -1346,16 +1326,18 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     charType = GetType();
     if ( charType & 0x7 )
     {
-        bbt = ccRealAbility( (ccSpcParam *)personality );
-        bat = &( (ccSpcParam *)personality )->real.attribute;
+        bbt = &ccGetSpcParam( this )->real.battleAbility;
+        bat = &ccGetSpcParam( this )->real.attribute;
     }
     else if ( charType & 0x60 )
     {
-        bbt = ccRealBoth( (ccEnemyParam *)personality, bat );
+        bbt = &ccGetEnemyParam( this )->real.battleAbility;
+        bat = &ccGetEnemyParam( this )->real.attribute;
     }
     else if ( charType & 0x80 )
     {
-        bbt = ccRealBoth( (ccBossParam *)personality, bat );
+        bbt = &ccGetBossParam( this )->real.battleAbility;
+        bat = &ccGetBossParam( this )->real.attribute;
     }
     else
     {
@@ -1396,22 +1378,22 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     adef = 0;
     if ( charType & 0x7 )
     {
-        tbt = ccRealAbility( (ccSpcParam *)t->personality );
-        tat = &( (ccSpcParam *)t->personality )->real.attribute;
+        tbt = &ccGetSpcParam( t )->real.battleAbility;
+        tat = &ccGetSpcParam( t )->real.attribute;
     }
     else if ( charType & 0x60 )
     {
-        tbt = ccRealAbility( (ccEnemyParam *)t->personality );
+        tbt = &ccGetEnemyParam( t )->real.battleAbility;
         tbtElm = &ccGetEnemyParam( t->base->id )->elm.battleAbility;
-        tat = &( (ccEnemyParam *)t->personality )->real.attribute;
+        tat = &ccGetEnemyParam( t )->real.attribute;
         tatElm = &ccGetEnemyParam( t->base->id )->elm.attribute;
         adef = ccGetEnemyParam( t->base->id )->Exdefense;
     }
     else if ( charType & 0x80 )
     {
-        tbt = ccRealAbility( (ccBossParam *)t->personality );
+        tbt = &ccGetBossParam( t )->real.battleAbility;
         tbtElm = &ccGetBossParam( t->base->id )->elm.battleAbility;
-        tat = &( (ccBossParam *)t->personality )->real.attribute;
+        tat = &ccGetBossParam( t )->real.attribute;
         tatElm = &ccGetBossParam( t->base->id )->elm.attribute;
         adef = ccGetBossParam( t->base->id )->Exdefense;
     }
@@ -2240,7 +2222,6 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     }
     return dmg;
 }
-#endif
 
 /*
 ================
