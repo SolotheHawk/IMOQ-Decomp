@@ -124,12 +124,18 @@ void ccThCameraDelete( void * )
     delete tcam.cptr;
 }
 
+// invented name: retail extends the char again, as an inline function's result
+static inline char ccCamMode( ccSaveData *s )
+{
+    return s->cameraMode;
+}
+
 /*
 ================
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 139 of 165 words, size/frame: retail sign-extends saveData->cameraMode from 8 bits before storing it in tcam.type (two words, the only difference); accessor, ternary and char-parameter helpers do not reproduce it
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 6 of 165 words, register/schedule: exact with inline accessors GetDungeonPrev and GetFloorPrev in ccGame (mother.h), the test written GetDungeon() == GetDungeonPrev() and GetFloor() == GetFloorPrev()
 void cameraInit( int type )
 {
     float dd;
@@ -138,7 +144,7 @@ void cameraInit( int type )
     float t[4];
 
     allResetFlag = 1;
-    if ( game->area == 2 && game->dungeonPrev == game->dungeon && game->floorPrev == game->floor )
+    if ( game->GetArea() == 2 && game->dungeonPrev == game->GetDungeon() && game->floorPrev == game->GetFloor() )
     {
         allResetFlag = 0;
     }
@@ -147,7 +153,7 @@ void cameraInit( int type )
     case 0:
         if ( saveData->cameraMode != 0 )
         {
-            tcam.type = saveData->cameraMode;
+            tcam.type = ccCamMode( saveData );
         }
         else
         {
