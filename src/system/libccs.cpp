@@ -205,7 +205,6 @@ static inline int IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
 ccStream::~ccStream
 ================
 */
-#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: 222 of 434 words, inline/call set: exact once libcc3d.h defines the empty ~ccCam (delete (ccCam *)subst then expands to the second null test alone); retail's merged copy of ~ccCam is unscheduled because retail's headers were precompiled at -O2, which this build can't express in a header
 ccStream::~ccStream()
 {
     ccStream *now;
@@ -468,7 +467,6 @@ ccStream::~ccStream()
         }
     }
 }
-#endif
 
 /*
 ================

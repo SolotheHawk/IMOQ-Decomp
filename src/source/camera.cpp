@@ -119,15 +119,10 @@ void ccThCamera( void *data )
 ccThCameraDelete
 ================
 */
-#ifdef NON_MATCHING // 001609d0 ccThCameraDelete__FPv MATCH-PENDING: R17, operator delete stands in for delete (ccCam's inline destructor is only visible in libcc3d.cpp)
 void ccThCameraDelete( void * )
 {
-    if ( tcam.cptr != 0 )
-    {
-        operator delete( tcam.cptr );
-    }
+    delete tcam.cptr;
 }
-#endif
 
 /*
 ================

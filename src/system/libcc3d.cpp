@@ -293,20 +293,6 @@ inline void ccObj::SetBoneObjTbl( ccCoord * *tbl, unsigned int num )
     }
 }
 
-/*
-================
-ccCam::~ccCam
-================
-*/
-// ccCam's inline destructor (retail has only the merged out-of-line copy, which it never schedules). It stands
-// here and not in libcc3d.h: from the header it moves the argument loads in EVENTAREA02's constructor
-// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccCam::~ccCam (AGENTS.md; may be revoked)
-#pragma schedule off
-inline ccCam::~ccCam()
-{
-}
-#pragma schedule reset
-
 ccCam defaultCamera;
 ccDistantLight defaultDistantLight;
 

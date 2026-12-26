@@ -248,6 +248,15 @@ public:
     float matrix[4][4];                          // 0x10
 };
 
+// ccCam's inline destructor: retail expands it in ~ccStream and ccThCameraDelete, so the header defines it, and keeps
+// one merged copy, unscheduled
+// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccCam::~ccCam (AGENTS.md; may be revoked)
+#pragma schedule off
+inline ccCam::~ccCam()
+{
+}
+#pragma schedule reset
+
 // a one-byte enum in the debug info (ccModel::SetRenderState narrows it); the upper bytes of the values the
 // debug info lists are not part of them
 #pragma enumsalwaysint off
