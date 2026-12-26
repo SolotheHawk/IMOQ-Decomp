@@ -759,11 +759,11 @@ void ccEffect::Main()
     s->tt = 1.0f;
     if ( posPtr )
     {
-        sceVu0CopyVector( pos, *posPtr );
+        sceVu0CopyVector( pos, (float *)posPtr );
     }
     if ( rotPtr )
     {
-        sceVu0CopyVector( rot, *rotPtr );
+        sceVu0CopyVector( rot, (float *)rotPtr );
     }
     if ( linkPtr )
     {
@@ -983,7 +983,7 @@ void ccEffect::Main()
             int WAIT = 27;
             int fadeInTime = 6;
             int fadeOutTime = 55;
-            float t;
+            float t = 0.0f;
             sceVu0FVECTOR pp;
             sceVu0FMATRIX mm;
             int atr;
@@ -1000,7 +1000,7 @@ void ccEffect::Main()
             }
             else if ( cnt < STOP )
             {
-                speed[0] *= -0.5f;
+                speed[0] = -0.5f * speed[0];
                 offset[3] += speed[0];
             }
             else if ( cnt < WAIT )
@@ -1734,7 +1734,7 @@ void ccEffect::Main()
                 ccTransPosFW2LW( v, v );
                 ccTransPosFW2LW( q, pos );
                 sceVu0SubVector( v, v, q );
-                if ( sqrtf( sceVu0InnerProduct( v, v ) ) <= targetPtr->base->width )
+                if ( sqrtf( sceVu0InnerProduct( v, v ) ) <= targetPtr->GetBaseParam()->width )
                 {
                     endFlag = 1;
                     temp[1].i = 0;
@@ -1925,7 +1925,7 @@ void ccEffect::Main()
                 if ( cnt >= temp[3].i )
                 {
                     float v;
-                    float t;
+                    float t = 0.0f;
                     float rd;
 
                     flags++;
@@ -2192,7 +2192,7 @@ void ccEffect::Main()
                     pos[2] = zz;
                     speed[0] *= 0.8f;
                     speed[1] *= 0.8f;
-                    speed[2] *= -0.5f;
+                    speed[2] = -0.5f * speed[2];
                     if ( fabs( speed[0] ) < 4.0 )
                     {
                         speed[0] = 0.0f;
@@ -2228,7 +2228,7 @@ void ccEffect::Main()
             {
                 speed[0] *= 0.8f;
                 speed[1] *= 0.8f;
-                speed[2] *= -0.5f;
+                speed[2] = -0.5f * speed[2];
                 if ( fabs( speed[0] ) < 4.0 )
                 {
                     speed[0] = 0.0f;
@@ -2295,7 +2295,7 @@ void ccEffect::Main()
                     pos[2] = zz;
                     speed[0] *= 0.75f;
                     speed[1] *= 0.75f;
-                    speed[2] *= -0.75f;
+                    speed[2] = -0.75f * speed[2];
                     if ( fabs( speed[0] ) < 4.0 )
                     {
                         speed[0] = 0.0f;
@@ -2331,7 +2331,7 @@ void ccEffect::Main()
             {
                 speed[0] *= 0.75f;
                 speed[1] *= 0.75f;
-                speed[2] *= -0.75f;
+                speed[2] = -0.75f * speed[2];
                 if ( fabs( speed[0] ) < 4.0 )
                 {
                     speed[0] = 0.0f;
@@ -2740,7 +2740,7 @@ void ccEffect::Main()
                     pos[2] = zz;
                     speed[0] *= 0.75f;
                     speed[1] *= 0.75f;
-                    speed[2] *= -0.75f;
+                    speed[2] = -0.75f * speed[2];
                     if ( fabs( speed[0] ) < 4.0 )
                     {
                         speed[0] = 0.0f;
@@ -2776,7 +2776,7 @@ void ccEffect::Main()
             {
                 speed[0] *= 0.75f;
                 speed[1] *= 0.75f;
-                speed[2] *= -0.75f;
+                speed[2] = -0.75f * speed[2];
                 if ( fabs( speed[0] ) < 4.0 )
                 {
                     speed[0] = 0.0f;
@@ -2827,7 +2827,7 @@ void ccEffect::Main()
                     pos[2] = zz;
                     speed[0] *= 0.75f;
                     speed[1] *= 0.75f;
-                    speed[2] *= -0.75f;
+                    speed[2] = -0.75f * speed[2];
                     if ( fabs( speed[0] ) < 4.0 )
                     {
                         speed[0] = 0.0f;
@@ -2863,7 +2863,7 @@ void ccEffect::Main()
             {
                 speed[0] *= 0.75f;
                 speed[1] *= 0.75f;
-                speed[2] *= -0.75f;
+                speed[2] = -0.75f * speed[2];
                 if ( fabs( speed[0] ) < 4.0 )
                 {
                     speed[0] = 0.0f;
@@ -2955,7 +2955,7 @@ void ccEffect::Main()
                     pos[2] = zz;
                     speed[0] *= 0.75f;
                     speed[1] *= 0.75f;
-                    speed[2] *= -0.75f;
+                    speed[2] = -0.75f * speed[2];
                     if ( fabs( speed[0] ) < 4.0 )
                     {
                         speed[0] = 0.0f;
@@ -2991,7 +2991,7 @@ void ccEffect::Main()
             {
                 speed[0] *= 0.75f;
                 speed[1] *= 0.75f;
-                speed[2] *= -0.75f;
+                speed[2] = -0.75f * speed[2];
                 if ( fabs( speed[0] ) < 4.0 )
                 {
                     speed[0] = 0.0f;
