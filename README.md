@@ -13,9 +13,9 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,354 of 4,462 (97.58%)**, 88.34% of the code bytes |
-| byte-exact, but held back by the code rules | 30 |
-| written, not matching yet | 77 |
+| **matched** | **4,362 of 4,462 (97.76%)**, 89.82% of the code bytes |
+| byte-exact, but held back by the code rules | 28 |
+| written, not matching yet | 71 |
 | not in the build yet: waits for a parked function | 1 |
 
 With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays

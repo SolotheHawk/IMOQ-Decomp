@@ -2,14 +2,14 @@
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}.r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}.rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}.k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}.m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}.f{stroke:#14161b;stroke-width:.35}</style>
 <rect width="1100" height="756" rx="10" fill="#22252d"/>
 <text x="24" y="32" class="t">.hack//Infection: map of the code</text>
-<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">97.58%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="507.4" height="12" rx="6" class="m"/><text x="24" y="95" class="d">4,354 of 4,462 functions</text>
-<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">88.34%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="459.4" height="12" rx="6" class="m"/><text x="556" y="95" class="d">2,459,384 of 2,783,960 bytes</text>
+<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">97.76%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="508.3" height="12" rx="6" class="m"/><text x="24" y="95" class="d">4,362 of 4,462 functions</text>
+<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">89.82%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="467.1" height="12" rx="6" class="m"/><text x="556" y="95" class="d">2,500,632 of 2,783,960 bytes</text>
 <rect x="24" y="122" width="10" height="10" rx="2" class="m"/><text x="39" y="131" class="d">matches</text>
 <rect x="104" y="122" width="10" height="10" rx="2" class="s"/><text x="119" y="131" class="d">open or parked</text>
 <rect x="228" y="122" width="10" height="10" rx="2" class="n"/><text x="243" y="131" class="d">no source yet</text>
 <text x="1076" y="131" class="d" text-anchor="end">each box is a function, sized by its bytes</text>
 <rect x="12.5" y="150.5" width="990.9" height="589.0" class="g"/>
-<text x="18.0" y="162.0" class="rg">game 88%</text>
+<text x="18.0" y="162.0" class="rg">game 89%</text>
 <rect x="15.4" y="166.4" width="205.6" height="341.7" class="u"/>
 <rect x="16.00" y="167.00" width="81.67" height="57.20" class="f s"/>
 <rect x="97.67" y="167.00" width="46.82" height="57.20" class="f m"/>
@@ -800,17 +800,17 @@
 <text x="225.4" y="335.0" class="kb">effect2</text><text x="225.4" y="346.0" class="kb">93%</text>
 <text x="225.4" y="335.0" class="k">effect2</text><text x="225.4" y="346.0" class="k">93%</text>
 <rect x="221.8" y="476.6" width="144.6" height="138.3" class="u"/>
-<rect x="222.37" y="477.25" width="52.04" height="137.07" class="f s"/>
-<rect x="274.41" y="477.25" width="33.24" height="21.35" class="f s"/>
+<rect x="222.37" y="477.25" width="52.04" height="137.07" class="f m"/>
+<rect x="274.41" y="477.25" width="33.24" height="21.35" class="f m"/>
 <rect x="307.65" y="477.25" width="15.06" height="21.35" class="f m"/>
 <rect x="322.71" y="477.25" width="14.82" height="21.35" class="f m"/>
 <rect x="337.54" y="477.25" width="14.58" height="21.35" class="f m"/>
 <rect x="352.12" y="477.25" width="13.70" height="21.35" class="f m"/>
 <rect x="274.41" y="498.59" width="16.93" height="17.23" class="f m"/>
-<rect x="291.34" y="498.59" width="16.68" height="17.23" class="f s"/>
+<rect x="291.34" y="498.59" width="16.68" height="17.23" class="f m"/>
 <rect x="308.02" y="498.59" width="15.29" height="17.23" class="f m"/>
 <rect x="323.31" y="498.59" width="14.50" height="17.23" class="f m"/>
-<rect x="337.81" y="498.59" width="14.20" height="17.23" class="f s"/>
+<rect x="337.81" y="498.59" width="14.20" height="17.23" class="f m"/>
 <rect x="352.02" y="498.59" width="13.81" height="17.23" class="f m"/>
 <rect x="274.41" y="515.83" width="16.91" height="13.92" class="f m"/>
 <rect x="291.32" y="515.83" width="16.66" height="13.92" class="f m"/>
@@ -820,7 +820,7 @@
 <rect x="352.16" y="515.83" width="13.66" height="13.92" class="f m"/>
 <rect x="274.41" y="529.75" width="13.09" height="14.14" class="f m"/>
 <rect x="274.41" y="543.89" width="13.09" height="14.14" class="f m"/>
-<rect x="274.41" y="558.02" width="13.09" height="14.14" class="f s"/>
+<rect x="274.41" y="558.02" width="13.09" height="14.14" class="f m"/>
 <rect x="274.41" y="572.16" width="13.09" height="14.14" class="f m"/>
 <rect x="274.41" y="586.30" width="13.09" height="14.14" class="f m"/>
 <rect x="274.41" y="600.44" width="13.09" height="13.88" class="f m"/>
@@ -839,7 +839,7 @@
 <rect x="299.66" y="542.88" width="12.23" height="11.37" class="f m"/>
 <rect x="311.89" y="542.88" width="12.23" height="11.37" class="f m"/>
 <rect x="324.11" y="542.88" width="11.48" height="11.37" class="f m"/>
-<rect x="335.59" y="542.88" width="10.95" height="11.37" class="f s"/>
+<rect x="335.59" y="542.88" width="10.95" height="11.37" class="f m"/>
 <rect x="346.54" y="542.88" width="9.75" height="11.37" class="f m"/>
 <rect x="356.30" y="542.88" width="9.53" height="11.37" class="f m"/>
 <rect x="299.66" y="554.25" width="9.53" height="10.74" class="f m"/>
@@ -859,7 +859,7 @@
 <rect x="309.19" y="580.95" width="9.61" height="8.43" class="f m"/>
 <rect x="309.19" y="589.38" width="9.61" height="8.43" class="f m"/>
 <rect x="309.19" y="597.81" width="9.61" height="8.43" class="f m"/>
-<rect x="309.19" y="606.24" width="9.61" height="8.07" class="f s"/>
+<rect x="309.19" y="606.24" width="9.61" height="8.07" class="f m"/>
 <rect x="318.80" y="563.56" width="8.44" height="9.20" class="f m"/>
 <rect x="327.24" y="563.56" width="8.16" height="9.20" class="f m"/>
 <rect x="335.40" y="563.56" width="7.98" height="9.20" class="f m"/>
@@ -897,7 +897,7 @@
 <rect x="340.01" y="607.48" width="5.62" height="6.83" class="f m"/>
 <rect x="345.63" y="593.37" width="6.95" height="5.15" class="f m"/>
 <rect x="352.58" y="593.37" width="6.79" height="5.15" class="f m"/>
-<rect x="359.37" y="593.37" width="6.46" height="5.15" class="f s"/>
+<rect x="359.37" y="593.37" width="6.46" height="5.15" class="f m"/>
 <rect x="345.63" y="598.52" width="5.94" height="5.60" class="f m"/>
 <rect x="345.63" y="604.12" width="5.94" height="5.17" class="f m"/>
 <rect x="345.63" y="609.29" width="5.94" height="5.03" class="f m"/>
@@ -914,8 +914,8 @@
 <rect x="359.07" y="612.21" width="4.05" height="2.10" class="f m"/>
 <rect x="363.12" y="608.63" width="2.70" height="2.84" class="f m"/>
 <rect x="363.12" y="611.47" width="2.70" height="2.84" class="f m"/>
-<text x="225.4" y="488.2" class="kb">effect</text><text x="225.4" y="499.2" class="kb">55%</text>
-<text x="225.4" y="488.2" class="k">effect</text><text x="225.4" y="499.2" class="k">55%</text>
+<text x="225.4" y="488.2" class="kb">effect</text><text x="225.4" y="499.2" class="kb">100%</text>
+<text x="225.4" y="488.2" class="k">effect</text><text x="225.4" y="499.2" class="k">100%</text>
 <rect x="221.8" y="615.7" width="144.6" height="120.9" class="u"/>
 <rect x="222.37" y="616.31" width="32.63" height="55.71" class="f m"/>
 <rect x="222.37" y="672.02" width="32.63" height="35.58" class="f m"/>
