@@ -538,23 +538,21 @@ void ccSaveSys::BootCheckProccess()
 ccSaveSys::MainProccess
 ================
 */
-#ifdef NON_MATCHING // 00171c20 MainProccess__9ccSaveSysFv OPEN: 15 of 2267 words, register/schedule: in the second idle test proccess, result and the masked message id sit in t0, a0, a1 (retail a0, a1, t0)
 void ccSaveSys::MainProccess()
 {
-    int chk;                                 // v0
-    int ret;                                 // v0
-    ccSaveDataInfo infoTemp[12];             // sp+80
-    ccSaveDataInfo *info;                    // v0
-    ccSaveData *sd;                          // v0
-    int vol;                                 // s1
-
+    int chk;
+    int ret;
+    ccSaveDataInfo infoTemp[12];
+    ccSaveDataInfo *info;
+    ccSaveData *sd;
+    int vol;
     if ( proccess )
     {
         if ( proccess == SAVESYS_BOOTCHECK )
         {
             BootCheckProccess();
         }
-        else if ( proccess != SAVESYS_SLOTSEL && !( result & SAVEMSG_OK )
+        else if ( GetProccess() != SAVESYS_SLOTSEL && !( result & SAVEMSG_OK )
             && ( result & SAVEMSG_ID_MASK )
             && ( result & SAVEMSG_ID_MASK ) != SAVERES_DONE )
         {
@@ -571,10 +569,10 @@ void ccSaveSys::MainProccess()
                 }
                 proccess = SAVESYS_WAIT;
             }
-            else if ( proccess != SAVESYS_SLOTSEL && !( result & SAVEMSG_OK )
+            else if ( GetProccess() != SAVESYS_SLOTSEL && !( result & SAVEMSG_OK )
                 && ( result & SAVEMSG_ID_MASK )
                 && ( result & SAVEMSG_ID_MASK ) != SAVERES_DONE
-                && proccess != SAVESYS_WAIT )
+                && GetProccess() != SAVESYS_WAIT )
             {
                 // the card may have gone, or changed, since the last message
                 if ( !( result & ( SAVEMSG_OK | SAVEMSG_NOTE ) )
@@ -1073,7 +1071,6 @@ void ccSaveSys::MainProccess()
         }
     }
 }
-#endif
 
 /*
 ================
