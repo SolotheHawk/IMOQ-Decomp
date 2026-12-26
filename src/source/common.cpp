@@ -1246,7 +1246,7 @@ int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
 ccChar::CalcBattleDamage
 ================
 */
-#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi OPEN: 1627 of 2064 words, register/schedule: retail sign-extends the short attribute sums (dsll32/dsra32, 12 sites), orders the first two sh stores differently, places the 10000 clamp later and assigns other spill slots
+#ifdef NON_MATCHING // 0056d910 CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi OPEN: 1614 of 2064 words, register/schedule: retail sign-extends one operand of the attribute sums (dsll32/dsra32, 12 sites; a short cast or a short-parameter helper does not give it), orders two sh stores of bbtd differently, places the 10000 clamp later and assigns other spill slots
 int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
 {
     int dmg;
@@ -1344,12 +1344,12 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
         bbt = &bbtd;
         bat = &batd;
         bbtd.pAtk = 0;
-        bbtd.pDef = 0;
         bbtd.pHit = 999;
+        bbtd.pDef = 0;
         bbtd.pEva = 0;
         bbtd.mAtk = 0;
-        bbtd.mDef = 0;
         bbtd.mHit = 999;
+        bbtd.mDef = 0;
         bbtd.mEva = 0;
         batd.soil = 0;
         batd.water = 0;
@@ -1386,17 +1386,23 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     }
     else if ( charType & 0x60 )
     {
-        tbt = &( (ccEnemyParam *)t->personality )->real.battleAbility;
+        ccEnemyParam *ep;
+
+        ep = (ccEnemyParam *)t->personality;
+        tbt = &ep->real.battleAbility;
         tbtElm = &ccGetEnemyParam( t->base->id )->elm.battleAbility;
-        tat = &( (ccEnemyParam *)t->personality )->real.attribute;
+        tat = &ep->real.attribute;
         tatElm = &ccGetEnemyParam( t->base->id )->elm.attribute;
         adef = ccGetEnemyParam( t->base->id )->Exdefense;
     }
     else if ( charType & 0x80 )
     {
-        tbt = &( (ccBossParam *)t->personality )->real.battleAbility;
+        ccBossParam *ep;
+
+        ep = (ccBossParam *)t->personality;
+        tbt = &ep->real.battleAbility;
         tbtElm = &ccGetBossParam( t->base->id )->elm.battleAbility;
-        tat = &( (ccBossParam *)t->personality )->real.attribute;
+        tat = &ep->real.attribute;
         tatElm = &ccGetBossParam( t->base->id )->elm.attribute;
         adef = ccGetBossParam( t->base->id )->Exdefense;
     }
