@@ -365,7 +365,6 @@ void ccParticleExplode( float *pos, float *speed, float scale, int type )
 ccParticleForceField::Calc
 ================
 */
-#ifdef NON_MATCHING // 001bcde0 Calc__20ccParticleForceFieldFPv OPEN: 668 of 723 words, size/frame: retail keeps n[3] on the stack and reloads this->param after every call (frame 224); ours promotes n to registers and holds param in a saved register (frame 256)
 int ccParticleForceField::Calc( void *p )
 {
     int ff;
@@ -389,6 +388,8 @@ int ccParticleForceField::Calc( void *p )
     gp = p2->gene;
     switch ( param->fieldType )
     {
+    default:
+        return 0;
     case 0:
     case 1:
     case 2:
@@ -438,8 +439,7 @@ int ccParticleForceField::Calc( void *p )
                 }
                 tt[2] = 0.0f;
                 p2->rotate[1] += param->rotate;
-                ss = RAD2DEG( atan2f( tt[1], tt[0] ) );
-                f1 = DEG2RAD( p2->rotate[1] + ss );
+                f1 = DEG2RAD( p2->rotate[1] + RAD2DEG( atan2f( tt[1], tt[0] ) ) );
                 rr = sqrtf( sceVu0InnerProduct( tt, tt ) );
                 p2->offset[0] = tt[0] + rr * cosf( f1 );
                 p2->offset[1] = tt[1] + rr * sinf( f1 );
@@ -450,8 +450,8 @@ int ccParticleForceField::Calc( void *p )
             {
                 for ( i = 0; i < 3; i++ )
                 {
-                    ss = RAD2DEG( p2->rot[i] );
-                    p2->rot[i] = DEG2RAD( ss + RAD2DEG( param->force[i] ) );
+                    ss = RAD2DEG( p2->rot[i] ) + RAD2DEG( param->force[i] );
+                    p2->rot[i] = DEG2RAD( ss );
                 }
             }
             break;
@@ -466,7 +466,8 @@ int ccParticleForceField::Calc( void *p )
             {
                 f1 = param->force[2];
             }
-            f1 = f1 * ( param->force[1] - param->force[0] ) / param->force[2] + param->force[0];
+            f1 = f1 * ( param->force[1] - param->force[0] ) / param->force[2];
+            f1 += param->force[0];
             if ( param->forceType == 6 )
             {
                 sceVu0ScaleVector( p2->scale, oneVector, f1 );
@@ -507,7 +508,8 @@ int ccParticleForceField::Calc( void *p )
             p2->scale[3] = 1.0f;
             break;
         case 10:
-            if ( (int)param->force[3] == 0 )
+            i = (int)param->force[3];
+            if ( i == 0 )
             {
                 i = p2->cnt;
                 j = (int)param->force[2];
@@ -542,10 +544,8 @@ int ccParticleForceField::Calc( void *p )
         case 15:
             nf = (int)( param->force[0] + param->force[1] + param->force[2] + param->force[3] );
             n[0] = (int)param->force[0];
-            n[1] = (int)param->force[1];
-            n[1] = n[0] + n[1];
-            n[2] = (int)param->force[2];
-            n[2] = n[1] + n[2];
+            n[1] = n[0] + (int)param->force[1];
+            n[2] = n[1] + (int)param->force[2];
             ff = p2->cnt % nf;
             if ( (int)param->force[0] != 0 && ff < n[0] )
             {
@@ -568,15 +568,15 @@ int ccParticleForceField::Calc( void *p )
             if ( param->calcType == 1 && gp )
             {
                 sceVu0SubVector( tt, gp->pos2, gp->pos );
-                rr = sqrtf( sceVu0InnerProduct( tt, tt ) );
+                f1 = sqrtf( sceVu0InnerProduct( tt, tt ) );
                 sceVu0Normalize( nv, tt );
                 normal2Angle( tt, nv );
                 sceVu0UnitMatrix( mm );
                 sceVu0RotMatrixX( mm, mm, tt[0] );
                 sceVu0RotMatrixZ( mm, mm, tt[2] );
-                f2 = gp->param ? gp->param->gRadius : 0.0f;
-                tt[1] = rr * (float)p2->ofstD * -0.01f;
-                tt[0] = (float)p2->ofstR * f2 * 0.01f;
+                ccVu0ClearVector( tt );
+                tt[0] = (float)p2->ofstR * ( gp->param ? gp->param->gRadius : 0.0f ) * 0.01f;
+                tt[1] = f1 * (float)p2->ofstD * -0.01f;
                 sceVu0ApplyMatrix( tt, mm, tt );
                 p2->rotate[1] += param->rotate;
                 ccSetQuaternion( qq, nv, DEG2RAD( p2->rotate[1] ) );
@@ -609,7 +609,6 @@ int ccParticleForceField::Calc( void *p )
     }
     return 0;
 }
-#endif
 
 /*
 ================
