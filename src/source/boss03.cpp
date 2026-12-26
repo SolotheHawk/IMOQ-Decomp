@@ -1067,7 +1067,7 @@ void ccBoss03::SetupLeafObjPtr()
 ccBoss03::_GetLeafIndex
 ================
 */
-#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl MATCH-PENDING: R17, exact with a stand-in: the empty 0xb00 arm needs a statement that makes no code but holds a local (ccBoss03NoHook)
+#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl MATCH-PENDING: R17, exact with a stand-in: the empty 0xb00 arm needs a statement that makes no code but holds a local (ccBoss03NoHook). retail's line table leaves room for one statement there. Ruled out: an empty inline with a parameter, compiled-out print forms (0 && f(), 1 ? 0 : f()), a statement that reads a member
 // stand-in, invented name: an inlined call that compiles to nothing but has a
 // local, such as a debug hook compiled out; without one the compiler cleans up
 // the jumps of the block that holds it

@@ -488,13 +488,11 @@ void ccSeOn( int code )
     SETBL *se;
 
     se = &seData[code];
-    if ( sceMSIn_PutMsg( msinCtxPtr, se->port,
-                          (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
-    {
-        return;
-    }
-    sceMSIn_PutMsg( msinCtxPtr, se->port,
-                    (unsigned char)( se->ch | 0x90 ) | ( se->note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
+    // one statement, as in retail's line table; the value nobody uses keeps a branch where ccSndEvRequest expands this
+    sceMSIn_PutMsg( msinCtxPtr, se->port, (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) == 0
+        ? sceMSIn_PutMsg( msinCtxPtr, se->port,
+                          (unsigned char)( se->ch | 0x90 ) | ( se->note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 )
+        : 0;
 }
 
 /*
@@ -515,13 +513,11 @@ void ccSeOnNote( int code, char note )
         note = 127;
     }
     se = &seData[code];
-    if ( sceMSIn_PutMsg( msinCtxPtr, se->port,
-                          (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) )
-    {
-        return;
-    }
-    sceMSIn_PutMsg( msinCtxPtr, se->port,
-                    (unsigned char)( se->ch | 0x90 ) | ( note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 );
+    // one statement, as in retail's line table; the value nobody uses keeps a branch where ccSndEvRequest expands this
+    sceMSIn_PutMsg( msinCtxPtr, se->port, (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) == 0
+        ? sceMSIn_PutMsg( msinCtxPtr, se->port,
+                          (unsigned char)( se->ch | 0x90 ) | ( note & 0x7f ) << 8 | ( se->velocity & 0x7f ) << 16 )
+        : 0;
 }
 
 /*
@@ -1881,7 +1877,6 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
 ccSndEvRequest
 ================
 */
-#ifdef NON_MATCHING // 0017de80 ccSndEvRequest__Fiiii OPEN: 104 of 257 words, control flow: the expansions of ccSeOn and ccSeOnNote lack a jump. Exact, with both still matching, when each is written `if ( !sceMSIn_PutMsg( ... ) ) { second message } else { inlined no-op holding a local }`; not applied, it would put a stand-in into two matched functions
 void ccSndEvRequest( int cmd, int param1, int param2, int param3 )
 {
     switch ( cmd )
@@ -1925,7 +1920,6 @@ void ccSndEvRequest( int cmd, int param1, int param2, int param3 )
         break;
     }
 }
-#endif
 
 /*
 ================

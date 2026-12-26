@@ -111,6 +111,11 @@ every tracked function.
   - **A gap in retail's line numbers can be statements with no code.** Recorded locals nobody seems to use, and a run of
     unused line numbers in `lines` before the first use: constants set there and folded into later expressions
     (`setImageTag`: `dsax = 0; rrw = 16; ...`, then `dsax + i * 16`). Try that before a helper or a neutral initializer.
+  - **A jump retail keeps, to a `break`, a loop exit or another jump, marks a discarded value.** Our build threads or inverts
+    such a branch unless its block sets a local nobody reads. Look for the ordinary statement that does: `delete p; p = 0;`
+    (`ccDamUprStr::CtrlAll`), or a call written as an expression whose value is dropped, `f() == 0 ? g() : 0;`, which `lines`
+    shows as one retail line holding both calls (`ccSeOn`). `lines` also shows whether retail has a free source line there.
+    Where nothing says what the statement was, a guessed one is a stand-in: `MATCH-PENDING`.
   - **A constant kept in a register across a call** (`li s0,7` before `ccRand`, then the division by `s0`) can be a local of
     an inline helper, which isn't folded as a literal is (`ccKyviaRndSkill`).
   - **An argument loaded early marks a missing inline helper.** When an argument's load comes out too late and

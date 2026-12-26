@@ -7807,7 +7807,7 @@ static inline void ccEvNoCodeHook()
 }
 #endif
 
-#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block needs a statement that makes no code but holds a local (ccEvNoCodeHook)
+#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block needs a statement that makes no code but holds a local (ccEvNoCodeHook). retail's line table leaves room for one statement there. Ruled out: an empty inline with a parameter, compiled-out print forms (0 && f(), 1 ? 0 : f()), a statement that reads a member
 static void eventSub( int grp )
 {
     int ev;
@@ -7869,7 +7869,7 @@ static void eventSub( int grp )
 ccEventFlagSet
 ================
 */
-#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block needs a statement that makes no code but holds a local (ccEvNoCodeHook)
+#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block needs a statement that makes no code but holds a local (ccEvNoCodeHook). retail's line table leaves room for one statement there. Ruled out: an empty inline with a parameter, compiled-out print forms (0 && f(), 1 ? 0 : f()), a statement that reads a member
 void ccEventFlagSet( int grp )
 {
     int ev;
