@@ -2142,30 +2142,31 @@ void ccParticleCtrl::DelGenerator( ccParticleGenerator *p )
     ccParticleGenerator *gp;
 
     gp = gTop;
-    if ( gp )
+    if ( !gp )
     {
-        if ( gp == p )
-        {
-            gTop = gp->next;
-            if ( !gTop )
-            {
-                gTail = 0;
-            }
-        }
-        else
-        {
-            while ( gp->next != p )
-            {
-                gp = gp->next;
-            }
-            gp->next = gp->next->next;
-            if ( !gp->next )
-            {
-                gTail = gp;
-            }
-        }
-        gNum--;
+        return;
     }
+    if ( gp == p )
+    {
+        gTop = gp->next;
+        if ( !gTop )
+        {
+            gTail = 0;
+        }
+    }
+    else
+    {
+        while ( gp->next != p )
+        {
+            gp = gp->next;
+        }
+        gp->next = gp->next->next;
+        if ( !gp->next )
+        {
+            gTail = gp;
+        }
+    }
+    gNum--;
 }
 
 /*
@@ -2173,7 +2174,6 @@ void ccParticleCtrl::DelGenerator( ccParticleGenerator *p )
 ccParticleCtrl::Main
 ================
 */
-#ifdef NON_MATCHING // 001c1230 Main__14ccParticleCtrlFv OPEN: 115 of 137 words, call set: retail calls DelGenerator out of line; ours expands it (-inline auto), and the body is byte-exact only with Main defined above DelGenerator (AGENTS.md, inline context)
 void ccParticleCtrl::Main()
 {
     int i;
@@ -2228,7 +2228,6 @@ void ccParticleCtrl::Main()
     }
     ccLayer::active = alp;
 }
-#endif
 
 // invented: one generator of a condition effect: row idx of the generator
 // table, texture tx (-1 keeps the row's), raised h over the character it
