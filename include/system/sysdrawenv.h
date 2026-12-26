@@ -38,6 +38,8 @@ public:
     // invented name: the shadow's alpha from a transparency, 0 to 1 (ccBoss::Draw loads the environment
     // before the conversion's fptosi call, and sets 128 as SetShadowAlpha( 1.0f ))
     void SetShadowAlpha( float rate ) { shadowAlpha = ( (int)( 256.0f * rate ) + 1 ) >> 1; }
+    // invented name: the length a shadow reaches (ccEffect::Main loads the environment before the value)
+    void SetShadowLength( float length ) { shadowLength = length; }
     void SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos );
     void SetAmbient( float *ambient );
     void SetAmbient( unsigned int amb );

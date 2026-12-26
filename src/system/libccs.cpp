@@ -1744,7 +1744,7 @@ void ccStreamDrawLayerList::Draw()
                     if ( onow->shadow )
                     {
                         ccDrawEnv::active->SetShadowPacket( onow->shadow );
-                        ccDrawEnv::active->shadowLength = onow->shadow->length;
+                        ccDrawEnv::active->SetShadowLength( onow->shadow->length );
                         sceVu0CopyVector( ccDrawEnv::active->shadowVector, onow->shadow->dirc );
                         ccDrawEnv::active->SetShadowAlpha( onow->shadow->alpha );
                     }

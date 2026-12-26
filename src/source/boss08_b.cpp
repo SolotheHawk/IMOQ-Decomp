@@ -1664,7 +1664,7 @@ int ccBoss08_b::_DrawElement()
     sceVu0CopyVector( tpos, targetPos );
     ccTransPosW2P( tposP, tpos );
     ccDrawEnv::active->shadowPacket = worldman->shadow;
-    ccDrawEnv::active->shadowLength = 3.0f * base->height;
+    ccDrawEnv::active->SetShadowLength( 3.0f * base->height );
     ccDrawEnv::active->shadowAlpha = 0;
     for ( i = 0; i < 16; tbl++, i++ )
     {

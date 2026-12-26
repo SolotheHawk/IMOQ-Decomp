@@ -200,7 +200,7 @@ void TOBJ::Draw()
     }
     if ( clip == 0 )
     {
-        ccDrawEnv::active->shadowLength = 3.0f * pos[2];
+        ccDrawEnv::active->SetShadowLength( 3.0f * pos[2] );
         ccDrawEnv::active->SetShadowAlpha( alpha );
         ccDrawEnv::active->SetShadowPacket( worldman->shadow2 );
         anm->Draw();

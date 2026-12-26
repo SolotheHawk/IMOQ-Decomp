@@ -248,7 +248,7 @@ int ccChar::Draw()
     anm->localtp = transparency;
     if ( !( transparency < 0.05f ) || near )
     {
-        ccDrawEnv::active->shadowLength = base->height + 2.0f * base->height;
+        ccDrawEnv::active->SetShadowLength( base->height + 2.0f * base->height );
         if ( hitAttribute & 0x40000 )
         {
             ccDrawEnv::active->GetAmbient( amb );

@@ -177,23 +177,18 @@ void ccSetQuaternion( float *q, float *v, float w )
     sceVu0CopyVector( q, t );
 }
 
-// invented name: the sum of the squares of a vector's x, y and z (retail adds z's square to a sum already formed, in
-// ccQuaternionToMatrix and in its expansion in ccEffect::Main)
-static inline float LengthSquare( float *v )
-{
-    float n;
-
-    n = v[0] * v[0] + v[1] * v[1];
-    n += v[2] * v[2];
-    return n;
-}
+// invented names: the components of a quaternion as typed constants (typed, as fPI in calc.h is: a literal or enum index
+// puts q[2] in another register here, and swaps an addition in ccEffect::Main, which expands this function)
+static const int QUAT_X = 0;
+static const int QUAT_Y = 1;
+static const int QUAT_Z = 2;
+static const int QUAT_W = 3;
 
 /*
 ================
 ccQuaternionToMatrix
 ================
 */
-#ifdef NON_MATCHING // 001c2cf0 ccQuaternionToMatrix__FPA4_fPf OPEN: 12 of 91 words, register/schedule: q[0], q[1], q[2] take other registers than retail's f4, f3, f2; LengthSquare's own sum gives retail's adda.s order here and in ccEffect::Main
 void ccQuaternionToMatrix( float (*m)[4], float *q )
 {
     float norm;
@@ -208,17 +203,17 @@ void ccQuaternionToMatrix( float (*m)[4], float *q )
     float wy;
     float wz;
 
-    norm = LengthSquare( q ) + q[3] * q[3],
+    norm = q[QUAT_X] * q[QUAT_X] + q[QUAT_Y] * q[QUAT_Y] + q[QUAT_Z] * q[QUAT_Z] + q[QUAT_W] * q[QUAT_W],
     s = ( norm > 0.0f ) ? ( 2.0f / norm ) : 0.0f,
-    xx = s * ( q[0] * q[0] ),
-    yy = s * ( q[1] * q[1] ),
-    zz = s * ( q[2] * q[2] ),
-    xy = s * ( q[0] * q[1] ),
-    xz = s * ( q[0] * q[2] ),
-    yz = s * ( q[1] * q[2] ),
-    wx = s * ( q[0] * q[3] ),
-    wy = s * ( q[1] * q[3] ),
-    wz = s * ( q[3] * q[2] );
+    xx = s * ( q[QUAT_X] * q[QUAT_X] ),
+    yy = s * ( q[QUAT_Y] * q[QUAT_Y] ),
+    zz = s * ( q[QUAT_Z] * q[QUAT_Z] ),
+    xy = s * ( q[QUAT_X] * q[QUAT_Y] ),
+    xz = s * ( q[QUAT_X] * q[QUAT_Z] ),
+    yz = s * ( q[QUAT_Y] * q[QUAT_Z] ),
+    wx = s * ( q[QUAT_X] * q[QUAT_W] ),
+    wy = s * ( q[QUAT_Y] * q[QUAT_W] ),
+    wz = s * ( q[QUAT_W] * q[QUAT_Z] );
     sceVu0UnitMatrix( m );
     m[0][0] = 1.0f - ( yy + zz );
     m[1][0] = xy + wz;
@@ -230,7 +225,6 @@ void ccQuaternionToMatrix( float (*m)[4], float *q )
     m[1][2] = yz - wx;
     m[2][2] = 1.0f - ( xx + yy );
 }
-#endif
 
 /*
 ================
@@ -710,7 +704,6 @@ static inline void ccSetQuaternionFromVectors( float *q, float *a, float *b )
 ccEffect::Main
 ================
 */
-#ifdef NON_MATCHING // 001c3e10 Main__8ccEffectFv OPEN: 3 of 8363 words, register/schedule: active is loaded after the constant at shadowLength = 450.0f, which an inline setter in ccDrawEnv would settle; it also needs ccQuaternionToMatrix, parked above, expanded in it
 void ccEffect::Main()
 {
     S *s;
@@ -2011,7 +2004,7 @@ void ccEffect::Main()
             }
             anm = (ccAnm *)temp[texAnmPat].i;
             ccDrawEnv::active->SetShadowAlpha( 1.0f );
-            ccDrawEnv::active->shadowLength = 450.0f;
+            ccDrawEnv::active->SetShadowLength( 450.0f );
         }
         break;
     }
@@ -3457,7 +3450,6 @@ done:
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -7462,7 +7454,6 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: exact in the parked build, 7 words off in the default one, register/schedule: the helpers' register record that ccEffect::Main's double-precision calls set, parked above, moves the slot search's registers; unpark once Main matches
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;
@@ -7502,7 +7493,6 @@ ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
     }
     return eff;
 }
-#endif
 
 /*
 ================

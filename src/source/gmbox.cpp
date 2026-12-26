@@ -629,8 +629,8 @@ unsigned char ccGimBox::main()
             rate = ccGetCameraTransparency( pos, 0.0f, 0.0f, 7000.0f, 600.0f );
             rate *= setTransparency;
             ccDrawEnv::active->SetShadowAlpha( rate );
-            limit = base->height;
-            ccDrawEnv::active->shadowLength = limit + 2.0f * limit;
+            limit = base->height + 2.0f * base->height;
+            ccDrawEnv::active->SetShadowLength( limit );
             anm->SetLocalTp( rate );
             worldman->SetActiveLayer( layer );
             anm->SetMatrix_PosRotZYX( pos, dirc );
