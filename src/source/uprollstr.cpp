@@ -252,7 +252,15 @@ void ccDamUprStr::ResetAll()
 ccDamUprStr::CtrlAll
 ================
 */
-#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 4 of 231 words, control flow: every register agrees; the null check of `delete damupr` lands on a padded label of its own before the branch to the loop's end, ours goes straight to the loop's end (a helper around the delete, a guard and a cast of nowl leave it)
+#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv MATCH-PENDING: R17, exact with a stand-in: a statement that makes no code but holds a local after `delete damupr` (ccUprNoCodeHook)
+// stand-in, invented name: an inlined call that compiles to nothing but has a
+// local, such as a debug hook compiled out; without one the compiler cleans up
+// the jumps of the block that holds it
+static inline void ccUprNoCodeHook()
+{
+    int n = 0;
+}
+
 void ccDamUprStr::CtrlAll()
 {
     ccList2 *nowl;
@@ -279,6 +287,7 @@ void ccDamUprStr::CtrlAll()
                 if ( damupr->uproll.lineNum == 0 )
                 {
                     delete damupr;
+                    ccUprNoCodeHook();
                     continue;
                 }
             }

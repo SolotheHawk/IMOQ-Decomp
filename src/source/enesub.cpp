@@ -1108,7 +1108,16 @@ void ccPrimRadiate::main()
 ccCheckDustColor
 ================
 */
-#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar OPEN: 27 of 85 words, control flow: retail's last colour test is beq to the 116 block followed by b to the 117 block; every condition spelled so far gives one bne
+#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar MATCH-PENDING: R17, exact with a stand-in: a last condition term that folds away, holding a local (ccNoDustColor)
+// stand-in, invented name: an inlined condition that is always false and has a
+// local, such as a switched-off colour test; without it the compiler folds the
+// last branch of the condition chain into one
+static inline bool ccNoDustColor()
+{
+    bool n = false;
+    return n;
+}
+
 int ccCheckDustColor( ccChar *tp )
 {
     float p[4];
@@ -1121,7 +1130,7 @@ int ccCheckDustColor( ccChar *tp )
     if ( ha != 0xb0c000 && ha != 0xc0d000 && ha != 0x60b0d0 && ha != 0x70c0e0 && ha != 0x8080f0
         && ( ha == 0x304050 || ha == 0x405060 || ha == 0x507080 || ha == 0x7090a0 || ha == 0x90b0c0
             || ha == 0xc0c0c0 || ha == 0xd0d0d0 || ha == 0xe0e0e0 || ha == 0x404040
-            || ha == 0x505050 || ha == 0x606060 ) )
+            || ha == 0x505050 || ha == 0x606060 || ccNoDustColor() ) )
     {
         c = 116;
     }
