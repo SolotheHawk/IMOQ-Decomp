@@ -106,6 +106,9 @@ every tracked function.
     the genuine helper that explains it (an asm helper the function should use, an accessor at each use, a plain
     member read an existing accessor covers: `game->GetDungeon()`). An assertion or a dead read invented for this is
     a stand-in: `MATCH-PENDING`.
+  - **`*(u_long128 *)v = 0` written by hand is a missing `ccVu0ZeroVector( v )`** (`system.h`): the bytes of the store are the
+    same, but the helper's asm is `volatile`, so retail works addresses out again after it, keeps small arrays on the stack and
+    leaves constants unfolded. Walls that closed on this alone: `ccNavi::CheckBeaconPos`, `cameraSetEyeLevel`.
   - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
   - **A gap in retail's line numbers can be statements with no code.** Recorded locals nobody seems to use, and a run of
