@@ -1586,7 +1586,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 6319 of 9681 words, size/frame: every case written, call count as retail; the stack frame is 16 bytes short (spill slots between cases 8 and 9); 9 and 137 load the float constants of SetFrame and EntryFlash in another order; 6, 37 to 39, 59 and 72 differ in registers; 8 keeps one string in a register; 45, 61 and 164 differ in a delay slot; 71 and 72 load ch->ai after the constant
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 4620 of 9685 words, size/frame: every case written, call count as retail; the stack frame is 16 bytes short; retail keeps two of the three message lines of case 8 and its like in memory, ours one; 9 and 137 load the float constants of SetFrame and EntryFlash in another order; 6, 37 to 39, 59 and 72 differ in registers; 45, 61 and 164 differ in a delay slot; 71 and 72 load ch->ai after the constant. Ruled out: a loop or helper for the message lines, accessors for the party and registry arrays
 // invented name: the registered party character with that code (the code is
 // read again on every turn of the loop)
 static inline ccSpcChar *ccEvFindSpc( const short &code )
@@ -3820,7 +3820,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                    ch = (ccSpcChar *)ccGetPartyChar( -eos->code );
                 }
                 if ( ch )
                 {
@@ -3849,7 +3849,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                    ch = (ccSpcChar *)ccGetPartyChar( -eos->code );
                 }
                 if ( ch )
                 {
@@ -4263,7 +4263,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                    ch = (ccSpcChar *)ccGetPartyChar( -eos->code );
                 }
                 if ( ch )
                 {
@@ -4375,7 +4375,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                    ch = (ccSpcChar *)ccGetPartyChar( -eos->code );
                 }
                 if ( ch )
                 {
@@ -4436,7 +4436,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                    ch = (ccSpcChar *)ccGetPartyChar( -eos->code );
                 }
                 if ( ch )
                 {
@@ -4465,7 +4465,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else
                 {
-                    ch = (ccSpcChar *)ccPartyManager.memberChar[-eos->code];
+                    ch = (ccSpcChar *)ccGetPartyChar( -eos->code );
                 }
                 if ( ch )
                 {
