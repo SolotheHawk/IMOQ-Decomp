@@ -397,12 +397,15 @@ ccDamUprStr *ccDamUprStr::AddStr( char const *str, int col, int ftype, ccChar *c
     return damupr;
 }
 
+// invented name: the speed of a character neither hastened nor slowed (a typed constant: retail loads it
+// before the member it is compared with, which the literal does not)
+static const float fSpeedNormal = 1.0f;
+
 /*
 ================
 ccConditionIconNum
 ================
 */
-#ifdef NON_MATCHING // 0051bcb0 ccConditionIconNum__FP6ccChar OPEN: 4 of 265 words, register/schedule: in case 6 retail loads speedValue into $f1 and the 1.0f constant into $f0, ours the reverse; `uninit` finds no set, `lines` shows the same statements. Ruled out: 1.0f on the left, an accessor, a compare helper
 int ccConditionIconNum( ccChar *cmnd )
 {
     int n0;
@@ -482,11 +485,11 @@ int ccConditionIconNum( ccChar *cmnd )
         case 6:
             if ( con->speed )
             {
-                if ( con->speedValue < 1.0f )
+                if ( con->speedValue < fSpeedNormal )
                 {
                     n1 = 2;
                 }
-                else if ( con->speedValue > 1.0f )
+                else if ( con->speedValue > fSpeedNormal )
                 {
                     n1 = 22;
                 }
@@ -632,4 +635,3 @@ int ccConditionIconNum( ccChar *cmnd )
     }
     return n0;
 }
-#endif
