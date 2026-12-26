@@ -680,27 +680,24 @@ void ccFellow::Action()
             }
             break;
             default:
-            {
-            int skillType = ccGetSkillParam( skillID )->type;
-            int checkType;
-
-            if ( skillType & 0x100 )
+            mt = ccGetSkillParam( skillID )->type;
+            if ( mt & 0x100 )
             {
                 SetActNum( 17 );
             }
-            else if ( skillType & 0x200 )
+            else if ( mt & 0x200 )
             {
                 SetActNum( 18 );
             }
-            else if ( skillType & 0x400 )
+            else if ( mt & 0x400 )
             {
                 SetActNum( 19 );
             }
-            else if ( skillType & 0x800 )
+            else if ( mt & 0x800 )
             {
                 SetActNum( 20 );
             }
-            else if ( skillType & 0x1000 )
+            else if ( mt & 0x1000 )
             {
                 SetActNum( 21 );
             }
@@ -724,14 +721,13 @@ void ccFellow::Action()
             StartArmsEffect( skillID );
             if ( !ai->manualSW && condition.charm == 0 && condition.confusion == 0 )
             {
-                checkType = ccSkillCheckType( skillID );
-                if ( checkType == 0 || checkType == 1 )
+                st = ccSkillCheckType( skillID );
+                if ( st == 0 || st == 1 )
                 {
                     ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, skillID ), targetChar );
                 }
             }
             break;
-            }
             }
         }
     }
@@ -1010,8 +1006,7 @@ void ccFellow::Action()
         }
         cloak = t;
     }
-    st = stopFlag;
-    if ( st == 1 && moveFlag == 1 )
+    if ( stopFlag == 1 && moveFlag == 1 )
     {
         stopFlag = 0;
         if ( actNum < 5 )
@@ -1019,7 +1014,7 @@ void ccFellow::Action()
             SetActNum( 6 );
         }
     }
-    else if ( st == 0 && !moveFlag )
+    else if ( stopFlag == 0 && !moveFlag )
     {
         stopFlag = 1;
         if ( actNum == 5 || actNum == 6 )
@@ -1036,13 +1031,11 @@ void ccFellow::Action()
     }
     if ( !stopFlag && moveFlag == 1 )
     {
-        mt = runFlag;
-
-        if ( mt == 1 && actNum == 6 )
+        if ( runFlag == 1 && actNum == 6 )
         {
             SetActNum( 5 );
         }
-        else if ( mt == 0 && actNum == 5 )
+        else if ( runFlag == 0 && actNum == 5 )
         {
             SetActNum( 6 );
         }
