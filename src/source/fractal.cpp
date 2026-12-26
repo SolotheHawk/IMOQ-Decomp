@@ -339,7 +339,9 @@ void FIREFLY::Move()
         anum = 0;
     }
     ccTransPosW2P( lp, pos );
-    l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+    x = lp[0] * lp[0];
+    y = lp[1] * lp[1];
+    l = sqrt( x + y );
     if ( l > 3000.0f )
     {
         t = 0.0f;
@@ -867,7 +869,6 @@ void FIREFLY2::SetDirc( float *v )
 FIREFLY2::Move
 ================
 */
-#ifdef NON_MATCHING // 005b5050 Move__8FIREFLY2Fv OPEN: 39 of 919 words, register/schedule: float register allocation only
 void FIREFLY2::Move()
 {
     float lp[4];
@@ -885,7 +886,9 @@ void FIREFLY2::Move()
     {
     case 0:
         ccTransPosW2P( lp, pos[0] );
-        l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+        x = lp[0] * lp[0];
+        y = lp[1] * lp[1];
+        l = sqrt( x + y );
         if ( l > 1000.0f )
         {
             return;
@@ -964,15 +967,20 @@ void FIREFLY2::Move()
             if ( fieldrand( 100 ) > 60 )
             {
                 r = fieldrand( 100 );
-                x = r / 100.0f - 0.5f;
+                l = r / 100.0f;
+                l -= 0.5f;
                 iVec[0] = -1.0f * vec[0];
                 iVec[1] = -1.0f * vec[1];
                 iVec[2] = -1.0f * vec[2];
-                iVec[0] += x;
+                iVec[0] += l;
                 r = fieldrand( 100 );
-                iVec[1] += r / 100.0f - 0.5f;
+                l = r / 100.0f;
+                l -= 0.5f;
+                iVec[1] += l;
                 r = fieldrand( 100 );
-                iVec[2] += r / 100.0f - 0.5f;
+                l = r / 100.0f;
+                l -= 0.5f;
+                iVec[2] += l;
                 spark[i]->Init( ccs, effname, pos[0], iVec );
             }
             else
@@ -980,7 +988,9 @@ void FIREFLY2::Move()
                 for ( j = 0; j < 3; j++ )
                 {
                     r = fieldrand( 200 );
-                    iVec[j] = r / 100.0f - 1.0f;
+                    l = r / 100.0f;
+                    l -= 1.0f;
+                    iVec[j] = l;
                 }
                 spark[i]->Init( ccs, effname, pos[0], iVec,
                                 fieldrand( 5 ) + 5 );
@@ -1016,8 +1026,12 @@ void FIREFLY2::Move()
             if ( type == 0 )
             {
                 cnt = fieldrand( 20 ) + 10;
-                vec[0] = ( fieldrand( (int)range ) - range / 2.0f ) / 10.0f;
-                vec[1] = ( fieldrand( (int)range ) - range / 2.0f ) / 10.0f;
+                l = fieldrand( (int)range );
+                l = ( l - range / 2.0f ) / 10.0f;
+                vec[0] = l;
+                l = fieldrand( (int)range );
+                l = ( l - range / 2.0f ) / 10.0f;
+                vec[1] = l;
             }
             else
             {
@@ -1044,7 +1058,6 @@ void FIREFLY2::Move()
         }
     }
 }
-#endif
 
 /*
 ================
