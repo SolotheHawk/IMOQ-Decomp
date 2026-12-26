@@ -430,7 +430,7 @@ void ROOTTOWN02::DrawFloor()
 ROOTTOWN02::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 143 of 975 words, register/schedule: retail keeps RT02ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 143 of 975 words, register/schedule: retail keeps RT02ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0 (the helpers' register record gives a2 but other words move), and the float constants load in another order (36.0f in the tmpy stores, 6.0f in the second SetPos); casts and uninit sets do not change it
 void ROOTTOWN02::DrawMap()
 {
     float direc[4];
