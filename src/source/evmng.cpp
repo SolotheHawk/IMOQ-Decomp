@@ -1639,18 +1639,6 @@ static inline void ccEvSetAffectColor( ccChar *ch, int color, int rate )
     ch->affectColorRate = rate;
 }
 
-// invented name: turns a scripted turn's speed into the object's rotation speed
-// (1 stands for the default speed)
-static inline void ccEvSetObjRot( ccEntryObj *o, ccEvPcRot *eos, short spd )
-{
-    if ( spd == 1 )
-    {
-        spd = 64;
-    }
-    o->grotDeg = eos->dirc;
-    o->grotSpd = spd;
-}
-
 // invented name: the same, towards a direction in radians
 static inline void ccEvSetObjDirc( ccEntryObj *o, float *rot, short spd )
 {
@@ -3874,11 +3862,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             if ( lv > 1 )
             {
                 ccSpcChar *ch = 0;
-                for ( int j = 0; j < 5; j++ )
+                for ( i = 0; i < 5; i++ )
                 {
-                    if ( eos->code == ccSpcManager.GetID( j ) )
+                    if ( eos->code == ccSpcManager.GetID( i ) )
                     {
-                        ch = ccSpcManager.registry[j].charPtr;
+                        ch = ccSpcManager.registry[i].charPtr;
                         break;
                     }
                 }
@@ -3904,11 +3892,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             if ( lv > 1 )
             {
                 ccSpcChar *ch = 0;
-                for ( int j = 0; j < 5; j++ )
+                for ( i = 0; i < 5; i++ )
                 {
-                    if ( eos->code == ccSpcManager.GetID( j ) )
+                    if ( eos->code == ccSpcManager.GetID( i ) )
                     {
-                        ch = ccSpcManager.registry[j].charPtr;
+                        ch = ccSpcManager.registry[i].charPtr;
                         break;
                     }
                 }
@@ -3953,11 +3941,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             if ( lv > 1 )
             {
                 ccSpcChar *ch = 0;
-                for ( int j = 0; j < 5; j++ )
+                for ( i = 0; i < 5; i++ )
                 {
-                    if ( eos->code == ccSpcManager.GetID( j ) )
+                    if ( eos->code == ccSpcManager.GetID( i ) )
                     {
-                        ch = ccSpcManager.registry[j].charPtr;
+                        ch = ccSpcManager.registry[i].charPtr;
                         break;
                     }
                 }
@@ -4217,13 +4205,13 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     int p = eos->chg;
                     if ( p != 0 )
                     {
-                        short spd = p;
-                        if ( spd == 1 )
+                        p = (short)p;
+                        if ( p == 1 )
                         {
-                            spd = 64;
+                            p = 64;
                         }
                         lo->grotDeg = eos->dirc;
-                        lo->grotSpd = spd;
+                        lo->grotSpd = p;
                     }
                     else
                     {
