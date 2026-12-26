@@ -1639,17 +1639,6 @@ static inline void ccEvSetAffectColor( ccChar *ch, int color, int rate )
     ch->affectColorRate = rate;
 }
 
-// invented name: the same, towards a direction in radians
-static inline void ccEvSetObjDirc( ccEntryObj *o, float *rot, short spd )
-{
-    if ( spd == 1 )
-    {
-        spd = 64;
-    }
-    o->grotDeg = RAD2DEG( rot[2] );
-    o->grotSpd = spd;
-}
-
 // declared here until stfroll.h has it (the desktop overlay's staff roll thread)
 
 int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
@@ -4259,7 +4248,13 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         int p = eos->chg;
                         if ( p != 0 )
                         {
-                            ccEvSetObjDirc( lo, rot, p );
+                            p = (short)p;
+                            if ( p == 1 )
+                            {
+                                p = 64;
+                            }
+                            lo->grotDeg = RAD2DEG( rot[2] );
+                            lo->grotSpd = p;
                         }
                         else
                         {
