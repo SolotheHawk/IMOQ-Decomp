@@ -134,7 +134,7 @@ void ccThCameraDelete( void * )
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 66 of 166 words, size/frame: retail compares dungeonPrev == dungeon (that order fixes the compares), does not sign-extend cameraMode and keeps no address of t[2] in a saved register
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 66 of 166 words, size/frame: retail keeps no address of t[2] in a saved register (writing the add as t[2] = t[2] + 120.0f removes it) and sign-extends cameraMode from 8 bits, which no accessor tried reproduces
 void cameraInit( int type )
 {
     float dd;
@@ -143,7 +143,7 @@ void cameraInit( int type )
     float t[4];
 
     allResetFlag = 1;
-    if ( game->area == 2 && game->dungeon == game->dungeonPrev && game->floor == game->floorPrev )
+    if ( game->area == 2 && game->dungeonPrev == game->dungeon && game->floorPrev == game->floor )
     {
         allResetFlag = 0;
     }
