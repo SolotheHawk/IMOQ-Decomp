@@ -1518,27 +1518,9 @@ void BOOK::GetBookItem( BOOKITEM *itemtbl, int value, int type, int sel )
 
 /*
 ================
-BOOK::SetTitlePos
-
-Centres the title over book t's window and returns the line it is on
-(invented name).
-================
-*/
-inline int BOOK::SetTitlePos( int t, char *&s )
-{
-    int x = ( BookOfs[t][1] + 2 ) * 14;
-    x = ( 512 - x ) / 2 + ( x - strlen( s ) / 2 * 20 ) / 2;
-    int y = BookOfs[t][0] + 10;
-    title->SetPosInt( x, y );
-    return y;
-}
-
-/*
-================
 BOOK::Disp01
 ================
 */
-#ifdef NON_MATCHING // 00410410 Disp01__4BOOKFv OPEN: 17 of 647 words, register/schedule: the title's y and min take each other's saved registers (s1, s2)
 void BOOK::Disp01()
 {
     char s0[128];
@@ -1562,7 +1544,10 @@ void BOOK::Disp01()
     memset( time, 0, sizeof( time ) );
     memset( help, 0, sizeof( help ) );
     memset( str, 0, sizeof( str ) );
-    y = SetTitlePos( type, bookTitle1 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle1 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle1, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -1693,7 +1678,6 @@ void BOOK::Disp01()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -2603,15 +2587,18 @@ void BOOK::Disp02()
     char s1[128];
     char help[128];
     char str[128];
-    int num;
-    int y;
     int x;
+    int y;
+    int num;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
     memset( str, 0, sizeof( str ) );
-    y = SetTitlePos( type, bookTitle2 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle2 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle2, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -2811,7 +2798,10 @@ void BOOK::Disp03()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    y = SetTitlePos( type, bookTitle3 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle3 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle3, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3068,7 +3058,10 @@ void BOOK::Disp04()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    y = SetTitlePos( type, bookTitle4 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle4 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle4, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3325,7 +3318,6 @@ void BOOK::Disp04()
 BOOK::Disp05
 ================
 */
-#ifdef NON_MATCHING // 00417170 Disp05__4BOOKFv OPEN: 26 of 770 words, register/schedule: the title's x and y sit in the page's own x and y (s1, s2) in retail, in the helper's here; money and y trade s3 and s2; four additions of i take their operands the other way round
 void BOOK::Disp05()
 {
     char s0[128];
@@ -3349,7 +3341,10 @@ void BOOK::Disp05()
     memset( s3, 0, sizeof( s3 ) );
     memset( s4, 0, sizeof( s4 ) );
     memset( time, 0, sizeof( time ) );
-    y = SetTitlePos( type, bookTitle5 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle5 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle5, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3366,17 +3361,17 @@ void BOOK::Disp05()
         }
         msg[i + 1]->SetPosInt( x, y );
         SetSpriteColor( msg[i + 1], 7 );
-        if ( charData[scrollInfo.pageTop + i - 1].isFriend == -1 )
+        if ( charData[i + scrollInfo.pageTop - 1].isFriend == -1 )
         {
             SetSpriteColor( msg[i + 1], 0 );
         }
-        msg[i + 1]->Disp( charData[scrollInfo.pageTop + i - 1].name, -1, 1.0f, 1.0f );
+        msg[i + 1]->Disp( charData[i + scrollInfo.pageTop - 1].name, -1, 1.0f, 1.0f );
         msg[i + scrollInfo.pageIndexNum + 1]->SetPosInt( x + 154, y );
-        sprintf( s0, "%7d", charData[scrollInfo.pageTop + i - 1].present );
+        sprintf( s0, "%7d", charData[i + scrollInfo.pageTop - 1].present );
         ccCopyStr( s1, s0 );
         strcat( s1, bookGP );
         SetSpriteColor( msg[i + scrollInfo.pageIndexNum + 1], 7 );
-        if ( charData[scrollInfo.pageTop + i - 1].isFriend == -1 )
+        if ( charData[i + scrollInfo.pageTop - 1].isFriend == -1 )
         {
             SetSpriteColor( msg[i + scrollInfo.pageIndexNum + 1], 0 );
         }
@@ -3475,7 +3470,6 @@ void BOOK::Disp05()
     win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
     win->DispLineH( 13 );
 }
-#endif
 
 /*
 ================
@@ -3487,14 +3481,17 @@ void BOOK::Disp06()
     char s0[128];
     char s1[128];
     char help[128];
-    int num;
-    int y;
     int x;
+    int y;
+    int num;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    y = SetTitlePos( type, bookTitle6 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle6 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle6, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3688,14 +3685,17 @@ void BOOK::Disp07()
     char s0[128];
     char s1[128];
     char help[128];
-    int num;
-    int y;
     int x;
+    int y;
+    int num;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( help, 0, sizeof( help ) );
-    y = SetTitlePos( type, bookTitle7 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle7 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle7, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -3879,7 +3879,6 @@ void BOOK::Disp07()
 BOOK::Disp08
 ================
 */
-#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv OPEN: 5 of 1108 words, register/schedule: the title's x sits in the page's own x (s1) in retail, in the helper's (s0) here; passing x by reference gives the registers but moves every x + N. `lines`: retail has three statements where SetTitlePos is called, so the page wrote them out, but written out ours loads type again after strlen where retail keeps type * 12 (4 words longer)
 void BOOK::Disp08()
 {
     char s0[128];
@@ -3895,7 +3894,10 @@ void BOOK::Disp08()
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
     memset( s2, 0, sizeof( s2 ) );
-    y = SetTitlePos( type, bookTitle8 );
+    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+        ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle8 ) / 2 * 20 ) / 2;
+    y = BookOfs[type][0] + 10;
+    title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle8, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
@@ -4098,7 +4100,6 @@ void BOOK::Disp08()
         break;
     }
 }
-#endif
 
 /*
 ================
