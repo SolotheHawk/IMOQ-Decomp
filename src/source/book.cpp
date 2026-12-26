@@ -3073,7 +3073,7 @@ static inline int ccGetKillCnt( ENEMYINFO *e, int n )
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv MATCH-PENDING: R17, the dead store after the SP compare stands in for what made retail keep it. 68 of 1656 words, register: the title x, y and the message pointer take other saved registers
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 68 of 1656 words, register: the title x, y and the message pointer take other saved registers. The dead store after the SP compare stands in for whatever made retail keep that compare
 void BOOK::Disp04()
 {
     int i;

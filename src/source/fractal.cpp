@@ -298,7 +298,6 @@ void FIREFLY::Init( ccStream *c, int l )
 FIREFLY::Move
 ================
 */
-#ifdef NON_MATCHING // 005b30a0 Move__7FIREFLYFv OPEN: 8 of 621 words, register: a2 where this build loads a0. Exact with the helpers' register record set (helperregs): needs a row of config/helper-regs.tsv
 void FIREFLY::Move()
 {
     float lp[4];
@@ -445,7 +444,6 @@ void FIREFLY::Move()
         }
     }
 }
-#endif
 
 /*
 ================

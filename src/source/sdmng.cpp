@@ -3436,7 +3436,7 @@ void ccSaveData::AddLvErosion( int n, float f )
         n = 10;
     }
     f *= ccGetErosionRate( erosionTbl, n );
-    erosion += (short)(int)f;
+    erosion += (int)f;
     if ( erosion > 100 )
     {
         erosion = 100;
