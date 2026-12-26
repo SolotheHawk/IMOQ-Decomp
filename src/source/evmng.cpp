@@ -7260,7 +7260,6 @@ static inline void ccCamzExtendStart( float ( *pos )[4], float *q0, float *q1, f
     sceVu0CopyVector( q3, p2 );
 }
 
-
 /*
 ================
 ccEvent::CamzInpMain
