@@ -134,7 +134,7 @@ void ccThCameraDelete( void * )
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 66 of 166 words, size/frame: retail keeps no address of t[2] in a saved register (writing the add as t[2] = t[2] + 120.0f removes it) and sign-extends cameraMode from 8 bits, which no accessor tried reproduces
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 139 of 165 words, size/frame: retail sign-extends saveData->cameraMode from 8 bits before storing it in tcam.type (two words, the only difference); accessor, ternary and char-parameter helpers do not reproduce it
 void cameraInit( int type )
 {
     float dd;
