@@ -2711,9 +2711,20 @@ void ccThEntryCtrlDelete( void *t )
 ccThDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv OPEN: 182 of 488 words, control flow: retail has 47 branches, this 45; size differs; tsm, wk and ene take s2, s0, s6 where retail uses s4, s1, s3
+#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv OPEN: 59 of 488 words, register/schedule: size and branches agree; tsm and ene take other saved registers, and the inlined ccGetNameBossAnm buffer and cname swap stack places (retail cname sp+272)
+// invented name: whether a layer is not waiting for its flip (menu.cpp has the same test)
+static inline int ccLayerShown( ccLayer *l )
+{
+    if ( l->flipFlag > 0 )
+    {
+        return 0;
+    }
+    return 1;
+}
+
 void ccThDrainEnemy( void *data )
 {
+    ccEntry *ent1;                           // s0
     float pos[4];                            // sp+208
     float dirc[4];                           // sp+224
     char cname[30];                          // sp+272
@@ -2725,7 +2736,6 @@ void ccThDrainEnemy( void *data )
     ccStream *ccs2;                          // fp
     ccStream *ccs1;                          // s7
     ccEntry *entd;                           // s6
-    ccEntry *ent1;                           // s0
     ccEnemy *ene;                            // v0
     ccTscb *tsm;                             // v0
 
@@ -2734,8 +2744,7 @@ void ccThDrainEnemy( void *data )
     wk->eflag = 0;
     tsm->mask |= 2;
     tsm->SetName( "DISP ENEMY" );
-    tsm->func = ccThDrainEnemyDelete;
-    tsm->tmng = wk;
+    tsm->SetDelete( ccThDrainEnemyDelete, wk );
     pos[0] = 0.0f;
     pos[1] = -900.0f;
     pos[2] = 130.0f;
@@ -2744,7 +2753,7 @@ void ccThDrainEnemy( void *data )
     dirc[1] = 0.0f;
     dirc[2] = 3.1415927f;
     dirc[3] = 1.0f;
-    ene = (ccEnemy *)tsm->param[0];
+    ene = (ccEnemy *)tsm->GetParam( 0 );
     did = ene->eneId;
     id = ccGetDrainId( did );
     ent1 = &enemyTbl[did].entry;
@@ -2761,7 +2770,7 @@ void ccThDrainEnemy( void *data )
     ccEntryChangeCLUT( ent1, wk->cmp1 );
     wk->anm1 = new ccAnm;
     wk->anm1->ApplyClump( wk->cmp1, ccs1 );
-    wk->anm1->SetAnm( (ccAnmChunk *)ccs1->GetChunkAdrsF( ent1->anm[6], 0 ), 0 );
+    wk->anm1->SetAnm( (ccAnmChunk *)ccs1->GetChunk( ent1->anm[6] ), 0 );
     wk->anm1->Animate();
     wk->anm1->SetShadowSw( 0 );
     if ( wk->eflag )
@@ -2778,7 +2787,7 @@ void ccThDrainEnemy( void *data )
     ccEntryChangeCLUT( entd, wk->cmpd );
     wk->anmd = new ccAnm;
     wk->anmd->ApplyClump( wk->cmpd, ccsd );
-    wk->anmd->SetAnm( (ccAnmChunk *)ccsd->GetChunkAdrsF( entd->anm[6], 0 ), 0 );
+    wk->anmd->SetAnm( (ccAnmChunk *)ccsd->GetChunk( entd->anm[6] ), 0 );
     wk->anmd->Animate();
     wk->anmd->SetShadowSw( 0 );
     strmccs = (ccStream *)tsm->param[2];
@@ -2795,7 +2804,7 @@ void ccThDrainEnemy( void *data )
         }
         if ( strmccs->defaultLayer )
         {
-            if ( strmccs->defaultLayer->flipFlag > 0 )
+            if ( !ccLayerShown( strmccs->defaultLayer ) )
             {
                 continue;
             }
