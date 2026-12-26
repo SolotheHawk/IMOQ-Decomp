@@ -30,6 +30,14 @@ public:
     // inlined 24 times each)
     void SetHeight( ccModelDmaVertex *v, int x, int y );
     void SetColor( ccModelDmaColor *c, int x, int y );
+    // invented names: RelocateMesh's steps: the block at x, y is shown,
+    // moved and given its mesh (defined in fieldmesh.cpp)
+    void Arrange( int x, int y );
+    void Offset( float x, float y )
+    {
+        pos[0] += x;
+        pos[1] += y;
+    }
 
     FIELD *parent;                               // 0x00
     float minz;                                  // 0x04

@@ -212,24 +212,31 @@ void FIELD_MESH::SetMESH2( int x, int y, int , int  )
 
 /*
 ================
+FIELD_MESH::Arrange
+================
+*/
+inline void FIELD_MESH::Arrange( int x, int y )
+{
+    dispSW = 1;
+    if ( parent->check3[x][y] == 1 )
+    {
+        dispSW = 0;
+    }
+    Offset( 0.0f, 0.0f );
+    SetMESH2( x, y, 2, 2 );
+}
+
+/*
+================
 FIELD_MESH::RelocateMesh
 ================
 */
-#ifdef NON_MATCHING // 005b0aa0 RelocateMesh__10FIELD_MESHFii OPEN: 28 of 53 words; retail keeps the two "pos[i] += 0.0f" adds this build folds away (an inline helper or named offset that is 0 would explain them), and loads my, mx once before the dispSW store for both check3 and SetMESH2 (an inline helper taking ( mx, my ), AGENTS.md argument loaded early). diff class: register/schedule, size or frame differs (words 53/47)
 void FIELD_MESH::RelocateMesh( int x, int y )
 {
     mx = x;
     my = y;
     pos[0] = 600.0f + 1200.0f * x;
     pos[1] = 600.0f + 1200.0f * y;
-    dispSW = 1;
-    if ( parent->check3[mx][my] == 1 )
-    {
-        dispSW = 0;
-    }
-    pos[0] += 0.0f;
-    pos[1] += 0.0f;
-    SetMESH2( mx, my, 2, 2 );
+    Arrange( mx, my );
 }
-#endif
 
