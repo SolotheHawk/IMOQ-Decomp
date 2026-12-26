@@ -395,7 +395,7 @@ void ccFellow::Move()
 ccFellow::Influence
 ================
 */
-#ifdef NON_MATCHING // 0041bdb0 Influence__8ccFellowFv OPEN: 506 of 560 words, size/frame: retail keeps this in s5 behind the locals, passes the short parameter unextended in cases 1-4, and tests noDeathFlag after the survive block (a jump back into it); mine tests it inline
+#ifdef NON_MATCHING // 0041bdb0 Influence__8ccFellowFv OPEN: 347 of 560 words, size/frame: retail tests noDeathFlag after the survive block (a jump back into it; this build tests it inline) and loads affectPerson before the object at both ccHitMarkDisp calls
 void ccFellow::Influence()
 {
     short sp;
@@ -406,7 +406,7 @@ void ccFellow::Influence()
     hp = HP;
     sp = SP;
     cd = &condition;
-    p0 = affectParam[0];
+    p0 = GetAffectParam( 0 );
     switch ( affectType )
     {
     case 1:
@@ -446,7 +446,7 @@ void ccFellow::Influence()
             {
                 if ( actNum < 7 && affectType == 1 )
                 {
-                    SetActNum( ( ( rand() >> 3 ) & 1 ) + 7 );
+                    SetActNum( (short)( ( ( rand() >> 3 ) & 1 ) + 7 ) );
                     pauseSW = 1;
                     stopFlag = 1;
                     moveFlag = 0;
