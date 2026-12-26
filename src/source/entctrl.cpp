@@ -1246,7 +1246,13 @@ static inline void ccGetNameBossCCS( char *sp, ccFileList *dfl )
 ccAddRequestFileListEntry
 ================
 */
-#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv OPEN: 20 of 138 words, control flow: retail copies the 30-byte clut as a two-bytes-per-pass struct copy; no array spelling gives it, and the strcpy argument order differs
+#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv OPEN: 6 of 138 words, register/schedule: with the clut copied as a 30-char struct (the debug info types it char[30]), only argument order of the two strcpy and name address is left; helpers around them reach 4 words
+// the copy retail makes: two bytes a pass, as a struct of 30 chars is copied
+struct ccClutName
+{
+    char name[30];
+};
+
 void ccAddRequestFileListEntry()
 {
     ccEntry *ent;                            // s0
@@ -1266,10 +1272,7 @@ void ccAddRequestFileListEntry()
             {
                 entB = &enemyTbl[bid].entry;
                 ent->anm = entB->anm;
-                for ( j = 0; j < 30; j++ )
-                {
-                    ent->clut[j] = entB->clut[j];
-                }
+                *(ccClutName *)ent->clut = *(ccClutName *)entB->clut;
                 ent->fileList = entB->fileList;
             }
             ccAddFileListOne( &ent->fileList );
