@@ -1158,7 +1158,15 @@ int ccNavi::MakeBeaconTbl( ccPath *tbl, short *bp, int gx, int gy )
 ccNavi::SetBeacon
 ================
 */
-#ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath MATCH-PENDING: R17, byte-exact only with a switch on i to leave the copy loop; retail's line table has the load and the test on one line and the jump back two lines on, which leaves no room for it. eventSub and ccEventFlagSet have the same branch out and jump back
+#ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath MATCH-PENDING: R17, exact with a stand-in: a statement that makes no code but holds a local before the copy loop's end (ccNaviNoCodeHook)
+// stand-in, invented name: an inlined call that compiles to nothing but has a
+// local, such as a debug hook compiled out; without one the compiler cleans up
+// the jumps of the block that holds it
+static inline void ccNaviNoCodeHook()
+{
+    int n = 0;
+}
+
 int ccNavi::SetBeacon( ccPath *tbl )
 {
     int n;
@@ -1176,16 +1184,11 @@ int ccNavi::SetBeacon( ccPath *tbl )
         beacon.pos[n].x = tbl->pos[i].x;
         beacon.pos[n].y = tbl->pos[i].y;
         n++;
-        i = tbl->pos[i].next;
-        // a stand-in for the original's way out of the loop
-        switch ( i )
+        if ( ( i = tbl->pos[i].next ) == 255 )
         {
-        case 255:
             break;
-        default:
-            continue;
         }
-        break;
+        ccNaviNoCodeHook();
     }
     beacon.num = n;
     step = n;

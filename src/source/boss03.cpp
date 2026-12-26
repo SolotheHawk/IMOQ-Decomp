@@ -1067,7 +1067,15 @@ void ccBoss03::SetupLeafObjPtr()
 ccBoss03::_GetLeafIndex
 ================
 */
-#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl OPEN: 158 of 193 words, control flow: the switch's case-to-arm order differs (retail's 2816 test branches to the arm this build places after the 3584 arm)
+#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl MATCH-PENDING: R17, exact with a stand-in: the empty 0xb00 arm needs a statement that makes no code but holds a local (ccBoss03NoHook)
+// stand-in, invented name: an inlined call that compiles to nothing but has a
+// local, such as a debug hook compiled out; without one the compiler cleans up
+// the jumps of the block that holds it
+static inline void ccBoss03NoHook()
+{
+    int n = 0;
+}
+
 int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
 {
     ccChunkIndex *index;
@@ -1090,6 +1098,7 @@ int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
         index = ( (ccMaterial *)tbl->adrs )->chunk->index;
         break;
     case 0xb00:
+        ccBoss03NoHook();
         break;
     case 0xe00:
         index = ( (ccEffObj *)tbl->adrs )->index;
