@@ -629,7 +629,6 @@ void ccFellow::Influence()
 ccFellow::Action
 ================
 */
-#ifdef NON_MATCHING // 0041c670 Action__8ccFellowFv OPEN: 10 of 1753 words, register only: in case 12 retail keeps actCnt in v0, waitTime in v1 and endTime in a0 (v1, a0 and a1 here). `lines`: retail sets waitTime and endTime on one line; the declaration orders do not move it
 void ccFellow::Action()
 {
     int st;
@@ -1082,28 +1081,28 @@ void ccFellow::Action()
     case 12:
     {
         int waitTime = 1;
-        int startTime = 22;
+        int startTime = 21;
         int endTime = 41;
-        int exitTime = 141;
+        int exitTime = 140;
         float t = 0.0f;
         if ( actCnt == waitTime )
         {
             effTransfer( this );
             bodyHit.HitDisable();
         }
-        else if ( actCnt >= exitTime )
+        else if ( actCnt > exitTime )
         {
             anmFlag = 1;
         }
-        else if ( actCnt >= startTime )
+        else if ( actCnt > startTime )
         {
-            t = (float)( endTime - actCnt ) / 20.0f;
+            t = (float)( endTime - actCnt ) / (float)( endTime - startTime );
             if ( t < 0.0f )
             {
                 t = 0.0f;
             }
         }
-        if ( actCnt < startTime )
+        if ( actCnt <= startTime )
         {
             if ( ghostFlag )
             {
@@ -1202,7 +1201,6 @@ void ccFellow::Action()
         atkDellay--;
     }
 }
-#endif
 
 /*
 ================
