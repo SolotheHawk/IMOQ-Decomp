@@ -6680,7 +6680,7 @@ void ccEvent::SetEventPoint( int floor, int block, int evnum )
 ccEvent::CamCtrl
 ================
 */
-#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 982 of 1086 words, register/schedule: retail reloads the enemy parameter in the inlined enemy search (charType 0x60 branch). Spellings of ccEvent::GetEnemy and no-op calls in it do not change the inlined copy
+#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 982 of 1086 words, register/schedule: retail reloads ch->base for the id test in the inlined enemy search (charType 0x60 branch); this build keeps it in a register, two words short. Ruled out: spellings of ccEvent::GetEnemy and no-op calls in it; a separate search helper testing type and id through helpers aligns every word but leaves 18 differing (16 unpaired), the reload still missing
 void ccEvent::CamCtrl()
 {
     short tr1;
