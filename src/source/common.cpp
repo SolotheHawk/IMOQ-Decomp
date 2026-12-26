@@ -1481,10 +1481,9 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x4 )
                 {
-                    d0 = sat->soil;
-                    if ( d0 != 0 )
+                    if ( sat->soil )
                     {
-                        d0 = ( d0 + bat->soil ) / 10;
+                        d0 = ( sat->soil + bat->soil ) / 10;
                         d1 = tat->soil / 10;
                         if ( d0 <= 0 )
                         {
@@ -1512,7 +1511,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x8 )
                 {
-                    if ( sat->water != 0 )
+                    if ( sat->water )
                     {
                         d0 = ( sat->water + bat->water ) / 10;
                         d1 = tat->water / 10;
@@ -1542,7 +1541,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x10 )
                 {
-                    if ( sat->fire != 0 )
+                    if ( sat->fire )
                     {
                         d0 = ( sat->fire + bat->fire ) / 10;
                         d1 = tat->fire / 10;
@@ -1572,7 +1571,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x20 )
                 {
-                    if ( sat->wind != 0 )
+                    if ( sat->wind )
                     {
                         d0 = ( sat->wind + bat->wind ) / 10;
                         d1 = tat->wind / 10;
@@ -1602,7 +1601,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x40 )
                 {
-                    if ( sat->thunder != 0 )
+                    if ( sat->thunder )
                     {
                         d0 = ( sat->thunder + bat->thunder ) / 10;
                         d1 = tat->thunder / 10;
@@ -1632,7 +1631,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x80 )
                 {
-                    if ( sat->dark != 0 )
+                    if ( sat->dark )
                     {
                         d0 = ( sat->dark + bat->dark ) / 10;
                         d1 = tat->dark / 10;
@@ -1911,7 +1910,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x4 )
                 {
-                    if ( sat->soil != 0 )
+                    if ( sat->soil )
                     {
                         d0 = ( sat->soil + bat->soil ) / 10;
                         d1 = tat->soil / 10;
@@ -1941,7 +1940,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x8 )
                 {
-                    if ( sat->water != 0 )
+                    if ( sat->water )
                     {
                         d0 = ( sat->water + bat->water ) / 10;
                         d1 = tat->water / 10;
@@ -1971,7 +1970,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x10 )
                 {
-                    if ( sat->fire != 0 )
+                    if ( sat->fire )
                     {
                         d0 = ( sat->fire + bat->fire ) / 10;
                         d1 = tat->fire / 10;
@@ -2001,7 +2000,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x20 )
                 {
-                    if ( sat->wind != 0 )
+                    if ( sat->wind )
                     {
                         d0 = ( sat->wind + bat->wind ) / 10;
                         d1 = tat->wind / 10;
@@ -2031,7 +2030,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x40 )
                 {
-                    if ( sat->thunder != 0 )
+                    if ( sat->thunder )
                     {
                         d0 = ( sat->thunder + bat->thunder ) / 10;
                         d1 = tat->thunder / 10;
@@ -2061,7 +2060,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 }
                 if ( sk->type & 0x80 )
                 {
-                    if ( sat->dark != 0 )
+                    if ( sat->dark )
                     {
                         d0 = ( sat->dark + bat->dark ) / 10;
                         d1 = tat->dark / 10;
