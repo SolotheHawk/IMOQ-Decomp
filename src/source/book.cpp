@@ -2782,9 +2782,10 @@ void BOOK::Disp02()
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 923 of 1359 words, size: retail moves the trade-count x through a second register, keeps num in a saved register for itoa_ns and has one nop more at the friend-total loop end; also the title block as in Disp05
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 920 of 1359 words, register/schedule: retail passes the trade-count x through a second register (move v1,v0); y, x and the message pointer take other saved registers. The trade count goes to itoa_ns in i here: retail keeps it in a saved register, and num is recorded
 void BOOK::Disp03()
 {
+    int i;
     char s0[128];
     char s1[128];
     char help[128];
@@ -2793,7 +2794,6 @@ void BOOK::Disp03()
     int num;
     int y;
     int x;
-    int i;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -2861,7 +2861,8 @@ void BOOK::Disp03()
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 7 );
         }
         msg[scrollInfo.pageIndexNum * 2]->Disp( bookCharList, -1, 1.0f, 1.0f );
-        msg[scrollInfo.pageIndexNum * 2 + 1]->SetPosInt( x + ccKanjiStrWidth( bookTradeTotal, 0 ), y );
+        num = x + ccKanjiStrWidth( bookTradeTotal, 0 );
+        msg[scrollInfo.pageIndexNum * 2 + 1]->SetPosInt( num, y );
         if ( countOver )
         {
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 18 );
@@ -2966,10 +2967,10 @@ void BOOK::Disp03()
                 }
             }
         }
-        num = charData[now].tradeNum;
+        i = charData[now].tradeNum;
         if ( helpDisp && sel == 2 )
         {
-            itoa_ns( s0, num );
+            itoa_ns( s0, i );
             ccCopyStr( s1, s0 );
             strcpy( help, bookTradeMsg2 );
             strcat( help, s1 );
@@ -3000,8 +3001,9 @@ void BOOK::Disp03()
             SetSpriteColor( msg[2], 2 );
             msg[2]->Disp( bookOnLine, -1, 1.0f, 1.0f );
         }
-        x = ( BookOfs[type][1] + 2 ) * 14;
-        msg[3]->SetPosInt( x = ( 512 - x ) / 2 + ( x - strlen( bookTradeItem ) / 2 * 14 ) / 2, y + 20 );
+        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
+            ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTradeItem ) / 2 * 14 ) / 2;
+        msg[3]->SetPosInt( x, y + 20 );
         SetSpriteColor( msg[3], 17 );
         msg[3]->Disp( bookTradeItem, -1, 1.0f, 1.0f );
         y += 40;
@@ -3034,10 +3036,46 @@ void BOOK::Disp03()
 
 /*
 ================
+ccGetEnemyKillArea
+
+Where enemy n was last slain (invented name).
+================
+*/
+static inline short *ccGetEnemyKillArea( ccSaveData *save, int n )
+{
+    return save->enemyKillArea[n];
+}
+
+/*
+================
+ccGetCodeID
+
+The item id in the low half of an item code (invented name).
+================
+*/
+static inline int ccGetCodeID( int code )
+{
+    return code & 0xffff;
+}
+
+/*
+================
+ccGetKillCnt
+
+How often enemy n of the list was slain (invented name).
+================
+*/
+static inline int ccGetKillCnt( ENEMYINFO *e, int n )
+{
+    return e[n].killCnt;
+}
+
+/*
+================
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 664 of 1656 words, size: retail compares SP with 10000 and does nothing with the result (this compiler drops an empty if), has one nop more in the item loop and loads saveData before scaling the index; also the title block as in Disp05
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv MATCH-PENDING: R17, the dead store after the SP compare stands in for what made retail keep it. 68 of 1656 words, register: the title x, y and the message pointer take other saved registers
 void BOOK::Disp04()
 {
     int i;
@@ -3066,9 +3104,9 @@ void BOOK::Disp04()
     title->Disp( bookTitle4, -1, 1.0f, 1.0f );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
     y = BookOfs[type][0] + 50;
-    y += 40;
     if ( isSubWinOpen == 0 )
     {
+        y += 40;
         for ( i = 1; i < scrollInfo.pageIndexNum + 1; y += 20, i++ )
         {
             msg[i]->SetPosInt( x, y );
@@ -3147,7 +3185,7 @@ void BOOK::Disp04()
         }
         if ( helpDisp && sel )
         {
-            itoa_ns( s0, enemyData[now].killCnt );
+            itoa_ns( s0, ccGetKillCnt( enemyData, now ) );
             ccCopyStr( s1, s0 );
             strcpy( help, bookEnemySlainMsg0 );
             strcat( help, enemyData[now].name );
@@ -3214,9 +3252,9 @@ void BOOK::Disp04()
         msg[8]->SetPosInt( x + 56, y + 100 );
         SetSpriteColor( msg[8], 7 );
         sp = enemyTbl[now].param.maxSP;
-        // retail compares SP against the cheat limit and does nothing with it
-        if ( sp < 10000 )
+        if ( sp >= 10000 )
         {
+            num = 0;
         }
         itoa( s0, sp );
         itoa( s0, sp );
@@ -3256,8 +3294,7 @@ void BOOK::Disp04()
             num = enemyTbl[now].param.item[i];
             if ( num )
             {
-                category = ( num & 0xffff0000 ) >> 16;
-                msg[13 + i]->Disp( ccGetItemName( category, num & 0xffff ), -1, 1.0f, 1.0f );
+                msg[13 + i]->Disp( ccGetItemName( category = (int)( num & 0xffff0000 ) >> 16, ccGetCodeID( num ) ), -1, 1.0f, 1.0f );
             }
             else if ( !i )
             {
@@ -3288,7 +3325,7 @@ void BOOK::Disp04()
         }
         BookHelp40.str[1] = bookEnemyEncountMsg0;
         {
-            short *id = saveData->enemyKillArea[now];
+            short *id = ccGetEnemyKillArea( saveData, now );
 
             strcpy( s0, "#B" );
             strcat( s0, bookServer[id[0]] );
