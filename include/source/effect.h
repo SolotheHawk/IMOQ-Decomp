@@ -27,9 +27,14 @@ public:
     void FadeIn( int fadeInTime, int tt );
     void FadeOut( int fadeOutTime, int tt );
     void Main();
-    // invented names: the effect as a ccEff, and its speed vector
+    // invented names: the effect as a ccEff, its speed vector and its offset (effSkillTornadeObjPos keeps the
+    // offset it passes in a register an inline's parameter gets)
     ccEff *GetEff() { return (ccEff *)effPtr; }
     void SetSpeed( float *p ) { sceVu0CopyVector( speed, p ); }
+    void SetOffset( float *p ) { sceVu0CopyVector( offset, p ); }
+    // invented name: inline accessor (ccEffect::Main loads the linked effect's position before the
+    // address it copies it to)
+    float *GetPos() { return pos; }
     // invented name: the character the effect follows, and where it stands now (one source line in retail at
     // every site); defined in effect.cpp, its only user
     void SetTarget( ccChar *t );

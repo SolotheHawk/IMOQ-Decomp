@@ -87,12 +87,6 @@ static inline float *GetWorldPosPtr( ccCoord *c )
     return c->lwMatrix[3];
 }
 
-// invented name: an int count as a float
-static inline float IntToFloat( int n )
-{
-    return (float)n;
-}
-
 // invented name: starts effect e in the first free slot of effc, or returns 0 (retail inlines it in effFlareRing and
 // its siblings, zeroing the result before it reads effc, unlike the ccEffectCtrl::NewEffect expansions)
 static inline ccEffect *StartEffect( int e )
@@ -541,34 +535,36 @@ void ccEffectCtrl::Main()
     }
 }
 
+// invented name: the layer packets go to now (the debug info records MainStr's alp in v0 while the code keeps it in
+// s1: a local set from an inline's result)
+static inline ccLayer *GetActiveLayer( void )
+{
+    return ccLayer::active;
+}
+
 /*
 ================
 ccEffectCtrl::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001c39c0 MainStr__12ccEffectCtrlFv MATCH-PENDING: census, the saved active layer has no recorded local (old); an inline getter assigned to it, with or without an initializer, still records it, and using alp for the save needs 7 more words
 void ccEffectCtrl::MainStr()
 {
-    ccLayer *alp;                            // v0
-    int i;                                   // s0
-    ccLayer *old;
-
-    old = ccLayer::active;
+    ccLayer *alp;
+    int i;
+    alp = GetActiveLayer();
     for ( i = 0; i < 50; i++ )
     {
         if ( eff[i].status )
         {
-            alp = eff[i].layer;
-            if ( alp )
+            if ( eff[i].layer )
             {
-                ccLayer::active = alp;
+                ccLayer::active = eff[i].layer;
             }
             eff[i].MainStr();
         }
     }
-    ccLayer::active = old;
+    ccLayer::active = alp;
 }
-#endif
 
 /*
 ================
@@ -759,15 +755,15 @@ void ccEffect::Main()
     s->tt = 1.0f;
     if ( posPtr )
     {
-        sceVu0CopyVector( pos, (float *)posPtr );
+        sceVu0CopyVector( pos, *posPtr );
     }
     if ( rotPtr )
     {
-        sceVu0CopyVector( rot, (float *)rotPtr );
+        sceVu0CopyVector( rot, *rotPtr );
     }
     if ( linkPtr )
     {
-        sceVu0CopyVector( pos, linkPtr->pos );
+        sceVu0CopyVector( pos, linkPtr->GetPos() );
         sceVu0CopyVector( rot, linkPtr->rot );
     }
     switch ( id )
@@ -874,7 +870,7 @@ void ccEffect::Main()
             FadeInOut( fadeInTime, fadeOutTime, lifeTime );
             if ( linkPtr )
             {
-                sceVu0CopyVector( pos, linkPtr->pos );
+                sceVu0CopyVector( pos, linkPtr->GetPos() );
                 sceVu0CopyVector( rot, linkPtr->rot );
                 flags = linkPtr->flags;
                 if ( flags == 0 )
@@ -916,7 +912,7 @@ void ccEffect::Main()
 
             if ( cnt < zoomTime )
             {
-                sc = zoomStart + ( sc - zoomStart ) * cnt / zoomTime;
+                sc = zoomStart + ( 1.0f - zoomStart ) * cnt / zoomTime;
                 sceVu0ScaleVector( scale, oneVector, sc );
             }
             else if ( cnt == zoomTime )
@@ -983,7 +979,7 @@ void ccEffect::Main()
             int WAIT = 27;
             int fadeInTime = 6;
             int fadeOutTime = 55;
-            float t = 0.0f;
+            float t = 0.0f;                          // in the debug info; nothing reads it
             sceVu0FVECTOR pp;
             sceVu0FMATRIX mm;
             int atr;
@@ -1147,6 +1143,7 @@ void ccEffect::Main()
             int fadeOutTime = 10;
             float sxy_lim;
             float sz_lim;
+            float t = 0.0f;                          // in the debug info; nothing reads it
 
             sxy_lim = SXY_S + ( level * ( SXY_E - SXY_S ) ) / 5.0f;
             sz_lim = SZ_S + ( level * ( SZ_E - SZ_S ) ) / 5.0f;
@@ -1511,7 +1508,7 @@ void ccEffect::Main()
             }
             else
             {
-                scale[2] = SZ_M - ( sxyOutTime - ( lifeTime - cnt ) ) * ( SZ_M / sxyOutTime );
+                scale[2] = SZ_M - ( SZ_M / sxyOutTime ) * ( sxyOutTime - ( lifeTime - cnt ) );
             }
             if ( cnt < sxyInTime )
             {
@@ -1925,7 +1922,7 @@ void ccEffect::Main()
                 if ( cnt >= temp[3].i )
                 {
                     float v;
-                    float t = 0.0f;
+                    float t;
                     float rd;
 
                     flags++;
@@ -4024,7 +4021,6 @@ ccEffect *effAfterDrain( ccChar *target, int size )
 effMeteoFireBall2
 ================
 */
-#ifdef NON_MATCHING // 001cd4e0 effMeteoFireBall2__FPfP6ccChari OPEN: 16 of 337 words, register/schedule: p, t, atr land in s5, s6, s4 (retail s4, s5, s6). `lines`: the same statements on both sides
 ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
 {
     ccParticleGenerator *gp;
@@ -4032,8 +4028,9 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
     ccEffect *eff2;
     float r[4];
     float pp[4];
-    float hit;
     float z0;
+    float z1;
+    float z2;
     int i;
     int p1;
     int p2;
@@ -4098,7 +4095,7 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
             break;
         }
         eff1->speed[2] = -20.0f;
-        sceVu0CopyVector( r, t->pos );
+        CopyCharPos( r, t );
         sceVu0AddVector( r, r, p );
         r[2] = p[2];
         sceVu0CopyVector( eff1->pos, r );
@@ -4112,20 +4109,19 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
                 eff2->linkPtr = eff1;
             }
         }
-        sceVu0CopyVector( pp, t->pos );
+        CopyCharPos( pp, t );
         z0 = pp[2];
         sceVu0AddVector( pp, pp, p );
         pp[3] = 1.0f;
+        z1 = -1.0f * ( 500.0f + pp[2] );
+        z2 = ccLandHitCheck2( pp, z1, 0x20000000 );
+        if ( z2 == 9900.0f )
         {
-            hit = ccLandHitCheck2( pp, -1.0f * ( 500.0f + pp[2] ), 0x20000000 );
-            if ( hit == 9900.0f )
-            {
-                eff1->temp[0].f = z0;
-            }
-            else
-            {
-                eff1->temp[0].f = hit;
-            }
+            eff1->temp[0].f = z0;
+        }
+        else
+        {
+            eff1->temp[0].f = z2;
         }
         for ( i = 0; i < 3; i++ )
         {
@@ -4140,7 +4136,6 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
     }
     return eff1;
 }
-#endif
 
 /*
 ================
@@ -6865,7 +6860,6 @@ void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, in
 effSkillTornadeObjPos
 ================
 */
-#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi OPEN: 4 of 217 words, register/schedule: params land in s7,s8,s2,s1 (tpos,offset,v,atr) where retail has s8,s2,s1,s7; same rotation as the Fragment family. `lines`: the same statements on both sides
 void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
 {
     ccEffect *eff;
@@ -6874,7 +6868,7 @@ void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
     int rn;
     int p1;
     int en;
-    int tn;
+    int tn = 0; // the debug info records it; nothing reads it
 
     rn = rand() >> 3;
     p1 = rn & 3;
@@ -6901,7 +6895,7 @@ void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
     if ( eff )
     {
         eff->lifeTime = 35;
-        eff->SetSpeed( v );
+        sceVu0CopyVector( eff->speed, v );
         sceVu0CopyVector( eff->posT, tpos );
         eff->velocity = 0.1f * ( v[3] * (float)( ( rn & 0xff0 ) % 7 + 1 ) );
         eff->rotSpeed[2] = rn & 0xf000;
@@ -6924,10 +6918,9 @@ void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
             ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
             break;
         }
-        sceVu0CopyVector( eff->offset, offset );
+        eff->SetOffset( offset );
     }
 }
-#endif
 
 /*
 ================
@@ -7504,7 +7497,6 @@ ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 effDrain
 ================
 */
-#ifdef NON_MATCHING // 001d7c40 effDrain__FP6ccCharP6ccCharii OPEN: 30 of 287 words, register/schedule: only register names differ (rn, i, eff, bp, ap land in s1, s2, s3, s5, s4 where retail has s0, s1, s2, s3, s4; en s0 where retail has s5); STALL
 ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
 {
     ccParticleGenerator *gp;
@@ -7541,9 +7533,9 @@ ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
         {
             eff->lifeTime = 240;
             eff->SetTarget( ap );
-            sceVu0CopyVector( av, ap->pos );
+            CopyCharPos( av, ap );
             av[2] += 0.5f * ap->base->height;
-            sceVu0CopyVector( bv, bp->pos );
+            CopyCharPos( bv, bp );
             bv[2] += 0.5f * bp->base->height;
             sceVu0CopyVector( eff->pos, bv );
             sceVu0SubVector( p, bv, av );
@@ -7583,7 +7575,6 @@ ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
     }
     return eff;
 }
-#endif
 
 /*
 ================
@@ -7744,19 +7735,46 @@ ccEffect *effTCDrillMissile( float *p, float *c, int size )
     return eff;
 }
 
+// invented name: a teleport ring of the streaming pool at p, raised by offZ (retail inlines it in ccEffect::MainStr,
+// all on one source line; effTransferRing is its counterpart for a character)
+static inline ccEffect *StartTransferRingStr( float (&p)[4], float offZ, ccLayer *lp )
+{
+    ccEffect *eff;
+    float v[4];
+
+    eff = effcStr->NewEffectStr( 2, lp );
+    if ( eff )
+    {
+        eff->lifeTime = 40;
+        eff->posPtr = &p;
+        eff->offset[2] = offZ;
+        ccVu0ClearVector( v );
+        sceVu0CopyVector( eff->scale, v );
+        v[2] = DEG2RAD( rand() & 0x3f00 );
+        sceVu0CopyVector( eff->rot, v );
+    }
+    return eff;
+}
+
 /*
 ================
 ccEffect::MainStr
 ================
 */
-#ifdef NON_MATCHING // 001d8810 MainStr__8ccEffectFv MATCH-PENDING: R17, byte-exact with the stand-in helper IntToFloat( cnt ) in the id 2 zoom ramp (no retail evidence for a helper; without it 1 of 832 words: mul.s takes (sc - zoomStart) first in retail)
 void ccEffect::MainStr()
 {
     S *s;
     ccAnm *anm;
     ccEff *tex;
     ccClump *clump;
+    float NO_DISP_FC;
+    float RANGE_T;
+    float DISP_FC;
 
+    // Main's distance fade: the debug info records its three constants here too, and nothing reads them
+    NO_DISP_FC = 7000.0f;
+    RANGE_T = 2000.0f;
+    DISP_FC = NO_DISP_FC - RANGE_T;
     anm = 0;
     tex = 0;
     clump = 0;
@@ -7829,16 +7847,17 @@ void ccEffect::MainStr()
     case 2:
     {
         float zoomStart = 0.1f;
+        int zoomTime = 10;
         int fadeInTime = 10;
         int fadeOutTime = 5;
         float sc = 1.0f;
 
-        if ( cnt < fadeInTime )
+        if ( cnt < zoomTime )
         {
-            sc = zoomStart + ( sc - zoomStart ) * IntToFloat( cnt ) / fadeInTime;
+            sc = zoomStart + ( 1.0f - zoomStart ) * cnt / zoomTime;
             sceVu0ScaleVector( scale, oneVector, sc );
         }
-        else if ( cnt == fadeInTime )
+        else if ( cnt == zoomTime )
         {
             sceVu0CopyVector( scale, oneVector );
         }
@@ -8005,24 +8024,7 @@ void ccEffect::MainStr()
 
         if ( cnt == 0 || cnt == 3 || cnt == 6 )
         {
-            ccEffect *ep;
-            ccLayer *lp;
-            float oz;
-            float v[4];
-
-            lp = layer;
-            oz = 20.0f + offset[2];
-            ep = effcStr->NewEffectStr( 2, lp );
-            if ( ep )
-            {
-                ep->lifeTime = 40;
-                ep->posPtr = &pos;
-                ep->offset[2] = oz;
-                ccVu0ClearVector( v );
-                sceVu0CopyVector( ep->scale, v );
-                v[2] = DEG2RAD( rand() & 0x3f00 );
-                sceVu0CopyVector( ep->rot, v );
-            }
+            StartTransferRingStr( pos, 20.0f + offset[2], layer );
         }
         else if ( cnt == 10 )
         {
@@ -8047,7 +8049,6 @@ void ccEffect::MainStr()
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
