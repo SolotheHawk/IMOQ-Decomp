@@ -116,7 +116,6 @@ void ccUprollStr::AddStr( char const *str, int fontColor, int fontType, float _s
 ccUprollStr::Draw
 ================
 */
-#ifdef NON_MATCHING // 0051b320 Draw__11ccUprollStrFv OPEN: 10 of 130 words, register/schedule: only the colour temporaries in a0/a1 for a2/a3; exact with a row in config/helper-regs.tsv (gamectrl.cpp's run; `helperregs source/gamectrl.cpp` shows it)
 void ccUprollStr::Draw()
 {
     int lnum;
@@ -152,7 +151,6 @@ void ccUprollStr::Draw()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -252,15 +250,6 @@ void ccDamUprStr::ResetAll()
 ccDamUprStr::CtrlAll
 ================
 */
-#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv MATCH-PENDING: R17, exact with a stand-in: a statement that makes no code but holds a local after `delete damupr` (ccUprNoCodeHook)
-// stand-in, invented name: an inlined call that compiles to nothing but has a
-// local, such as a debug hook compiled out; without one the compiler cleans up
-// the jumps of the block that holds it
-static inline void ccUprNoCodeHook()
-{
-    int n = 0;
-}
-
 void ccDamUprStr::CtrlAll()
 {
     ccList2 *nowl;
@@ -287,7 +276,7 @@ void ccDamUprStr::CtrlAll()
                 if ( damupr->uproll.lineNum == 0 )
                 {
                     delete damupr;
-                    ccUprNoCodeHook();
+                    damupr = 0; // makes no code, but retail's branches show it: without it the null check jumps straight to the loop's end
                     continue;
                 }
             }
@@ -358,7 +347,6 @@ ctrl:
         }
     }
 }
-#endif
 
 /*
 ================

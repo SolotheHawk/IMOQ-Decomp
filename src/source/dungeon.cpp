@@ -4361,12 +4361,6 @@ void DUNGEON::SetObject( int lvl, int idx )
     }
 }
 
-// invented name: the number of frames of an animation
-static inline unsigned int GetFrameMax( ccAnm *anm )
-{
-    return anm->anmChunk->frameMax;
-}
-
 /*
 ================
 DUNGEON::SetDoor

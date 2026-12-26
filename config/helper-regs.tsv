@@ -21,6 +21,7 @@ source/pgrider.cpp	AnimCtrl__11ccPuccigusoFv
 source/savedata.cpp	TimeAlphaCurDraw__16SaveData_controlFiii
 source/sdmng.cpp	AddLvErosion__10ccSaveDataFif
 source/tobj.cpp	Draw__4TOBJFv
+source/uprollstr.cpp	Draw__11ccUprollStrFv
 source/water.cpp	waterUVModifi2__FP5ccObjPff
 source/water.cpp	waterUVModifi__FP5ccObj
 source/world.cpp	DrawHeightOnMiniMap__5WORLDFiiPiPif

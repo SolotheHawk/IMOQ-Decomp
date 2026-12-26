@@ -1773,25 +1773,31 @@ void ccBoss03::OnThinkReturn()
 ccBoss03::OnThinkStop
 ================
 */
-// invented name: the stop time left, taken as a short (retail's two tests load
-// the halfword of the int member, the countdown the whole word)
-static inline int ccStopTimeLeft( short time )
+// invented name: whether a countdown is still running (retail's two tests of the stop time load the halfword of
+// the int member, as for a short parameter; the countdown itself loads the word)
+static inline bool ccIsTimeLeft( short time )
 {
-    return time;
+    return time != 0;
+}
+
+// invented name: one step of a countdown (retail has its test and its step on one line, right after the test above)
+static inline void ccCountDown( int &time )
+{
+    if ( time )
+    {
+        time--;
+    }
 }
 
 void ccBoss03::OnThinkStop()
 {
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
-    if ( ccStopTimeLeft( m_stopTime ) )
+    if ( ccIsTimeLeft( m_stopTime ) )
     {
-        if ( m_stopTime )
-        {
-            m_stopTime--;
-        }
+        ccCountDown( m_stopTime );
     }
-    if ( !ccStopTimeLeft( m_stopTime ) && anm->frameNow == 0 )
+    if ( !ccIsTimeLeft( m_stopTime ) && anm->frameNow == 0 )
     {
         if ( CheckEpitaph() )
         {
@@ -2883,11 +2889,6 @@ static inline void ccLeafNoCodeHook()
     int n = 0;
 }
 
-static inline void ccLeafNoHook()
-{
-    int n = 0;
-}
-
 void ccBoss03Leaf::OnThinkCountDown()
 {
     float p[4];
@@ -2910,7 +2911,7 @@ void ccBoss03Leaf::OnThinkCountDown()
                 n = 10 - n;
                 if ( n < 11 )
                 {
-                    ccLeafNoHook();
+                    ccLeafNoCodeHook();
                 }
             }
             EntryAfterImageAnm( anm, pos, dirc, &m_eai );
@@ -3048,13 +3049,6 @@ void ccBoss03Leaf::PrepareExplode()
     ClearCondition();
 }
 
-// invented name: the step that covers total in that many frames (retail holds the total in a register
-// across the loads of the frame count, as an argument is evaluated before the expression is)
-static inline float ccStepRate( float total, unsigned int frames )
-{
-    return total / frames;
-}
-
 /*
 ================
 ccBoss03Leaf::Order
@@ -3115,7 +3109,7 @@ void ccBoss03Leaf::Order( int n )
     case 28:
         Init();
         m_transparency = 1.0f;
-        m_transSpd = ccStepRate( 1.0f, anm->anmChunk->frameMax );
+        m_transSpd = 1.0f / GetFrameMax( anm );
         ChangeAction( 23, 3, 4 );
         break;
     case 29:

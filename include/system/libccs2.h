@@ -601,6 +601,12 @@ struct CCSTRM_FSET_OBJ
 };
 void ccSetHitData( HIT_POLYGON *hit, float (*vt)[4], int , unsigned int attlibute );
 
+// invented name: the number of frames of an animation
+static inline unsigned int GetFrameMax( ccAnm *anm )
+{
+    return anm->anmChunk->frameMax;
+}
+
 // invented name: scrolls an animation's textures by an offset in texture coordinates (the root towns' water)
 static inline void SetAnmUV( ccAnm *a, float u, float v, int mask )
 {
