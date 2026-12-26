@@ -581,7 +581,7 @@ ccPrimRadiate::init
 void ccPrimRadiate::init()
 {
     ccVu0ClearVector( pos );
-    *(u_long128 *)rot = 0;
+    ccVu0ZeroVector( rot );
     type = info->type;
     pnum = info->pnum;
     center = info->center;
@@ -1552,7 +1552,7 @@ static void mov2rot( float *mov, float *rot, float * )
     yd = atan2f( xx, zz ) - 1.5707964f;
     ccPiLimit( &yd );
 
-    *(u_long128 *)lrot = 0;
+    ccVu0ZeroVector( lrot );
     lrot[1] = -yd;
     sceVu0UnitMatrix( lmat );
     sceVu0RotMatrix( lmat, lmat, lrot );
@@ -1566,7 +1566,7 @@ static void mov2rot( float *mov, float *rot, float * )
     zz = lvec[2];
     zd = atan2f( yy, xx );
 
-    *(u_long128 *)lrot = 0;
+    ccVu0ZeroVector( lrot );
     lrot[2] = -zd;
     sceVu0UnitMatrix( lmat );
     sceVu0RotMatrix( lmat, lmat, lrot );

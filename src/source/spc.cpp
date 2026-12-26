@@ -1612,7 +1612,7 @@ void ccGetStartPositions( int f1, int f2, int f3 )
     sp[0].pos[1] = sp[0].yp;
     sp[0].pos[2] = sp[0].zp;
     sp[0].pos[3] = 1.0f;
-    *(u_long128 *)sp[0].dirc = 0;
+    ccVu0ZeroVector( sp[0].dirc );
     sp[0].dirc[2] = sp[0].rot_z;
     for ( i = 1; i < 5; i++ )
     {
@@ -1623,7 +1623,7 @@ void ccGetStartPositions( int f1, int f2, int f3 )
             if ( n == -1 )
             {
                 ccVu0ClearVector( sp[i].pos );
-                *(u_long128 *)sp[i].dirc = 0;
+                ccVu0ZeroVector( sp[i].dirc );
             }
             else
             {
@@ -1631,7 +1631,7 @@ void ccGetStartPositions( int f1, int f2, int f3 )
                 sp[i].pos[1] = sp[n].yp;
                 sp[i].pos[2] = sp[n].zp;
                 sp[i].pos[3] = 1.0f;
-                *(u_long128 *)sp[i].dirc = 0;
+                ccVu0ZeroVector( sp[i].dirc );
                 sp[i].dirc[2] = sp[n].rot_z;
             }
         }
