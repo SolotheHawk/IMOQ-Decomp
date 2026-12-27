@@ -5,6 +5,7 @@ source/BreakMirror.cpp	SetData__11BreakMirrorFv
 source/NameEntry.cpp	DrawCur__17NameEntry_ControlFv
 source/acces.cpp	TimeAlphaCurDraw__13Acces_controlFiii
 source/audio.cpp	TimeAlphaCurDraw__13Audio_controlFiii
+source/boss03.cpp	OnThinkCountDown__12ccBoss03LeafFv
 source/bosseff.cpp	Draw__19ccBossEffIceMissileFv
 source/common.cpp	CalcBattleDamage__6ccCharFP6ccCharP12ccSkillParamfi
 source/dungeon.cpp	DrawMap__7DUNGEONFv
@@ -23,6 +24,10 @@ source/pgrider.cpp	AnimCtrl__11ccPuccigusoFv
 source/savedata.cpp	TimeAlphaCurDraw__16SaveData_controlFiii
 source/sdmng.cpp	AddLvErosion__10ccSaveDataFif
 source/tobj.cpp	Draw__4TOBJFv
+source/town01.cpp	DrawMap__10ROOTTOWN01Fv
+source/town02.cpp	DrawMap__10ROOTTOWN02Fv
+source/town04.cpp	DrawMap__10ROOTTOWN04Fv
+source/town05.cpp	DrawMap__10ROOTTOWN05Fv
 source/uprollstr.cpp	Draw__11ccUprollStrFv
 source/water.cpp	waterUVModifi2__FP5ccObjPff
 source/water.cpp	waterUVModifi__FP5ccObj

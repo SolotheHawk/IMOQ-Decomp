@@ -541,7 +541,6 @@ static inline float ccIconMapY( int i )
 ROOTTOWN01::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv OPEN: 16 of 900 words, register: a2 where this build uses a0, nothing else; exact with a town01.cpp row in config/helper-regs.tsv (helperregs)
 void ROOTTOWN01::DrawMap()
 {
     float direc[4];
@@ -730,7 +729,6 @@ void ROOTTOWN01::DrawMap()
         map[1]->SendPacketS();
     }
 }
-#endif
 
 /*
 ================

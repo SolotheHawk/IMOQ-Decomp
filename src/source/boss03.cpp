@@ -2880,7 +2880,6 @@ void ccBoss03Leaf::OnThinkFire()
 ccBoss03Leaf::OnThinkCountDown
 ================
 */
-#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv OPEN: 8 of 407 words, register: exact with a boss03.cpp row in config/helper-regs.tsv (a2/a3 for the font colour), which nothing in the unit replaces
 void ccBoss03Leaf::OnThinkCountDown()
 {
     float p[4];
@@ -2991,7 +2990,6 @@ void ccBoss03Leaf::OnThinkCountDown()
     sceVu0CopyVector( m_leafMarker.m_scale, s );
     m_leafMarker.Draw();
 }
-#endif
 
 /*
 ================
