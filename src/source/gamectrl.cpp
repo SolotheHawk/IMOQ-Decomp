@@ -752,11 +752,13 @@ static ccChar *ccSelectTarget( int f )
                         {
                             if ( tr == 1 )
                             {
-                                ct1[ci1] = cmnd; ci1++;
+                                ct1[ci1] = cmnd;
+                                ci1++;
                             }
                             else if ( tr == 2 )
                             {
-                                ct2[ci2] = cmnd; ci2++;
+                                ct2[ci2] = cmnd;
+                                ci2++;
                             }
                         }
                     }

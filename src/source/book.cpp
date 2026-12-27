@@ -3224,7 +3224,7 @@ void BOOK::Disp04()
         msg[6]->SetPosInt( x + 56, y + 80 );
         SetSpriteColor( msg[6], 7 );
         hp = enemyTbl[now].param.maxHP;
-if ( hp > 9999 )
+        if ( hp > 9999 )
         {
             memset( s0, 0, sizeof( s0 ) );
             hp %= 10000;
@@ -3250,7 +3250,7 @@ if ( hp > 9999 )
         msg[8]->SetPosInt( x + 56, y + 100 );
         SetSpriteColor( msg[8], 7 );
         sp = enemyTbl[now].param.maxSP;
-if ( sp > 9999 )
+        if ( sp > 9999 )
         {
             num = 0;
         }

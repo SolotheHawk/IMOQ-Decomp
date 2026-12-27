@@ -3196,7 +3196,7 @@ void ccSkill::UpheavalSystem()
             s = ( count - TC1 ) / 2 + 1;
         }
     }
-if ( level >= 2 )
+    if ( level >= 2 )
     {
         if ( count == TC2 || count == TC2 + TS || count == TC2 + TS + TS || count == TC2 + TS + TS + TS )
         {

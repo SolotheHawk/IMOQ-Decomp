@@ -558,7 +558,7 @@ void ccBoss02::Action()
             {
                 slv->EndFlg = 0;
                 slv->SetMonster( MonsterID );
-ccSetTargetPos( slv, *targetPOS );
+                ccSetTargetPos( slv, *targetPOS );
                 slv->bcamera = bossCam;
                 EntrySlave( 0, 1 );
                 slv++;

@@ -108,7 +108,7 @@ void ccLattice::ClearCnt()
     }
 }
 
-// invented names: the far limit of the screen depth. Retail keeps it as
+// invented names and a stand-in: the far limit of the screen depth. Retail keeps it as
 // li -1 and compares with it; an enum in an inline function is not folded
 // away, a literal is
 enum ccZ { CC_ZMAX = -1 };
@@ -125,7 +125,7 @@ static inline unsigned int ccZMax()
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 72 of 267 words, register: kick and the scratchpad frame take each other's saved registers (retail kick s0); helpers for the pad alloc and free, permuter runs and declaration orders do not move them
+#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 72 of 267 words, register: kick and the scratchpad frame take each other's saved registers (retail kick s0); helpers for the pad alloc and free, permuter runs and declaration orders do not move them; ccZMax is a stand-in (only the bytes suggest it)
 // Open: retail gives kick s0 and the scratchpad frame s1, this build the reverse. The rest is
 // retail's, block for block.
 // one strip's scratchpad frame (unit-private)

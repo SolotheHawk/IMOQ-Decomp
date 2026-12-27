@@ -526,10 +526,11 @@ void ROOTTOWN01::DrawFloor( float *camPos )
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
-static inline int ccIX( int i ) { return RT01ICONPOS[i].x; }
-static inline int ccIY( int i ) { return RT01ICONPOS[i].y; }
-static inline int ccIU( int i ) { return RT01ICONPOS[i].u; }
-static inline int ccIV( int i ) { return RT01ICONPOS[i].v; }
+// invented name: one icon's y on the map, as in the other towns
+static inline int ccIconY( int i )
+{
+    return RT01ICONPOS[i].y;
+}
 
 /*
 ================
@@ -617,13 +618,13 @@ void ROOTTOWN01::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT01ICONPOS[i].x, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f );
                     RT01ICONPOS[i].tmpx = 340.0f + RT01ICONPOS[i].x;
-                    RT01ICONPOS[i].tmpy = 36.0f + ccIY( i ) - cy - addy - 59.0f;
+                    RT01ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f );
                     RT01ICONPOS[i].tmpx = 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f;
-                    RT01ICONPOS[i].tmpy = 36.0f + ccIY( i ) - cy - addy - 59.0f;
+                    RT01ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 map[1]->SetAlpha( RT01ICONPOS[i].alpha );
@@ -636,13 +637,13 @@ void ROOTTOWN01::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f;
-                    RT01ICONPOS[i].tmpy2 = 36.0f + ccIY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT01ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
-                    RT01ICONPOS[i].tmpy2 = 36.0f + ccIY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT01ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 map[1]->SetAlpha( RT01ICONPOS[i].alpha );
                 map[1]->MakePacket( 0, 1 );
