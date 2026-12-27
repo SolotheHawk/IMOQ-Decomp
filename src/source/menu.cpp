@@ -4724,7 +4724,7 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 88 of 210 words, size/frame: pr and vpr sit in each other's saved register, and the second clamp builds its constants in other registers; lines: retail writes each clamp and its store on the lines of a setter call
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 84 of 210 words, size/frame: pr and vpr sit in each other's saved register, and the second clamp builds its constants in other registers; lines: retail writes each clamp and its store on the lines of a setter call
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
     int i;
@@ -4739,7 +4739,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
     sid = spc->base->id;
     pr = ccGetItemPrice( ca, id );
     in = saveData->GetItemNum( sid, ca, id );
-    if ( in && in + num >= 100 )
+    if ( in && in + num > 99 )
     {
         if ( !game->area )
         {
@@ -4764,7 +4764,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
         vpn = -1;
         for ( i = 0; i < 40; i++, il++ )
         {
-            if ( il->category == 10 && il->id >= 0 && il->id < 6 )
+            if ( il->category == 10 && il->id >= 0 && il->id <= 5 )
             {
                 continue;
             }
@@ -4794,7 +4794,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
         if ( !game->area )
         {
             pr = ccGetGold( spc ) + vpr * vpn / 2;
-            if ( pr >= 10000000 )
+            if ( pr > 9999999 )
             {
                 pr = 9999999;
             }

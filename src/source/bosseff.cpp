@@ -4904,7 +4904,7 @@ void ccBossEffRockTower::Draw()
         tbl++;
     }
     cnt = m_actProccess++;
-    if ( cnt > 29 && m_actProccess % 12 == 0 )
+    if ( cnt >= 30 && m_actProccess % 12 == 0 )
     {
         reserveSE1 = abs( ccRand() );
         ccSeOnNote( 56, ( reserveSE1 & 7 ) + 60 );
