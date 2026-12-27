@@ -23,8 +23,11 @@
 # The search compiles a slim copy of the unit where it can: the other functions' bodies blanked (all, or only the long
 # ones, which are never inlined), kept only if SYMBOL compiles to the same words as in the whole unit. The set found is
 # always judged, and written, from the whole unit.
+# -T SECONDS stops the search after that long (0: never; default: 200 on a lane-* branch, as LANE_SECS in common.sh, else
+# never). A stopped search is kept in build/uninit/SYMBOL/resume, and the same command goes on from there while the
+# unit's source and flags are the same.
 # Needs gdb with hardware breakpoints. Work files: build/uninit/SYMBOL/.
-import concurrent.futures, difflib, itertools, os, re, shutil, struct, subprocess, sys, threading
+import concurrent.futures, difflib, hashlib, itertools, json, os, re, shutil, struct, subprocess, sys, threading, time
 
 EARLY_RETURN = 0x4b94f8     # the cost pass's return for such a constant; ebx = the node
 FUNC_NAME = 0x435feb        # code generation of one function; eax = its mangled name
@@ -120,6 +123,7 @@ def slim(text, keep, longer):
 def main(argv):
     listing = write = trial = False
     jobs = max(1, (os.cpu_count() or 4) // 2)
+    seconds = None
     while argv and argv[0].startswith('-') and len(argv[0]) > 1:
         opt = argv.pop(0)
         if opt == '-l':
@@ -130,10 +134,12 @@ def main(argv):
             trial = True
         elif opt == '-j' and argv:
             jobs = int(argv.pop(0))
+        elif opt == '-T' and argv:
+            seconds = int(argv.pop(0))
         else:
             sys.exit('uninit: unknown option ' + opt)
     if len(argv) not in (2, 3):
-        sys.exit('usage: uninit [-l] [-w] [-t] [-j N] UNIT SYMBOL [SET]')
+        sys.exit('usage: uninit [-l] [-w] [-t] [-j N] [-T SECONDS] UNIT SYMBOL [SET]')
     unit, sym = argv[0], argv[1]
     script = os.path.abspath(__file__)
     os.chdir(os.path.dirname(script) + '/../..')
@@ -142,6 +148,10 @@ def main(argv):
             sys.exit('usage: uninit -t UNIT SYMBOL SET (- : no row)')
         write_row(unit, sym, '' if argv[2] == '-' else argv[2])
         return 0
+    if seconds is None:
+        branch = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True).stdout
+        seconds = 200 if branch.startswith('lane-') else 0
+    deadline = time.monotonic() + seconds if seconds else None
     work = 'build/uninit/' + sym
     os.makedirs(work, exist_ok=True)
 
@@ -347,27 +357,52 @@ def main(argv):
         source[0] = None
 
     pick_source()
-    best = None
+    starts = [state_of(set()), {i: int(held != 0) for i, _, held in consts}]
+    # a search -T stopped goes on: the start it was at, its state, and how many of that state's moves were tried
+    saved = work + '/resume'
+    key = hashlib.md5(b'\0'.join([' '.join(command).encode(), repr(consts).encode()] +
+                                 [open('build/parked/src/' + g, 'rb').read() for g in group])).hexdigest()
+    best, first, at = None, 0, None
+    if os.path.exists(saved):
+        with open(saved) as f:
+            old = json.load(f)
+        if old['key'] == key:
+            first, at = old['start'], (dict(zip(ids, old['state'])), old['value'], old['tried'])
+            best = (old['best'][0], dict(zip(ids, old['best'][1]))) if old['best'] else None
+            print('  going on from %d words unpaired, %d moves tried' % (at[1], at[2]), file=sys.stderr, flush=True)
+        os.remove(saved)
+    stopped = False
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        for start in (state_of(set()), {i: int(held != 0) for i, _, held in consts}):
-            state, value = start, measure(start)
-            while value:
-                candidates = moves()
+        for start in range(first, len(starts)):
+            state, value, tried = at or (starts[start], measure(starts[start]), 0)
+            at = None
+            while value and not stopped:
+                candidates = itertools.islice(moves(), tried, None)
                 while True:
+                    if deadline and time.monotonic() > deadline:
+                        stopped = True
+                        break
                     batch = [flipped(state, f) for f in itertools.islice(candidates, 3 * jobs)]
                     if not batch:
                         break
+                    tried += len(batch)
                     n, trial = min(zip(pool.map(measure, batch), batch), key=lambda r: r[0])
                     if n < value:
-                        state, value = trial, n
+                        state, value, tried = trial, n, 0
                         print('  %d words unpaired' % value, file=sys.stderr, flush=True)
                         break
-                if not batch:
+                if stopped or not batch:
                     break
+            if stopped:
+                with open(saved, 'w') as f:
+                    json.dump({'key': key, 'start': start, 'state': [state[i] for i in ids], 'value': value,
+                               'tried': tried, 'best': best and [best[0], [best[1][i] for i in ids]]}, f)
             if best is None or value < best[0]:
                 best = (value, state)
-            if not value:
+            if stopped or not value:
                 break
+    if stopped:
+        print('  stopped after %d s, search not finished: the same command goes on from here' % seconds)
     status = report(best[1])
     # the threads' compilers and objects: a few MB each
     for d in os.listdir(work):

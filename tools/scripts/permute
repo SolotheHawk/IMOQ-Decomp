@@ -597,6 +597,7 @@ if [ -s "$tmp/lits.txt" ]; then while read -r l; do redef+=( --redefine-sym "lit
 $ROOT/tools/binutils/mips-ps2-decompals-objcopy "${redef[@]}" "$tmp/t0.o" "$out/target.o"
 cp "$tmp/target.s" "$out/target.s"
 
-echo "== target.o against retail:"
-tools/build/fcheck -u "$u" -s "$sym" "$out/target.o" || { echo "permute: target.o is not retail's function (target.s kept)"; exit 2; }
+# the target only: says nothing of the source
+if tools/build/fcheck -u "$u" -s "$sym" "$out/target.o" >/dev/null; then echo "== target.o: rebuilt from retail correctly (the source is not judged here)"
+else tools/build/fcheck -u "$u" -s "$sym" "$out/target.o"; echo "permute: target.o is not retail's function (target.s kept)"; exit 2; fi
 echo "== $out ready: tools/scripts/permuter $out -j8"

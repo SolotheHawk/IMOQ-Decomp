@@ -23,6 +23,9 @@ func_row() { awk -F'\t' -v u="$1" -v s="$2" '$7 == s && ($4 == u || $4 == "?" ||
 compile_cmd() { local c; c=$(make -n -W "src/$1" "$2" 2>/dev/null | grep -m1 '^tools/bin/wibo '); echo "${c% -o *}"; }
 # half the CPUs, for work side by side: lanes build beside this checkout
 HALF=$(( ($(nproc) + 1) / 2 ))
+# the longest a search runs on a lane-* branch: a worker's prompt cache lasts 5 minutes, so a longer wait makes it pay for
+# its whole context again (uninit has the same number)
+LANE_SECS=200
 # how far a function is from retail, from fcheck's line for it: the unpaired words, else the differing ones, 0 for a match
 distance() { awk '$1 == "MATCH" { print 0 } $1 == "DIFF" { n = $3; if (match($0, /[0-9]+ unpaired/)) n = substr($0, RSTART) + 0; print n }'; }
 # a unit's flags (config/flags.tsv; the including file's for a file compiled inside another)

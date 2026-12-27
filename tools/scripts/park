@@ -13,8 +13,9 @@ row=$(func_row "$u" "$s" | cut -f2,6)
 is_parked "$u" "$s" && { echo "park: $s is already parked (put changes its note)"; exit 2; }
 ADDR=${row%%$'\t'*} NAME=${row#*$'\t'} SYM=$s NOTE=$note LINE=$line perl -e '
     my $file = $ARGV[0]; open my $f, "<", $file or die "$file: $!\n"; my @l = <$f>; close $f;
-    my ( $name ) = $ENV{NAME} =~ /(~?\w+)$/; my ( $cls ) = $ENV{SYM} =~ /__(\d+\w+?)F/; my ( @at, $in );
-    $cls = $cls && $cls =~ /^(\d+)(.*)/ ? substr( $2, 0, $1 ) : "";
+    my ( $name ) = $ENV{NAME} =~ /(~?\w+)$/; my ( @at, $in );
+    # the length counts the class name out: the name itself may hold an F (8ccFellow)
+    my $cls = $ENV{SYM} =~ /__(\d+)([A-Za-z_]\w*)/ && length( $2 ) >= $1 ? substr( $2, 0, $1 ) : "";
     $name = $cls if $ENV{SYM} =~ /^__ct__/; $name = "~$cls" if $ENV{SYM} =~ /^__dt__/;
     my $want = $cls ne "" ? qr/\b\Q$cls\E::\Q$name\E\s*\(/ : qr/(?<![:\w])\Q$name\E\s*\(/;
     for my $i ( 0 .. $#l )

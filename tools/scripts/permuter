@@ -3,12 +3,15 @@
 # stand-in in tools/scripts/permuter-shim, e.g. permuter -j6 build/permute/SYMBOL
 source "$(dirname "$0")/common.sh"
 P=$ROOT/tools/permuter
+# In a lane the search stops after 200 seconds (LANE_SECS, common.sh); run it again for another random start.
 # in a lane a function past the stall limit isn't searched either (AGENTS.md, "The stall limit")
+limit=
 case $(git rev-parse --abbrev-ref HEAD) in lane-*)
-  for a in "$@"; do case $a in *build/permute/*) a=${a%/}; tools/build/stall check "${a##*/}" || exit 3;; esac; done;;
+  for a in "$@"; do case $a in *build/permute/*) a=${a%/}; tools/build/stall check "${a##*/}" || exit 3;; esac; done
+  limit="timeout --kill-after=10 -s INT $LANE_SECS";;
 esac
 [ -f "$P/permuter.py" ] || { echo "no $P: git clone https://github.com/simonlindholm/decomp-permuter $P"; exit 2; }
-exec python3 -I -c 'import sys, runpy
+exec $limit python3 -I -c 'import sys, runpy
 sys.path[:0] = [sys.argv[1], sys.argv[2]]
 sys.argv = ["permuter.py"] + sys.argv[3:]
 runpy.run_path(sys.argv and sys.path[1] + "/permuter.py", run_name="__main__")' "$ROOT/tools/scripts/permuter-shim" "$P" "$@"
