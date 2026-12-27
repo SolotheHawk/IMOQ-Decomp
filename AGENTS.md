@@ -138,6 +138,11 @@ every tracked function.
     `OnThinkCountDown`), it is a stand-in.
   - **A chain of `!=`/`==` tests against scattered constants is a `switch`:** its labels are tested from the last to the first
     (`ccCheckDustColor`).
+  - **`x = member; x = x * k;` isn't `x = member * k;`**: the first moves the converted result into a register of its own, the
+    second leaves it in `v0` (`Kyvia_HellE_Damage`). Try it where the permuter wants a dead store to the result.
+  - **A cast to the type a value already has changes evaluation order** (that operand loads first, or a stack array is read
+    through one pointer). It shows where the original had a conversion or a typed helper; by itself it is a steering cast:
+    `MATCH-PENDING` (`mwBload`, `DrawCur`), except for the string literals above.
   - **An enum-typed local of an inline function isn't folded** as an `int` or a literal is (`li` stays, `addu` for `addiu`).
   - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
