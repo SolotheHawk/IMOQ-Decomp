@@ -114,13 +114,18 @@ void FIELD_MESH::draw()
 FIELD_MESH::SetMESH2
 ================
 */
-#ifdef NON_MATCHING // 005af780 SetMESH2__10FIELD_MESHFiiii OPEN: 3 of 1223 words, register: in the first vertex only, the quotient h / vertexScale keeps h's register ($f0, 4096 in $f1). Needs the R17 pragma below: retail recomputes x * 2 and y * 2 at all 48 calls, as code built at optimization level 1 (or with common subexpressions off) does, while the other functions of the unit need -O2; no source cause found
 // invented names: one vertex's height (which also widens the mesh's z range)
-// and colour, read from the field grid
-inline void FIELD_MESH::SetHeight( ccModelDmaVertex *v, int x, int y )
+// and colour, read from the field grid at corner ox, oy of cell x, y. That each
+// helper turns its own x and y into the grid's shows in retail, which works them
+// out again for every vertex
+inline void FIELD_MESH::SetHeight( ccModelDmaVertex *v, int x, int y, int ox, int oy )
 {
     float h;
 
+    x *= 2;
+    y *= 2;
+    x += ox;
+    y += oy;
     h = parent->GetHeight( x, y );
     if ( h > maxz )
     {
@@ -134,17 +139,20 @@ inline void FIELD_MESH::SetHeight( ccModelDmaVertex *v, int x, int y )
     v->z = h;
 }
 
-inline void FIELD_MESH::SetColor( ccModelDmaColor *c, int x, int y )
+inline void FIELD_MESH::SetColor( ccModelDmaColor *c, int x, int y, int ox, int oy )
 {
     float col[4];
 
+    x *= 2;
+    y *= 2;
+    x += ox;
+    y += oy;
     parent->GetColor( col, x, y );
     c->r = col[0];
     c->g = col[1];
     c->b = col[2];
 }
 
-#pragma optimization_level 1
 void FIELD_MESH::SetMESH2( int x, int y, int , int  )
 {
     ccMmat *mat;
@@ -158,60 +166,58 @@ void FIELD_MESH::SetMESH2( int x, int y, int , int  )
     colorData = mat->colorData;
     minz = 5000.0f;
     maxz = -5000.0f;
-    SetHeight( &vertexData[0], x * 2, y * 2 + 1 );
-    SetHeight( &vertexData[1], x * 2, y * 2 );
-    SetHeight( &vertexData[2], x * 2 + 1, y * 2 + 1 );
-    SetColor( &colorData[0], x * 2, y * 2 + 1 );
-    SetColor( &colorData[1], x * 2, y * 2 );
-    SetColor( &colorData[2], x * 2 + 1, y * 2 + 1 );
-    SetHeight( &vertexData[3], x * 2 + 1, y * 2 );
-    SetHeight( &vertexData[4], x * 2 + 1, y * 2 + 1 );
-    SetHeight( &vertexData[5], x * 2, y * 2 );
-    SetColor( &colorData[3], x * 2 + 1, y * 2 );
-    SetColor( &colorData[4], x * 2 + 1, y * 2 + 1 );
-    SetColor( &colorData[5], x * 2, y * 2 );
-    SetHeight( &vertexData[6], x * 2 + 1, y * 2 + 1 );
-    SetHeight( &vertexData[7], x * 2 + 1, y * 2 );
-    SetHeight( &vertexData[8], x * 2 + 2, y * 2 + 1 );
-    SetColor( &colorData[6], x * 2 + 1, y * 2 + 1 );
-    SetColor( &colorData[7], x * 2 + 1, y * 2 );
-    SetColor( &colorData[8], x * 2 + 2, y * 2 + 1 );
-    SetHeight( &vertexData[9], x * 2 + 2, y * 2 );
-    SetHeight( &vertexData[10], x * 2 + 2, y * 2 + 1 );
-    SetHeight( &vertexData[11], x * 2 + 1, y * 2 );
-    SetColor( &colorData[9], x * 2 + 2, y * 2 );
-    SetColor( &colorData[10], x * 2 + 2, y * 2 + 1 );
-    SetColor( &colorData[11], x * 2 + 1, y * 2 );
-    SetHeight( &vertexData[12], x * 2, y * 2 + 2 );
-    SetHeight( &vertexData[13], x * 2, y * 2 + 1 );
-    SetHeight( &vertexData[14], x * 2 + 1, y * 2 + 2 );
-    SetColor( &colorData[12], x * 2, y * 2 + 2 );
-    SetColor( &colorData[13], x * 2, y * 2 + 1 );
-    SetColor( &colorData[14], x * 2 + 1, y * 2 + 2 );
-    SetHeight( &vertexData[15], x * 2 + 1, y * 2 + 1 );
-    SetHeight( &vertexData[16], x * 2 + 1, y * 2 + 2 );
-    SetHeight( &vertexData[17], x * 2, y * 2 + 1 );
-    SetColor( &colorData[15], x * 2 + 1, y * 2 + 1 );
-    SetColor( &colorData[16], x * 2 + 1, y * 2 + 2 );
-    SetColor( &colorData[17], x * 2, y * 2 + 1 );
-    SetHeight( &vertexData[18], x * 2 + 1, y * 2 + 2 );
-    SetHeight( &vertexData[19], x * 2 + 1, y * 2 + 1 );
-    SetHeight( &vertexData[20], x * 2 + 2, y * 2 + 2 );
-    SetColor( &colorData[18], x * 2 + 1, y * 2 + 2 );
-    SetColor( &colorData[19], x * 2 + 1, y * 2 + 1 );
-    SetColor( &colorData[20], x * 2 + 2, y * 2 + 2 );
-    SetHeight( &vertexData[21], x * 2 + 2, y * 2 + 1 );
-    SetHeight( &vertexData[22], x * 2 + 2, y * 2 + 2 );
-    SetHeight( &vertexData[23], x * 2 + 1, y * 2 + 1 );
-    SetColor( &colorData[21], x * 2 + 2, y * 2 + 1 );
-    SetColor( &colorData[22], x * 2 + 2, y * 2 + 2 );
-    SetColor( &colorData[23], x * 2 + 1, y * 2 + 1 );
+    SetHeight( &vertexData[0], x, y, 0, 1 );
+    SetHeight( &vertexData[1], x, y, 0, 0 );
+    SetHeight( &vertexData[2], x, y, 1, 1 );
+    SetColor( &colorData[0], x, y, 0, 1 );
+    SetColor( &colorData[1], x, y, 0, 0 );
+    SetColor( &colorData[2], x, y, 1, 1 );
+    SetHeight( &vertexData[3], x, y, 1, 0 );
+    SetHeight( &vertexData[4], x, y, 1, 1 );
+    SetHeight( &vertexData[5], x, y, 0, 0 );
+    SetColor( &colorData[3], x, y, 1, 0 );
+    SetColor( &colorData[4], x, y, 1, 1 );
+    SetColor( &colorData[5], x, y, 0, 0 );
+    SetHeight( &vertexData[6], x, y, 1, 1 );
+    SetHeight( &vertexData[7], x, y, 1, 0 );
+    SetHeight( &vertexData[8], x, y, 2, 1 );
+    SetColor( &colorData[6], x, y, 1, 1 );
+    SetColor( &colorData[7], x, y, 1, 0 );
+    SetColor( &colorData[8], x, y, 2, 1 );
+    SetHeight( &vertexData[9], x, y, 2, 0 );
+    SetHeight( &vertexData[10], x, y, 2, 1 );
+    SetHeight( &vertexData[11], x, y, 1, 0 );
+    SetColor( &colorData[9], x, y, 2, 0 );
+    SetColor( &colorData[10], x, y, 2, 1 );
+    SetColor( &colorData[11], x, y, 1, 0 );
+    SetHeight( &vertexData[12], x, y, 0, 2 );
+    SetHeight( &vertexData[13], x, y, 0, 1 );
+    SetHeight( &vertexData[14], x, y, 1, 2 );
+    SetColor( &colorData[12], x, y, 0, 2 );
+    SetColor( &colorData[13], x, y, 0, 1 );
+    SetColor( &colorData[14], x, y, 1, 2 );
+    SetHeight( &vertexData[15], x, y, 1, 1 );
+    SetHeight( &vertexData[16], x, y, 1, 2 );
+    SetHeight( &vertexData[17], x, y, 0, 1 );
+    SetColor( &colorData[15], x, y, 1, 1 );
+    SetColor( &colorData[16], x, y, 1, 2 );
+    SetColor( &colorData[17], x, y, 0, 1 );
+    SetHeight( &vertexData[18], x, y, 1, 2 );
+    SetHeight( &vertexData[19], x, y, 1, 1 );
+    SetHeight( &vertexData[20], x, y, 2, 2 );
+    SetColor( &colorData[18], x, y, 1, 2 );
+    SetColor( &colorData[19], x, y, 1, 1 );
+    SetColor( &colorData[20], x, y, 2, 2 );
+    SetHeight( &vertexData[21], x, y, 2, 1 );
+    SetHeight( &vertexData[22], x, y, 2, 2 );
+    SetHeight( &vertexData[23], x, y, 1, 1 );
+    SetColor( &colorData[21], x, y, 2, 1 );
+    SetColor( &colorData[22], x, y, 2, 2 );
+    SetColor( &colorData[23], x, y, 1, 1 );
     model->bbox->center[2] = ( minz + maxz ) / 2.0f;
     model->bbox->vertex[0][2] = minz;
     model->bbox->vertex[1][2] = maxz;
 }
-#pragma optimization_level reset
-#endif
 
 /*
 ================

@@ -28,8 +28,8 @@ public:
     void SetClump( ccStream *ccs, char *name );
     // invented names: SetMESH2's per-vertex steps (defined in fieldmesh.cpp,
     // inlined 24 times each)
-    void SetHeight( ccModelDmaVertex *v, int x, int y );
-    void SetColor( ccModelDmaColor *c, int x, int y );
+    void SetHeight( ccModelDmaVertex *v, int x, int y, int ox, int oy );
+    void SetColor( ccModelDmaColor *c, int x, int y, int ox, int oy );
     // invented names: RelocateMesh's steps: the block at x, y is shown,
     // moved and given its mesh (defined in fieldmesh.cpp)
     void Arrange( int x, int y );
