@@ -381,12 +381,19 @@ void ccBoss02::Move()
     }
 }
 
+// invented name: the slave's target position. Retail loads the source
+// pointer before the destination, as an inline function's arguments are
+static inline void ccSetTargetPos( ccBoss02Slave *s, float *p )
+{
+    sceVu0CopyVector( s->TargetPOS, p );
+}
+
 /*
 ================
 ccBoss02::Action
 ================
 */
-#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 214 of 964 words, register/schedule: retail holds this in s2 and the spawn-loop counter in s3 (compiled swaps them), and loads the 0/5.0f SpdDown pair in the other order in cases 3, 4, 5, 13 (uninit flags 5,13,15,22 do not close it)
+#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 209 of 964 words, register/schedule: retail holds this in s2 and the spawn-loop counter in s3 (compiled swaps them), and loads the 0/5.0f SpdDown pair in the other order in cases 3, 4, 5, 13 (uninit flags 5,13,15,22 do not close it)
 void ccBoss02::Action()
 {
     unsigned char check;
@@ -551,7 +558,7 @@ void ccBoss02::Action()
             {
                 slv->EndFlg = 0;
                 slv->SetMonster( MonsterID );
-                sceVu0CopyVector( slv->TargetPOS, *targetPOS );
+ccSetTargetPos( slv, *targetPOS );
                 slv->bcamera = bossCam;
                 EntrySlave( 0, 1 );
                 slv++;
