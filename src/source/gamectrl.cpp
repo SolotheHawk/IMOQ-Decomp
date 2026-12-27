@@ -1038,7 +1038,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0. Ruled out: while form, assignment in the if, declaration orders
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0. Ruled out: while form, assignment in the if, declaration orders, reads of the link and its unlinking through helpers, testing the root itself
 void ccDeleteCmnd( ccChar *cmnd )
 {
     int ct;
@@ -1048,7 +1048,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     {
         return;
     }
-    ct = cmnd->base->type;
+    ct = cmnd->GetType();
     if ( ct & 0x7 )
     {
         cmndt = cmndPcRoot;
