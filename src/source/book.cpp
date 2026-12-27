@@ -2780,7 +2780,7 @@ void BOOK::Disp02()
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 920 of 1359 words, register/schedule: retail passes the trade-count x through a second register (move v1,v0); y, x and the message pointer take other saved registers. The trade count goes to itoa_ns in i here: retail keeps it in a saved register, and num is recorded
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 920 of 1359 words, register/schedule: ignoring registers only two places differ, a move v1,v0 after x + ccKanjiStrWidth (num = that sum, passed in the same statement, does not give it) and a nop before the condition of the first ccGetFriendTotal loop; y, x and the message pointer take other saved registers. With that loop indexed, c[i], the size is equal and 205 words differ, but retail steps a pointer there; an inline predicate in the loop gives the nop with another compare
 void BOOK::Disp03()
 {
     int i;
@@ -3073,11 +3073,10 @@ static inline int ccGetKillCnt( ENEMYINFO *e, int n )
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 68 of 1656 words, register: the title x, y and the message pointer take other saved registers. The dead store after the SP compare stands in for whatever made retail keep that compare
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: y and the message pointer of the loops swap their saved registers (retail y s3, pointer s1). The dead store after the SP compare stands in for whatever made retail keep that compare
 void BOOK::Disp04()
 {
     int i;
-    int x;
     int y;
     int num;
     int id;
@@ -3090,6 +3089,7 @@ void BOOK::Disp04()
     char s1[128];
     char help[128];
     WORDPARAM *wordparam;
+    int x;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3224,7 +3224,7 @@ void BOOK::Disp04()
         msg[6]->SetPosInt( x + 56, y + 80 );
         SetSpriteColor( msg[6], 7 );
         hp = enemyTbl[now].param.maxHP;
-        if ( hp >= 10000 )
+if ( hp > 9999 )
         {
             memset( s0, 0, sizeof( s0 ) );
             hp %= 10000;
@@ -3250,7 +3250,7 @@ void BOOK::Disp04()
         msg[8]->SetPosInt( x + 56, y + 100 );
         SetSpriteColor( msg[8], 7 );
         sp = enemyTbl[now].param.maxSP;
-        if ( sp >= 10000 )
+if ( sp > 9999 )
         {
             num = 0;
         }
