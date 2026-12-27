@@ -176,14 +176,7 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
     {
         kick = 0x8000;
     }
-    if ( vertex[x].cnt < 5 )
-    {
-        n = alpha * vertex[x].cnt / 5;
-    }
-    else
-    {
-        n = alpha;
-    }
+    n = ( vertex[x].cnt < 5 ) ? alpha * vertex[x].cnt / 5 : alpha;
     s->c.ul128 = *(u_long128 *)latticeAttributeColorTable[color & 0xf];
     s->c.i32[3] = n;
     ptr = num * 4 + 6;
