@@ -701,7 +701,7 @@ static ccChar *ccSelectTarget( int f )
             cmnd = cmndSortRoot;
             ci1 = 0;
             ci2 = 0;
-            for ( ; cmnd; cmnd = cmnd->cmndSort )
+            while ( cmnd )
             {
                 if ( !cmnd->condition.dead )
                 {
@@ -750,15 +750,16 @@ static ccChar *ccSelectTarget( int f )
                         {
                             if ( tr == 1 )
                             {
-                                ct1[ci1++] = cmnd;
+                                ct1[ci1] = cmnd; ci1++;
                             }
                             else if ( tr == 2 )
                             {
-                                ct2[ci2++] = cmnd;
+                                ct2[ci2] = cmnd; ci2++;
                             }
                         }
                     }
                 }
+                cmnd = cmnd->cmndSort;
             }
             cn = ci1 + ci2;
             if ( f == 2 && cn )
@@ -1057,7 +1058,7 @@ void ccDeleteCmnd( ccChar *cmnd )
         }
         else
         {
-            for ( ; cmndt; cmndt = cmndt->cmndLink )
+            while ( cmndt )
             {
                 if ( cmndt->cmndLink == cmnd )
                 {
@@ -1068,6 +1069,7 @@ void ccDeleteCmnd( ccChar *cmnd )
                     }
                     break;
                 }
+                cmndt = cmndt->cmndLink;
             }
         }
     }
@@ -1084,7 +1086,7 @@ void ccDeleteCmnd( ccChar *cmnd )
         }
         else
         {
-            for ( ; cmndt; cmndt = cmndt->cmndLink )
+            while ( cmndt )
             {
                 if ( cmndt->cmndLink == cmnd )
                 {
@@ -1095,6 +1097,7 @@ void ccDeleteCmnd( ccChar *cmnd )
                     }
                     break;
                 }
+                cmndt = cmndt->cmndLink;
             }
         }
     }
@@ -1111,7 +1114,7 @@ void ccDeleteCmnd( ccChar *cmnd )
         }
         else
         {
-            for ( ; cmndt; cmndt = cmndt->cmndLink )
+            while ( cmndt )
             {
                 if ( cmndt->cmndLink == cmnd )
                 {
@@ -1122,6 +1125,7 @@ void ccDeleteCmnd( ccChar *cmnd )
                     }
                     break;
                 }
+                cmndt = cmndt->cmndLink;
             }
         }
     }
