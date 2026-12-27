@@ -570,7 +570,7 @@ int ccAnimateObject::AnimatePos()
 ccFallElement::ccFallElement
 ================
 */
-#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii OPEN: 4 of 707 words, schedule: at the start of case 3 retail loads this before zeroing rad. `lines`: retail has a one-word line (that load) ahead of the line that zeroes, then m_hitCheck = 1; the orders and for-initializer spellings of rad = 0 do not give it
+#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii MATCH-PENDING: R17, exact with drad = 2.0f * PI / m_elmNum in case 3. Retail records drad and keeps one load of this, on a line of its own before rad = 0, so an unread value read through a member was assigned there; any read of m_elmNum gives the same bytes, and the expression is taken from the spiral case of this function
 ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
 {
     float tpos[4];
@@ -695,16 +695,17 @@ ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
         float epP[4];
         float offset[4];
         float mat[4][4];
-        float drad = 0.0f; // the debug info records it; nothing reads it
+        float drad; // the debug info records it; nothing reads it
         float rad;
         float tan;
         float targetDirc;
         int i;
         float d;
 
+        drad = 2.0f * PI / m_elmNum;
+        rad = 0.0f;
         m_hitCheck = 1;
         m_velocity = 10.0f;
-        rad = 0.0f;
         for ( i = 0; i < m_elmNum; i++ )
         {
             sceVu0CopyVector( sp, m_skillPtr->tPos );
