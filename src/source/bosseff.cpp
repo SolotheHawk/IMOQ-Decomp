@@ -4840,7 +4840,6 @@ ccBossEffRockTower::~ccBossEffRockTower()
 ccBossEffRockTower::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv OPEN: 70 of 170 words, size: retail has andi v1,s1,1 (tblNum) and a nop after the effRadiateSomething2 call, on two lines of their own, with no branch or use (an empty if or switch is removed by our compiler); everything after shifts by two words; lines: the two retail-only rows are those
 void ccBossEffRockTower::Draw()
 {
     TOWER_T *tbl;
@@ -4886,6 +4885,15 @@ void ccBossEffRockTower::Draw()
                 r[0] = DEG2RAD( -0x4000 );
                 r[2] = ccRandF( PI );
                 effRadiateSomething2( tbl->pos, r, v, 4, 4 );
+                // the flag of a sound that is never played: nothing reads reserveSE1.
+                // The test's `andi` is still in retail, on a line of its own, and
+                // the debug info records both locals (reserveSE1 with the register
+                // of a value never stored); the value set is not recorded
+                cnt = tblNum & 1;
+                if ( cnt )
+                {
+                    reserveSE1 = 1;
+                }
             }
             bAllEnd = 0;
             break;
@@ -4903,18 +4911,15 @@ void ccBossEffRockTower::Draw()
         }
         tbl++;
     }
-    cnt = m_actProccess++;
-    if ( cnt >= 30 && m_actProccess % 12 == 0 )
+    if ( m_actProccess++ >= 30 && m_actProccess % 12 == 0 )
     {
-        reserveSE1 = abs( ccRand() );
-        ccSeOnNote( 56, ( reserveSE1 & 7 ) + 60 );
+        ccSeOnNote( 56, ( abs( ccRand() ) & 7 ) + 60 );
     }
     if ( bAllEnd )
     {
         m_bEnabled = 0;
     }
 }
-#endif
 
 /*
 ================
