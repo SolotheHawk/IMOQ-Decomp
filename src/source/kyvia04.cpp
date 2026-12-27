@@ -1588,7 +1588,6 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 ccBossKyvia04::Kyvia_HellE_Damage
 ================
 */
-#ifdef NON_MATCHING // 004d5c00 Kyvia_HellE_Damage__13ccBossKyvia04FP6ccChar OPEN: 6 of 90 words, register/schedule: retail holds the clamped Damage in a0 (move a0,v0 after dptoli) where ours keeps v0; the permuter reaches 0 only through a dead store to Damage (a fakematch); clamp helpers (value, reference, two-argument), rate helpers, a damage helper and ternaries do not. `lines`: retail has the if/else and the clamp each on one line
 void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 {
     int i;
@@ -1600,13 +1599,14 @@ void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
         ch = ccPartyManager.memberChar[i];
         if ( ccCheckTarget( ch ) && ch->HP > 0 )
         {
+            Damage = ch->HP;
             if ( ch == target )
             {
-                Damage = ch->HP * 0.8;
+                Damage = Damage * 0.8;
             }
             else
             {
-                Damage = ch->HP * 0.4;
+                Damage = Damage * 0.4;
             }
             if ( Damage <= 400 )
             {
@@ -1617,7 +1617,6 @@ void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
     }
     KYVIATHIS->actProccess = 5;
 }
-#endif
 
 /*
 ================
