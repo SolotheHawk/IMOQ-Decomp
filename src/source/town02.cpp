@@ -425,18 +425,21 @@ void ROOTTOWN02::DrawFloor()
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
-// invented name: one icon's y on the map. Retail loads the 36.0f of the
-// stored y before it, as it does for an inline function's result
-static inline int ccIconY( int i )
-{
-    return RT02ICONPOS[i].y;
-}
-
-// invented name: one icon's x on the screen. Retail loads the icon x ahead
-// of the constants added after it, as for an inline function's result
+// invented names: where an icon stands on the screen, the map drawn from
+// (340, 36). Retail works the sum out anew for each use and loads the map's
+// corner before the icon's place, as it does for a helper's own local
 static inline float ccIconMapX( int i )
 {
-    return 340.0f + RT02ICONPOS[i].x;
+    float x = 340.0f;
+
+    return x + RT02ICONPOS[i].x;
+}
+
+static inline float ccIconMapY( int i )
+{
+    float y = 36.0f;
+
+    return y + RT02ICONPOS[i].y;
 }
 
 /*
@@ -444,7 +447,7 @@ static inline float ccIconMapX( int i )
 ROOTTOWN02::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 620 of 979 words, register/schedule: retail keeps RT02ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0; in the tmpy stores retail loads 36.0f before the icon y and this build after it; a few label nops differ (uninit sets do nothing)
+#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 21 of 975 words, register: a2 where this build uses a0, nothing else; exact with a town02.cpp row in config/helper-regs.tsv (helperregs)
 void ROOTTOWN02::DrawMap()
 {
     float direc[4];
@@ -532,15 +535,15 @@ void ROOTTOWN02::DrawMap()
                 map[1]->SetDrawSize( 54.0f, 59.0f );
                 if ( RT02ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( ccIconMapX( i ), 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f );
+                    map[1]->SetPos( ccIconMapX( i ), ccIconMapY( i ) - cy - addy - 59.0f );
                     RT02ICONPOS[i].tmpx = ccIconMapX( i );
-                    RT02ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
+                    RT02ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( ccIconMapX( i ) + 6.0f - 54.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f );
+                    map[1]->SetPos( ccIconMapX( i ) + 6.0f - 54.0f, ccIconMapY( i ) - cy - addy - 59.0f );
                     RT02ICONPOS[i].tmpx = ccIconMapX( i ) + 6.0f - 54.0f;
-                    RT02ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
+                    RT02ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 bx1 = RT02ICONPOS[i].tmpx;
@@ -570,15 +573,15 @@ void ROOTTOWN02::DrawMap()
                 map[1]->SetSrcSize( 25, 24 );
                 if ( RT02ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( ccIconMapX( i ) + 15.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT02ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f;
-                    RT02ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT02ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT02ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
-                    RT02ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT02ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 if ( alpha2 == 128 )
                 {

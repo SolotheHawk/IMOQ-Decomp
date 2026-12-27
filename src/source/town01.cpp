@@ -526,10 +526,14 @@ void ROOTTOWN01::DrawFloor( float *camPos )
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
-// invented name: one icon's y on the map, as in the other towns
-static inline int ccIconY( int i )
+// invented name: an icon's y on the screen, the map drawn from y 36. Retail
+// works the sum out anew for each use and loads the 36.0f before the icon's
+// y, as it does for a helper's own local
+static inline float ccIconMapY( int i )
 {
-    return RT01ICONPOS[i].y;
+    float y = 36.0f;
+
+    return y + RT01ICONPOS[i].y;
 }
 
 /*
@@ -537,7 +541,7 @@ static inline int ccIconY( int i )
 ROOTTOWN01::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv OPEN: 575 of 902 words, register/schedule: retail keeps RT01ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 00422d00 DrawMap__10ROOTTOWN01Fv OPEN: 16 of 900 words, register: a2 where this build uses a0, nothing else; exact with a town01.cpp row in config/helper-regs.tsv (helperregs)
 void ROOTTOWN01::DrawMap()
 {
     float direc[4];
@@ -616,15 +620,15 @@ void ROOTTOWN01::DrawMap()
                 map[1]->SetDrawSize( 54.0f, 59.0f );
                 if ( RT01ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f );
+                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x, ccIconMapY( i ) - cy - addy - 59.0f );
                     RT01ICONPOS[i].tmpx = 340.0f + RT01ICONPOS[i].x;
-                    RT01ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
+                    RT01ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f );
+                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f, ccIconMapY( i ) - cy - addy - 59.0f );
                     RT01ICONPOS[i].tmpx = 340.0f + RT01ICONPOS[i].x + 6.0f - 54.0f;
-                    RT01ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
+                    RT01ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 map[1]->SetAlpha( RT01ICONPOS[i].alpha );
@@ -635,15 +639,15 @@ void ROOTTOWN01::DrawMap()
                 map[1]->SetSrcSize( 25, 24 );
                 if ( RT01ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f;
-                    RT01ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT01ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT01ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
-                    RT01ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT01ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 map[1]->SetAlpha( RT01ICONPOS[i].alpha );
                 map[1]->MakePacket( 0, 1 );

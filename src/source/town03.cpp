@@ -613,11 +613,21 @@ void ROOTTOWN03::DrawFloor()
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
-// invented name: one icon's y on the map. Retail loads the 36.0f of the
-// stored y before it, as it does for an inline function's result
-static inline int ccIconY( int i )
+// invented names: where an icon stands on the screen, the map drawn from
+// (340, 36). Retail works the sum out anew for each use and loads the map's
+// corner before the icon's place, as it does for a helper's own local
+static inline float ccIconMapX( int i )
 {
-    return RT03ICONPOS[i].y;
+    float x = 340.0f;
+
+    return x + RT03ICONPOS[i].x;
+}
+
+static inline float ccIconMapY( int i )
+{
+    float y = 36.0f;
+
+    return y + RT03ICONPOS[i].y;
 }
 
 /*
@@ -625,11 +635,12 @@ static inline int ccIconY( int i )
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 656 of 1014 words, register/schedule: same calls and branches; i, alpha and cy take other s-registers, the a2/a0 temporaries as in town01, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 152 of 1004 words, register: a2 where this build uses a0 (town03.cpp also needs a row in config/helper-regs.tsv); i takes s1 and pushes addy, cy, alpha and the icon pointers one register on, where retail has it last, in s7: with one i == 3 test less every local sits right, so one use of i counts for less in the original; 6.0f and y trade $f2 and $f3 in the SetPos of icon 3
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
     float pos[4];
+    int i;
     int addy = 0;
     int cy = ( maph - 160 ) / 2;
     float x;
@@ -637,7 +648,6 @@ void ROOTTOWN03::DrawMap()
     int alpha;
     int coveralpha;
     static float r = 0.0f;
-    int i;
 
     if ( worldman->townMapMode != 1 )
     {
@@ -718,15 +728,15 @@ void ROOTTOWN03::DrawMap()
                 }
                 if ( RT03ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT03ICONPOS[i].x, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f );
-                    RT03ICONPOS[i].tmpx = 340.0f + RT03ICONPOS[i].x;
-                    RT03ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
+                    map[1]->SetPos( 340.0f + RT03ICONPOS[i].x, ccIconMapY( i ) - cy - addy - 59.0f );
+                    RT03ICONPOS[i].tmpx = ccIconMapX( i );
+                    RT03ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f );
-                    RT03ICONPOS[i].tmpx = 340.0f + RT03ICONPOS[i].x + 6.0f - 54.0f;
-                    RT03ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
+                    map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 6.0f - 54.0f, ccIconMapY( i ) - cy - addy - 59.0f );
+                    RT03ICONPOS[i].tmpx = ccIconMapX( i ) + 6.0f - 54.0f;
+                    RT03ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 map[1]->SetAlpha( RT03ICONPOS[i].alpha );
@@ -739,22 +749,22 @@ void ROOTTOWN03::DrawMap()
                 ClearSpriteCtrl( map[1], 0x40 );
                 if ( RT03ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT03ICONPOS[i].tmpx2 = 340.0f + RT03ICONPOS[i].x + 15.0f;
-                    RT03ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
+                    map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
+                    RT03ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f;
+                    RT03ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
                     if ( i == 3 )
                     {
-                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f + 6.0f );
+                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f + 6.0f );
                     }
                     else
                     {
-                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     }
-                    RT03ICONPOS[i].tmpx2 = 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
-                    RT03ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
+                    RT03ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
+                    RT03ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 map[1]->SetAlpha( RT03ICONPOS[i].alpha );
                 map[1]->MakePacket( 0, 1 );
