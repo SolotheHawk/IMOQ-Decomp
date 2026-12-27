@@ -1067,7 +1067,7 @@ void ccBoss03::SetupLeafObjPtr()
 ccBoss03::_GetLeafIndex
 ================
 */
-#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl MATCH-PENDING: R17, exact with a stand-in: the empty 0xb00 arm needs a statement that makes no code but holds a local (ccBoss03NoHook). retail's line table leaves room for one statement there. Ruled out: an empty inline with a parameter, compiled-out print forms (0 && f(), 1 ? 0 : f()), a statement that reads a member
+#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl MATCH-PENDING: R17, exact with a stand-in: the 0xb00 arm (a hit model, which has no index) holds one statement that leaves no code (ccBoss03NoHook). Exact as well: a value given to name or len, which the code after the switch replaces, or a test whose only effect is another break; nothing says which. Ruled out: index = index, a read of a member
 // stand-in, invented name: an inlined call that compiles to nothing but has a
 // local, such as a debug hook compiled out; without one the compiler cleans up
 // the jumps of the block that holds it
@@ -2880,15 +2880,7 @@ void ccBoss03Leaf::OnThinkFire()
 ccBoss03Leaf::OnThinkCountDown
 ================
 */
-#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv MATCH-PENDING: R17, exact only with a stand-in (the empty `n < 11` test holds ccLeafNoCodeHook) and with a boss03.cpp row in config/helper-regs.tsv (a2/a3 for the font colour)
-// stand-in, invented name: an inlined call that compiles to nothing but has a
-// local, such as a debug print compiled out; without one the compiler drops
-// the test of n, and n's calculation with it
-static inline void ccLeafNoCodeHook()
-{
-    int n = 0;
-}
-
+#ifdef NON_MATCHING // 0048fd50 OnThinkCountDown__12ccBoss03LeafFv OPEN: 8 of 407 words, register: exact with a boss03.cpp row in config/helper-regs.tsv (a2/a3 for the font colour), which nothing in the unit replaces
 void ccBoss03Leaf::OnThinkCountDown()
 {
     float p[4];
@@ -2909,9 +2901,11 @@ void ccBoss03Leaf::OnThinkCountDown()
             {
                 n = m_expCntr * 10 / 450 / 2;
                 n = 10 - n;
-                if ( n < 11 )
+                // nothing reads n: only the test is left in retail, and n is the one
+                // local it can have set
+                if ( n > 10 )
                 {
-                    ccLeafNoCodeHook();
+                    n = 10;
                 }
             }
             EntryAfterImageAnm( anm, pos, dirc, &m_eai );

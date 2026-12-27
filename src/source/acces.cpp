@@ -20,7 +20,7 @@
 Acces_control::MainAcces_control
 ================
 */
-#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv MATCH-PENDING: R17, exact with a stand-in: case 2's block needs a statement that makes no code but holds a local (ccNoCodeHook); what the original had there is unknown. retail's line table leaves room for one statement there. Ruled out: an empty inline with a parameter, compiled-out print forms (0 && f(), 1 ? 0 : f()), a statement that reads a member
+#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv MATCH-PENDING: R17, exact with a stand-in in case 2 (ccNoCodeHook). Exact as well, each without a local as retail records none: a test whose only effect is another break, as in if ( Accesmode == 2 ) break; or an inline getter called through a pointer, its value dropped. Web_control::MainWebNews has such a mode test in the same place; nothing says which it was here. Ruled out: a second break after WallList, the test before the case 2 label, wallList.size()
 // stand-in, invented name: an inlined call that compiles to nothing but has a
 // local, such as a debug hook compiled out; without one the compiler threads
 // the jumps of the block that holds it

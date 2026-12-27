@@ -1077,7 +1077,7 @@ void ccSaveSys::MainProccess()
 ccSaveSys::NextProccess
 ================
 */
-#ifdef NON_MATCHING // 00173f90 NextProccess__9ccSaveSysFi MATCH-PENDING: case NOCARD_Boot keeps an empty then-branch that only a dead store to sel reproduces
+#ifdef NON_MATCHING // 00173f90 NextProccess__9ccSaveSysFi MATCH-PENDING: R17, case NOCARD_Boot keeps a then-branch without code: exact with a value given to sel, or with a test whose only effect is a break; nothing says which. Retail has three source lines there, where the other cases set result and proccess. Ruled out: an empty branch, a plain break or return, result and proccess given their own values, comparisons in place of the assignments, GetProccess()
 void ccSaveSys::NextProccess( int sel )
 {
     switch ( result & SAVEMSG_ID_MASK )
