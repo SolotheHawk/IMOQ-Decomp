@@ -125,9 +125,19 @@ every tracked function.
   - **`a > 9` and `a >= 10` aren't the same.** The first puts its test in `at` (`slti at`), the second in an ordinary register
     (`slti v1`), so retail shows which one the original wrote; a wrong one also moves the registers after it. `<` and `<=`
     compile alike in a plain `if`, not in every `&&` chain (`AddSpcItemSub`): try both there.
-  - **A condition that turns constant only once a helper is inlined still ends common subexpressions there.** An always-true
-    `ccASSERT( unit )` on a parameter makes the compiler work `n * unit` out again at each call, as retail does in three
-    `world.cpp` functions and `SetMESH2`; the same test on a literal does nothing. What the original tested isn't known yet.
+  - **A helper that changes its own parameter in steps is worked out again at every call.** `x *= 2; x += ox;` in an inline gives
+    the `sll` anew each time (`FIELD_MESH::SetHeight`); `x * 2` passed in, or `return n * u;`, is reused. Look here first where
+    retail repeats a small sum. An always-true `ccASSERT` on a parameter does it as well (`world.cpp`): `MATCH-PENDING`.
+  - **A constant in an inline helper's local loads before what it is added to**, at every use: `float y = 36.0f; return y +
+    pos[i].y;`. Written out, `36.0f + pos[i].y` loads the constant first only at some of its uses, and a parameter doesn't do it.
+    The town maps' `ccIconMapY` closed on this.
+  - **What keeps a block that has no code:** a value given to a local nobody reads, a test whose two ways end in the same place
+    (`if ( mode == 2 ) break;` before a `break`), a getter called through a pointer with its result dropped. An empty statement,
+    a plain read, a self-assignment and `ccASSERT( 1 )` leave nothing. In `if ( c & 1 ) { d = 1; }` with `d` unread the branch
+    goes and the `andi` stays. When the statement can't be told from the evidence (a clamp of the only local tested can:
+    `OnThinkCountDown`), it is a stand-in.
+  - **A chain of `!=`/`==` tests against scattered constants is a `switch`:** its labels are tested from the last to the first
+    (`ccCheckDustColor`).
   - **An enum-typed local of an inline function isn't folded** as an `int` or a literal is (`li` stays, `addu` for `addiu`).
   - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
