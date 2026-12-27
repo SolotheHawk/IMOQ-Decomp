@@ -49,7 +49,7 @@ static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file );
 ccDecodeMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi MATCH-PENDING: R17, byte-exact only with a cast on the argp[0] store (retail stores through the address register it passes to sceDevctl, as mwBload does); argp[0], *argp and inline helpers leave 2 words
+#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi MATCH-PENDING: R17, byte-exact only when the argp[0] store goes through a pointer conversion (a cast, or a helper taking void *), as in mwBload. Ruled out, 2 words: argp[0], *argp, **&argp, a helper taking unsigned char *, an aligned array, the store inside the call
 int ccDecodeMpeg( char *name, unsigned int flag )
 {
     unsigned char argp[16];                  // sp+64

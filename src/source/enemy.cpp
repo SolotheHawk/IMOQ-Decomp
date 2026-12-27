@@ -848,7 +848,7 @@ void ccEnemy::moveEnemy()
 ccEnemy::animEnemy
 ================
 */
-#ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv MATCH-PENDING: R17, byte-exact only with a cast on strcpy's destination, which only makes its address load first
+#ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv MATCH-PENDING: R17, byte-exact only with a conversion on strcpy's destination (a cast, or strcpy declared with void *), which makes its address load first; townSetup's strcpy into a local array breaks with that cast, so it is no habit. Ruled out, 6 words: &anmName1[0], name and copy helpers (void * too), casts on the source
 void ccEnemy::animEnemy()
 {
     char anmName1[30];

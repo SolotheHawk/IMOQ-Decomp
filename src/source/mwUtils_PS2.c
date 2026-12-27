@@ -21,7 +21,7 @@ void mwInit( void )
 mwBload
 ================
 */
-#ifdef NON_MATCHING // 001001c0 mwBload MATCH-PENDING: R17, byte-exact only with a cast on the argp[0] store, which makes it go through the address register passed to sceDevctl (the same in mpeg.cpp's ccDecodeMpeg); argp[0], *argp and inline helpers leave 2 words
+#ifdef NON_MATCHING // 001001c0 mwBload MATCH-PENDING: R17, byte-exact only when the argp[0] store goes through a pointer conversion (*(unsigned char *)argp, *(char *)argp; the same in mpeg.cpp's ccDecodeMpeg, the only other sceDevctl call). Ruled out, 2 words: argp[0], *argp, &argp[0], a cast on the value or the call's argument, sceDevctl taking void *; memset
 int mwBload( char *pFilePath, void *pAddress )
 {
     int rfd;

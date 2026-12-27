@@ -6719,7 +6719,7 @@ void ccExplodeElement::Draw()
 ccEnergyGrowElement::ccEnergyGrowElement
 ================
 */
-#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi MATCH-PENDING: R17, exact only with the (unsigned int) cast on the table index, or with a one-site helper that takes the table, the id and the first id; retail keeps type - 134 unfolded from the array offset. type -= 134 (as the matched ccBossEffEnergyGrow has it) leaves 2 words (the result in s1, retail v0), pointer forms and index helpers fold it
+#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi MATCH-PENDING: R17, exact only with a conversion on the table index ((int)( type - 134 ), type - 134u), or with a one-site helper that takes the table, the id and the first id; the same spellings match the twin ccBossEffEnergyGrow in bosseff.cpp too. Ruled out: type -= 134 (2 words, the result in s1, retail v0), n = type - 134, an enum or const int for 134, pointer forms and index helpers (folded)
 ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float *fp, int type )
 {
     int n;
