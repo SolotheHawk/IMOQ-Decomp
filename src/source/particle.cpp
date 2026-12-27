@@ -2228,16 +2228,24 @@ void ccParticleCtrl::Main()
     ccLayer::active = alp;
 }
 
+// invented name: the particle texture, unless it is -1. Retail gives the
+// texture number of each call the register priority of an inline helper's
+// argument
+static inline void ccSetTexMod( ccParticleGenerator *gp, int tex )
+{
+    if ( tex != -1 )
+    {
+        gp->pTexMod = tex;
+    }
+}
+
 // invented: one generator of a condition effect: row idx of the generator
 // table, texture tx (-1 keeps the row's), raised h over the character it
 // follows (retail repeats the sequence for every generator, gp the
 // constructor's own local)
 #define CE_ADD_GENE( n, idx, tx, h )                                        \
     gp = new ccParticleGenerator( &particleGeneratorTbl[idx], 0, 0, 0, 0 ); \
-    if ( ( tx ) != -1 )                                                     \
-    {                                                                       \
-        gp->pTexMod = tx;                                                   \
-    }                                                                       \
+    ccSetTexMod( gp, tx );                                                  \
     ccVu0ZeroVector( pos );                                                \
     pos[2] += h;                                                            \
     sceVu0CopyVector( gp->offset, pos );                                    \
@@ -2254,7 +2262,6 @@ void ccParticleCtrl::Main()
 ccConditionEffect::ccConditionEffect
 ================
 */
-#ifdef NON_MATCHING // 001c13f0 __ct__17ccConditionEffectFP6ccChari OPEN: 61 of 988 words, register: tx1 and the gp2/ep pair take each other's saved registers (retail s1 and s5); declaration orders and the placing of the first assignments do not move it
 ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
 {
     int i;
@@ -2414,7 +2421,7 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
         tx1 = 119;
     typeE:
         CE_ADD_GENE( 4, 205, tx1, head );
-        break;
+        goto typeDef;
     case -1:
         for ( i = 0; i < 2; i++ )
         {
@@ -2444,6 +2451,7 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
         gene[2] = gp;
         break;
     default:
+    typeDef:
         for ( i = 0; i < 4; i++ )
         {
             if ( ep->geneNum[i] != -1 )
@@ -2526,7 +2534,6 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
         break;
     }
 }
-#endif
 
 /*
 ================
