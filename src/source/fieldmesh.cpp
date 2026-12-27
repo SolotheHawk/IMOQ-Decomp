@@ -114,7 +114,7 @@ void FIELD_MESH::draw()
 FIELD_MESH::SetMESH2
 ================
 */
-#ifdef NON_MATCHING // 005af780 SetMESH2__10FIELD_MESHFiiii OPEN: 1144 of 1223 words; calls, stores and helpers in place, but this build keeps x * 2, y * 2 and their +1/+2 forms in saved registers across the 48 helper expansions, where retail recomputes each from x and y at every call (tried: the doubling inside the helpers, -O1, -O3, -opt nocse); the scaled height also goes through $f0 before $f12 in retail. diff class: register/schedule, size or frame differs (frame 480/528)
+#ifdef NON_MATCHING // 005af780 SetMESH2__10FIELD_MESHFiiii OPEN: 3 of 1223 words, register: in the first vertex only, the quotient h / vertexScale keeps h's register ($f0, 4096 in $f1). Needs the R17 pragma below: retail recomputes x * 2 and y * 2 at all 48 calls, as code built at optimization level 1 (or with common subexpressions off) does, while the other functions of the unit need -O2; no source cause found
 // invented names: one vertex's height (which also widens the mesh's z range)
 // and colour, read from the field grid
 inline void FIELD_MESH::SetHeight( ccModelDmaVertex *v, int x, int y )
@@ -130,7 +130,8 @@ inline void FIELD_MESH::SetHeight( ccModelDmaVertex *v, int x, int y )
     {
         minz = h;
     }
-    v->z = 4096.0f * ( h / model->vertexScale );
+    h = 4096.0f * ( h / model->vertexScale );
+    v->z = h;
 }
 
 inline void FIELD_MESH::SetColor( ccModelDmaColor *c, int x, int y )
@@ -143,12 +144,13 @@ inline void FIELD_MESH::SetColor( ccModelDmaColor *c, int x, int y )
     c->b = col[2];
 }
 
+#pragma optimization_level 1
 void FIELD_MESH::SetMESH2( int x, int y, int , int  )
 {
-    ccModelDmaColor *colorData;
-    ccModelDmaNormal *normalData;
-    ccModelDmaVertex *vertexData;
     ccMmat *mat;
+    ccModelDmaVertex *vertexData;
+    ccModelDmaNormal *normalData;
+    ccModelDmaColor *colorData;
 
     mat = model->mmat;
     vertexData = mat->vertexData;
@@ -208,6 +210,7 @@ void FIELD_MESH::SetMESH2( int x, int y, int , int  )
     model->bbox->vertex[0][2] = minz;
     model->bbox->vertex[1][2] = maxz;
 }
+#pragma optimization_level reset
 #endif
 
 /*
