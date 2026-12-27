@@ -1108,16 +1108,6 @@ void ccPrimRadiate::main()
 ccCheckDustColor
 ================
 */
-#ifdef NON_MATCHING // 0043a250 ccCheckDustColor__FP6ccChar MATCH-PENDING: R17, exact with a stand-in: a last condition term that folds away, holding a local (ccNoDustColor)
-// stand-in, invented name: an inlined condition that is always false and has a
-// local, such as a switched-off colour test; without it the compiler folds the
-// last branch of the condition chain into one
-static inline bool ccNoDustColor()
-{
-    bool n = false;
-    return n;
-}
-
 int ccCheckDustColor( ccChar *tp )
 {
     float p[4];
@@ -1127,20 +1117,32 @@ int ccCheckDustColor( ccChar *tp )
     sceVu0CopyVector( p, tp->pos );
     ccLandHitCheck( p, 0x20000000 );
     ha = checkHitResultAttlibute() & 0xf0f0f0;
-    if ( ha != 0xb0c000 && ha != 0xc0d000 && ha != 0x60b0d0 && ha != 0x70c0e0 && ha != 0x8080f0
-        && ( ha == 0x304050 || ha == 0x405060 || ha == 0x507080 || ha == 0x7090a0 || ha == 0x90b0c0
-            || ha == 0xc0c0c0 || ha == 0xd0d0d0 || ha == 0xe0e0e0 || ha == 0x404040
-            || ha == 0x505050 || ha == 0x606060 || ccNoDustColor() ) )
+    switch ( ha )
     {
+    case 0x606060:
+    case 0x505050:
+    case 0x404040:
+    case 0xe0e0e0:
+    case 0xd0d0d0:
+    case 0xc0c0c0:
+    case 0x90b0c0:
+    case 0x7090a0:
+    case 0x507080:
+    case 0x405060:
+    case 0x304050:
         c = 116;
-    }
-    else
-    {
+        break;
+    case 0x8080f0:
+    case 0x70c0e0:
+    case 0x60b0d0:
+    case 0xc0d000:
+    case 0xb0c000:
+    default:
         c = 117;
+        break;
     }
     return c;
 }
-#endif
 
 /*
 ================
