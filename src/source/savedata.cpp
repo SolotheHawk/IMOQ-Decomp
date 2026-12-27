@@ -417,14 +417,14 @@ void SaveData_control::DiaWindow()
 SaveData_control::DrawCur
 ================
 */
-#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv OPEN: 5 of 37 words, register: retail loads laysize.y before listNO (an accessor taking &laysize.y gives 3 words and stands for nothing). `lines`: the same statements on both sides. An inline ( float h, float y, int n ) returning y + h * n, called with MoveY, laysize.y, listNO, gives 2 words; the accessor with a local, stepwise Y, operand orders and laysize.y as first parameter (3) do not close it
+#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv MATCH-PENDING: R17, exact, but only with a cast of laysize.y, a float already, to float, which makes it load before listNO. Without the cast 5 of 37 words; inline helpers taking or reading laysize.y come to 2, stepwise Y and other operand orders no lower than 5
 void SaveData_control::DrawCur()
 {
     float Y;
     float X;
 
     X = laysize.x;
-    Y = laysize.y + MoveY * listNO + MoveY + 3.0f;
+    Y = (float)laysize.y + MoveY * listNO + MoveY + 3.0f;
     TimeAlphaCurDraw( X, Y, 0 );
 }
 #endif
