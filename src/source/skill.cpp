@@ -3106,7 +3106,7 @@ void ccSkill::ConvergenceSystem()
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 498 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 498 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem. Enum-typed constants stay unfolded but give addu without the daddiu; inline and const-int forms fold
 void ccSkill::UpheavalSystem()
 {
     int TC3;
@@ -3306,7 +3306,7 @@ if ( level >= 2 )
 ccSkill::SummonsSystem
 ================
 */
-#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 114 of 465 words, register: s and sp share s3 in retail, s0 here; declaration orders do not move it
+#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 114 of 465 words, register: s and sp share s3 in retail, s0 here; declaration orders do not move it; block-scoped s, a size helper for the drill switch and a permuter run (outputs rest on new_var temporaries) do not either
 void ccSkill::SummonsSystem()
 {
     int s;

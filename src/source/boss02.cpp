@@ -393,7 +393,7 @@ static inline void ccSetTargetPos( ccBoss02Slave *s, float *p )
 ccBoss02::Action
 ================
 */
-#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 209 of 964 words, register/schedule: retail holds this in s2 and the spawn-loop counter in s3 (compiled swaps them), and loads the 0/5.0f SpdDown pair in the other order in cases 3, 4, 5, 13 (uninit flags 5,13,15,22 do not close it)
+#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 209 of 964 words, register/schedule: retail holds this in s2 and the spawn-loop counter in s3 (compiled swaps them), and loads the 0/5.0f SpdDown pair in the other order in cases 3, 4, 5, 13 (uninit flags 5,13,15,22 do not close it); declaration orders and an inline brake helper do not move either
 void ccBoss02::Action()
 {
     unsigned char check;

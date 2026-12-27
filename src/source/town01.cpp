@@ -732,7 +732,7 @@ void ROOTTOWN01::DrawMap()
 ROOTTOWN01::Draw
 ================
 */
-#ifdef NON_MATCHING // 00423b10 Draw__10ROOTTOWN01Fv OPEN: 38 of 331 words, register: this and the nearest-water loop counter swap s1/s2. ccNearestObj is an invented one-site helper; no other function carries the same search
+#ifdef NON_MATCHING // 00423b10 Draw__10ROOTTOWN01Fv OPEN: 38 of 331 words, register: this and the nearest-water loop counter swap s1/s2. ccNearestObj is an invented one-site helper; no other function carries the same search; helper forms taking this, another parameter order or the final copy inside do not move it
 // invented name: the water surface nearest to a point, its position left in pos
 static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos )
 {
