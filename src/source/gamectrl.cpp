@@ -672,7 +672,7 @@ static void ccSortCmnd( ccChar *cmnd )
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 83 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3); retail records cmnd in v0, as from an inline result (none found). Ruled out: declaration orders, sort-list accessors, cmnd = ct[i] in the pick loops, cmnd = 0 returned at the end
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 83 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3); retail records cmnd in v0, as from an inline result (none found). Ruled out: declaration orders, sort-list accessors, cmnd = ct[i] in the pick loops, cmnd = 0 returned at the end, sort root/step accessors, ccNextCmnd, a pick-loop helper, a permuter run. The empty arm's cset = 1 is a stand-in
 static ccChar *ccSelectTarget( int f )
 {
     int cn;
@@ -736,7 +736,9 @@ static ccChar *ccSelectTarget( int f )
                         }
                         else if ( cia & 0xe0 )
                         {
-                            // retail has this empty branch; the store repeats the one above
+                            // retail keeps a jump for this arm, and its line table has two source
+                            // lines here with no code. Which statement stood there is not
+                            // recorded: this repeated store is a guess (a stand-in)
                             cset = 1;
                         }
                         else if ( cia )
