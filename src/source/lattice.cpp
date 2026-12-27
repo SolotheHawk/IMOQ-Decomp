@@ -108,15 +108,26 @@ void ccLattice::ClearCnt()
     }
 }
 
+// invented names: the far limit of the screen depth. Retail keeps it as
+// li -1 and compares with it; an enum in an inline function is not folded
+// away, a literal is
+enum ccZ { CC_ZMAX = -1 };
+
+static inline unsigned int ccZMax()
+{
+    ccZ m = CC_ZMAX;
+
+    return m;
+}
+
 /*
 ================
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 71 of 267 words, register: kick and the scratchpad frame take each other's saved registers (retail kick s0). The "( n = -1 )" in the z test is a stand-in: it keeps retail's li -1/sltu test, which a literal, a local or a helper parameter do not; a permuter run finds nothing better
-// Open: MW folds "v1.i32[2] > 0xffffffffu" away, retail has li -1, sltu, bnez (the assignment to
-// n in the test stands for it); and retail gives kick s0 and the scratchpad frame s1, this build
-// the reverse. The rest is retail's, block for block.
+#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 72 of 267 words, register: kick and the scratchpad frame take each other's saved registers (retail kick s0); helpers for the pad alloc and free, permuter runs and declaration orders do not move them
+// Open: retail gives kick s0 and the scratchpad frame s1, this build the reverse. The rest is
+// retail's, block for block.
 // one strip's scratchpad frame (unit-private)
 class S
 {   // size 0x50
@@ -163,7 +174,7 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
         vertex[x].calcFlag[b] = 1;
         sortZ += vertex[x].pos[b][2];
     }
-    if ( s->v1.i32[2] > ( n = -1 ) || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
+    if ( s->v1.i32[2] > ccZMax() || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
     {
         kick = 0x8000;
     }
