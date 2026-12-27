@@ -580,7 +580,7 @@ void Audio_control::StartStream()
 Audio_control::SimplePlayStream
 ================
 */
-#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse. Ruled out: GetParam/SetParam, inline waits, no-op calls with a local; the permuter's only exact state uses `ccSys->bgColor += 0` and two extra temporaries
+#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse. Ruled out: GetParam/SetParam, inline waits, no-op calls with a local; the permuter's only exact state uses `ccSys->bgColor += 0` and two extra temporaries. Nor do an inline that starts the thread (with or without the param store), one that waits or tests the state, or initializers
 void Audio_control::SimplePlayStream( int num )
 {
     unsigned int bgcol;

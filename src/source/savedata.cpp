@@ -417,7 +417,7 @@ void SaveData_control::DiaWindow()
 SaveData_control::DrawCur
 ================
 */
-#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv OPEN: 5 of 37 words, register: retail loads laysize.y before listNO (an accessor taking &laysize.y gives 3 words and stands for nothing). `lines`: the same statements on both sides
+#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv OPEN: 5 of 37 words, register: retail loads laysize.y before listNO (an accessor taking &laysize.y gives 3 words and stands for nothing). `lines`: the same statements on both sides. An inline ( float h, float y, int n ) returning y + h * n, called with MoveY, laysize.y, listNO, gives 2 words; the accessor with a local, stepwise Y, operand orders and laysize.y as first parameter (3) do not close it
 void SaveData_control::DrawCur()
 {
     float Y;
