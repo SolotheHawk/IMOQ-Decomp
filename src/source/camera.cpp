@@ -132,7 +132,6 @@ static inline char ccCamMode( ccSaveData *s )
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 6 of 165 words, register/schedule: exact with inline accessors GetDungeonPrev and GetFloorPrev in ccGame (mother.h), the test written GetDungeon() == GetDungeonPrev() and GetFloor() == GetFloorPrev()
 void cameraInit( int type )
 {
     float dd;
@@ -141,7 +140,7 @@ void cameraInit( int type )
     float t[4];
 
     allResetFlag = 1;
-    if ( game->GetArea() == 2 && game->dungeonPrev == game->GetDungeon() && game->floorPrev == game->GetFloor() )
+    if ( game->GetArea() == 2 && game->GetDungeon() == game->GetDungeonPrev() && game->GetFloor() == game->GetFloorPrev() )
     {
         allResetFlag = 0;
     }
@@ -189,7 +188,6 @@ void cameraInit( int type )
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -216,7 +214,7 @@ int checkCameraType()
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance, tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f; no source evidence for it (an easing helper or the plain expression leave 6 words or more, registers)
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance, tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f; no source evidence for it. Ruled out: the plain expression (12 words, no uninit set), a local for the difference and easing helpers (6 words), / 4.0f (retail multiplies)
 void cameraMain()
 {
     int check;

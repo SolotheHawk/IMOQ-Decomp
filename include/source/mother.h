@@ -57,11 +57,13 @@ public:
     int GetField() { return field; }
     int GetFieldPrev() { return fieldPrev; }     // invented name
     int GetDungeon() { return dungeon; }
+    int GetDungeonPrev() { return dungeonPrev; } // invented name
     // invented name: inline accessor (WORLD_MAN::GO loads block before lastRoom and compares lastRoom first)
     int GetBlock() { return block; }
     // invented names: retail loads the floor before the object it is passed to,
     // and the game before the constants
     int GetFloor() { return floor; }
+    int GetFloorPrev() { return floorPrev; }     // invented name
     void SetPauseFlag( int f ) { pauseFlag = f; }
     void SetInBattleDist( float d ) { inBattleDist = d; }
     // invented name: retail loads the server before the event area's (ccCheckEventAreaNum)
