@@ -432,12 +432,19 @@ static inline int ccIconY( int i )
     return RT02ICONPOS[i].y;
 }
 
+// invented name: one icon's x on the screen. Retail keeps the icon x in a2
+// and loads it ahead of the constants, as for an inline function's result
+static inline float ccIconMapX( int i )
+{
+    return 340.0f + RT02ICONPOS[i].x;
+}
+
 /*
 ================
 ROOTTOWN02::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 131 of 975 words, register/schedule: retail keeps RT02ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0 (the helpers' register record gives a2 but other words move), and the float constants load in another order (36.0f in the tmpy stores, 6.0f in the second SetPos); casts and uninit sets do not change it
+#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 620 of 979 words, register/schedule: registers ignored, what is left: in the tmpy stores retail loads 36.0f before the icon y and this build after it, and a few label nops differ (a getter for y and one returning 340.0f + x gave the rest; uninit sets do nothing)
 void ROOTTOWN02::DrawMap()
 {
     float direc[4];
@@ -525,14 +532,14 @@ void ROOTTOWN02::DrawMap()
                 map[1]->SetDrawSize( 54.0f, 59.0f );
                 if ( RT02ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT02ICONPOS[i].x, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f );
-                    RT02ICONPOS[i].tmpx = 340.0f + RT02ICONPOS[i].x;
+                    map[1]->SetPos( ccIconMapX( i ), 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f );
+                    RT02ICONPOS[i].tmpx = ccIconMapX( i );
                     RT02ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT02ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f );
-                    RT02ICONPOS[i].tmpx = 340.0f + RT02ICONPOS[i].x + 6.0f - 54.0f;
+                    map[1]->SetPos( ccIconMapX( i ) + 6.0f - 54.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f );
+                    RT02ICONPOS[i].tmpx = ccIconMapX( i ) + 6.0f - 54.0f;
                     RT02ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
@@ -563,14 +570,14 @@ void ROOTTOWN02::DrawMap()
                 map[1]->SetSrcSize( 25, 24 );
                 if ( RT02ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT02ICONPOS[i].x + 15.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT02ICONPOS[i].tmpx2 = 340.0f + RT02ICONPOS[i].x + 15.0f;
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT02ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f;
                     RT02ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT02ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT02ICONPOS[i].tmpx2 = 340.0f + RT02ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f, 36.0f + RT02ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT02ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
                     RT02ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 if ( alpha2 == 128 )

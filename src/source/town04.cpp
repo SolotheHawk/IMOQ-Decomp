@@ -372,12 +372,19 @@ static inline int ccIconY( int i )
     return RT04ICONPOS[i].y;
 }
 
+// invented name: one icon's x on the screen. Retail keeps the icon x in a2
+// and loads it ahead of the constants, as for an inline function's result
+static inline float ccIconMapX( int i )
+{
+    return 340.0f + RT04ICONPOS[i].x;
+}
+
 /*
 ================
 ROOTTOWN04::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 131 of 993 words, register/schedule: retail keeps RT04ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 620 of 997 words, register/schedule: registers ignored, what is left: in the tmpy stores retail loads 36.0f before the icon y and this build after it, and a few label nops differ (a getter for y and one returning 340.0f + x gave the rest; uninit sets do nothing)
 void ROOTTOWN04::DrawMap()
 {
     int bx1;
@@ -467,14 +474,14 @@ void ROOTTOWN04::DrawMap()
                 map[1]->SetDrawSize( 54.0f, 59.0f );
                 if ( RT04ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT04ICONPOS[i].x, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
-                    RT04ICONPOS[i].tmpx = 340.0f + RT04ICONPOS[i].x;
+                    map[1]->SetPos( ccIconMapX( i ), 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
+                    RT04ICONPOS[i].tmpx = ccIconMapX( i );
                     RT04ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
-                    RT04ICONPOS[i].tmpx = 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f;
+                    map[1]->SetPos( ccIconMapX( i ) + 6.0f - 54.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
+                    RT04ICONPOS[i].tmpx = ccIconMapX( i ) + 6.0f - 54.0f;
                     RT04ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
@@ -505,14 +512,14 @@ void ROOTTOWN04::DrawMap()
                 map[1]->SetSrcSize( 25, 24 );
                 if ( RT04ICONPOS[i].x > mapw / 2 )
                 {
-                    map[1]->SetPos( 340.0f + RT04ICONPOS[i].x + 15.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT04ICONPOS[i].tmpx2 = 340.0f + RT04ICONPOS[i].x + 15.0f;
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT04ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f;
                     RT04ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
-                    RT04ICONPOS[i].tmpx2 = 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
+                    RT04ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
                     RT04ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 if ( alpha2 == 128 )
