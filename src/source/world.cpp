@@ -443,7 +443,7 @@ static inline int MapDots( int n, int unit )
 WORLD::DrawMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper MapDots; retail works subx * 2 and ( suby - 80 ) * 2 out again at every call. Only an asm in a branch that folds away after inlining does that with subx and suby in retail's registers, and ccASSERT is the one macro of the original known to hold one; what it checked is not recorded. Ruled out: other statements in such a branch, unit switches and clamps, and helpers that change their own parameters (FIELD_MESH::SetHeight): right code, but subx, suby and alpha rotate and the debug info loses subx's register
+#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper MapDots; retail works subx * 2 and ( suby - 80 ) * 2 out again at every call. Of everything tried, only an asm in a branch that folds away after inlining does that with subx and suby in retail's registers, and ccASSERT is the one macro found that holds one; what it checked is not recorded. Ruled out: other statements in such a branch, unit switches and clamps, and helpers that change their own parameters (FIELD_MESH::SetHeight): right code, but subx, suby and alpha rotate and the debug info loses subx's register
 void WORLD::DrawMiniMap()
 {
     static float r = 0.0f;
@@ -1200,7 +1200,7 @@ inline void WORLD::SetHillHeight( int i, int j, int x, int y, float z, int unit 
 WORLD::MakeHill
 ================
 */
-#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper SetHillHeight; retail works the corner out again at every call. Only an asm in a branch that folds away after inlining does that with x and y in retail's registers (see DrawMiniMap); what was checked is not recorded. Closest without it: a helper Snap( n ) with n /= 2; n *= 2; is right but for x, y and the counters, which trade registers (33 of 165 words)
+#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper SetHillHeight; retail works the corner out again at every call. Of everything tried, only an asm in a branch that folds away after inlining does that with x and y in retail's registers (see DrawMiniMap); what was checked is not recorded. Closest without it: a helper Snap( n ) with n /= 2; n *= 2; is right but for x, y and the counters, which trade registers (33 of 165 words)
 int WORLD::MakeHill( int size )
 {
     int x;
