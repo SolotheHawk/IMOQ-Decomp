@@ -365,12 +365,19 @@ void ROOTTOWN04::DrawFloor()
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
+// invented name: one icon's y on the map. Retail loads the 36.0f of the
+// stored y before it, as it does for an inline function's result
+static inline int ccIconY( int i )
+{
+    return RT04ICONPOS[i].y;
+}
+
 /*
 ================
 ROOTTOWN04::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 143 of 993 words, register/schedule: retail keeps RT04ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 0042af00 DrawMap__10ROOTTOWN04Fv OPEN: 131 of 993 words, register/schedule: retail keeps RT04ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
 void ROOTTOWN04::DrawMap()
 {
     int bx1;
@@ -462,13 +469,13 @@ void ROOTTOWN04::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT04ICONPOS[i].x, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
                     RT04ICONPOS[i].tmpx = 340.0f + RT04ICONPOS[i].x;
-                    RT04ICONPOS[i].tmpy = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f;
+                    RT04ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f );
                     RT04ICONPOS[i].tmpx = 340.0f + RT04ICONPOS[i].x + 6.0f - 54.0f;
-                    RT04ICONPOS[i].tmpy = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f;
+                    RT04ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 bx1 = RT04ICONPOS[i].tmpx;
@@ -500,13 +507,13 @@ void ROOTTOWN04::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT04ICONPOS[i].x + 15.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT04ICONPOS[i].tmpx2 = 340.0f + RT04ICONPOS[i].x + 15.0f;
-                    RT04ICONPOS[i].tmpy2 = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                    RT04ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT04ICONPOS[i].tmpx2 = 340.0f + RT04ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
-                    RT04ICONPOS[i].tmpy2 = 36.0f + RT04ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                    RT04ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 if ( alpha2 == 128 )
                 {

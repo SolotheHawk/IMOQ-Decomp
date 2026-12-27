@@ -300,6 +300,13 @@ void ROOTTOWN05::DrawFloor()
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
+// invented name: one icon's y on the map. Retail loads the 36.0f of the
+// stored y before it, as it does for an inline function's result
+static inline int ccIconY( int i )
+{
+    return RT05ICONPOS[i].y;
+}
+
 /*
 ================
 ROOTTOWN05::DrawMap
@@ -396,13 +403,13 @@ void ROOTTOWN05::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT05ICONPOS[i].x, 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f );
                     RT05ICONPOS[i].tmpx = 340.0f + RT05ICONPOS[i].x;
-                    RT05ICONPOS[i].tmpy = 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f;
+                    RT05ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT05ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f );
                     RT05ICONPOS[i].tmpx = 340.0f + RT05ICONPOS[i].x + 6.0f - 54.0f;
-                    RT05ICONPOS[i].tmpy = 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f;
+                    RT05ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 bx1 = RT05ICONPOS[i].tmpx;
@@ -434,13 +441,13 @@ void ROOTTOWN05::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT05ICONPOS[i].x + 15.0f, 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT05ICONPOS[i].tmpx2 = 340.0f + RT05ICONPOS[i].x + 15.0f;
-                    RT05ICONPOS[i].tmpy2 = 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                    RT05ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT05ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT05ICONPOS[i].tmpx2 = 340.0f + RT05ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
-                    RT05ICONPOS[i].tmpy2 = 36.0f + RT05ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                    RT05ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 if ( bx1 + 8 <= px && bx2 >= px && by1 <= py && by2 >= py )
                 {

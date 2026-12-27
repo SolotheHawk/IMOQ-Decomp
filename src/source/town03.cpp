@@ -613,12 +613,19 @@ void ROOTTOWN03::DrawFloor()
     floorTexGrp->MakePacketLoadData( ccLayer::active );
 }
 
+// invented name: one icon's y on the map. Retail loads the 36.0f of the
+// stored y before it, as it does for an inline function's result
+static inline int ccIconY( int i )
+{
+    return RT03ICONPOS[i].y;
+}
+
 /*
 ================
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 655 of 1014 words, register/schedule: same calls and branches; i, alpha and cy take other s-registers, the a2/a0 temporaries as in town01, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
+#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 656 of 1014 words, register/schedule: same calls and branches; i, alpha and cy take other s-registers, the a2/a0 temporaries as in town01, and in the tmpy stores retail loads 36.0f before the icon y and this build after it
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
@@ -713,13 +720,13 @@ void ROOTTOWN03::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT03ICONPOS[i].x, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f );
                     RT03ICONPOS[i].tmpx = 340.0f + RT03ICONPOS[i].x;
-                    RT03ICONPOS[i].tmpy = 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f;
+                    RT03ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                 }
                 else
                 {
                     map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 6.0f - 54.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f );
                     RT03ICONPOS[i].tmpx = 340.0f + RT03ICONPOS[i].x + 6.0f - 54.0f;
-                    RT03ICONPOS[i].tmpy = 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f;
+                    RT03ICONPOS[i].tmpy = 36.0f + ccIconY( i ) - cy - addy - 59.0f;
                     map[1]->ctrl |= 0x20;
                 }
                 map[1]->SetAlpha( RT03ICONPOS[i].alpha );
@@ -734,7 +741,7 @@ void ROOTTOWN03::DrawMap()
                 {
                     map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     RT03ICONPOS[i].tmpx2 = 340.0f + RT03ICONPOS[i].x + 15.0f;
-                    RT03ICONPOS[i].tmpy2 = 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                    RT03ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 else
                 {
@@ -747,7 +754,7 @@ void ROOTTOWN03::DrawMap()
                         map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f );
                     }
                     RT03ICONPOS[i].tmpx2 = 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
-                    RT03ICONPOS[i].tmpy2 = 36.0f + RT03ICONPOS[i].y - cy - addy - 59.0f + 14.0f;
+                    RT03ICONPOS[i].tmpy2 = 36.0f + ccIconY( i ) - cy - addy - 59.0f + 14.0f;
                 }
                 map[1]->SetAlpha( RT03ICONPOS[i].alpha );
                 map[1]->MakePacket( 0, 1 );
