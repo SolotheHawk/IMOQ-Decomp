@@ -432,8 +432,8 @@ static inline int ccIconY( int i )
     return RT02ICONPOS[i].y;
 }
 
-// invented name: one icon's x on the screen. Retail keeps the icon x in a2
-// and loads it ahead of the constants, as for an inline function's result
+// invented name: one icon's x on the screen. Retail loads the icon x ahead
+// of the constants added after it, as for an inline function's result
 static inline float ccIconMapX( int i )
 {
     return 340.0f + RT02ICONPOS[i].x;
@@ -444,7 +444,7 @@ static inline float ccIconMapX( int i )
 ROOTTOWN02::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 620 of 979 words, register/schedule: registers ignored, what is left: in the tmpy stores retail loads 36.0f before the icon y and this build after it, and a few label nops differ (a getter for y and one returning 340.0f + x gave the rest; uninit sets do nothing)
+#ifdef NON_MATCHING // 00425760 DrawMap__10ROOTTOWN02Fv OPEN: 620 of 979 words, register/schedule: retail keeps RT02ICONPOS.x, the map[1] pointer of ClearSpriteCtrl and the icon v in a2 where this build uses a0; in the tmpy stores retail loads 36.0f before the icon y and this build after it; a few label nops differ (uninit sets do nothing)
 void ROOTTOWN02::DrawMap()
 {
     float direc[4];

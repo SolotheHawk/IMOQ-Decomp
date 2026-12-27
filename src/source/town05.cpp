@@ -307,8 +307,8 @@ static inline int ccIconY( int i )
     return RT05ICONPOS[i].y;
 }
 
-// invented name: one icon's x on the screen. Retail keeps the icon x in a2
-// and loads it ahead of the constants, as for an inline function's result
+// invented name: one icon's x on the screen. Retail loads the icon x ahead
+// of the constants added after it, as for an inline function's result
 static inline float ccIconMapX( int i )
 {
     return 340.0f + RT05ICONPOS[i].x;
