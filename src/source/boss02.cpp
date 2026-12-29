@@ -393,12 +393,13 @@ static inline void ccSetTargetPos( ccBoss02Slave *s, float *p )
 ccBoss02::Action
 ================
 */
-#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 209 of 964 words, register/schedule: retail holds this in s2 and the spawn-loop counter in s3 (compiled swaps them), and loads the 0/5.0f SpdDown pair in the other order in cases 3, 4, 5, 13 (uninit flags 5,13,15,22 do not close it); declaration orders and an inline brake helper do not move either
+#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 18 of 964 words, register/schedule: three causes. A boss02.cpp row in config/helper-regs.tsv takes 4 words, uninit set 5,13,15,22 the four SpdDown( 0, 5.0f ) load orders; what is left is the first slave loop, where retail tests i with slti v1. i < 3 gives that but swaps this and i (s2, s3); i <= 2, kept here, gives slti at and the registers. dirCou as the bound, typed constants, helpers and inner-block declarations do not do it
 void ccBoss02::Action()
 {
     unsigned char check;
     ccBoss02Slave *slv;
     int pn;
+    int dirCou = 0; // the debug info records it; nothing reads it
     float Z;
     float tempPos[4];
     int i;
@@ -554,7 +555,7 @@ void ccBoss02::Action()
             break;
         case 5:
             slv = (ccBoss02Slave *)slaveCtrl[0];
-            for ( i = 0; i < 3; i++ )
+            for ( i = 0; i <= 2; i++ )
             {
                 slv->EndFlg = 0;
                 slv->SetMonster( MonsterID );
