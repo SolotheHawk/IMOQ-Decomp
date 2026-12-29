@@ -170,12 +170,6 @@ static inline int ccGetGold( ccChar *c )
     return c->base->gold;
 }
 
-// invented name: the list's menu to go back to
-static inline int ccGetPrevMenu( ccMenuList *ml )
-{
-    return ml->prev;
-}
-
 // invented name: fills one entry of an item list
 static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
 {
@@ -2703,11 +2697,15 @@ void ccMenuCtrl::ExceptionDisp()
 ccMenuCtrl::ConditionIconDisp
 ================
 */
-#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 121 of 357 words, register/schedule: this and the condition pointer swap (s0, s5); lines: one S row, the `& 7` test, a load retail gives the line before; no statement of ours to split
+#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 14 of 357 words, register/schedule: this and con swap s0/s5 (instructions, constants and f0/f1 all agree after n0 = cmnd->base->type, first-n0 declaration order and fSpeedNormal)
+// invented name, as in uprollstr.cpp: a typed constant, which retail loads before the member it is
+// compared with
+static const float fSpeedNormal = 1.0f;
+
 void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 {
-    ccCondition *con;
     int n0;
+    ccCondition *con;
     int n1;
     ccBattleAbility *bta;
     ccAttribute *atr;
@@ -2725,19 +2723,20 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
     con = &cmnd->condition;
     bta = 0;
     atr = 0;
-    if ( cmnd->base->type & 7 )
+    n0 = cmnd->base->type;
+    if ( n0 & 7 )
     {
         sprm = (ccSpcParam *)cmnd->personality;
         bta = &sprm->temp.battleAbility;
         atr = &sprm->temp.attribute;
     }
-    else if ( cmnd->base->type & 0x60 )
+    else if ( n0 & 0x60 )
     {
         eprm = (ccEnemyParam *)cmnd->personality;
         bta = &eprm->temp.battleAbility;
         atr = &eprm->temp.attribute;
     }
-    else if ( cmnd->base->type & 0x80 )
+    else if ( n0 & 0x80 )
     {
         bprm = (ccBossParam *)cmnd->personality;
         bta = &bprm->temp.battleAbility;
@@ -2787,11 +2786,11 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
         case 6:
             if ( con->speed )
             {
-                if ( con->speedValue < 1.0f )
+                if ( con->speedValue < fSpeedNormal )
                 {
                     n0 = 2;
                 }
-                else if ( con->speedValue > 1.0f )
+                else if ( con->speedValue > fSpeedNormal )
                 {
                     n0 = 22;
                 }
@@ -2945,7 +2944,7 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 ccMenuCtrl::FacePanelDisp
 ================
 */
-#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 47 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order; lines: same statements
+#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 14 of 736 words, register/schedule: hsx + 6.0f lands in f21 (retail reuses f20) and font/index swap v1/a0 inside SetSpriteColor( font, n0 ) after recomputing sp * 56 / msp
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
     float hsx;                               // $f20
@@ -3011,9 +3010,9 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80805030 );
     menuWindowPr->SetAlpha( a );
     menuWindowPr->MakePacket( 0, 1 );
-    if ( n0 < 56 )
+    if ( sp * 56 / msp < 56 )
     {
-        menuWindowPr->SetDrawSize( 56 - n0, 8.0f );
+        menuWindowPr->SetDrawSize( 56 - sp * 56 / msp, 8.0f );
         SetSpriteColor( menuWindowPr, 18 );
         menuWindowPr->SetAlpha( a );
         menuWindowPr->MakePacket( 0, 1 );
@@ -15090,18 +15089,17 @@ void ccMenuCtrl::BreederMenu()
 ccMenuCtrl::GetItemMenu
 ================
 */
-#ifdef NON_MATCHING // 00544020 GetItemMenu__10ccMenuCtrlFv OPEN: 2 of 759 words, register/schedule: the important item's address lands in v1; lines: same statements
 void ccMenuCtrl::GetItemMenu()
 {
-    int num;
-    char *imp;
-    char str[2][51];
-    ccItemList *il;
-    ccMenuList *mlPrev;
     ccMenuList *ml;
+    ccMenuList *mlPrev;
+    ccItemList *il;
+    char str[2][51];
+    char *imp;
+    int num;
 
     ml = &menuList[menu];
-    int prev = ccGetPrevMenu( ml );
+    mlPrev = &menuList[ml->prev];
     switch ( proccess )
     {
     case 0:
@@ -15139,9 +15137,8 @@ void ccMenuCtrl::GetItemMenu()
     case 3:
         if ( ( itemNum >> 16 ) == 15 )
         {
-            imp = saveData->impItemList;
-            imp += itemNum & 0xffff;
-            if ( *imp >= 99 )
+            imp = saveData->GetImpItemList();
+            if ( imp[itemNum & 0xffff] >= 99 )
             {
                 proccess = 10;
                 break;
@@ -15167,7 +15164,7 @@ void ccMenuCtrl::GetItemMenu()
         proccess++;
         break;
     case 4:
-        if ( prev == 67 )
+        if ( ml->prev == 67 )
         {
             if ( waitCount++ > 6 )
             {
@@ -15235,7 +15232,7 @@ void ccMenuCtrl::GetItemMenu()
         }
         break;
     case 15:
-        if ( prev == 67 )
+        if ( ml->prev == 67 )
         {
             if ( waitCount++ > 6 )
             {
@@ -15309,7 +15306,7 @@ void ccMenuCtrl::GetItemMenu()
         }
         break;
     case 25:
-        if ( prev == 67 )
+        if ( ml->prev == 67 )
         {
             if ( waitCount++ > 6 )
             {
@@ -15331,7 +15328,6 @@ void ccMenuCtrl::GetItemMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -17444,7 +17440,6 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 139 of 590 words, register/schedule: EntryFade float order (uninit set 9 leaves 5 words: the food loop's index and pointer in a0/a1); lines: same statements; the S row is ccOpenTalk's call written over two lines
 void ccMenuCtrl::InuMenu()
 {
     ccEvMsgData *msg;
@@ -17548,10 +17543,10 @@ void ccMenuCtrl::InuMenu()
                 int n;
                 char *imp;
 
-                imp = saveData->impItemList;
+                imp = saveData->GetImpItemList();
                 n = 0;
 
-                for ( int i = 26; i < 42; i++ )
+                for ( i = 26; i < 42; i++ )
                 {
                     if ( imp[i] > 0 )
                     {
@@ -17630,7 +17625,6 @@ void ccMenuCtrl::InuMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
@@ -17679,19 +17673,18 @@ void ccMenuCtrl::InuMenuDisp()
 ccMenuCtrl::BreedingMenu
 ================
 */
-#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 54 of 999 words, register/schedule: the loop counter, `my` and the button result registers (a block-local button variable gets 36 words but moves it out of retail's a2); lines: same statements
 void ccMenuCtrl::BreedingMenu()
 {
-    ccMenuList *ml;                          // s1
-    char str[145];                           // sp+80
-    int i;                                   // v0
-    int my;                                  // a1
-    ccPGuso *pg;                             // s2
-    char *imp;                               // v0
-    int mn;                                  // s2
-    char strn[33];                           // sp+240
-    ccCharBaseParam *base;                   // v0
-    ccEvMsgData *msg;                        // s1
+    ccMenuList *ml;
+    char str[145];
+    int i;
+    int my;
+    ccPGuso *pg;
+    char *imp;
+    int mn;
+    char strn[33];
+    ccCharBaseParam *base;
+    ccEvMsgData *msg;
 
     ml = &menuList[menu];
     pg = (ccPGuso *)cmndTargetPrev;
@@ -17702,7 +17695,7 @@ void ccMenuCtrl::BreedingMenu()
         ml->select = 0;
         ml->dy = 0;
         ml->my = 0;
-        imp = saveData->impItemList;
+        imp = saveData->GetImpItemList();
         for ( i = 26; i < 42; i++ )
         {
             if ( imp[i] > 0 )
@@ -17746,7 +17739,7 @@ void ccMenuCtrl::BreedingMenu()
         }
         break;
     case 2:
-        imp = saveData->impItemList;
+        imp = saveData->GetImpItemList();
         my = 0;
         mn = 0;
         for ( i = 26; i < 42; i++ )
@@ -18041,7 +18034,6 @@ void ccMenuCtrl::BreedingMenu()
         break;
     }
 }
-#endif
 
 /*
 ================
