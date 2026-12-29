@@ -39,7 +39,7 @@ xref_table() {
   local x=build/xref.tsv
   if [ ! -s "$x" ] || [ "$x" -ot iso/SLUS_202.67 ]; then
     mkdir -p build
-    $ROOT/tools/binutils/mips-ps2-decompals-readelf -r -W iso/SLUS_202.67 | awk '
+    "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -r -W iso/SLUS_202.67 | awk '
       /^Relocation section/ { s = $3; gsub(/\x27/, "", s); sub(/^\.rel/, "", s); sub(/\.prg$/, "", s); next }
       s != "" && $1 ~ /^[0-9a-f]+$/ && $3 ~ /^R_MIPS_/ { n = $5; if ($6 != "") n = n $6 $7; print s "\t" $1 "\t" $3 "\t" n }' > "$x.tmp" &&
       mv "$x.tmp" "$x"
@@ -74,10 +74,10 @@ retail_text() { # SYMBOL OVERLAY ADDR
 }
 compiled_text() { # [-p] OBJ SYMBOL
   local plain=; [ "$1" = -p ] && { plain=1; shift; }
-  $OD -d -z --disassemble="$2" "$1" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
+  "$OD" -d -z --disassemble="$2" "$1" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
     if (match($0, /[0-9a-f]+ <[^>+]*(\+0x[0-9a-f]+)?>/)) { t = substr($0, RSTART, RLENGTH); off = "+0x0"
       if (match(t, /\+0x[0-9a-f]+/)) off = substr(t, RSTART, RLENGTH); m = $0; i = index(m, t)
       if (t !~ /^0 </ || off != "+0x0") $0 = substr(m, 1, i - 1) off substr(m, i + length(t)) }
     print}' |
-    if [ -n "$plain" ]; then cat; else paste -d'\0' - <($OD -dr -z --disassemble="$2" "$1" | awk '/^\t+[0-9a-f]+: R_MIPS_/ { r[n] = r[n] "  <- " $2 " " $3; next } /^ +[0-9a-f]+:\t/ { n++ } END { for (i = 1; i <= n; i++) print r[i] }'); fi
+    if [ -n "$plain" ]; then cat; else paste -d'\0' - <("$OD" -dr -z --disassemble="$2" "$1" | awk '/^\t+[0-9a-f]+: R_MIPS_/ { r[n] = r[n] "  <- " $2 " " $3; next } /^ +[0-9a-f]+:\t/ { n++ } END { for (i = 1; i <= n; i++) print r[i] }'); fi
 }

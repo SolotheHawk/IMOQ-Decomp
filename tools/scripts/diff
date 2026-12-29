@@ -64,7 +64,7 @@ fi
 [ -n "$class" ] || head -1 "$V"
 # the wall's class (wall-identifier skill, routing order: call set, control flow, register/schedule, referent)
 C=$(mktemp); trap 'rm -f "$L" "$R" "$V" "$C0" "$C"' EXIT
-$OD -dr -z --disassemble="$s" "$o" | awk '/R_MIPS_26/ { print $NF }' | sort > "$C"
+"$OD" -dr -z --disassemble="$s" "$o" | awk '/R_MIPS_26/ { print $NF }' | sort > "$C"
 awk -v cf="$C" '
   function cnt(f, side,   l, t) { while ((getline l < f) > 0) {
       if (l ~ /(^|\t)(b|beq|bne|beqz|bnez|blez|bgtz|bltz|bgez|beql|bnel|beqzl|bnezl|blezl|bgtzl|bltzl|bgezl|bc1t|bc1f|bc1tl|bc1fl)\t/) {
