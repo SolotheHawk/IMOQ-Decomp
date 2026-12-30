@@ -869,6 +869,18 @@ void ccMenuCtrl::InitMenuList()
     }
 }
 
+// invented names: the character's parameters by kind, as in common.cpp (ccGetBossParam is boss.h's). Retail records
+// the locals set from them in v0, as it does for a local set from an inline call
+static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
+{
+    return (ccSpcParam *)ch->personality;
+}
+
+static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
+{
+    return (ccEnemyParam *)ch->personality;
+}
+
 // invented name: the length of a gauge w wide at val of max
 static inline int ccGetBarWidth( int w, int max, int val )
 {
@@ -923,12 +935,11 @@ static inline void ccSetSpriteRGB4( ccSprite *s, unsigned long c0,
 
 static inline void ccSetSpriteColor4( ccSprite *s, int idx )
 {
-    unsigned long col = ccSpriteColorTable[idx];
-
-    ccSetSpriteRGB4( s, col, col, col, col );
+    ccSetSpriteRGB4( s, ccSpriteColorTable[idx], ccSpriteColorTable[idx], ccSpriteColorTable[idx],
+                     ccSpriteColorTable[idx] );
 }
 
-static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
+static inline void ccSetSpriteAlpha4( ccSprite *s, unsigned long a )
 {
     s->color[0][1] = ( s->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
     s->color[1][1] = ( s->color[1][1] & 0xff ) | ( (unsigned long)a << 32 );
@@ -941,14 +952,11 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3381 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register; lines: statements split as retail's lines; the S rows left are conditions over two lines
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 859 of 5408 words, register/schedule: calls, branches, size and frame agree; this is in s4, retail s0, and ml, tat and strDef one saved register too early; 39.0f loads late at +6f0 (an uninit candidate); the enemy gauge length sits in n1 here, retail has it in s2, the register of n0
 void ccMenuCtrl::Disp()
 {
-    int bc;
-    ccBattleAbility *tbtElm;
-    ccAttribute *tatElm;
-    unsigned long col0;
     ccMenuList *ml;
+    int i;
     int n0;
     int n1;
     int n2;
@@ -956,34 +964,8 @@ void ccMenuCtrl::Disp()
     ccChar *cmnd;
     ccChar *cmndt;
     char nameStr[177];
+    int bc;
     int sel;
-    int cnt;
-    int ero;
-    int r;
-    int g;
-    int b;
-    unsigned long col1;
-    char *strDef;
-    ccBattleAbility *tbt;
-    ccAttribute *tat;
-    float spd;
-    int i;
-    char str[8];
-    int mhp;
-    int an;
-    int alertSE;
-    int fcol;
-    int bure;
-    int ofsy;
-    int flash;
-    int ela;
-    int tpc;
-    int pcnt;
-    float rot;
-    float d;
-    float xs;
-    float xo;
-    int a;
 
     ml = &menuList[menu];
     exDefX = 0;
@@ -1160,7 +1142,7 @@ void ccMenuCtrl::Disp()
                 ml->select + ( ml->page << 8 ), alpha, 3 );
             break;
         case 11:
-            n0 = 256 - ( ml->x + 2 ) * 14;
+            n0 = 256 - ( ml->x + 2 ) * 7;
             n1 = 248;
             SetSpritePosXF( menuWindow, n0, 248.0f );
             menuWindow->DispSquare( ml->x, ml->y, 0 );
@@ -1350,6 +1332,12 @@ void ccMenuCtrl::Disp()
         menuDrain->SetDrawSize( 40.0f, 72.0f );
         menuDrain->SetSrcSize( 40, 72 );
         int cnt;
+        int ero;
+        int r;
+        int g;
+        int b;
+        unsigned long col0;
+        unsigned long col1;
 
         cnt = ccSys->count % 49;
         if ( cnt > 24 )
@@ -1375,19 +1363,19 @@ void ccMenuCtrl::Disp()
         col1 = (unsigned long)r | ( (unsigned long)g << 8 )
                | ( (unsigned long)b << 16 )
                | ( (unsigned long)drainAlpha << 24 );
-        ccSetSpriteRGB4( menuDrain, col0, col0, col0, col1 );
+        ccSetSpriteRGB4( menuDrain, col1, col1, col1, col0 );
         ccSetSpriteAlpha4( menuDrain, drainAlpha );
         menuDrain->SetPos( 376.0f, 112.0f );
         menuDrain->MakePacket( 0, 1 );
-        ccSetSpriteRGB4( menuDrain, col0, col1, col0, col0 );
+        ccSetSpriteRGB4( menuDrain, col1, col0, col1, col1 );
         ccSetSpriteAlpha4( menuDrain, drainAlpha );
         menuDrain->SetPos( 416.0f, 112.0f );
         menuDrain->MakePacket( 1, 1 );
-        ccSetSpriteRGB4( menuDrain, col0, col0, col1, col0 );
+        ccSetSpriteRGB4( menuDrain, col1, col1, col0, col1 );
         ccSetSpriteAlpha4( menuDrain, drainAlpha );
         menuDrain->SetPos( 376.0f, 184.0f );
         menuDrain->MakePacket( 2, 1 );
-        ccSetSpriteRGB4( menuDrain, col1, col0, col0, col0 );
+        ccSetSpriteRGB4( menuDrain, col0, col1, col1, col1 );
         ccSetSpriteAlpha4( menuDrain, drainAlpha );
         menuDrain->SetPos( 416.0f, 184.0f );
         menuDrain->MakePacket( 3, 1 );
@@ -1443,9 +1431,16 @@ void ccMenuCtrl::Disp()
     }
     else
     {
+        char *strDef;
+
         strDef = 0;
         if ( cmndt )
         {
+            ccBattleAbility *tbt;
+            ccBattleAbility *tbtElm;
+            ccAttribute *tat;
+            ccAttribute *tatElm;
+
             n0 = 0;
             tbt = 0;
             tbtElm = 0;
@@ -1454,17 +1449,17 @@ void ccMenuCtrl::Disp()
             if ( cmndt->GetType() & 0x60 )
             {
                 n0 = ccGetEnemyParam( cmndt->base->id )->Exdefense;
-                tbt = (ccBattleAbility *)cmndt->personality;
+                tbt = &ccGetEnemyParam( cmndt )->real.battleAbility;
                 tbtElm = &ccGetEnemyParam( cmndt->base->id )->elm.battleAbility;
-                tat = &( (ccEnemyParam *)cmndt->personality )->real.attribute;
+                tat = &ccGetEnemyParam( cmndt )->real.attribute;
                 tatElm = &ccGetEnemyParam( cmndt->base->id )->elm.attribute;
             }
             else if ( cmndt->GetType() & 0x80 )
             {
                 n0 = ccGetBossParam( cmndt->base->id )->Exdefense;
-                tbt = (ccBattleAbility *)cmndt->personality;
+                tbt = &ccGetBossParam( cmndt )->real.battleAbility;
                 tbtElm = &ccGetBossParam( cmndt->base->id )->elm.battleAbility;
-                tat = &( (ccEnemyParam *)cmndt->personality )->real.attribute;
+                tat = &ccGetBossParam( cmndt )->real.attribute;
                 tatElm = &ccGetBossParam( cmndt->base->id )->elm.attribute;
             }
             if ( n0 )
@@ -1547,163 +1542,167 @@ void ccMenuCtrl::Disp()
         if ( cmndt == cmndTarget || cmndt == dummyTarget )
         {
             n0 = cmndt->GetType();
-            if ( ( n0 & 0x0fbfdfff ) && !cursolOff )
+            if ( n0 & 0x0fbfdfff )
             {
-                tpc = n0 & 0xe0;
-                if ( tpc )
-                {
-                    SetSpriteColor( targetCursol, 2 );
-                }
-                else if ( n0 & 0x0f001f1f )
-                {
-                    SetSpriteColor( targetCursol, 17 );
-                }
-                else
-                {
-                    SetSpriteColor( targetCursol, 6 );
-                }
-                if ( plAttack && tpc && CheckMenuType() == -1 )
-                {
-                    cursolAlpha = ( cursolAlpha + 2 ) & 0x1f;
-                }
-                else
-                {
-                    cursolAlpha = ( cursolAlpha + 1 ) & 0x1f;
-                }
-                if ( cursolTarget != cmndTarget )
-                {
-                    cursolTarget = cmndTarget;
-                    cursolAlpha = 0;
-                    cursolInit = 1;
-                }
-                else if ( cursolInit && !cursolAlpha )
-                {
-                    cursolInit = 0;
-                }
-                a = 31 - cursolAlpha;
-                if ( cursolAlpha < 8 )
-                {
-                    an = cursolAlpha << 4;
-                }
-                else if ( cursolAlpha > 11 )
-                {
-                    an = a * 6;
-                }
-                else
-                {
-                    an = 128;
-                }
-                targetCursol->SetAlpha( an );
-                spd = (float)cursolAlpha;
-                if ( cursolInit && cursolAlpha < 8 )
-                {
-                    spd = 9.0f - spd;
-                    spd *= 10.0f;
-                }
-                else
-                {
-                    spd = 32.0f - spd;
-                    spd /= 3.0f;
-                    spd += 8.0f;
-                }
-                spd /= 16.0f;
-                int hv[4];
                 float pos[4];
-                sceVu0CopyVector( pos, FZeroVector );
-                pos[2] = 0.45f * cmndt->base->height;
-                if ( ccCalcTagPosChar( cmndt, hv, pos, 0 ) )
+                int hv[4];
+                float spd;
+
+                if ( !cursolOff )
                 {
-                    if ( hv[0] < 16 )
+                    if ( n0 & 0xe0 )
                     {
-                        hv[0] = 16;
+                        SetSpriteColor( targetCursol, 2 );
                     }
-                    else if ( hv[0] > 496 )
+                    else if ( n0 & 0x0f001f1f )
                     {
-                        hv[0] = 496;
-                    }
-                    if ( hv[1] < 16 )
-                    {
-                        hv[1] = 16;
-                    }
-                    else if ( hv[1] > 440 )
-                    {
-                        hv[1] = 440;
-                    }
-                    targetCursol->SetSource( 99, 128, 4 );
-                    targetCursol->SetSrcSize( 14, 16 );
-                    targetCursol->SetDrawSize( 14.0f, 16.0f );
-                    targetCursol->SetCenter( 0.0f, 0.0f );
-                    targetCursol->rot = 0.0f;
-                    targetCursol->SetPosInt( ( hv[0] - 14 - a ),
-                                          ( hv[1] - 16 - a ) );
-                    targetCursol->MakePacket( 3, 1 );
-                    targetCursol->SetPosInt( ( hv[0] + a ),
-                                          ( hv[1] - 16 - a ) );
-                    targetCursol->MakePacket( 0, 1 );
-                    targetCursol->SetPosInt( ( hv[0] - 14 - a ),
-                                          ( hv[1] + a ) );
-                    targetCursol->MakePacket( 2, 1 );
-                    targetCursol->SetPosInt( ( hv[0] + a ),
-                                          ( hv[1] + a ) );
-                    targetCursol->MakePacket( 1, 1 );
-                    if ( plAttack && tpc && CheckMenuType() == -1 )
-                    {
-                        spd = 32.0f - spd;
-                        spd /= 3.5f;
-                        spd += 8.0f;
-                        spd /= 16.0f;
-                        targetCursol->SetSource( 182, 128, 1 );
-                        ccSetSpriteSize( targetCursol, 72, 32 );
-                        targetCursol->SetCenter( -36.0f, -16.0f );
-                        targetCursol->rot = 0.0f;
-                        targetCursol->Scale( spd, spd );
-                        targetCursol->SetPosInt( hv[0], hv[1] );
-                        targetCursol->MakePacket( 0, 1 );
+                        SetSpriteColor( targetCursol, 17 );
                     }
                     else
                     {
-                        targetCursol->SetSource( 154, 128, 1 );
-                        targetCursol->SetSrcSize( 24, 24 );
-                        targetCursol->SetDrawSize( 32.0f, 32.0f );
-                        targetCursol->SetCenter( -16.0f, -16.0f );
-                        targetCursol->rot = 0.7853982f;
-                        targetCursol->Scale( spd, spd );
-                        targetCursol->SetPosInt( hv[0], hv[1] );
-                        targetCursol->MakePacket( 0, 1 );
+                        SetSpriteColor( targetCursol, 6 );
                     }
-                }
-                targetCursol->SetSource( 154, 128, 1 );
-                targetCursol->SetSrcSize( 24, 24 );
-                targetCursol->SetDrawSize( 20.0f, 20.0f );
-                targetCursol->SetCenter( -10.0f, -10.0f );
-                targetCursol->rot = 0.0f;
-                targetCursol->Scale( spd, spd );
-                for ( i = 0; i < 16; i++ )
-                {
-                    if ( subTarget[i] )
+                    if ( plAttack && ( n0 & 0xe0 ) && CheckMenuType() == -1 )
                     {
-                        sceVu0CopyVector( pos, FZeroVector );
-                        pos[2] = 0.45f * subTarget[i]->base->height;
-                        if ( ccCalcTagPosChar( subTarget[i], hv, pos, 0 ) )
+                        cursolAlpha = ( cursolAlpha + 2 ) & 0x1f;
+                    }
+                    else
+                    {
+                        cursolAlpha = ( cursolAlpha + 1 ) & 0x1f;
+                    }
+                    if ( cursolTarget != cmndTarget )
+                    {
+                        cursolTarget = cmndTarget;
+                        cursolAlpha = 0;
+                        cursolInit = 1;
+                    }
+                    else if ( cursolInit && !cursolAlpha )
+                    {
+                        cursolInit = 0;
+                    }
+                    n1 = 31 - cursolAlpha;
+                    if ( cursolAlpha < 8 )
+                    {
+                        n2 = cursolAlpha << 4;
+                    }
+                    else if ( cursolAlpha > 11 )
+                    {
+                        n2 = n1 * 6;
+                    }
+                    else
+                    {
+                        n2 = 128;
+                    }
+                    targetCursol->SetAlpha( n2 );
+                    spd = (float)cursolAlpha;
+                    if ( cursolInit && cursolAlpha < 8 )
+                    {
+                        spd = 9.0f - spd;
+                        spd *= 10.0f;
+                    }
+                    else
+                    {
+                        spd = 32.0f - spd;
+                        spd /= 3.0f;
+                        spd += 8.0f;
+                    }
+                    spd /= 16.0f;
+                    sceVu0CopyVector( pos, FZeroVector );
+                    pos[2] = 0.45f * cmndt->base->height;
+                    if ( ccCalcTagPosChar( cmndt, hv, pos, 0 ) )
+                    {
+                        if ( hv[0] < 16 )
                         {
-                            if ( hv[0] < 0 )
-                            {
-                                hv[0] = 0;
-                            }
-                            else if ( hv[0] > 512 )
-                            {
-                                hv[0] = 512;
-                            }
-                            if ( hv[1] < 16 )
-                            {
-                                hv[1] = 16;
-                            }
-                            else if ( hv[1] > 448 )
-                            {
-                                hv[1] = 448;
-                            }
+                            hv[0] = 16;
+                        }
+                        else if ( hv[0] > 496 )
+                        {
+                            hv[0] = 496;
+                        }
+                        if ( hv[1] < 16 )
+                        {
+                            hv[1] = 16;
+                        }
+                        else if ( hv[1] > 440 )
+                        {
+                            hv[1] = 440;
+                        }
+                        targetCursol->SetSource( 99, 128, 4 );
+                        targetCursol->SetSrcSize( 14, 16 );
+                        targetCursol->SetDrawSize( 14.0f, 16.0f );
+                        targetCursol->SetCenter( 0.0f, 0.0f );
+                        targetCursol->rot = 0.0f;
+                        targetCursol->SetPosInt( ( hv[0] - 14 - n1 ),
+                                              ( hv[1] - 16 - n1 ) );
+                        targetCursol->MakePacket( 3, 1 );
+                        targetCursol->SetPosInt( ( hv[0] + n1 ),
+                                              ( hv[1] - 16 - n1 ) );
+                        targetCursol->MakePacket( 0, 1 );
+                        targetCursol->SetPosInt( ( hv[0] - 14 - n1 ),
+                                              ( hv[1] + n1 ) );
+                        targetCursol->MakePacket( 2, 1 );
+                        targetCursol->SetPosInt( ( hv[0] + n1 ),
+                                              ( hv[1] + n1 ) );
+                        targetCursol->MakePacket( 1, 1 );
+                        if ( plAttack && ( n0 & 0xe0 ) && CheckMenuType() == -1 )
+                        {
+                            spd = 32.0f - spd;
+                            spd /= 3.5f;
+                            spd += 8.0f;
+                            spd /= 16.0f;
+                            targetCursol->SetSource( 182, 128, 1 );
+                            ccSetSpriteSize( targetCursol, 72, 32 );
+                            targetCursol->SetCenter( -36.0f, -16.0f );
+                            targetCursol->rot = 0.0f;
+                            targetCursol->Scale( spd, spd );
                             targetCursol->SetPosInt( hv[0], hv[1] );
                             targetCursol->MakePacket( 0, 1 );
+                        }
+                        else
+                        {
+                            targetCursol->SetSource( 154, 128, 1 );
+                            targetCursol->SetSrcSize( 24, 24 );
+                            targetCursol->SetDrawSize( 32.0f, 32.0f );
+                            targetCursol->SetCenter( -16.0f, -16.0f );
+                            targetCursol->SetRot( 0.7853982f );
+                            targetCursol->Scale( spd, spd );
+                            targetCursol->SetPosInt( hv[0], hv[1] );
+                            targetCursol->MakePacket( 0, 1 );
+                        }
+                    }
+                    targetCursol->SetSource( 154, 128, 1 );
+                    targetCursol->SetSrcSize( 24, 24 );
+                    targetCursol->SetDrawSize( 20.0f, 20.0f );
+                    targetCursol->SetCenter( -10.0f, -10.0f );
+                    targetCursol->rot = 0.0f;
+                    targetCursol->Scale( spd, spd );
+                    for ( int i = 0; i < 16; i++ )
+                    {
+                        if ( subTarget[i] )
+                        {
+                            sceVu0CopyVector( pos, FZeroVector );
+                            pos[2] = 0.45f * subTarget[i]->base->height;
+                            if ( ccCalcTagPosChar( subTarget[i], hv, pos, 0 ) )
+                            {
+                                if ( hv[0] < 0 )
+                                {
+                                    hv[0] = 0;
+                                }
+                                else if ( hv[0] > 512 )
+                                {
+                                    hv[0] = 512;
+                                }
+                                if ( hv[1] < 16 )
+                                {
+                                    hv[1] = 16;
+                                }
+                                else if ( hv[1] > 448 )
+                                {
+                                    hv[1] = 448;
+                                }
+                                targetCursol->SetPosInt( hv[0], hv[1] );
+                                targetCursol->MakePacket( 0, 1 );
+                            }
                         }
                     }
                 }
@@ -1729,7 +1728,7 @@ void ccMenuCtrl::Disp()
         targetAlpha = 0;
         cursolTarget = 0;
     }
-    for ( i = 0; i < 16; i++ )
+    for ( int i = 0; i < 16; i++ )
     {
         subTarget[i] = 0;
     }
@@ -1790,15 +1789,15 @@ void ccMenuCtrl::Disp()
             menuWindow->MakePacket( 0, 1 );
             menuWindow->SetSource( 84, 128, 1 );
             menuWindow->SetSrcSize( 8, 8 );
-            a = ccGetBarWidth( 56, cmndt->maxHP, cmndt->HP );
-            menuWindow->SetDrawSize( (float)a, 8.0f );
+            n1 = ccGetBarWidth( 56, cmndt->maxHP, cmndt->HP );
+            menuWindow->SetDrawSize( (float)n1, 8.0f );
             menuWindow->SetPos( 85.0f, 124.0f );
             SetSpriteRGB( menuWindow, 0x508030 );
             menuWindow->SetAlpha( targetAlpha );
             menuWindow->MakePacket( 0, 1 );
-            if ( a != 56 )
+            if ( n1 != 56 )
             {
-                menuWindow->SetDrawSize( (float)( 56 - a ), 8.0f );
+                menuWindow->SetDrawSize( (float)( 56 - n1 ), 8.0f );
                 SetSpriteColor( menuWindow, 18 );
                 menuWindow->SetAlpha( targetAlpha );
                 menuWindow->MakePacket( 0, 1 );
@@ -1808,6 +1807,9 @@ void ccMenuCtrl::Disp()
             font->SetAlpha( targetAlpha );
             if ( cmndt->maxHP > 9999 )
             {
+                char str[8];
+                int mhp;
+
                 mhp = cmndt->HP;
                 mhp %= 10000;
                 str[0] = cheatHpStr[mhp / 1000];
@@ -1837,22 +1839,21 @@ void ccMenuCtrl::Disp()
             {
                 if ( cmndt->maxHP > 999 )
                 {
-                    i = 4;
+                    n1 = 4;
                 }
                 else if ( cmndt->maxHP > 99 )
                 {
-                    i = 3;
+                    n1 = 3;
                 }
                 else
                 {
-                    i = 2;
+                    n1 = 2;
                 }
-                font->SetPos( ( 75 - ( i - 2 ) * 10 ), 132.0f );
-                font->MakeNum( 0, i, cmndt->HP );
+                font->SetPos( ( 75 - ( n1 - 2 ) * 10 ), 132.0f );
+                font->MakeNum( 0, n1, cmndt->HP );
                 ccMakeFontStr( "/" );
-                font->MakeNum( 0, i, cmndt->maxHP );
+                font->MakeNum( 0, n1, cmndt->maxHP );
             }
-        }
         if ( cmndt->GetType() & 0x7 )
         {
             SetSpriteColor( menuWindow, 7 );
@@ -1863,39 +1864,39 @@ void ccMenuCtrl::Disp()
             menuWindow->MakePacket( 1, 1 );
             menuWindow->SetSource( 84, 128, 1 );
             menuWindow->SetSrcSize( 8, 8 );
-            a = ccGetBarWidth( 56, cmndt->maxSP, cmndt->SP );
-            menuWindow->SetDrawSize( (float)a, 8.0f );
+            n1 = ccGetBarWidth( 56, cmndt->maxSP, cmndt->SP );
+            menuWindow->SetDrawSize( (float)n1, 8.0f );
             menuWindow->SetPos( 85.0f, 146.0f );
             SetSpriteRGB( menuWindow, 0x805030 );
             menuWindow->SetAlpha( targetAlpha );
             menuWindow->MakePacket( 0, 1 );
-            if ( a != 56 )
+            if ( n1 != 56 )
             {
-                menuWindow->SetDrawSize( (float)( 56 - a ), 8.0f );
+                menuWindow->SetDrawSize( (float)( 56 - n1 ), 8.0f );
                 SetSpriteColor( menuWindow, 18 );
                 menuWindow->SetAlpha( targetAlpha );
                 menuWindow->MakePacket( 0, 1 );
             }
             if ( cmndt->maxSP > 999 )
             {
-                i = 4;
+                n1 = 4;
             }
             else if ( cmndt->maxSP > 99 )
             {
-                i = 3;
+                n1 = 3;
             }
             else
             {
-                i = 2;
+                n1 = 2;
             }
-            font->SetPos( ( 75 - ( i - 2 ) * 10 ), 154.0f );
-            font->MakeNum( 0, i, cmndt->SP );
+            font->SetPos( ( 75 - ( n1 - 2 ) * 10 ), 154.0f );
+            font->MakeNum( 0, n1, cmndt->SP );
             ccMakeFontStr( "/" );
-            font->MakeNum( 0, i, cmndt->maxSP );
+            font->MakeNum( 0, n1, cmndt->maxSP );
         }
         else if ( cmndt->GetType() & 0xe0 )
         {
-            an = cmndt->CheckCharAttribute( 0 );
+            int an = cmndt->CheckCharAttribute( 0 );
             if ( an >= 0 )
             {
                 itemIcon->SetSource( 56, 336, 4 );
@@ -1909,7 +1910,6 @@ void ccMenuCtrl::Disp()
         }
         SetSpriteColor( menuWindow, 7 );
         ConditionIconDisp( cmndt, 39.0f, 63.0f, targetAlpha );
-    }
     if ( game->area && cmndt )
     {
         n0 = cmndt->base->id;
@@ -1917,6 +1917,8 @@ void ccMenuCtrl::Disp()
              || ( ( cmndt->GetType() & 0x60 )
                   && ccGetEnemyParam( n0 )->Exdefense ) )
         {
+            int a;
+
             SetSpriteColor( nameKanji, 23 );
             if ( cursolAlpha < 4 )
             {
@@ -1984,6 +1986,8 @@ void ccMenuCtrl::Disp()
             }
         }
     }
+        }
+    }
     switch ( panelStatus )
     {
     case 0:
@@ -2011,7 +2015,8 @@ void ccMenuCtrl::Disp()
     }
     for ( i = 0; i < 3; i++ )
     {
-        if ( ccGetPartyChar( i ) )
+        cmnd = ccGetPartyChar( i );
+        if ( cmnd )
         {
             if ( panelBure[i] > 0 )
             {
@@ -2038,51 +2043,48 @@ void ccMenuCtrl::Disp()
         SetSpriteColor( nameKanjiPr, 7 );
         nameKanjiPr->SetAlpha( panelAlpha );
         font->SetType( 2 );
-        alertSE = 0;
+        int alertSE = 0;
         for ( i = 0; i < 3; i++ )
         {
             cmnd = ccGetPartyChar( i );
             if ( cmnd )
             {
+                int fcol;
+                int bure;
+                int ofsy;
+                int flash;
+
                 fcol = 0x80808080;
                 if ( cmnd->condition.dead )
                 {
-                    a = GetSpriteRGBA( menuFace[i] ) >> 8;
-                    a &= 0xff;
-                    a -= 16;
-                    if ( a < 16 )
+                    n1 = ( GetSpriteRGBA( menuFace[i] ) >> 8 ) & 0xff;
+                    n1 -= 16;
+                    if ( n1 < 16 )
                     {
-                        a = 16;
+                        n1 = 16;
                     }
-                    fcol = ( ( a << 8 ) | 0x80 ) | ( a << 16 );
+                    fcol = ( ( n1 << 8 ) | 0x80 ) | ( n1 << 16 );
                 }
-                else if ( ccGetNowMaxColor( cmnd->HP, cmnd->maxHP ) == 2 )
+                else if ( ccGetNowMaxColor( cmnd->GetHP(), cmnd->GetMaxHP() ) == 2 )
                 {
-                    a = ccSys->count % 28;
-                    if ( !a && !alertSE )
+                    n1 = ccSys->count % 28;
+                    if ( !n1 && !alertSE )
                     {
                         alertSE = 1;
                         ccSeOn( 95 );
                     }
-                    if ( a >= 14 )
+                    if ( n1 >= 14 )
                     {
-                        a = 28 - a;
+                        n1 = 28 - n1;
                     }
-                    a = a * 112 / 14 + 16;
-                    fcol = ( ( a << 8 ) | 0x80 ) | ( a << 16 );
+                    n1 = n1 * 112 / 14 + 16;
+                    fcol = ( ( n1 << 8 ) | 0x80 ) | ( n1 << 16 );
                 }
                 bure = panelBure[i];
                 ofsy = 0;
                 if ( bure )
                 {
-                    if ( bure < 16 )
-                    {
-                        ofsy = bure;
-                    }
-                    else
-                    {
-                        ofsy = 16;
-                    }
+                    ofsy = bure < 16 ? bure : 16;
                     if ( bure & 1 )
                     {
                         ofsy = -ofsy;
@@ -2093,11 +2095,11 @@ void ccMenuCtrl::Disp()
                 {
                     flash = panelFlashTbl[flash];
                 }
-                a = i * 170;
-                FacePanelDisp( a, ( ofsy + 352 ), panelAlpha, i,
-                               cmnd->base->id, cmnd->HP, cmnd->maxHP, cmnd->SP,
-                               cmnd->maxSP, fcol, flash );
-                ConditionIconDisp( cmnd, ( a + 12 ),
+                FacePanelDisp( i * 170, ( ofsy + 352 ), panelAlpha, i,
+                               cmnd->GetID(), cmnd->GetHP(),
+                               cmnd->GetMaxHP(), cmnd->GetSP(),
+                               cmnd->GetMaxSP(), fcol, flash );
+                ConditionIconDisp( cmnd, ( i * 170 + 12 ),
                                    ( ofsy + 320 ), panelAlpha );
             }
         }
@@ -2107,22 +2109,25 @@ void ccMenuCtrl::Disp()
         font = flyFont;
         font->SetType( 2 );
         SetFontColor( font, 2 );
-        cnt = ccSys->count;
-        cnt %= 30;
-        if ( cnt > 15 )
-        {
-            cnt = 30 - cnt;
-        }
-        font->SetAlpha( cnt * 80 / 15 + 80 );
+        int ela;
         ccChar *cslist[12];
+
+        ela = ccSys->count;
+        ela %= 30;
+        if ( ela > 15 )
+        {
+            ela = 30 - ela;
+        }
+        font->SetAlpha( ela * 80 / 15 + 80 );
         for ( i = 0; i < 12; i++ )
         {
             cslist[i] = 0;
         }
         if ( !targetForbid )
         {
+            cmnd = cmndSortRoot;
             i = 0;
-            for ( cmnd = cmndSortRoot; cmnd; cmnd = cmnd->cmndSort )
+            while ( cmnd )
             {
                 if ( ( cmnd->GetType() & 0xe0 ) && !cmnd->condition.dead )
                 {
@@ -2133,20 +2138,27 @@ void ccMenuCtrl::Disp()
                         break;
                     }
                 }
+                cmnd = cmnd->cmndSort;
             }
             for ( i = 11; i >= 0; i-- )
             {
                 cmnd = cslist[i];
                 if ( cmnd )
                 {
-                    float posE[4];
                     int hvE[4];
+                    float posE[4];
+                    int tpc;
+
                     sceVu0CopyVector( posE, FZeroVector );
                     posE[2] = 160.0f;
-                    r = ccCalcTagPosChar( cmnd, hvE, posE, 1 );
-                    if ( r == 1 )
+                    tpc = ccCalcTagPosChar( cmnd, hvE, posE, 1 );
+                    if ( tpc == 1 )
                     {
                         float pos[4];
+                        int a;
+                        float d;
+                        int pcnt;
+
                         sceVu0CopyVector( pos, cmnd->pos );
                         posE[2] = 0.9f * cmnd->base->height;
                         ccCalcTagPos( pos, hvE, posE );
@@ -2167,7 +2179,7 @@ void ccMenuCtrl::Disp()
                             hvE[1] = 436;
                         }
                         a = 128;
-                        d = cmnd->cmndDist;
+                        d = cmnd->GetCmndDist();
                         if ( d >= 400.0f )
                         {
                             if ( d >= 2200.0f )
@@ -2181,31 +2193,31 @@ void ccMenuCtrl::Disp()
                                 a += 16;
                             }
                         }
-                        n0 = ccGetBarWidth( 50, cmnd->maxHP, cmnd->HP );
+                        n1 = ccGetBarWidth( 50, cmnd->maxHP, cmnd->HP );
                         eneLife->SetSource( 84, 128, 1 );
                         eneLife->SetSrcSize( 8, 8 );
-                        eneLife->SetDrawSize( (float)n0, 6.0f );
+                        eneLife->SetDrawSize( (float)n1, 6.0f );
                         eneLife->SetPosInt( ( hvE[0] - 20 ),
                                          hvE[1] );
                         SetSpriteRGB( eneLife, 0x408020 );
                         eneLife->SetAlpha( a * 4 / 5 );
                         eneLife->MakePacket( 0, 1 );
-                        if ( n0 != 50 )
+                        if ( n1 != 50 )
                         {
-                            eneLife->SetDrawSize( (float)( 50 - n0 ), 6.0f );
+                            eneLife->SetDrawSize( (float)( 50 - n1 ), 6.0f );
                             SetSpriteColor( eneLife, 18 );
                             eneLife->SetAlpha( a * 4 / 5 );
                             eneLife->MakePacket( 0, 1 );
                         }
                         if ( cmnd->GetType() & 0x60 )
                         {
-                            ccEnemyParam *ep = (ccEnemyParam *)cmnd->personality;
+                            ccEnemyParam *ep = ccGetEnemyParam( cmnd );
 
                             pcnt = ep->PPcount;
                         }
                         else if ( cmnd->GetType() & 0x80 )
                         {
-                            ccBossParam *ep = (ccBossParam *)cmnd->personality;
+                            ccBossParam *ep = ccGetBossParam( cmnd );
 
                             pcnt = ep->PPcount;
                         }
@@ -2235,9 +2247,11 @@ void ccMenuCtrl::Disp()
                     }
                     else
                     {
-                        if ( r == 0 )
+                        if ( tpc == 0 )
                         {
                             float posP[4];
+                            float rot;
+
                             sceVu0CopyVector( posP, plw.pw->posP );
                             sceVu0CopyVector( posE, cmnd->posP );
                             rot = ccGetDirc( posP, posE );
@@ -2286,18 +2300,22 @@ void ccMenuCtrl::Disp()
                 if ( ccCheckTarget( protectChar[i] )
                      && !protectChar[i]->condition.dead )
                 {
-                    float pos2[4];
                     int hv[4];
                     float pos[4];
+
                     sceVu0CopyVector( pos, FZeroVector );
                     pos[2] = 160.0f;
                     if ( ccCalcTagPosChar( protectChar[i], hv, pos, 1 ) == 1 )
                     {
+                        float pos2[4];
+                        int a;
+                        float d;
+
                         sceVu0CopyVector( pos2, protectChar[i]->pos );
                         pos[2] = 0.9f * protectChar[i]->base->height;
                         ccCalcTagPos( pos2, hv, pos );
                         a = 128;
-                        d = protectChar[i]->cmndDist;
+                        d = protectChar[i]->GetCmndDist();
                         if ( d >= 400.0f )
                         {
                             if ( d >= 2200.0f )
@@ -2348,36 +2366,39 @@ void ccMenuCtrl::Disp()
             ccDamUprStr::DrawAll();
         }
     }
-    if ( game->inBattle && !forbid && !eventMng->status
+    if ( game->GetInBattle() && !forbid && !eventMng->status
          && eventMng->bossEntry < 0 )
     {
-        ela = game->inBattleCnt;
-        if ( ela )
+        n0 = game->inBattleCnt;
+        if ( n0 )
         {
-            if ( ela > 15 )
+            if ( n0 > 15 )
             {
-                if ( ela > 45 )
+                float xs;
+                float xo;
+
+                if ( n0 > 45 )
                 {
-                    a = ( 60 - ela ) * 96 / 15;
+                    n1 = ( 60 - n0 ) * 96 / 15;
                 }
-                else if ( ela > 25 )
+                else if ( n0 > 25 )
                 {
-                    a = 96;
+                    n1 = 96;
                 }
                 else
                 {
-                    a = ( ela - 15 ) * 96 / 10;
+                    n1 = ( n0 - 15 ) * 96 / 10;
                 }
-                if ( ela == 1 )
+                if ( n0 == 1 )
                 {
                     battleCnt = 0;
                 }
                 xs = 0.0f;
                 xo = 0.0f;
-                if ( ela > 45 )
+                if ( n0 > 45 )
                 {
                     xs = 0.5f;
-                    for ( i = 0; i < ela - 45; i++ )
+                    for ( i = 0; i < n0 - 45; i++ )
                     {
                         xs += xs / 2.75f;
                         xo += xs;
@@ -2393,7 +2414,7 @@ void ccMenuCtrl::Disp()
                     SetSpriteColor( eneLife, 17 );
                     i = 1;
                 }
-                eneLife->SetAlpha( a );
+                eneLife->SetAlpha( n1 );
                 eneLife->SetSource( 0, 160, 1 );
                 ccSetSpriteSize( eneLife, 144, 32 );
                 eneLife->SetCenter( -92.0f, -8.0f );
@@ -2433,16 +2454,16 @@ void ccMenuCtrl::Disp()
     }
     if ( CheckMenuType() == -1 && !game->area && !forbid )
     {
-        n0 = 0;
+        n1 = 0;
         for ( i = 0; i < 512; i++ )
         {
             if ( saveData->GetMailState( i ) == 1 || saveData->GetMailState( i ) == 2 )
             {
-                n0++;
+                n1++;
                 break;
             }
         }
-        if ( n0 )
+        if ( n1 )
         {
             if ( mailCnt )
             {
@@ -2454,6 +2475,8 @@ void ccMenuCtrl::Disp()
             }
             if ( !mailCnt )
             {
+                int a;
+
                 menuWindow->SetType( 1 );
                 SetSpriteColor( menuWindow, 5 );
                 a = ccSys->count % 30;
@@ -2526,8 +2549,7 @@ void ccMenuCtrl::Disp()
         {
             if ( !( ccSys->count & 0xf ) )
             {
-                i = rand() % 10 + 4;
-                menuNoiz->SetNoiz( i, 255, rand() % 10 + 4 );
+                menuNoiz->SetNoiz( rand() % 10 + 4, 255, rand() % 10 + 4 );
             }
         }
         else if ( pgRideFlag
@@ -2536,7 +2558,9 @@ void ccMenuCtrl::Disp()
         {
             if ( !( ccSys->count & 0x3f ) && !( rand() & 3 ) )
             {
-                ccSetNoizAll( menuNoiz, rand() % 9 + 4 );
+                int r = rand() % 9 + 4;
+
+                menuNoiz->SetNoiz( r, r, r );
             }
         }
         else if ( menu != 66 && menu != 62 )
@@ -2697,18 +2721,6 @@ void ccMenuCtrl::ExceptionDisp()
         GtNewMenuDisp();
         break;
     }
-}
-
-// invented names: the character's parameters by kind, as in common.cpp (ccGetBossParam is boss.h's). Retail records
-// the locals set from them in v0, as it does for a local set from an inline call
-static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
-{
-    return (ccSpcParam *)ch->personality;
-}
-
-static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
-{
-    return (ccEnemyParam *)ch->personality;
 }
 
 /*

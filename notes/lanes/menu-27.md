@@ -69,3 +69,17 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `level > 1`, not `>= 2` (`slti at`); a do-while round Disp in the last case; the case blocks' locals in retail's order.
 - The table is read at `[dc - 1]`: the old body read one row too far, seen once everything else agreed. The loop's i = 4 reads past the row, as retail does (`i < 5`, rows of 4).
 - Not explained: tsmStrm is recorded v0 (ours s3), so ccStartThread probably went through an inline helper; retail line 8317 loads the target's id by itself (a local set from a getter, which MW doesn't record). Neither shows in the bytes.
+
+## ccMenuCtrl::Disp: open, 3381 to 859 of 5408 words (register/schedule only)
+Found (each lowered the count or removed a structural difference):
+- The body's logic: `256 - ( ml->x + 2 ) * 7` for the case 11 window (the old body had * 14); the sort list walked with `while ( cmnd )`; everything from the target's HP panel on inside `GetType() & 0xe7`; n0, n1 and n2 reused for cursor, gauges, digit counts and panel alpha.
+- Locals in the scopes the debug info's order gives; cmnd set in the first party loop too (retail loads it into cmnd's s1); the "new mail" count in n1.
+- `ccSetSpriteColor4` hands the table entry to all four parameters, with no local for it (54 words unpaired); `ccSetSpriteAlpha4` takes an unsigned long (78); the two flashing colours change places in the calls (22).
+- Accessors: GetInBattle, GetHP/GetMaxHP/GetSP/GetMaxSP/GetID in the panel's calls, SetRot for 0.7853982f, GetCmndDist.
+- The stack slot at sp+240 is no local: `n0 & 0xe0` stands in all three conditions and the compiler keeps it (a probe shows it does so by itself). The line table says the same: value and test share the one line 1250. The same table puts `n0 & 0x0fbfdfff` (line 1231) and `!cursolOff` (line 1249) 18 lines apart: two nested ifs.
+- That slot appears only when the length of the enemy's gauge is not in n0. In a local of its own the size, the frame and every instruction but the 39.0f load agree (865 unpaired; `diff -r`), but retail records no such local. In n1, as parked, 852 unpaired; `diff -r` was not looked at for this form.
+The remaining difference: retail gives this, ml, n0, i, n1 the registers s0 to s4 in that order; ours is ml, n0, i, n1, this. So `this` has too low a priority.
+Best hypothesis: AGENTS.md says a value used through an inline helper gets a higher priority, and nothing in Disp reaches `this` through one. Retail probably has a member accessor or a helper that takes the menu. Not proven.
+Ruled out by `variants`: getters taking the menu for panelBure, panelFlash and still (one and two levels deep); ccPartyManager read directly; an own i for the background, mail and protect loops; an own n0 for the type tests, Exdefense, the character id and inBattleCnt; a helper for the new mail test (size differs); `variants -d` in an earlier form.
+A body with an invented local `enemy` has fewer words (817, 810 unpaired): not kept, the debug info has no such local.
+Not checked: uninit for the 39.0f (only worth it once the registers agree); helpers taking the menu at other places than the three above. The function is at its stall limit and its one lead is used: only the orchestrator can reopen it.
