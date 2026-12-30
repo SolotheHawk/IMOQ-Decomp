@@ -115,6 +115,9 @@ every tracked function.
   - **What an inline accessor changes besides:** a getter's load comes before a call in the same expression
     (`rand() % 100 + ccGetErosion( saveData ) / 2`); a global stored inside an inline (`ccSetActiveLayer( layer )`) isn't loaded
     again by the next read.
+  - **The order in `strcpy( buf, p->name )` shows a lost `const`:** a plain `const char *` member forms the buffer's address first, a
+    `char *` one loads the source first, and a copy helper's parameter does so for either (`ccFileList::name`). The debug info drops
+    `const`. It holds for plain member loads; an array element's order doesn't change with it.
   - **Zero tests differ by spelling.** On a float, `if ( x )` and `!x` compare `x` with zero (`c.eq.s x,zero`), `x != 0.0f` and
     `x == 0.0f` zero with `x`. On an integer the code is the same but the registers can differ: `eos->code == 0 && ret == 0`, not
     `!eos->code && !ret`, closed `ccEvent::CheckOpen`. An if/return inline and a ternary one can differ the same way.
