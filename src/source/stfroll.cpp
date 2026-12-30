@@ -179,7 +179,7 @@ ccThStaffRollCtrl::ccThStaffRollCtrl()
     int i;
 
     srand( ccSys->count );
-    lineTbl = m_lineTbl;
+    lineTbl = GetLineTbl();
     m_layer = new ccLayer( 200, 0 );
     m_layer->SetViewFrame( 0, 0, 512.0f, 384.0f );
     for ( i = 0; i < 19; i++ )
@@ -745,9 +745,9 @@ void ccThStaffRollLine::Draw( char const *str )
     int i;
 
     kanji = m_kanji;
-    stopFlgTbl = m_stopFlgTbl;
-    stopStrBuffer = m_strStop;
-    viewBuffer = m_viewBuffer;
+    stopFlgTbl = GetStopFlgTbl();
+    stopStrBuffer = GetStopStr();
+    viewBuffer = GetViewBuffer();
     if ( str )
     {
         memcpy( viewBuffer, str, 45 );
@@ -858,7 +858,7 @@ void ccThStaffRollLine::StopChar( int n )
     while ( n-- )
     {
         exitNum = 44;
-        tbl = m_stopFlgTbl;
+        tbl = GetStopFlgTbl();
         tblNum = 44;
         for ( ;; )
         {
@@ -901,7 +901,7 @@ void ccThStaffRollLine::Build()
     LINKELEMENT_T *link;
     ccSRData *data;
 
-    buffer = m_strBuild;
+    buffer = GetBuildBuffer();
     link = GetLinkRoot();
     memset( buffer, 0, 45 );
     if ( !link )
@@ -991,7 +991,7 @@ void ccThStaffRollLine::Except()
     char *viewBuffer;
     LINKELEMENT_T *link;
 
-    viewBuffer = m_viewBuffer;
+    viewBuffer = GetViewBuffer();
     link = GetLinkRoot();
     orgnStrBuffer = m_strBuild;
     a = (unsigned char *)orgnStrBuffer;

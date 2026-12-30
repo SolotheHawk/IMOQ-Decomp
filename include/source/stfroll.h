@@ -77,6 +77,11 @@ public:
     int m_y;                                     // 0xfc
     // invented name: the first line (retail records DrawBackShadow's link as an inline function's result)
     LINKELEMENT_T *GetLinkRoot() { return m_linkRoot; }
+    // invented names: the line's buffers (retail records each local set from one as an inline function's result)
+    char *GetViewBuffer() { return m_viewBuffer; }
+    char *GetBuildBuffer() { return m_strBuild; }
+    char *GetStopStr() { return m_strStop; }
+    char *GetStopFlgTbl() { return m_stopFlgTbl; }
     // invented name: how far the shadow behind the lines shows
     float GetBackShadowAlpha() { return m_backShadowAlpha; }
     LINKELEMENT_T *m_linkRoot;                   // 0x100
@@ -102,6 +107,8 @@ public:
     void BuildPage( int page );
     void _Random();
     void ChangePage( int n );
+    // invented name: the first of the lines (retail records the constructor's lineTbl as an inline function's result)
+    ccThStaffRollLine *GetLineTbl() { return m_lineTbl; }
     // invented name: retail loads the page count before the page index it is compared with (Main, _BGOnly)
     int GetPageNum() { return m_pageNum; }
 
