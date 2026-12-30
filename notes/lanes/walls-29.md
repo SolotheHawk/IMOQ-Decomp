@@ -74,3 +74,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - The result of ccSkillDamage2 is dropped: assigned to dmg the last 9 words stay. dmg is recorded (v0) and nothing reads it: `int dmg = 0`, as the
   guide says. Damage() (skill.h) is equally exact there; the plain call was kept.
 - Weakest point: dmg.
+
+## ccSkill::SummonsSystem: MATCH (was 126 of 465); skill.cpp has no parked function left
+- The two scratch flags were swapped: sp is the element's special case (0, 1, 2: `int sp = 0, FREE = 150;`, which is retail line 5743's
+  `move s3,zero; li a1,150`), s only the missile's size case, declared in its block. The ID tests at the end read ID; `sp = ID` was invented.
+- regs' "one neighbour more for this" was right but no help: the locals had each other's meaning. Lesson: check that a recorded local's
+  declaration line fits the retail line table before anything about registers.

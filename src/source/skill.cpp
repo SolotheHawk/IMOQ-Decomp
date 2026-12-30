@@ -3275,22 +3275,11 @@ void ccSkill::UpheavalSystem()
 ccSkill::SummonsSystem
 ================
 */
-#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 126 of 465 words, register: with the locals in the debug info's order every recorded local is right relative to the others, and only this (retail s0, ours s3) is left, which moves them all one register. regs wants this to have one neighbour more (158 to 159: it is taken out one pass later then). Ruled out: Damage() for the ID calls, helpers for the attribute, the creator, the type test, the release of the caster, the end of the skill and the shake test
 void ccSkill::SummonsSystem()
 {
-    int START;
-    int DAMAGE;
-    int END;
-    int sp;
-    int FREE;
-    float vp[4];
-    int s;
+    int START = 30, DAMAGE = 52, END = 62;
+    int sp = 0, FREE = 150;
 
-    DAMAGE = 52;
-    END = 62;
-    s = 0;
-    FREE = 150;
-    START = 30;
     if ( ID == 289 )
     {
         DAMAGE = FREE;
@@ -3351,14 +3340,16 @@ void ccSkill::SummonsSystem()
     }
     else if ( count == START )
     {
+        float vp[4];
+
         ccSeOn3D( 62, tPos );
         if ( ID == 289 )
         {
-            s = 1;
+            sp = 1;
         }
         if ( ID == 290 )
         {
-            s = 2;
+            sp = 2;
             sceVu0CopyVector( vp, tPos );
             if ( ccCheckTarget( target ) )
             {
@@ -3366,11 +3357,12 @@ void ccSkill::SummonsSystem()
             }
             effSBLockon( vp );
         }
-        effSummonsRing( cPos, param->type & 0xfc, level, s );
-        effSummonsElement( cPos, cHeight, cDirc[2], param->type & 0xfc, s );
+        effSummonsRing( cPos, param->type & 0xfc, level, sp );
+        effSummonsElement( cPos, cHeight, cDirc[2], param->type & 0xfc, sp );
         if ( ID == 289 )
         {
-            s = 0;
+            int s = 0;
+
             if ( ccCheckTarget( target ) )
             {
                 switch ( ccCheckObjectSize( target ) )
@@ -3393,8 +3385,7 @@ void ccSkill::SummonsSystem()
             m_effElm = ccSummonsElementGenerate( this, param->type & 0xfc, level );
         }
     }
-    sp = ID;
-    if ( sp != 289 && sp != 290 )
+    if ( ID != 289 && ID != 290 )
     {
         if ( count == DAMAGE )
         {
@@ -3414,15 +3405,18 @@ void ccSkill::SummonsSystem()
         }
         if ( level >= 3 )
         {
-            if ( m_effElm && m_effElm->m_delFlag )
+            if ( m_effElm )
             {
-                holdFlag = 0;
-                if ( ccCheckTarget( creator ) && ( type == 0 || type == 2 ) )
+                if ( m_effElm->m_delFlag )
                 {
-                    creator->skillID = 0;
-                    creator->skillStatus = 0;
+                    holdFlag = 0;
+                    if ( ccCheckTarget( creator ) && ( type == 0 || type == 2 ) )
+                    {
+                        creator->skillID = 0;
+                        creator->skillStatus = 0;
+                    }
+                    endFlag = 1;
                 }
-                endFlag = 1;
             }
         }
         else
@@ -3459,7 +3453,7 @@ void ccSkill::SummonsSystem()
     {
         if ( count == DAMAGE )
         {
-            ccSkillDamage2( creator, target, tPos, tType, acFlag, sp );
+            ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
         }
         if ( count == END )
         {
@@ -3473,7 +3467,6 @@ void ccSkill::SummonsSystem()
         }
     }
 }
-#endif
 
 /*
 ================
