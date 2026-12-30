@@ -23,3 +23,13 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - So a repeated load in a function with a volatile asm need not mean a branch (events-27's reading): a const access is a second cause.
 - Not decided by the bytes: whether the type, the id or the base pointer is what the helper returns (each is exact in both functions).
   A helper that does the test itself (`type & mask`) is ruled out by GetNpc, which it breaks.
+
+## ccMenuCtrl::GateMenu: exact, still MATCH-PENDING (one local too many)
+- **Compiler fact (probe on the whole function):** what raises y above the loops' temporaries is the expression `y + 1` standing three
+  times. Any two are enough for retail's registers if the third count is another object, or if one of them isn't `y + 1` (`+= 2`, `--`).
+  All spellings that fold to `y + 1` count alike: `+= 1`, `+= true`, `+= 1u`, `-= -1`, an enum, a const, a helper returning n + 1 or
+  stepping its parameter, `continue`, `else`, `?:`, `&&`, do/while, a volatile asm or ccASSERT( 1 ) before the loops.
+- So retail had one of the three counts in something the debug info doesn't record. That fits an element of a small local array or a
+  member of a small struct (both exact here, both promoted and unrecorded), but nothing says which count or what type: a guess, not written.
+- A further use of y (`CheckOperate( y = 16, 0 )`) also lowers it, but moves the load of eventMng: 1 unpaired.
+- Ruled out: the declaration order (the four orders tried are the same), the button in y, index and count swapped in one loop.
