@@ -155,6 +155,12 @@ every tracked function.
     typedef carries an `aligned` attribute; `#pragma align` moves globals only.
   - **A local copied from a parameter is merged into it only when the copy is the function's first statement.** Recorded in `v0`, with the saved
     registers rotated: move the copy below the first statements (`tsm = (ccTscb *)data;` in `ccThDrainEnemy`, which took five casts out).
+  - **A repeated conversion that leaves no code gives a local the newest temporary's number** (`(int)x` or an `unsigned int` parameter; seen under
+    gdb: the optimizer numbers repeated expressions last, in the order of their second use). So where a local recorded in `v0` ranks below a
+    kept expression, look for such a conversion at both of its uses (`BOOK::Disp03`, `Disp04`). An explicit one is a steering cast: `MATCH-PENDING`.
+  - **Between equal `float` or `char *` types only a written cast makes a cast node** (read at `0x4f11c7`, `0x4ef990`; other makers are for integers,
+    array decay, base classes): implicit conversions drop it. A reading, not proof (`DrawCur`, `cameraMain`, `animEnemy`).
+  - **A test retail keeps without a block:** when the next statement is on the very next line, the lost body stood on the line of the `if`.
   - **A constant that fills a register too early or late can have gone into a loop counter as well:** `m_StratProc = n = 1;`
     (`Data_Control::Init`; Vol. 1 agrees).
   - **In a function with a `volatile` asm, a load is shared only along blocks that fall through** (probe): a load retail repeats
