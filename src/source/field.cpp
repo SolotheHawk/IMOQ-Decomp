@@ -167,7 +167,7 @@ inline void FIELD::SetVertexHeight( ccModelDmaVertex *v, float h, float scale, f
     {
         z[0] = h;
     }
-    v->z = 4096.0f * ( h / scale );
+    h = 4096.0f * ( h / scale ); v->z = h;
 }
 
 inline void FIELD::SetVertexColor( ccModelDmaColor *c, int x, int y )
@@ -185,7 +185,7 @@ inline void FIELD::SetVertexColor( ccModelDmaColor *c, int x, int y )
 FIELD::SetSmallMESH
 ================
 */
-#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: 76 of 439 words, register/schedule: registers only (the height sits in $f12 and the coordinates in a2/a3 in retail)
+#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: 40 of 439 words, register: coordinates in a0/a1 where retail has a2/a3 (field.cpp needs a row in config/helper-regs.tsv); with it (helperregs -d) one instruction is left: retail copies y into a3 before it works out x - 1 for the first GetHeight. Ruled out: locals for the coordinates, y - 0, pointers for the vertex arrays, a per-vertex helper, the height read inside SetVertexHeight
 void FIELD::SetSmallMESH( int x, int y, ccModel *model )
 {
     ccMmat *mat;

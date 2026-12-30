@@ -57,3 +57,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Every instruction now agrees. Left: TC3 against s1/gp (s4/s6). Declaring TC3 last is the best order, which contradicts the
   debug listing: something else must move TC3 or s1/gp.
 - TornadoSystem has the same unfolded shape; the same helpers didn't move its spill choice.
+
+## FIELD::SetSmallMESH: 76 to 40 of 439 (one instruction with the helper-regs row), open
+- SetVertexHeight scales the height in its own parameter (`h = 4096.0f * ( h / scale ); v->z = h;`): retail keeps it in $f12.
+- With `source/field.cpp	SetSmallMESH__5FIELDFiiP7ccModel` in helper-regs.tsv (orchestrator) only the copy of y (`move a3,s3`)
+  before the first call's `x - 1` is missing. Not a match yet, so no row is justified until that is explained.
