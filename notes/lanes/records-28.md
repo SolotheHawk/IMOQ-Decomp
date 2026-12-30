@@ -26,6 +26,24 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   a variable set from a deeper inline chain ranks lower. Trans and GetPacket call GetLayer too (still exact; Trans's record now agrees).
 - For the orchestrator: `GetActiveLayer` now stands in effect.cpp and sprite.cpp; syslayer.h is its place. Worth trying at
   other rotations: a second inline level under an accessor moves the priority of the variable set from it.
-## ccDeleteCmnd, ccSelectTarget, videoCallback, makePacketCell, SetLink, SetRouteMainLineLink
-- See the park notes. SetRouteMainLineLink: permuter 200 s, nothing.
+- Disp03, second lead (inline depth): a line x built on a left-edge helper (two levels) puts x in s2 as retail, leaving only y and
+  the pointer traded, but 41 words differ; deeper or stepped forms of y didn't put y below the pointer. Disp04: the same forms give 47
+  words and more. Not checked: the other pages' helpers built the same way (the left edge `(512 - w) / 2` recurs in the unit).
 
+## SimplePlayStream (audio.cpp): 7 words, open
+- tsmStrm is set from an inline that starts the thread (`ccStartStreamThread`, invented): its v0 record now agrees. ccs records s1,
+  ours s2. Ruled out: inline waits for the stream and for its state, a thread-end predicate (longer), deeper inline chains.
+
+## SetLink (stfroll.cpp): 5 words, open
+- Both recorded locals agree. Ruled out: a typed static const for the type, a getter for the layer (16 words), set-up helpers.
+
+## ccDeleteCmnd: 33 words, open
+- Records agree. Ruled out: link getters of one and two levels (besides the forms in the note); permuter pending or nothing.
+
+## ccSelectTarget, what the records leave
+- cia records v1 and cset a1 (ours a1, v1: they trade), fn v0, ci1 s0. Ruled out: cia from GetType() (gives v0, not v1), fn or cn
+  set from a helper, a two-level sort getter.
+
+## videoCallback, makePacketCell, SetRouteMainLineLink
+- videoCallback: permuter 200 s, nothing. makePacketCell: our build reuses the colour helper's destination address as
+  makePacket's fourth argument. SetRouteMainLineLink: permuter 200 s and `variants -d`, nothing.
