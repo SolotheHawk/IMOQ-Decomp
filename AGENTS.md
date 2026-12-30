@@ -106,6 +106,16 @@ every tracked function.
   - **What an inline accessor changes besides:** a getter's load comes before a call in the same expression
     (`rand() % 100 + ccGetErosion( saveData ) / 2`); a global stored inside an inline (`ccSetActiveLayer( layer )`) isn't loaded
     again by the next read.
+  - **Zero tests differ by spelling.** On a float, `if ( x )` and `!x` compare `x` with zero (`c.eq.s x,zero`), `x != 0.0f` and
+    `x == 0.0f` zero with `x`. On an integer the code is the same but the registers can differ: `eos->code == 0 && ret == 0`, not
+    `!eos->code && !ret`, closed `ccEvent::CheckOpen`. An if/return inline and a ternary one can differ the same way.
+  - **Where local arrays go** (probes, so a lead): one of 16 bytes or more is aligned to 16 and placed first, the caller's before the
+    inlined helpers'; smaller objects come after all of them. Retail has three `char[30]` name buffers of `entctrl` after the helpers',
+    one at sp+232, not a multiple of 16. `aligned( 8 )` gives that, but nothing shows the original had it: `MATCH-PENDING`.
+  - **In a function with a `volatile` asm, a load is shared only along blocks that fall through** (probe): a load retail repeats
+    after a test means that another branch reaches it.
+  - **Two causes can hide each other.** Judge an `uninit -t` set by the words unpaired, not the words differing, and with the missing
+    inline calls restored: `ccSetupGameCtrl` got worse by words differing while its set was right.
   - **A stack slot no local explains** can be the compiler's own: a repeated expression (`n0 & 0xe0` in three conditions) it keeps.
   - **A dead store is source when retail's code shows it:** `AddSpcItemSub` has half of a constant's load on a source line of its
     own, before the assignment that replaces it. Without such a trace it is a stand-in.
