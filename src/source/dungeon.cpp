@@ -1701,7 +1701,6 @@ static inline int GetRoomIndex( ROOMDATA *roomdata )
 DUNGEON::MakeRoom
 ================
 */
-#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 2 of 1307 words, register/schedule: at both start-direction tests retail compares zero with the angle (c.eq.s $f0,$f1), ours the angle with zero. == 0.0f gives the order but f0 and f1 swap (6 words): the tested zero is then a kept constant, shared with the 0.0f stored under the second test, and in retail it is not. Ruled out by probe: every other spelling of the stored or the tested zero, locals, consts and helpers for either
 void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 {
     int k;
@@ -1716,7 +1715,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     float circlePos[4];
     char name[128];
     float blocksize = 750.0f;
-    float org[2];
+    float rpos[4];      // SetRoom's name for the same position; held in registers here, so the debug info has none
     ccSubstSearchResult result3( 64 );
     char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
         "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
@@ -1746,8 +1745,11 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     {
         roomsize = 16;
     }
-    org[0] = ( roomdata->x + roomsize / 2 ) * blocksize;
-    org[1] = ( roomdata->y + roomsize / 2 ) * blocksize;
+    // the height is set as in SetRoom, and nothing reads it: without it the zero that the start directions are tested against
+    // shares a register with the zero stored below, which retail doesn't have
+    rpos[0] = ( roomdata->x + roomsize / 2 ) * blocksize;
+    rpos[1] = ( roomdata->y + roomsize / 2 ) * blocksize;
+    rpos[2] = 0.0f;
     direc = roomdata->dirc;
     for ( k = 0; k < num; k++ )
     {
@@ -1784,8 +1786,8 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                 case 23:
                 case 24:
                 case 34:
-                    pos[level][idx][0] = org[0];
-                    pos[level][idx][1] = org[1];
+                    pos[level][idx][0] = rpos[0];
+                    pos[level][idx][1] = rpos[1];
                     DeleteRoom( level, idx );
                     return;
                 case 25:
@@ -1847,8 +1849,8 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
             animIdx[level][idx].size = roomdata->size;
             animIdx[level][idx].info = info;
             rotate[level][idx] = info[k].r;
-            pos[level][idx][0] = org[0];
-            pos[level][idx][1] = org[1];
+            pos[level][idx][0] = rpos[0];
+            pos[level][idx][1] = rpos[1];
             rot[2] = rotate[level][idx];
             p[0] = pos[level][idx][0];
             p[1] = pos[level][idx][1];
@@ -1919,7 +1921,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                     coord->SetLWMatrix();
                     coord->GetWorldPos( circlePos );
                     sceVu0CopyVector( startpos[0][level], circlePos );
-                    if ( !rotate[level][idx] )
+                    if ( rotate[level][idx] == 0.0f )
                     {
                         startpos[0][level][3] = 3.1415927f;
                     }
@@ -1946,7 +1948,7 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                 coord->SetLWMatrix();
                 coord->GetWorldPos( circlePos );
                 sceVu0CopyVector( startpos[1][level], circlePos );
-                if ( !rotate[level][idx] )
+                if ( rotate[level][idx] == 0.0f )
                 {
                     startpos[1][level][3] = 3.1415927f;
                 }
@@ -1969,7 +1971,6 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
         }
     }
 }
-#endif
 
 /*
 ================

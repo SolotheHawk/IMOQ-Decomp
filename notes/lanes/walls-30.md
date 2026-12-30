@@ -50,3 +50,16 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   six lines are free, one for each store. Every record agrees; p and rot are missing from our debug info as from retail's.
 - Weak point: p's three stores and rot[0], rot[1] have only the line count and the sisters behind them; any store of rotate[level][idx] is exact.
 - Ruled out (3 words or more): getters of every shape, a test of the room, the element's address in coord, a discarded read of room.
+
+## Mechanism 3: a dead constant store into a promoted array changes which constants are kept later
+- In MakeRoom `rpos[2] = 0.0f;` near the start, read nowhere, makes the 0.0f of a test far below an unkept constant (register $f0, not $f1), though the
+  store itself leaves nothing. Seen by `variants` (6 words without it, exact with it, nothing else changed); why the constant isn't kept isn't traced.
+- So a constant that retail keeps or doesn't keep against ours can depend on an earlier use of the same constant that left no code. The arrays to look at first are the ones
+  the source had to invent because retail holds them in registers: their other elements were probably set too.
+
+## DUNGEON::MakeRoom( ROOMDATA * ): MATCH (was 2 of 1307)
+- The invented `org[2]` is `rpos[4]`: SetRoom has the same lines, `rpos[0] = ( roomdata->x + 4 ) * blocksize; rpos[1] = ...; rpos[2] = 0.0f;`, with the name in its
+  debug info. Here rpos[0], rpos[1] are retail lines 2308, 2309 and the next code is 2313, so the third line has its place. The tests are then plain
+  `rotate[level][idx] == 0.0f`, as in the matched sister, and exact. census, rules, records clean.
+- Also exact, not taken: the zero stored through such an array or through a scalar local (that one would be in the debug info).
+- The old conclusion ("the stored value isn't the constant 0.0f") was wrong: it is; the difference sits 480 lines of code before it.
