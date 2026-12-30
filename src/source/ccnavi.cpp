@@ -945,7 +945,6 @@ int ccNavi::PathFindingInDungeon( int sx, int sy, int gx, int gy )
 ccNavi::HeuristicType1
 ================
 */
-#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs OPEN: 148 of 167 words, register/schedule: apart from registers only two extra nops at the x and y loop heads; the cell values go through result and a to reach retail's load order and frame. Ruled out for the nops: assignment inside the direction tests, while and do forms, the != continue as an if, a cell accessor
 int ccNavi::HeuristicType1( short *bp )
 {
     int a;
@@ -957,68 +956,71 @@ int ccNavi::HeuristicType1( short *bp )
     int result;
 
     b = 0;
-    do
+    // a loop by goto: retail aligns neither inner loop's head, as this compiler
+    // does inside a do or for loop
+loop:
+    for ( x = mapX; x < mapX + mapS; x++ )
     {
-        for ( x = mapX; x < mapX + mapS; x++ )
+        for ( y = mapY; y < mapY + mapS; y++ )
         {
-            for ( y = mapY; y < mapY + mapS; y++ )
+            a = bp[x * 256 + y];
+            if ( a == -2 && LinkNum( bp, x, y ) > 1 )
             {
-                a = bp[x * 256 + y];
-                if ( a == -2 && LinkNum( bp, x, y ) > 1 )
+                return 0;
+            }
+            if ( a != b )
+            {
+                continue;
+            }
+            n = y - 1;
+            if ( n >= 0 )
+            {
+                result = bp[x * 256 + n];
+                a = buf[x * 256 + y - 1];
+                if ( result == -1 && a != 0 )
                 {
-                    return 0;
+                    bp[x * 256 + n] = b + 1;
                 }
-                if ( a != b )
+            }
+            m = x + 1;
+            if ( m < 256 )
+            {
+                result = bp[m * 256 + y];
+                a = buf[( x + 1 ) * 256 + y];
+                if ( result == -1 && a != 0 )
                 {
-                    continue;
+                    bp[m * 256 + y] = b + 1;
                 }
-                n = y - 1;
-                if ( n >= 0 )
+            }
+            n = y + 1;
+            if ( n < 256 )
+            {
+                result = bp[x * 256 + n];
+                a = buf[x * 256 + y + 1];
+                if ( result == -1 && a != 0 )
                 {
-                    result = bp[x * 256 + n];
-                    a = buf[x * 256 + n];
-                    if ( result == -1 && a != 0 )
-                    {
-                        bp[x * 256 + n] = b + 1;
-                    }
+                    bp[x * 256 + n] = b + 1;
                 }
-                m = x + 1;
-                if ( m < 256 )
+            }
+            m = x - 1;
+            if ( m >= 0 )
+            {
+                result = bp[m * 256 + y];
+                a = buf[( x - 1 ) * 256 + y];
+                if ( result == -1 && a != 0 )
                 {
-                    result = bp[m * 256 + y];
-                    a = buf[m * 256 + y];
-                    if ( result == -1 && a != 0 )
-                    {
-                        bp[m * 256 + y] = b + 1;
-                    }
-                }
-                n = y + 1;
-                if ( n < 256 )
-                {
-                    result = bp[x * 256 + n];
-                    a = buf[x * 256 + n];
-                    if ( result == -1 && a != 0 )
-                    {
-                        bp[x * 256 + n] = b + 1;
-                    }
-                }
-                m = x - 1;
-                if ( m >= 0 )
-                {
-                    result = bp[m * 256 + y];
-                    a = buf[m * 256 + y];
-                    if ( result == -1 && a != 0 )
-                    {
-                        bp[m * 256 + y] = b + 1;
-                    }
+                    bp[m * 256 + y] = b + 1;
                 }
             }
         }
-        b++;
-    } while ( b < mapS * 14 / 10 );
+    }
+    b++;
+    if ( b < mapS * 14 / 10 )
+    {
+        goto loop;
+    }
     return 0;
 }
-#endif
 
 /*
 ================

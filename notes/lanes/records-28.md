@@ -17,3 +17,6 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Then `sp = ccSpcStart[..]( i, 0 ); registry[i].charPtr = sp;`: the chained forms leave one word (v0 stored for s1).
 - BootRegistry, the stand-in helper of the parked body, is gone from spc.h.
 
+## ccNavi::HeuristicType1: MATCH (was 148 of 167)
+- The outer loop is a `goto`: inside `do`, `for` or `for ( ;; )` this compiler puts an alignment nop before each inner loop's head, which retail doesn't have (the two extra nops of the old note). For the reviewer: a goto is plain C and this unit's own shape isn't otherwise explained, but no other spelling was found (do-while: 2 unpaired).
+- `buf` is indexed by the neighbour's own expression (`x * 256 + y - 1`, `( x + 1 ) * 256 + y`), `bp` by `n`/`m`: retail's addresses are `buf-1`, `buf+256`. With it n is recorded v0 as in retail; no helper is involved.
