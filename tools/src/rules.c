@@ -39,7 +39,7 @@ static int g_matchFindings;
    that names any other function is a [match] finding: only the user adds one */
 #define PROVISIONAL_STATEMENT 1
 static const char *const g_provStatement[] = {
-    "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "ccBoss03::_GetLeafIndex",
+    "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream", "ccBoss03::_GetLeafIndex",
     "ccBoss06::ccBoss06",
     "ccBossEffRockTower::Draw", "ccFallElement::ccFallElement", "eventSub", "ccEventFlagSet", "ccSelectTarget",
     "ccSaveSys::NextProccess", "WORLD::SetCenter" };

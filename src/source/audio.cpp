@@ -576,7 +576,6 @@ void Audio_control::StartStream()
 Audio_control::SimplePlayStream
 ================
 */
-#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi MATCH-PENDING: R17, exact, every record right. ccs is live through the last loop in retail (the two neighbours regs asked for are that loop's two temporaries), so something behind it still tests ccs and left no code: a test of ccs around a store nobody reads does it (retail lines 705 to 709 or 711, 712 are free). Which statement stood there isn't known
 void Audio_control::SimplePlayStream( int num )
 {
     unsigned int bgcol;
@@ -603,7 +602,9 @@ void Audio_control::SimplePlayStream( int num )
         }
         ccBreathThread( 1 );
     }
-    // retail's registers show that ccs is still tested behind the last loop, by a test that left no code; what it guarded isn't known
+    // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: Audio_control::SimplePlayStream (AGENTS.md; to be revisited)
+    // retail's registers show that ccs is still tested behind the last loop, by a test that left no code, and its line table
+    // has free lines here; what the test guarded isn't known
     if ( ccs )
     {
         ccs = 0;
@@ -611,7 +612,6 @@ void Audio_control::SimplePlayStream( int num )
     ccDeleteThread( tsmStrm );
     ccSetBGColor( ccSys, bgcol & 0xffffff );
 }
-#endif
 
 /*
 ================
