@@ -1173,14 +1173,10 @@ void WORLD::SetSmoke2d( int i )
     smoke2d[i].speedY -= 10;
 }
 
-// invented name: a hill's corner, in the 40 by 40 mountain table's cells, and whether that place is free
-inline int WORLD::CheckHill( int x, int y, int size, int *cell )
+// invented name: a hill's size in the 40 by 40 mountain table's cells, two heights to a cell
+static inline int ccHalf( int n )
 {
-    int half = size / 2;
-
-    cell[1] = y / 2 * 2 / 2;
-    cell[0] = x / 2 * 2 / 2;
-    return field->CheckMount( cell[0], cell[1], cell[0] + half, cell[1] + half );
+    return n / 2;
 }
 
 /*
@@ -1196,7 +1192,6 @@ int WORLD::MakeHill( int size )
     int j;
     FRACTAL2 *fractal;
     int cnt;
-    int cell[2];
 
     cnt = 0;
     fractal = new FRACTAL2( size );
@@ -1204,7 +1199,8 @@ int WORLD::MakeHill( int size )
 retry:
     x = fieldrand( 80 - size );
     y = fieldrand( 80 - size );
-    if ( CheckHill( x, y, size, cell ) )
+    if ( field->CheckMount( x / 2 * 2 / 2, y / 2 * 2 / 2, x / 2 * 2 / 2 + ccHalf( size ),
+                            y / 2 * 2 / 2 + ccHalf( size ) ) )
     {
         if ( ++cnt == 100 )
         {
@@ -1217,12 +1213,11 @@ retry:
     {
         for ( j = 0; j < size; j++ )
         {
-            field->SetHeight( i + x / 2 * 2, j + y / 2 * 2, fractal->getHeight( i, j ) );
-            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::MakeHill (AGENTS.md; to be revisited)
-            // a statement stood here that left no code (the free line 2079): retail works x / 2 * 2 out again behind it. The
-            // assertion is a stand-in: Vol. 1 has none here, and a change of x and y that cancels out fits both
-            ccASSERT( 1 );
-            field->mnt[i / 2 + cell[0]][j / 2 + cell[1]] = 1;
+            // RULE-EXCEPTION: R17, PROVISIONAL-CAST: WORLD::MakeHill (AGENTS.md; to be revisited)
+            // retail works x / 2 * 2 out again here, apart from the cells'; only a conversion of x and y does that. How the
+            // original wrote it isn't known
+            field->SetHeight( i + (int)x / 2 * 2, j + (int)y / 2 * 2, fractal->getHeight( i, j ) );
+            field->mnt[i / 2 + x / 2 * 2 / 2][j / 2 + y / 2 * 2 / 2] = 1;
         }
     }
     delete fractal;

@@ -50,7 +50,6 @@ public:
     void SetKeyObject( FOBJECT_TABLE *tbl, int loop );
     void DrawMesh();
     int MakeHill( int size );
-    int CheckHill( int x, int y, int size, int *cell );
     void SetSpecialObj();
     void SetCenter( float x, float y );
     void AddCenter( float x, float y );
