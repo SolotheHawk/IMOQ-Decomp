@@ -444,12 +444,6 @@ static inline short ccGetGateOrderId( ccSaveData *save, int server, int n )
     return save->gateOrderList[server][n];
 }
 
-// invented name: whether the root town n is open (the reading side of ccSaveData::SetTownMove)
-static inline int ccGetTownMove( ccSaveData *save, int n )
-{
-    return save->townMoveFlag & ( 1 << n );
-}
-
 // invented names: a server's gate order, and a character's skills
 static inline short *ccGetGateOrder( short ( *tbl )[64], int server )
 {
@@ -23159,7 +23153,7 @@ void ccMenuCtrl::GateMenu()
         y = 0;
         for ( i = 0; i < 5; i++ )
         {
-            if ( ccGetTownMove( saveData, i ) )
+            if ( saveData->GetTownMove( i ) )
             {
                 if ( i != game->GetTown() )
                 {
@@ -25107,7 +25101,7 @@ void ccMenuCtrl::GtTownMenu()
             str[0] = 0;
             for ( i = 0; i < 5; i++ )
             {
-                if ( ccGetTownMove( saveData, i ) && i != game->town )
+                if ( saveData->GetTownMove( i ) && i != game->town )
                 {
                     townList[ml->y] = i;
                     ml->y++;
@@ -25147,7 +25141,7 @@ void ccMenuCtrl::GtTownMenu()
         y = 0;
         for ( i = 0; i < 5; i++ )
         {
-            if ( ccGetTownMove( saveData, i ) && i != game->town )
+            if ( saveData->GetTownMove( i ) && i != game->town )
             {
                 townList[y++] = i;
             }
@@ -25287,7 +25281,7 @@ void ccMenuCtrl::GtTownMenuDisp()
     ty = 0;
     for ( i = 0; i < 5; i++ )
     {
-        if ( ccGetTownMove( saveData, i ) && i != game->town )
+        if ( saveData->GetTownMove( i ) && i != game->town )
         {
             townList[ty++] = i;
         }

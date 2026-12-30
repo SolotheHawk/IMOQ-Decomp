@@ -442,6 +442,8 @@ public:
     }
     void SetProtectArea( int n ) { protectArea[n / 32] |= 1 << ( n % 32 ); }
     void SetTownMove( int n ) { townMoveFlag |= 1 << n; }
+    // invented name: whether root town n is open
+    int GetTownMove( int n ) { return townMoveFlag & ( 1 << n ); }
     void SetPlColor( int c ) { plcol = c; }
     void SetEventStatus( int n, int v ) { eventStatus[n] = v; }
     long GetEventFlag( int n ) { return eventFlag[n]; }
