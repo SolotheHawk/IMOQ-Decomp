@@ -1045,7 +1045,8 @@ void ccRegisterEnemyOne( int lid )
     ccSetEnemyExist( lid );
     ccRegisterEnemyTbl[ccRegisterEnemyNum] = lid;
     ccRegisterEnemyNum++;
-    if ( ccCheckMiddleBoss( lid ) >= 0 )
+    mid = ccCheckMiddleBoss( lid );
+    if ( mid >= 0 )
     {
         mid = ccGetDrainId( lid );
         ccRegisterDrainEnemy( mid );
@@ -1063,7 +1064,6 @@ void ccRegisterEnemyOne( int lid )
 ccRegisterEnemyList
 ================
 */
-#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii OPEN: 26 of 328 words, register/schedule: every record agrees; the inlined ccRegisterEnemyOne keeps its entry pointer in t3 and its temporaries in t4, retail the reverse. Ruled out by variants: declaration orders, an entry or table pointer in ccSetEnemyExist or written out, the table append as a helper, spellings of ccCheckMiddleBoss; a 200-second permuter run found nothing
 void ccRegisterEnemyList( int lsv, int ltp, int lrk )
 {
     int i;
@@ -1090,7 +1090,6 @@ void ccRegisterEnemyList( int lsv, int ltp, int lrk )
         }
     }
 }
-#endif
 
 /*
 ================

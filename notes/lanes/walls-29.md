@@ -80,3 +80,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   `move s3,zero; li a1,150`), s only the missile's size case, declared in its block. The ID tests at the end read ID; `sp = ID` was invented.
 - regs' "one neighbour more for this" was right but no help: the locals had each other's meaning. Lesson: check that a recorded local's
   declaration line fits the retail line table before anything about registers.
+
+## ccRegisterEnemyList: MATCH (was 26 of 328); entctrl.cpp has no parked function left
+- The cause was in the callee it expands, ccRegisterEnemyOne, exact out of line with either spelling: `mid = ccCheckMiddleBoss( lid );
+  if ( mid >= 0 )`, two retail lines (877, 878), where ours had the call inside the test. Its record (mid in v0) agrees both ways.
+- Found from the allocator: the entry pointer had exactly 25 neighbours, so it left in the second pass and got t3; it had to lose one.
+- Test: variant midset exact, all other functions kept. Same 26 words: did set instead, `++n`, `n += 1`, `[n++]`, an else, `64 == type`.
+- General lead: an exact function that others expand can still have the wrong statements. `lines` on it shows S rows.
