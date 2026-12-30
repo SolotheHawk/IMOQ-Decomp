@@ -71,6 +71,8 @@ start)
     echo "lane: no statement survey (run tools/scripts/lines -s in the slot)" >&2
   echo "list: $S/build/lane-functions.tsv   relatives: $S/build/lane-clones.txt ($(grep -c . "$S/build/lane-clones.txt"))"
   echo "statements: $S/build/lane-lines.txt ($(tail -1 "$S/build/lane-lines.txt"))"
+  (cd "$S" && tools/scripts/locals -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-locals.txt"
+  echo "missing inline calls: $S/build/lane-locals.txt ($(tail -1 "$S/build/lane-locals.txt"))"
   echo "findings: notes/lanes/$name.md"
   echo "branch: $br   stall limit: $stall"
   ;;
