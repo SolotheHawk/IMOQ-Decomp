@@ -61,6 +61,7 @@ static int Int2StrFF( char *str, int r, int k );
 
 // invented name: saves an area kind's map mode (retail reads the world manager's int as a word and stores its
 // low byte)
+
 static inline int ccGetMapMode( ccSaveData *save, int n )
 {
     return save->mapMode[n];
@@ -873,19 +874,19 @@ static int ccCheckTargetRange( ccChar *cmnd )
     ccPlayer *pl;
 
     ret = 0;
-    pl = plw.pw;
-    if ( pl && cmnd )
+    if ( plw.pw && cmnd )
     {
-        plbase = pl->base;
-        base = cmnd->base;
+        pl = plw.pw;
+        plbase = pl->GetBaseParam();
+        base = cmnd->GetBaseParam();
         if ( checkCameraType() != 1 )
         {
-            float rd;
+            float ds;
             float dirc;
             sceVu0FVECTOR dircPl;
-            float ds;
+            float rd;
 
-            rd = 300.0f;
+            ds = 300.0f;
             if ( game->inBattle )
             {
                 if ( cmnd->base->type & 0x8000 )
@@ -894,18 +895,18 @@ static int ccCheckTargetRange( ccChar *cmnd )
                 }
                 if ( !( cmnd->base->type & 0x078400ef ) )
                 {
-                    rd = 60.0f;
+                    ds = 60.0f;
                 }
                 else
                 {
-                    rd = 150.0f;
+                    ds = 150.0f;
                 }
             }
             if ( cmnd->GetCmndDist() <= 60.0f + plbase->width + base->width )
             {
                 ret = 1;
             }
-            else if ( cmnd->GetCmndDist() <= rd + plbase->width + base->width )
+            else if ( cmnd->GetCmndDist() <= ds + plbase->width + base->width )
             {
                 sceVu0CopyVector( dircPl, pl->dirc );
                 dirc = cmnd->cmndDirc - dircPl[2];
@@ -918,15 +919,15 @@ static int ccCheckTargetRange( ccChar *cmnd )
                 {
                     dirc += 6.2831855f;
                 }
-                ds = 1.2f;
-                if ( dirc <= ds && dirc >= -ds )
+                rd = 1.2f;
+                if ( dirc <= rd && dirc >= -rd )
                 {
                     ret = 1;
                 }
                 else if ( game->inBattle )
                 {
-                    ds = 2.0f;
-                    if ( dirc <= ds && dirc >= -ds )
+                    rd = 2.0f;
+                    if ( dirc <= rd && dirc >= -rd )
                     {
                         ret = 2;
                     }
@@ -935,12 +936,12 @@ static int ccCheckTargetRange( ccChar *cmnd )
         }
         else
         {
-            float rd;
+            float ds;
             float dirc;
             sceVu0FVECTOR dircPl;
-            float ds;
+            float rd;
 
-            rd = 500.0f;
+            ds = 500.0f;
             if ( game->inBattle )
             {
                 if ( cmnd->base->type & 0x8000 )
@@ -949,18 +950,18 @@ static int ccCheckTargetRange( ccChar *cmnd )
                 }
                 if ( !( cmnd->base->type & 0x078400ef ) )
                 {
-                    rd = 60.0f;
+                    ds = 60.0f;
                 }
                 else
                 {
-                    rd = 400.0f;
+                    ds = 400.0f;
                 }
             }
             else if ( cmnd->base->type & 0x08001f00 )
             {
-                rd = 300.0f;
+                ds = 300.0f;
             }
-            if ( cmnd->GetCmndDist() <= rd + plbase->width + base->width )
+            if ( cmnd->GetCmndDist() <= ds + plbase->width + base->width )
             {
                 sceVu0CopyVector( dircPl, pl->dirc );
                 dirc = cmnd->cmndDirc - dircPl[2];
@@ -973,8 +974,8 @@ static int ccCheckTargetRange( ccChar *cmnd )
                 {
                     dirc += 6.2831855f;
                 }
-                ds = 0.49f;
-                if ( dirc <= ds && dirc >= -ds )
+                rd = 0.49f;
+                if ( dirc <= rd && dirc >= -rd )
                 {
                     ret = 1;
                 }
