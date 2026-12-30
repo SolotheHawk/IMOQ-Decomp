@@ -53,3 +53,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   `continue` form, line initialised. Retail's alignment nop before the head is there with the goto too (the assert's).
 - The declarations are now in the listing's reverse (line before start); with the goto both orders match.
 - **For the reviewer:** only the saved registers show the goto. Check other register walls with a do loop.
+
+## ccEnemyWeapon::makePacketCell: MATCH (was 18 of 266)
+- ccColorToQW builds the two words in a plain `unsigned long q[2]` and stores `dst.ul128 = *(u_long128 *)q`. With a `cczQW q`
+  and `dst = q` the address of s->c2 was kept from the helper's parameter and reused for makePacket's argument.
+- Also exact: a cczQW member with the same body (needs enesub.h), and `*(u_long128 *)q.ul64`. Not: `dst = q`, `*this = q`,
+  `dst.ul128 = q.ul128`, a pointer parameter. All other users of the helper in the unit still match.

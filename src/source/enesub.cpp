@@ -1010,12 +1010,12 @@ ccColorToQW
 // 64-bit stores into a stack temporary, then copies the quadword)
 static inline void ccColorToQW( cczQW &dst, unsigned int col )
 {
-    cczQW q;
+    unsigned long q[2];
     unsigned long c = col;
 
-    q.ul64[0] = ( c & 0xff ) | ( ( c & 0xff00 ) << 24 );
-    q.ul64[1] = ( ( c & 0xff0000 ) >> 16 ) | ( ( c & 0xff000000 ) << 8 );
-    dst = q;
+    q[0] = ( c & 0xff ) | ( ( c & 0xff00 ) << 24 );
+    q[1] = ( ( c & 0xff0000 ) >> 16 ) | ( ( c & 0xff000000 ) << 8 );
+    dst.ul128 = *(u_long128 *)q;
 }
 
 /*
@@ -2447,7 +2447,6 @@ static inline unsigned int ccScaleAlpha( unsigned int col, float rate )
 ccEnemyWeapon::makePacketCell
 ================
 */
-#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 18 of 266 words, register/schedule: every recorded local agrees; the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments. Ruled out: a pointer or value-returning colour helper, one that returns its destination, another spelling of the argument
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
     struct S
@@ -2505,7 +2504,6 @@ void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
