@@ -69,3 +69,7 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `helperregs -d` says MATCH with uninit set 5,13,15,22 in place; `helperregs source/boss02.cpp` says "exact, not in the table".
   Orchestrator: add `source/boss02.cpp	Action__8ccBoss02Fv` to helper-regs.tsv and the uninit row, then unpark.
 - census: `float Z` is retail-only (advisory), not looked at.
+
+## ccAISystem::SendMessage: unchanged (MATCH-PENDING, R17)
+- The line table puts the sender's load on the line that clears `result`, eight lines above the time test: the original read
+  it in that statement and kept it without a recorded local. No construct with evidence found; nothing tried this lane.
