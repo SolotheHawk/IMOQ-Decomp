@@ -1252,7 +1252,7 @@ static inline void ccGetNameBossCCS( ccFileList *sfl, ccFileList *dfl )
 ccAddRequestFileListEntry
 ================
 */
-#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv MATCH-PENDING: R17, exact only with np in ccGetNameBossCCS, a second pointer to the buffer that makes its address load before the source name; nothing in retail records it, and no helper or plain spelling tried gives that order
+#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv MATCH-PENDING: R17, exact only with np in ccGetNameBossCCS, a second pointer to the buffer that makes its address load before the source name; nothing in retail records it, and no helper or plain spelling tried gives that order. Plain helpers are exact if ccFileList::name is const char * (the debug info drops const), but that breaks three filelib functions, which load the source first
 void ccAddRequestFileListEntry()
 {
     ccEntry *ent;
@@ -2715,20 +2715,20 @@ ccThDrainEnemy
 #ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv MATCH-PENDING: ruling needed. Exact with cname aligned to 8 by attribute (retail has it after the inlined helpers' 16-aligned buffers, as in initEntryCCS; 5 words without) and with (ccTscb *)data for tsm in the second half (39 with tsm), which retail's registers show but no record explains
 void ccThDrainEnemy( void *data )
 {
+    ccTscb *tsm;                             // v0
+    ccEnemy *ene;                            // v0
     ccEntry *ent1;                           // s0
+    ccEntry *entd;                           // s6
+    ccStream *ccs1;                          // s7
+    ccStream *ccs2;                          // fp
+    ccStream *ccsd;                          // sp+160
     float pos[4];                            // sp+208
     float dirc[4];                           // sp+224
+    int id;                                  // v0
+    int did;                                 // v0
+    ccDispDrainEnemy *wk;                    // s1
     char cname[30] __attribute__( ( aligned( 8 ) ) );
     ccStream *strmccs;                       // v0
-    ccDispDrainEnemy *wk;                    // s1
-    int did;                                 // v0
-    int id;                                  // v0
-    ccStream *ccsd;                          // sp+160
-    ccStream *ccs2;                          // fp
-    ccStream *ccs1;                          // s7
-    ccEntry *entd;                           // s6
-    ccEnemy *ene;                            // v0
-    ccTscb *tsm;                             // v0
 
     tsm = (ccTscb *)data;
     wk = new ccDispDrainEnemy;

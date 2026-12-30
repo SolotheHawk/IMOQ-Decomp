@@ -417,11 +417,11 @@ void SaveData_control::DiaWindow()
 SaveData_control::DrawCur
 ================
 */
-#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv MATCH-PENDING: R17, exact, but only with a cast of laysize.y, a float already, to float, which makes it load before listNO. Without the cast 5 of 37 words; inline helpers taking or reading laysize.y come to 2, stepwise Y and other operand orders no lower than 5
+#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv MATCH-PENDING: R17, exact, but only with a cast of laysize.y, a float already, to float, which makes it load before listNO. Without the cast 5 of 37 words; a row helper ( h, top, n ) plus MoveY comes to 2, other operand orders no lower than 5
 void SaveData_control::DrawCur()
 {
-    float Y;
     float X;
+    float Y;
 
     X = laysize.x;
     Y = (float)laysize.y + MoveY * listNO + MoveY + 3.0f;

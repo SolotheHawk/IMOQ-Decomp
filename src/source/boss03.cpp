@@ -1078,10 +1078,10 @@ static inline void ccBoss03NoHook()
 
 int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
 {
-    ccChunkIndex *index;
-    int len;
-    char *c;
     char *name;
+    char *c;
+    int len;
+    ccChunkIndex *index;
 
     switch ( tbl->ccstag )
     {

@@ -900,7 +900,7 @@ void kyviaGomora::Main()
 kyviaGomora::Move
 ================
 */
-#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv MATCH-PENDING: R17, exact, but only with a cast of hitVec that changes nothing at the copy; a helper reading through a struct pointer of four floats is exact too, which would make the cast real, but no such type is recorded. Without a cast (pointer, reference or array parameters) 11 of 83 words; a struct copy gives the pointer but stores after each load; &hitVec[0] and a pointer local in the helper are 11 words too
+#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv MATCH-PENDING: R17, exact, but only with a cast of hitVec that changes nothing at the copy; a helper reading through a struct pointer of four floats is exact too, which would make the cast real, but no such type is recorded. Without a cast (pointer, reference or array parameters) 11 of 83 words; a struct copy gives the pointer but stores after each load; &hitVec[0] and a pointer local in the helper are 11 words too. Also exact: the helper taking const void *; nothing says which
 // invented name: copies four floats through registers, as boss.cpp's helper of this name does
 static inline void ccCopyVector4( float *d, const float *s )
 {
@@ -917,8 +917,8 @@ static inline void ccCopyVector4( float *d, const float *s )
 
 void kyviaGomora::Move()
 {
-    float hitVec[4];
     float spd;
+    float hitVec[4];
 
     ccTransPosW2P( posP, pos );
     spd = moveSpd;

@@ -682,7 +682,7 @@ static inline ccChar *ccGetSortRoot()
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi MATCH-PENDING: R17, the dead `fn = game->GetField()` in the empty 0xe0 arm is inferred (retail keeps the arm's jump, two code-less lines, and records fn as set from an inline, which only this gives); everything else is byte-exact with it. Left in the records: cia (retail v1, ours a0)
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi MATCH-PENDING: R17, the dead `fn = game->GetField()` in the empty 0xe0 arm is inferred (retail keeps the arm's jump and records fn as set from an inline). cset = 1, cia = 0 or cn = 0 there are exact too, but leave fn's record off. Left in the records: cia (retail v1, ours a0; v0 when the tests read GetType())
 static ccChar *ccSelectTarget( int f )
 {
     ccCondition *con;
@@ -1052,8 +1052,8 @@ ccDeleteCmnd
 #ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, link getters of one and two levels, testing the root itself. Also the listing's declaration order, goto loops, and ccNextCmnd at single sites; regs asks for cmndt unmerged or with 26 neighbours
 void ccDeleteCmnd( ccChar *cmnd )
 {
-    int ct;
     ccChar *cmndt;
+    int ct;
 
     if ( !ccCheckTarget( cmnd ) )
     {

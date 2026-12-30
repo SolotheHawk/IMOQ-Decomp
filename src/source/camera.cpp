@@ -214,12 +214,12 @@ int checkCameraType()
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance, on the difference or on tcam.dist: tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f; no source evidence for it. Ruled out: the plain expression, 970, -= and swapped forms (12 words, no uninit set), a local for the difference and easing helpers (6 words), / 4.0f (2 words, retail multiplies)
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance, on the difference or on tcam.dist: tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f; no source evidence for it. Ruled out: the plain expression, 970, -= and swapped forms (12 words, no uninit set), a local for the difference and easing helpers (6 words), / 4.0f (2 words, retail multiplies). Also exact: 0.25f * (float)( 970.0f - tcam.dist ). Easing helpers taking a float leave 6 words
 void cameraMain()
 {
-    int check;
-    short dv;
     float t[4];
+    short dv;
+    int check;
 
     if ( checkPartyAnnihilation() )
     {
@@ -573,8 +573,8 @@ void cameraPosCalc( float *target, CAMERA *cam )
     float dm;
     // the debug info records cofst and deg0; nothing reads them
     float cofst = 0.0f;
-    float deg0 = 0.0f;
     float temp[4];
+    float deg0 = 0.0f;
     float deg1;
     float mp[4];
     float pp[4];

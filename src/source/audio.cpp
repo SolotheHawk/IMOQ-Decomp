@@ -34,9 +34,9 @@ static inline void ccNoCodeHook()
 
 int Audio_control::MainAudio_control()
 {
-    int m;
-    ccTscb *tsmWake;
     int TempAccesmode;
+    ccTscb *tsmWake;
+    int m;
 
     switch ( Accesmode )
     {
@@ -584,8 +584,8 @@ Audio_control::SimplePlayStream
 void Audio_control::SimplePlayStream( int num )
 {
     unsigned int bgcol;
-    ccStream *ccs;
     ccTscb *tsmStrm;
+    ccStream *ccs;
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );

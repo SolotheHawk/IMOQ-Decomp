@@ -7848,9 +7848,9 @@ static inline void ccEvNoCodeHook()
 #ifdef NON_MATCHING // 001b5ef0 eventSub__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block has one more statement (retail's line table has a line for it before the break), which leaves no code but gives a value to a local nobody reads afterwards. ev = 62, ev = -1, tbl = 0 and grp = -1 are all exact, so the bytes don't tell which it was; ccEvNoCodeHook stands for it. Retail sets ev = 0 on a line of its own before the loop
 static void eventSub( int grp )
 {
-    int ev;
-    short *eot;
     ccEvTbl *tbl;
+    short *eot;
+    int ev;
 
     if ( saveData->eventFlag[grp] & ( (long)1 << 62 ) )
     {
@@ -7910,9 +7910,9 @@ ccEventFlagSet
 #ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block has one more statement (retail's line table has a line for it before the break), which leaves no code but gives a value to a local nobody reads afterwards. ev = 62, ev = -1, tbl = 0 and grp = -1 are all exact, so the bytes don't tell which it was; ccEvNoCodeHook stands for it. Retail sets ev = 0 on a line of its own before the loop
 void ccEventFlagSet( int grp )
 {
-    int ev;
-    short *eot;
     ccEvTbl *tbl;
+    short *eot;
+    int ev;
 
     if ( saveData->eventFlag[grp] & ( (long)1 << 62 ) )
     {
