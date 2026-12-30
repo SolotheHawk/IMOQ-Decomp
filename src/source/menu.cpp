@@ -915,12 +915,22 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, unsigned long a )
     s->color[3][1] = ( s->color[3][1] & 0xff ) | ( (unsigned long)a << 32 );
 }
 
+// invented name: a menu switch as 0 or 1 (Disp: the debug info records i as set from an inline's result, and
+// only one with a statement per return gives retail's registers; `still ? 1 : 0` doesn't)
+static inline int ccIsOn( int sw )
+{
+    if ( sw )
+    {
+        return 1;
+    }
+    return 0;
+}
+
 /*
 ================
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 859 of 5408 words, register/schedule: calls, branches, size and frame agree; this is in s4, retail s0, and ml, tat and strDef one saved register too early; 39.0f loads late at +6f0 (an uninit candidate); the enemy gauge length sits in n1 here, retail has it in s2, the register of n0
 void ccMenuCtrl::Disp()
 {
     ccMenuList *ml;
@@ -1359,7 +1369,7 @@ void ccMenuCtrl::Disp()
     }
     if ( cmndt )
     {
-        n0 = cmndt->GetType();
+        n0 = cmndt->base->type;
         if ( n0 & 0x0f001f1f )
         {
             ccKanjiStrcat( nameStr, helpStr[0], 16 );
@@ -1509,7 +1519,7 @@ void ccMenuCtrl::Disp()
     {
         if ( cmndt == cmndTarget || cmndt == dummyTarget )
         {
-            n0 = cmndt->GetType();
+            n0 = cmndt->base->type;
             if ( n0 & 0x0fbfdfff )
             {
                 float pos[4];
@@ -1713,7 +1723,7 @@ void ccMenuCtrl::Disp()
         if ( CheckMenuType() == -1 && !plAttack && !ccSkillCheck( plw.pw )
              && !plw.pw->restraintSW )
         {
-            n0 = cmndt->GetType();
+            n0 = cmndt->base->type;
             if ( n0 & 0x6 )
             {
                 menuWindow->SetPos( 47.0f, 176.0f );
@@ -2161,18 +2171,18 @@ void ccMenuCtrl::Disp()
                                 a += 16;
                             }
                         }
-                        n1 = ccGetBarWidth( 50, cmnd->maxHP, cmnd->HP );
+                        n0 = cmnd->GetHP() * 50 / cmnd->GetMaxHP();
                         eneLife->SetSource( 84, 128, 1 );
                         eneLife->SetSrcSize( 8, 8 );
-                        eneLife->SetDrawSize( (float)n1, 6.0f );
+                        eneLife->SetDrawSize( (float)n0, 6.0f );
                         eneLife->SetPosInt( ( hvE[0] - 20 ),
                                          hvE[1] );
                         SetSpriteRGB( eneLife, 0x408020 );
                         eneLife->SetAlpha( a * 4 / 5 );
                         eneLife->MakePacket( 0, 1 );
-                        if ( n1 != 50 )
+                        if ( n0 != 50 )
                         {
-                            eneLife->SetDrawSize( (float)( 50 - n1 ), 6.0f );
+                            eneLife->SetDrawSize( (float)( 50 - n0 ), 6.0f );
                             SetSpriteColor( eneLife, 18 );
                             eneLife->SetAlpha( a * 4 / 5 );
                             eneLife->MakePacket( 0, 1 );
@@ -2323,7 +2333,7 @@ void ccMenuCtrl::Disp()
         }
     }
     font = flyFont;
-    i = still ? 1 : 0;
+    i = ccIsOn( still );
     ccCtrlFlyFont( i );
     if ( !still )
     {
@@ -2499,7 +2509,7 @@ void ccMenuCtrl::Disp()
     menuMask->SendPacket();
     menuDrain->SendPacket();
     menuBg->SendPacket();
-    i = still ? 1 : 0;
+    i = ccIsOn( still );
     ccChat->Disp( i );
     flyFont->SendPacket();
     menuProtect->SendPacket();
@@ -2539,7 +2549,6 @@ void ccMenuCtrl::Disp()
     menuNoiz->Draw();
     font = fontDef;
 }
-#endif
 
 /*
 ================
