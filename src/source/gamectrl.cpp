@@ -70,13 +70,6 @@ static inline void ccSetMapMode( ccSaveData *save, int n, int mode )
     save->mapMode[n] = mode;
 }
 
-// invented name: ends the battle state (retail loads the game once for the two stores)
-static inline void ccClearInBattle( ccGame *g )
-{
-    g->inBattle = 0;
-    g->inBattleCnt = 0;
-}
-
 // invented name: the distance within which an enemy starts a battle
 static inline float ccGetInBattleDist( ccGame *g )
 {
@@ -243,7 +236,7 @@ void ccThGameCtrl( ccTscb *tsm )
             }
             else
             {
-                ccClearInBattle( game );
+                game->ClearInBattle();
             }
         }
         if ( ccCheckGtHackAnm() )
