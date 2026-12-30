@@ -1,4 +1,4 @@
-// regs [-a] SYMBOL RETAIL.txt [NAME=REG...] -- COMPILE COMMAND
+// regs [-a] [-n LOCAL] SYMBOL RETAIL.txt [NAME=REG...] -- COMPILE COMMAND
 // How the compiler gives out one function's registers, beside retail's: run by tools/scripts/regs.
 //
 // The compile runs under ptrace with hardware breakpoints at the entry and the end of the coloring routine of
@@ -905,7 +905,40 @@ static void Hints( Graph *g, int cls )
     }
 }
 
-static void Report( int cls, int all )
+// what is alive beside a variable (its name, or #N): the first set at which line, and its register
+static void Neighbours( Graph *g, int cls, const char *who )
+{
+    for ( int i = 0; i < g->seqNum; i++ )
+    {
+        Node *d = &g->node[g->seq[i]];
+        int mine = who[0] == '#' && atoi( who + 1 ) == d->num;
+
+        for ( int j = 0; j < g->localNum; j++ )
+        {
+            mine |= g->local[j].node == d->num && !strcmp( g->local[j].name, who );
+        }
+        if ( !mine )
+        {
+            continue;
+        }
+        printf( "neighbours of %s: %d (the register names are the machine's own)\n", Label( g, d->num ), d->degree );
+        for ( int j = 0; j < d->adjNum; j++ )
+        {
+            Node *o = &g->node[d->adj[j]];
+            if ( o->num < g->regNum )
+            {
+                printf( "  %s\n", RegName( cls, o->num ) );
+            }
+            else
+            {
+                printf( "  %-6s %s", RegName( cls, o->reg ), Label( g, o->num ) );
+                printf( o->name[0] && o->line > 0 ? " (line %d)\n" : "\n", o->line );
+            }
+        }
+    }
+}
+
+static void Report( int cls, int all, const char *who )
 {
     Graph *g = &graph[cls];
     int differs = 0, shown = 0;
@@ -966,6 +999,11 @@ static void Report( int cls, int all )
             printf( "record %s %s\n", g->local[i].name, RegName( cls, Recorded( g, i ) ) );
         }
     }
+    if ( who )
+    {
+        Neighbours( g, cls, who );
+        return;
+    }
     Hints( g, cls );
     Search( g, cls );
 }
@@ -973,18 +1011,28 @@ static void Report( int cls, int all )
 int main( int argc, char **argv )
 {
     int all = 0, a = 1, reported = 0;
-    const char *symbol;
+    const char *symbol, *who = 0;
     char line[512];
     FILE *f;
 
-    if ( a < argc && !strcmp( argv[a], "-a" ) )
+    for ( ; a < argc && argv[a][0] == '-'; a++ )
     {
-        all = 1;
-        a++;
+        if ( !strcmp( argv[a], "-a" ) )
+        {
+            all = 1;
+        }
+        else if ( !strcmp( argv[a], "-n" ) && a + 1 < argc )
+        {
+            who = argv[++a];
+        }
+        else
+        {
+            break;
+        }
     }
     if ( argc - a < 4 )
     {
-        Die( "usage: regs [-a] SYMBOL RETAIL.txt [NAME=REG...] -- COMPILE COMMAND" );
+        Die( "usage: regs [-a] [-n LOCAL] SYMBOL RETAIL.txt [NAME=REG...] -- COMPILE COMMAND" );
     }
     symbol = argv[a++];
     f = fopen( argv[a++], "r" );
@@ -1042,7 +1090,7 @@ int main( int argc, char **argv )
         }
         if ( named || ( all && graph[c].valid && graph[c].seqNum ) )
         {
-            Report( c, all );
+            Report( c, all, who );
             reported++;
         }
     }

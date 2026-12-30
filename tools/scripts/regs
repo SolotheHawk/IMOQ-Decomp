@@ -1,5 +1,5 @@
 #!/bin/bash
-# regs [-a] UNIT SYMBOL [NAME=REG...]     how the compiler gives out a function's registers, beside retail's
+# regs [-a] [-m] [-n LOCAL] UNIT SYMBOL [NAME=REG...]     how the compiler gives out a function's registers, beside retail's
 # e.g. regs source/ccnavi.cpp SetRouteMainLineLink__6ccNaviFPUcPUc
 # For a register wall: the function's locals in the order they are served (the first gets the lowest register), each with its
 # internal number, and `*` where retail's debug info has another register. Then the answer to the question such a wall asks:
@@ -7,6 +7,8 @@
 # (AGENTS.md, "How saved registers are given out"): a local set from an inline's result takes a low one, a local set from
 # anything else one after all the temporaries.
 #   -a          the variables without a name too (repeated expressions, temporaries), with the line that first sets them
+#   -m          compiled with the helpers' register record set, as a unit in config/helper-regs.tsv is (`helperregs`)
+#   -n LOCAL    instead of the answers: the variables alive beside this one (#N: one without a name), its neighbours
 #   NAME=REG    a register to aim for that the debug info doesn't give: a parameter's (`this=s0`), or the real one of a local
 #               retail records in v0 (read it in the disassembly); #N=REG for a variable without a name
 # regs -v [UNIT...]     every parked function (of those units) for which the tool has something to say: the hints and the changes
@@ -30,15 +32,24 @@ if [ "$1" = -v ]; then
   echo "regs: something to say for $(find "$T" -type f ! -name '*.failed' | wc -l) of $(wc -l <<< "$list") parked functions; $(find "$T" -name '*.failed' | wc -l) not read"
   exit 0
 fi
-all=; [ "$1" != -a ] || { all=-a; shift; }
-u=${1:?usage: regs [-a] UNIT SYMBOL [NAME=REG...]}; s=${2:?usage: regs [-a] UNIT SYMBOL [NAME=REG...]}; shift 2
+opts=(); record=
+while :; do
+  case $1 in
+    -a) opts+=(-a); shift;;
+    -m) record=1; shift;;
+    -n) opts+=(-n "${2:?regs -n needs a local}"); shift 2;;
+    *) break;;
+  esac
+done
+u=${1:?usage: regs [-a] [-m] [-n LOCAL] UNIT SYMBOL [NAME=REG...]}; s=${2:?usage: regs [-a] [-m] [-n LOCAL] UNIT SYMBOL [NAME=REG...]}; shift 2
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 if is_parked "$u" "$s"; then o=$(parked_obj_of "$u"); else o=$(obj_of "$u"); fi
 make -s tools "$o" || exit 2
 cmd=$(compile_cmd "$u" "$o"); [ -n "$cmd" ] || { echo "regs: no compile command for $u"; exit 2; }
+[ -z "$record" ] || { make -s build/mwcc/mwccps2-a0a1.exe || exit 2; cmd=${cmd/mwccps2.exe/mwccps2-a0a1.exe}; }
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 # "name<tab>register" of each local; arrays and stack slots drop out in the tool
 tools/build/dwarf1 func iso/SLUS_202.67 "$s" |
   sed -nE 's/^ +([^/]*[^ /]);? *; *\/\/ (.*)$/\1\t\2/p; s/^ +([^/;]*); +\/\/ (.*)$/\1\t\2/p' |
   awk -F'\t' '{ t = $1; gsub(/\[[^]]*\]|\)/, "", t); sub(/.*[ *&(]/, "", t); print t "\t" $2 }' > "$W/retail"
-MWCIncludes=include eval 'tools/build/regs $all "$s" "$W/retail" "$@" -- '"$cmd"' -o "$W/x.o"'
+MWCIncludes=include eval 'tools/build/regs "${opts[@]}" "$s" "$W/retail" "$@" -- '"$cmd"' -o "$W/x.o"'
