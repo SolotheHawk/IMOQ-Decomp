@@ -104,6 +104,10 @@ every tracked function.
     word count doesn't move, or rises because a second one is still missing. `locals -v` lists every parked function that lacks
     such a call. A matched function can lack one too (exact, but not as the original was written): the same local in its sister
     functions confirms an accessor (`GetLinkRoot()`: four staff-roll functions). Nine menu functions closed on it (`ccGetCondition( cmnd )`, `GetBaseParam()`, `saveData->GetItemList( 0 )`).
+  - **Missing accessors can hide each other.** A right helper may break a function that lacks a second one: `ccSpadAlloc( sizeof( S ) )`
+    (`system.h`), which every scratchpad frame is taken with, broke `ccSkillHold` until `tType` came from `GetType()`, and
+    `ccSortCmnd` until the next entry came from a getter. So when a helper that is right elsewhere breaks a function, read its other
+    `v0` records (`locals -m`) before dropping it.
   - **What an inline accessor changes besides:** a getter's load comes before a call in the same expression
     (`rand() % 100 + ccGetErosion( saveData ) / 2`); a global stored inside an inline (`ccSetActiveLayer( layer )`) isn't loaded
     again by the next read.
