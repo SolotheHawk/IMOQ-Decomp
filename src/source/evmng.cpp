@@ -6314,6 +6314,14 @@ ccSpcChar *ccEvent::GetSpc( int code )
     return ch;
 }
 
+// invented name: what kind of character it is. Nothing records the const reference; retail shows it: where GetEnemy is
+// expanded (CamCtrl) the character's base is loaded again for the id after the type, as for an access through another
+// type, while GetEnemy itself loads it once. Only a const reference parameter gives both
+static inline int ccGetCharType( const ccChar &ch )
+{
+    return ch.base->type;
+}
+
 /*
 ================
 ccEvent::GetNpc
@@ -6335,7 +6343,7 @@ ccEntryObj *ccEvent::GetNpc( int code )
     }
     for ( int i = 0; i < g_entCtrl->npcNum; i++ )
     {
-        if ( ( ch->GetType() & t ) && code == ch->GetBaseParam()->id )
+        if ( ( ccGetCharType( *ch ) & t ) && code == ch->GetBaseParam()->id )
         {
             ret = ch;
             break;
@@ -6357,7 +6365,7 @@ ccEntryObj *ccEvent::GetEnemy( int code )
 
     for ( int i = 0; i < g_entCtrl->enNum; i++ )
     {
-        if ( ( ch->GetBaseParam()->type & 0x60 ) && code == ch->GetBaseParam()->id )
+        if ( ( ccGetCharType( *ch ) & 0x60 ) && code == ch->GetBaseParam()->id )
         {
             ret = ch;
             break;
@@ -6718,7 +6726,6 @@ void ccEvent::SetEventPoint( int floor, int block, int evnum )
 ccEvent::CamCtrl
 ================
 */
-#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 979 of 1086 words, register/schedule: in the inlined GetEnemy retail loads ch->base again for the id (and has the alignment nop that follows from it); this build keeps it from the type test, two words short, and everything else agrees. A probe loads it again only when the id test starts a block of its own (a type test written with ||, or a predicate that returns 1 or 0), but each of those leaves words of its own there or breaks GetEnemy, which is matched
 void ccEvent::CamCtrl()
 {
     short tr1;
@@ -7106,7 +7113,6 @@ void ccEvent::CamCtrl()
         ccSys->spadAdrs = (unsigned int)s;
     }
 }
-#endif
 
 /*
 ================
