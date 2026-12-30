@@ -53,6 +53,12 @@ public:
     int GetStatus() { return status; }
     // invented name: inline accessor (ccThSpc reads inBattle as a word before narrowing it)
     int GetInBattle() { return inBattle; }
+    // invented name: retail holds both stores in one line and loads game once (ccSetupGameCtrl)
+    void ClearInBattle()
+    {
+        inBattle = 0;
+        inBattleCnt = 0;
+    }
     // invented names: retail reads the three as inline accessors' results (WORLD_MAN::GoPrevRoom)
     int GetTown() { return town; }
     int GetField() { return field; }
