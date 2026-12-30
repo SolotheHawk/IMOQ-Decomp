@@ -3837,24 +3837,6 @@ ccBossEffMeteoSworm::ccBossEffMeteoSworm( float *sp, float *ep, int n, float rad
 
 /*
 ================
-ccBossEffMeteoSworm::METEO_T::~METEO_T
-================
-*/
-inline ccBossEffMeteoSworm::METEO_T::~METEO_T()
-{
-}
-
-/*
-================
-ccBossEffMeteoSworm::METEO_T::METEO_T
-================
-*/
-inline ccBossEffMeteoSworm::METEO_T::METEO_T()
-{
-}
-
-/*
-================
 ccBossEffMeteoSworm::~ccBossEffMeteoSworm
 ================
 */

@@ -256,7 +256,6 @@ class ccDrawElement : public ccEffectElement
 {   // size 0x190
 public:
     virtual void Main();
-    virtual ~ccDrawElement() {}
     virtual void Draw() = 0;
 };
 

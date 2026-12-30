@@ -1,3 +1,5 @@
+| UNINIT-TABLE (180) | **Confirmed**, one group **Improved** | every row needed; one more flag gives Vol. 3 in five functions; the full-screen fades were default arguments (40 functions) |
+| HELPER-REGS (46) | **Confirmed** | every row needed; without the record ten functions of the same source are Vol. 3 to the word, with it 22 are |
 | GOTO Func_str9000 | Unproven | Vol. 3 is identical and Vol. 1 lacks the block; 27 more forms without a label leave 5 words or more |
 | R18 ccASSERT | **Confirmed** | Vol. 1 needs its nop too: sharing ends at it there (MakeFloor 206 words with, 640 without) |
 | R18 ccVu0ZeroVector, ZeroMatrix | Confirmed for our compiler; Vol. 1 differs | only a volatile asm fits here; on Vol. 1 it doesn't end sharing, and neither does sqc2, which must be asm |
@@ -174,3 +176,21 @@ Method: every unit compiled by the older compiler (2.4-001213) with a helper as 
 - Vol. 3 is the same to the word, Vol. 1 is another version without BossSkillName: no second witness.
 - 27 forms without a label into the block (`&&`, `||`, nested, early returns, a loop, `?:`, a flag, a switch, a predicate inline in four forms, a getter): 5 unpaired at best. A label behind both
   tests doesn't fit either (5), so what is needed is the block first and two jumps back to it. The `goto` is a form that has this property; nothing shows that it was the original's.
+
+## UNINIT-TABLE and HELPER-REGS
+- **Needed:** with the uninit tables empty exactly the 180 functions differ, with helper-regs empty exactly the 46. No row is idle.
+- **Helper record, proof:** our source built without the record is Vol. 3's code to the word for CalcBattleDamage, DrawHeightOnMiniMap, DrawKeyObjectOnMiniMap, DrawSubObjectOnMiniMap, DrawMesh, GetHeight,
+  SetCenter, SetMagicCircle, EigenVector and ccView::SetFrame (2 to 171 words off with it); 22 others are Vol. 3's code with it. Of the remaining 14, 9 are nearer with it, 4 without, 1 equal: versions that differ.
+- **Uninitialized byte, proof:** one more flagged constant (10; in moveECS 8), nothing else changed, gives Vol. 3's code for moveEC, moveECS, moveED, moveEDD and moveEL.
+- **Test for a hidden source cause** (disasm of every game function, all three discs): per called function and set of constants, the orders over all sites. An accident varies, a source form doesn't. actFollow, ccSetDist,
+  SetFrame, SetFog, SetReflex, EntryFade, EntryFlash with a 448-high area, SpdDown( 0, 5 ): 2 to 7 orders each for one set of constants, 25 to 49% of the sites changed on Vol. 1. Accident.
+  Only constants loaded as arguments are covered; constants inside expressions aren't.
+- **What the test found: the full-screen fades.** All 113 EntryFlash calls over 512 by 384 have one order; EntryFlash2 (4) and EntryFlash3 (14) have one each, and those two change at every site on the Japanese discs.
+  So there is one parsed expression, not one per call: default arguments. `ccScFade`'s four entry functions have them now; ccEntryScreenFlash, ccEntryScreenFlash3, SCREEN_WIDTH and SCREEN_HEIGHT, all invented, are
+  gone. Checked under the unpatched compiler: with literals the byte differs from site to site (0, 0x6d, 0x78, 0x25), with the defaults it is the same at every site of a unit. The rows stay: the byte is still an accident.
+  A helper with x, y and w in locals makes 26 of these functions exact without a row, but it is refuted: seven others don't follow, and neither does the change between the discs.
+- **DispSelectCursol** (16 functions) looked like a source cause too: nearly the same on all three discs. But the unpatched compiler gives retail's order from our source in 11 of the 16, and in RecordMenuDisp and GtNewMenuDisp the
+  other one: the byte is memory the same function freed just before, so it repeats. Accident.
+- Found on the way: n0 and n1 of the four option menus (Vibration, DataDrainDemo, Voice, Strwin) hold the window's place, then the text's (two free lines before SetPos, two before SetClm, the idiom of SoundMenuDisp).
+- **Lead:** 186 other places in src say that nothing reads a recorded local. The line table's free lines can tell what they held.
+- METEO_T's constructor and destructor and ccDrawElement's destructor have no records in retail: the compiler's own, no longer declared.

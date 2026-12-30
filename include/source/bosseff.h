@@ -1290,9 +1290,6 @@ public:
 
     struct METEO_T
     {   // size 0xc0
-        ~METEO_T();
-        METEO_T();
-
         char enabled;                                // 0x00
         int interval;                                // 0x04
         ccBossEffMeteo2 meteo;                       // 0x10
