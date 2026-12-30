@@ -78,3 +78,13 @@ Read in the compiler, then checked by building:
 - Open on Vol. 1: the older compiler leaves our `cell[2]` on the stack, the disc has it in s7 and s8. A struct is 8 words off on the American disc.
 - Can occur elsewhere: a function that works sums out again after a call while its locals keep retail's registers: try `ccASSERT( 1 )` as a
   test for such a statement.
+
+## Func_str9000: the `goto` in BossSkillName's constructor looks like the original's. Needs a ruling (R14 or R17)
+- Retail: `bnez game`, then the block that clears layer and mask, then two `beq` back into it for status 2 and 7. Vol. 3 has the same code;
+  Vol. 1 has no BossSkillName at all, so it says nothing.
+- Exact: every form with a label in that block and a jump to it (if/else as now, early returns, a switch with `case 7: case 2: goto none;`).
+- Not exact (variants, words unpaired): one `||` condition in any grouping 6; its negation, or a goto to the end, 5; the block written twice, directly
+  or by a clearing helper, 5, three times 10; switch 6; `while` or `for` 4 (two words longer); the test in an inline function, seven forms, 9 to 14.
+- Equal blocks stayed separate in every form that has them, and the compiler's list of passes names none that merges them. That none exists
+  was not read in its code.
+- The project has matched functions with a goto to a shared block (`cancel` in stream.cpp, `sword` in spc.cpp), but those jump forward.

@@ -749,7 +749,7 @@ static void Func_str9001( ccTscb *tscb )
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb MATCH-PENDING: R17, byte-exact only with a goto into BossSkillName's zeroing block, a label that only places the block; one plain condition leaves 10 of 1015 words, and screen-test helpers and a switch more
+#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb MATCH-PENDING: ruling needed (R14 or R17). Exact with a goto into BossSkillName's zeroing block, the only thing that holds it back. Retail has that block once, between the test of game and the tests of its status, which jump back to it; the compiler doesn't merge equal blocks, and no form without a label gave that (some 30 tried: one condition leaves 6 words unpaired, a while 4)
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
