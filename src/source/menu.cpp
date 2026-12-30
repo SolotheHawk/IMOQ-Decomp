@@ -2944,12 +2944,10 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 ccMenuCtrl::FacePanelDisp
 ================
 */
-#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 14 of 736 words, register/schedule: hsx + 6.0f lands in f21 (retail reuses f20) and font/index swap v1/a0 inside SetSpriteColor( font, n0 ) after recomputing sp * 56 / msp
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
-    float hsx;                               // $f20
-    int n0;                                  // v0
-
+    float hsx;
+    int n0;
     SetSpriteColor( menuWindow, 7 );
     menuWindow->SetAlpha( a );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80808080 );
@@ -3020,7 +3018,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     SetSpriteColor( menuWindowPr, 7 );
     font->SetType( 2 );
     n0 = ccGetNowMaxColor( hp, mhp );
-    SetSpriteColor( font, n0 );
+    SetFontColor( font, n0 );
     font->SetAlpha( a );
     if ( mhp > 999 )
     {
@@ -3034,12 +3032,12 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     {
         n0 = 2;
     }
-    font->SetPos( hsx + 16.0f - 10.0f * ( n0 - 2 ), y + 38.0f );
+    font->SetPos( hsx + 6.0f + 16.0f - 10.0f * ( n0 - 2 ), y + 38.0f );
     font->MakeNum( 0, n0, hp );
     font->MakePacketStr( (char *)"/", 0 );
     font->MakeNum( 0, n0, mhp );
     n0 = ccGetNowMaxColor( sp, msp );
-    SetSpriteColor( font, n0 );
+    SetFontColor( font, n0 );
     font->SetAlpha( a );
     if ( msp > 999 )
     {
@@ -3053,7 +3051,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     {
         n0 = 2;
     }
-    font->SetPos( hsx + 16.0f - 10.0f * ( n0 - 2 ), y + 66.0f );
+    font->SetPos( hsx + 6.0f + 16.0f - 10.0f * ( n0 - 2 ), y + 66.0f );
     font->MakeNum( 0, n0, sp );
     font->MakePacketStr( (char *)"/", 0 );
     font->MakeNum( 0, n0, msp );
@@ -3064,7 +3062,6 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuFace[cnum]->SetDrawSize( 96.0f, 96.0f );
     menuFace[cnum]->MakePacket( 0, 1 );
 }
-#endif
 
 /*
 ================
