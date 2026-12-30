@@ -118,6 +118,20 @@ every tracked function.
   - **The order in `strcpy( buf, p->name )` shows a lost `const`:** a plain `const char *` member forms the buffer's address first, a
     `char *` one loads the source first, and a copy helper's parameter does so for either (`ccFileList::name`). The debug info drops
     `const`. It holds for plain member loads; an array element's order doesn't change with it.
+  - **A constant local can leave no record.** `int START = 30;` that gets no register is loaded again (`li`) at each use, and the
+    debug info has no entry for it: ours lacks it too, so `census` can't tell, and `regs` shows it with cost 0. Look for it where retail
+    loads the same constant again where a literal would be folded into the sum (`TornadoSystem`; `UpheavalSystem`'s 14).
+    `daddiu rN,zero,4` before an `addu` can be such a constant times 3.
+  - **Dead ternary copies and empty delay slots retail keeps** aren't a pass switched off. The block pass at `0x4b1600` repeats until it
+    changes nothing, and what it changed keeps the later cleanup from finishing (read and seen under gdb on a probe; why isn't
+    traced). A chain of `!=` tests that should be a `switch` did it (`ccPageHeight`: `SetScreenModeMain`, 545 words to 0).
+  - **An address built in an ordinary register, not `at`,** is a value used several times: look for a helper with a pointer parameter
+    where ours has a member function (`_setJumpData`: `OnThinkWave`).
+  - **An exact function can still be wrong where it is expanded.** `if ( f( x ) >= 0 )` and `m = f( x ); if ( m >= 0 )` were both exact
+    in `ccRegisterEnemyOne`, but only the second in its caller. When an inlined body differs, check that function's own `lines` for
+    `S` rows.
+  - **Recorded locals can be right in every register and have each other's meaning** (`SummonsSystem`'s `s` and `sp`): check each
+    local's scope and first line in `lines` against what the source uses it for.
   - **Zero tests differ by spelling.** On a float, `if ( x )` and `!x` compare `x` with zero (`c.eq.s x,zero`), `x != 0.0f` and
     `x == 0.0f` zero with `x`. On an integer the code is the same but the registers can differ: `eos->code == 0 && ret == 0`, not
     `!eos->code && !ret`, closed `ccEvent::CheckOpen`. An if/return inline and a ternary one can differ the same way.

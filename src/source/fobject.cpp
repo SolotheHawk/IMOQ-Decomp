@@ -190,7 +190,6 @@ FOBJECT2::~FOBJECT2()
 FOBJECT2::SetPosition2
 ================
 */
-#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 9 of 162 words, register: exact with a row for source/fobject.cpp in config/helper-regs.tsv (helperregs -d); no earlier function of the unit calls a helper that sets the record
 void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname )
 {
     float xpos;
@@ -224,7 +223,6 @@ void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs
     mx = (int)( xpos / 600.0f );
     my = (int)( ypos / 600.0f );
 }
-#endif
 
 /*
 ================

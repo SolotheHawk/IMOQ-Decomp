@@ -16,6 +16,7 @@ source/enesub.cpp	ccFractionalRgba__FUiUif
 source/enesub.cpp	setAlphaPart__10ccPrimPartFf
 source/fellow.cpp	Action__8ccFellowFv
 source/fieldmesh.cpp	draw__10FIELD_MESHFv
+source/fobject.cpp	SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc
 source/fractal.cpp	Move__7FIREFLYFv
 source/kyvia03.cpp	SwitchActionPattern__13ccBossKyvia03Fv
 source/kyviaCore.cpp	ActionStart_K__9kyviaCoreFv
