@@ -31,7 +31,7 @@ side() { # NAME SYMBOL (DISC in the environment)
   ( source "$ROOT/tools/scripts/common.sh"
     row=$(awk -F'\t' -v s="$2" '$7 == s { print; exit }' "$FT"); [ -n "$row" ] || exit 1
     IFS=$'\t' read -r ovl addr _ <<< "$row"
-    echo "$row" > "$W/$1.r"; retail_text "$2" "$ovl" "$addr" > "$W/$1.t"; "$L" retail "$ELF" "$FT" "$ovl:$addr" > "$W/$1.l" 2>/dev/null ) }
+    echo "$row" > "$W/$1.r"; retail_text "$2" "$ovl" "$addr" > "$W/$1.t"; "$L" retail "$ELF" "$FT" "$ovl:$addr" > "$W/$1.l" 2>/dev/null || : ) }   # a merged inline copy has no line table
 load() { rm -f "$W"/*.*; DISC= side us "$1" || { echo "$1 isn't on the American disc"; return 1; }
   DISC=$disc side jp "$1" || { echo "$1 isn't on $disc"; return 1; }; }
 span() { sort -t$'\t' -k2,2n "$1" | awk '$2 { if (!a) a = $2; b = $2 } END { print a "-" b }'; }
