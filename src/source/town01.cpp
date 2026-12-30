@@ -730,12 +730,12 @@ void ROOTTOWN01::DrawMap()
     }
 }
 
-/*
-================
-ROOTTOWN01::Draw
-================
-*/
-#ifdef NON_MATCHING // 00423b10 Draw__10ROOTTOWN01Fv OPEN: 38 of 331 words, register: this and the nearest-water loop counter swap s1/s2. ccNearestObj is an invented one-site helper; no other function carries the same search; helper forms taking this, another parameter order or the final copy inside do not move it
+// invented name: a model's place, from its matrix
+static inline void ccGetObjPos( ccObj *ob, float *p )
+{
+    sceVu0CopyVector( p, ob->matrix[3] );
+}
+
 // invented name: the water surface nearest to a point, its position left in pos
 static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos )
 {
@@ -746,7 +746,7 @@ static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos 
 
     for ( j = 0; j < num; j++ )
     {
-        sceVu0CopyVector( pos, obj[j]->matrix[3] );
+        ccGetObjPos( obj[j], pos );
         dist = ccGetDist( pos, center );
         if ( dist < min )
         {
@@ -757,6 +757,11 @@ static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos 
     return n;
 }
 
+/*
+================
+ROOTTOWN01::Draw
+================
+*/
 void ROOTTOWN01::Draw()
 {
     float camPos[4];
@@ -785,7 +790,7 @@ void ROOTTOWN01::Draw()
     cpos[1] = cy;
     cpos[2] = 0.0f;
     i = ccNearestObj( waterObj, 1, cpos, pos );
-    sceVu0CopyVector( pos, waterObj[i]->matrix[3] );
+    ccGetObjPos( waterObj[i], pos );
     worldman->SetActiveLayer( 1 );
     for ( i = 0; i < sizeof( RT_OBJTABLE00 ) / sizeof( RT_OBJTABLE00[0] ); i++ )
     {
@@ -825,5 +830,4 @@ void ROOTTOWN01::Draw()
         }
     }
 }
-#endif
 

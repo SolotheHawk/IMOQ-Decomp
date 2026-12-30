@@ -18,3 +18,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Left: `li v1,-1` comes before the load of the depth, retail after. Stall limit reached. Ruled out (variants): literal, parameter,
   static const or clip-helper local for the limit (folded away or longer), `ccZMax() < z` (5), a depth getter (4).
 - n: `regs` says it isn't set from the `?:` directly; if/else gives the same code, and retail holds the statement on one line.
+
+## ROOTTOWN01::Draw: MATCH (was 38 of 331)
+- The search loop takes the model's position through a helper of its own, `ccGetObjPos( obj, p )` (invented): its temporary
+  for `obj[j]` is numbered before the loop counter, which then has one neighbour fewer and is served after `this` (`regs`: the
+  counter needed 24 neighbours, had 25). An accessor `ccGetObj( obj, j )->matrix[3]` matches too; which of the two levels the
+  original had isn't decided. ccNearestObj stays (retail's counter has no record).
