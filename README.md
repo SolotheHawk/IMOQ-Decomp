@@ -13,8 +13,8 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,438 of 4,462 (99.46%)**, 98.57% of the code bytes |
-| byte-exact, but held back by the code rules | 16 |
+| **matched** | **4,439 of 4,462 (99.48%)**, 98.61% of the code bytes |
+| byte-exact, but held back by the code rules | 15 |
 | written, not matching yet | 7 |
 | not in the build yet: waits for a parked function | 1 |
 
@@ -42,7 +42,7 @@ Two things about the count are worth knowing:
   a plain one that fits. All are marked in the source and will be looked at again.
 
 <!-- figures:begin rest -->
-Today 179 matches rest on `config/uninit/`, 45 on `config/helper-regs.tsv`, and 25 are provisional.
+Today 179 matches rest on `config/uninit/`, 45 on `config/helper-regs.tsv`, and 26 are provisional.
 <!-- figures:end rest -->
 
 ## Setup
