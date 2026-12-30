@@ -65,19 +65,6 @@ static float g_sinRot;
 
 /*
 ================
-ccActAnmTbl
-================
-*/
-// invented name: the action animation table as an lvalue (in the constructor
-// retail loads this before the table's address, as through an accessor that
-// returns a reference; a plain assignment loads them in the other order)
-static inline char **&ccActAnmTbl( ccBoss06 *boss )
-{
-    return boss->actAnmTbl;
-}
-
-/*
-================
 SetMagicCamera
 ================
 */
@@ -168,11 +155,14 @@ void ccThBoss06( ccTscb *tscb )
 ccBoss06::ccBoss06
 ================
 */
-#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv MATCH-PENDING: R17, ccActAnmTbl is a stand-in that only orders two loads (this before the table's address); a plain assignment, casts and qualified spellings, and inline members with or without the table as parameter leave 4 words
+#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv MATCH-PENDING: R17, byte-exact, line table included, with a member assigned to itself between SetBaseParam and the table's store: retail has a source line there (458; the store is on 462) that holds only the load of this. Which member, and so the statement's wording, isn't known (a ruling as PROVISIONAL-STATEMENT is asked for). Same bytes: cheatHP = cheatHP, param = param. Ruled out, 4 words: reads, empty tests, += 0, *= 1, |= 0; a store of another value stays (256 words)
 ccBoss06::ccBoss06()
 {
     SetBaseParam( ccGetBossParam( 5 ), &param );
-    ccActAnmTbl( this ) = BOSS06AnmTbl;
+    // retail: line 458, between SetBaseParam and the table's store on line 462, holds only the load of this. A
+    // member assigned to itself leaves exactly that; which member it was isn't known
+    actAnmTbl = actAnmTbl;
+    actAnmTbl = BOSS06AnmTbl;
     OffExit();
     OnDraw();
     OnBodyHit();
