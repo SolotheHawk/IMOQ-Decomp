@@ -23,3 +23,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `slt at` against an ordinary register shows which operand is on the left: `il[i].num <= temp[j + 1]`, `pr < ccGetItemPrice( ca, in )`.
 - The recorded `pr` is the best price so far, `pr = 0` first: the compiler folds it to `0 <`. The invented ccCheckPrice helper was a stand-in for it and is gone.
 - Ruled out: getter helpers for the id and category of an item number in the counter-item loop (15 to 20).
+
+## TradeMenuDisp: matched (uninit row 75)
+- il is recorded in s1, not v0: the last assignment in the item loop is no helper call, `il = &tsil[ts[i] * 4]`, which put `this` and il right (364 to 52 words together with GetBaseParam and the trade list getters).
+- x and y are set once at the top of each panel (24, 24; 306, 24; 24, 144; 278, 144) and every position is written from them (`x + 28.0f, y + my * 20`): the constants fold, but the order of the loads is theirs. Evidence: the free line numbers at each place, and four separate order differences gone at once.
+- `in` is the item code first (recorded v1), then the number shown; the first list shows its number by a conditional expression in the MakeNum call (one retail statement).
+- What was left was one float pair's order (278.0f at the second cursor): uninit set 75 alone.
+- ccKanjiStrcat( str, cmndTargetPrev->GetName(), 16 ) stays as it was; reading base->name there costs 2.
