@@ -1046,7 +1046,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register: exact once ccNextCmnd (common.h) keeps the link in its parameter, `ch = ch->cmndLink; return ch;`: the link then sits in a temporary numbered below cmndt, at the relink and at the test behind it. With that header ccCheckInAreaCmnd needs the plain `cmndPcRoot->cmndLink`, and every other match holds
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register: exact, every record right, once ccNextCmnd (common.h) keeps the link in its own parameter, `ch = ch->cmndLink; return ch;`: the link then sits in a temporary numbered below cmndt, at the relink and at the test behind it. With that header ccCheckInAreaCmnd needs the plain cmndPcRoot->cmndLink; every other match holds
 void ccDeleteCmnd( ccChar *cmnd )
 {
     ccChar *cmndt;
@@ -1059,8 +1059,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     ct = cmnd->GetType();
     if ( ct & 0x7 )
     {
-        cmndt = cmndPcRoot;
-        if ( cmndt == cmnd )
+        if ( ( cmndt = cmndPcRoot ) == cmnd )
         {
             if ( !( cmndPcRoot = cmnd->cmndLink ) )
             {
@@ -1074,8 +1073,8 @@ void ccDeleteCmnd( ccChar *cmnd )
             {
                 if ( cmndt->cmndLink == cmnd )
                 {
-                    cmndt->cmndLink = cmnd->cmndLink;
-                    if ( !cmndt->cmndLink )
+                    cmndt->cmndLink = ccNextCmnd( cmnd );
+                    if ( !ccNextCmnd( cmndt ) )
                     {
                         cmndPcLast = cmndt;
                     }
@@ -1087,8 +1086,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     }
     else if ( ct & 0xe0 )
     {
-        cmndt = cmndEneRoot;
-        if ( cmndt == cmnd )
+        if ( ( cmndt = cmndEneRoot ) == cmnd )
         {
             if ( !( cmndEneRoot = cmnd->cmndLink ) )
             {
@@ -1102,8 +1100,8 @@ void ccDeleteCmnd( ccChar *cmnd )
             {
                 if ( cmndt->cmndLink == cmnd )
                 {
-                    cmndt->cmndLink = cmnd->cmndLink;
-                    if ( !cmndt->cmndLink )
+                    cmndt->cmndLink = ccNextCmnd( cmnd );
+                    if ( !ccNextCmnd( cmndt ) )
                     {
                         cmndEneLast = cmndt;
                     }
@@ -1115,8 +1113,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     }
     else
     {
-        cmndt = cmndObjRoot;
-        if ( cmndt == cmnd )
+        if ( ( cmndt = cmndObjRoot ) == cmnd )
         {
             if ( !( cmndObjRoot = cmnd->cmndLink ) )
             {
@@ -1130,8 +1127,8 @@ void ccDeleteCmnd( ccChar *cmnd )
             {
                 if ( cmndt->cmndLink == cmnd )
                 {
-                    cmndt->cmndLink = cmnd->cmndLink;
-                    if ( !cmndt->cmndLink )
+                    cmndt->cmndLink = ccNextCmnd( cmnd );
+                    if ( !ccNextCmnd( cmndt ) )
                     {
                         cmndObjLast = cmndt;
                     }
