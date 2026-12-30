@@ -3306,16 +3306,16 @@ void ccSkill::UpheavalSystem()
 ccSkill::SummonsSystem
 ================
 */
-#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 114 of 465 words, register: s and sp share s3 in retail, s0 here; declaration orders do not move it; block-scoped s, a size helper for the drill switch and a permuter run (outputs rest on new_var temporaries) do not either
+#ifdef NON_MATCHING // 00579000 SummonsSystem__7ccSkillFv OPEN: 126 of 465 words, register: with the locals in the debug info's order every recorded local is right relative to the others, and only this (retail s0, ours s3) is left, which moves them all one register. regs wants this to have one neighbour more (158 to 159: it is taken out one pass later then). Ruled out: Damage() for the ID calls, helpers for the attribute, the creator, the type test, the release of the caster, the end of the skill and the shake test
 void ccSkill::SummonsSystem()
 {
-    int s;
     int START;
     int DAMAGE;
     int END;
     int sp;
     int FREE;
     float vp[4];
+    int s;
 
     DAMAGE = 52;
     END = 62;
