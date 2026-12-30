@@ -540,13 +540,6 @@ void ccEffectCtrl::Main()
     }
 }
 
-// invented name: the layer packets go to now (the debug info records MainStr's alp in v0 while the code keeps it in
-// s1: a local set from an inline's result)
-static inline ccLayer *GetActiveLayer( void )
-{
-    return ccLayer::active;
-}
-
 /*
 ================
 ccEffectCtrl::MainStr
@@ -557,7 +550,7 @@ void ccEffectCtrl::MainStr()
     ccLayer *alp;
     int i;
 
-    alp = GetActiveLayer();
+    alp = ccLayer::GetActive();
     for ( i = 0; i < 50; i++ )
     {
         if ( eff[i].status )

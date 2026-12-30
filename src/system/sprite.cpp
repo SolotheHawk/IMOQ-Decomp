@@ -68,12 +68,6 @@ struct S
 ccSprite::GetLayer
 ================
 */
-// invented name (as effect.cpp's): the layer packets go to now
-static inline ccLayer *GetActiveLayer()
-{
-    return ccLayer::active;
-}
-
 inline ccLayer *ccSprite::GetLayer()
 {
     ccLayer *l;
@@ -81,7 +75,7 @@ inline ccLayer *ccSprite::GetLayer()
     l = layer;
     if ( l == 0 )
     {
-        l = GetActiveLayer();
+        l = ccLayer::GetActive();
     }
     return l;
 }
