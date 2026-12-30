@@ -73,6 +73,8 @@ start)
   echo "statements: $S/build/lane-lines.txt ($(tail -1 "$S/build/lane-lines.txt"))"
   (cd "$S" && tools/scripts/locals -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-locals.txt"
   echo "missing inline calls: $S/build/lane-locals.txt ($(tail -1 "$S/build/lane-locals.txt"))"
+  (cd "$S" && tools/scripts/regs -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-regs.txt"
+  echo "register order: $S/build/lane-regs.txt ($(tail -1 "$S/build/lane-regs.txt"))"
   echo "findings: notes/lanes/$name.md"
   echo "branch: $br   stall limit: $stall"
   ;;
