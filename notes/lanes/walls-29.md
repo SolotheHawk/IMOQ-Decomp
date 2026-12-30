@@ -41,3 +41,15 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   agrees, rules and census clean.
 - The three parameter orders tried are equally exact; `_calcJumpPos`'s order was taken. As a method of a struct derived from ccJumpData 24 unpaired,
   with a reference copied to a pointer 98.
+
+## FIELD::SetSmallMESH: open; exact under the record only with a stand-in
+- All tests with the row `source/field.cpp	SetSmallMESH__5FIELDFiiP7ccModel` in helper-regs.tsv (local, not committed). Plain body: 12 unpaired
+  (one instruction and the renaming after it). `helperregs source/field.cpp` moves no other function.
+- `s = model->vertexScale; h = GetHeight( x - 1, y ); SetVertexHeight( &vertexData[0], h, s, z );` for the first vertex only: MATCH. h and s are
+  not in the debug info (a two-element array does it too, which wouldn't be recorded). With the same two statements at all six vertices 10 words differ:
+  the scale then sits in $f1 everywhere, retail has $f1 at the first vertex and $f0 at the others, as the plain body has.
+- Why: `regs -m -a` shows the first `x - 1` merged with the kept expression x - 1 (low number); GetHeight expanded in a statement of its
+  own isn't merged. So the first vertex was written another way, or something before it uses x - 1 without leaving code.
+- Ruled out under the record (stale verdicts retried): the height read inside the helper, helpers by vertex, by offset (x, y, -1, 0), with the model or the
+  scale passed, all parameter orders, a comma, a cast, `x + -1`, a block, z initialised elsewhere, the colour written out.
+- Orchestrator: no row is justified until the first vertex is explained.

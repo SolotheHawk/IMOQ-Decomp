@@ -186,7 +186,7 @@ inline void FIELD::SetVertexColor( ccModelDmaColor *c, int x, int y )
 FIELD::SetSmallMESH
 ================
 */
-#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: 40 of 439 words, register: coordinates in a0/a1 where retail has a2/a3 (field.cpp needs a row in config/helper-regs.tsv); with it (helperregs -d) one instruction is left: retail copies y into a3 before it works out x - 1 for the first GetHeight. Ruled out: locals for the coordinates, y - 0, pointers for the vertex arrays, a per-vertex helper, the height read inside SetVertexHeight
+#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: 40 of 439 words, register: coordinates in a0/a1 where retail has a2/a3 (field.cpp needs a row in config/helper-regs.tsv). With it (helperregs -d) one instruction is left: at the first vertex x - 1 shares the register of the kept expression, so y isn't copied into a3. Exact with the row when that vertex takes the scale, then the height, in two statements of their own, which needs two locals (or a small array) the debug info lacks, at that vertex alone: a stand-in. Helpers by vertex, by offset, with the height read inside, the scale or the model passed: all 12 unpaired or worse
 void FIELD::SetSmallMESH( int x, int y, ccModel *model )
 {
     ccMmat *mat;
