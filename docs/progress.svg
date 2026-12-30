@@ -2,8 +2,8 @@
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}.r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}.rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}.k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}.m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}.f{stroke:#14161b;stroke-width:.35}</style>
 <rect width="1100" height="756" rx="10" fill="#22252d"/>
 <text x="24" y="32" class="t">.hack//Infection: map of the code</text>
-<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">99.60%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="517.9" height="12" rx="6" class="m"/><text x="24" y="95" class="d">4,444 of 4,462 functions</text>
-<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">98.92%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="514.4" height="12" rx="6" class="m"/><text x="556" y="95" class="d">2,753,780 of 2,783,960 bytes</text>
+<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">99.62%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="518.0" height="12" rx="6" class="m"/><text x="24" y="95" class="d">4,445 of 4,462 functions</text>
+<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">98.99%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="514.7" height="12" rx="6" class="m"/><text x="556" y="95" class="d">2,755,764 of 2,783,960 bytes</text>
 <rect x="24" y="122" width="10" height="10" rx="2" class="m"/><text x="39" y="131" class="d">matches</text>
 <rect x="104" y="122" width="10" height="10" rx="2" class="s"/><text x="119" y="131" class="d">open or parked</text>
 <rect x="228" y="122" width="10" height="10" rx="2" class="n"/><text x="243" y="131" class="d">no source yet</text>
@@ -2823,7 +2823,7 @@
 <rect x="729.28" y="434.59" width="2.08" height="5.49" class="f m"/>
 <rect x="732.8" y="386.6" width="56.2" height="54.1" class="u"/>
 <rect x="733.36" y="387.18" width="16.32" height="28.10" class="f m"/>
-<rect x="733.36" y="415.28" width="16.32" height="24.80" class="f s"/>
+<rect x="733.36" y="415.28" width="16.32" height="24.80" class="f m"/>
 <rect x="749.67" y="387.18" width="13.60" height="14.58" class="f m"/>
 <rect x="763.27" y="387.18" width="13.37" height="14.58" class="f m"/>
 <rect x="776.64" y="387.18" width="11.69" height="14.58" class="f m"/>

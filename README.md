@@ -13,8 +13,8 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,444 of 4,462 (99.60%)**, 98.92% of the code bytes |
-| byte-exact, but held back by the code rules | 14 |
+| **matched** | **4,445 of 4,462 (99.62%)**, 98.99% of the code bytes |
+| byte-exact, but held back by the code rules | 13 |
 | written, not matching yet | 3 |
 | not in the build yet: waits for a parked function | 1 |
 
