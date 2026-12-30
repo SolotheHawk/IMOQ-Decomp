@@ -1,3 +1,7 @@
+| STATEMENT ccFallElement ctor | Unproven, well supported | drad (delta rad) = 2 PI / m_elmNum is the sister case's own step; other values depending on m_elmNum fit too |
+| STATEMENT BOOK::Disp04 (SP test) | Unproven | the test stands on all discs with an empty arm; the sister HP test fills hp there |
+| UNIT-DECLARATION hdSynPortVol | **Confirmed** | all three discs record `unsigned int hdSynPortVol[]` for NameEntry.cpp |
+| LOCAL-ALIGNMENT | Unproven as a spelling, the alignment is confirmed | only these buffers of the game sit at a multiple of 8; no plain type or context gives it |
 | STATEMENT ccBoss06::ccBoss06 | Unproven, old reading refuted | a self-assignment leaves no load on Vol. 1; the pointer the table is stored through is formed on that line |
 | STATEMENT ccBossEffRockTower::Draw | **Replaced** | `reserveSE1 = 1;`: Vol. 1 sets it, clears it before the loop and plays the sound behind it |
 | STATEMENT NextProccess | Unproven | a value for `sel` is the only kind that fits, on all discs; which value is open |
@@ -132,3 +136,17 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   setter with a pointer local, `ccBoss06 *bs = this; bs->actAnmTbl = ...`. A named local would be recorded (it isn't), and one call puts load and store on one line (`lines`), so two statements.
 - Not exact: setters that store directly, `*( &actAnmTbl )`, `( *this ).`, casts, `?:`, a value from an inline. The seven sister constructors have the plain store.
 - Kept as it is: each exact form is as much a guess. Not known: what formed the pointer on line 458.
+
+## STATEMENT ccFallElement::ccFallElement
+- Exact: `drad = 2.0f * PI / m_elmNum;`, the same with its constants in another order, `drad = m_elmNum`. A plain `0.0f` leaves 3 words, the statement behind `rad = 0.0f` 1.
+- So a value that depends on m_elmNum is needed; the name and the sister case's `rad += 2.0f * PI / m_elmNum` give this one. Vol. 1 is 6 words off with every form: not decided there.
+
+## STATEMENT BOOK::Disp04, the SP test
+- `if ( sp > 9999 )` is one word on a line of its own on all three discs, and nothing between it and the itoa line. An empty block or `ccASSERT( 1 )` doesn't keep it. The value set and its variable are open.
+
+## UNIT-DECLARATION hdSynPortVol: confirmed
+- `dwarf1 var` on all three discs: `unsigned short [4]` in sndlib.cpp and sndSYS.CPP, `unsigned int hdSynPortVol[]` in NameEntry.cpp. The declaration is recorded, not guessed.
+
+## LOCAL-ALIGNMENT
+- A scan of every recorded local of the American disc: of all arrays of 16 bytes or more on the stack only `ccsName` of initEntryCCS (sp+232) isn't at a multiple of 16.
+- Probes: char[30] as typedef, struct, union, signed char, with an initializer, in an inner block, volatile, [2][30]: all at multiples of 16. So an alignment was written; where (name, typedef) no disc tells.
