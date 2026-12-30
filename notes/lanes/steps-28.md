@@ -10,3 +10,11 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Ruled out (variants): `+=` through any helper; a plain `exp + pc->base->exp`; a returning AddExp. A free sum helper
   `int f( int a, int b )` also matches, so the spelling of the accessor pair isn't proven beyond the operand order.
 - report -d: 1 gained, 0 lost. Not checked: other sites that add experience (menu.cpp) with the new members.
+
+## ccLattice::MakePacket: 72 to 2 words, open
+- `kick` is stored through `ccQW::ui32[3]`, not `i32[3]`: the debug info types it unsigned, and the i32 store gave a temporary
+  that took kick's number. With it (and `v1.ui32[2]` in the depth test) every recorded local sits in retail's register. `int kick`
+  would do the same, but contradicts the debug info.
+- Left: `li v1,-1` comes before the load of the depth, retail after. Stall limit reached. Ruled out (variants): literal, parameter,
+  static const or clip-helper local for the limit (folded away or longer), `ccZMax() < z` (5), a depth getter (4).
+- n: `regs` says it isn't set from the `?:` directly; if/else gives the same code, and retail holds the statement on one line.

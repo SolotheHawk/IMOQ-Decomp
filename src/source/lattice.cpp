@@ -125,9 +125,7 @@ static inline unsigned int ccZMax()
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 72 of 267 words, register: kick and the scratchpad frame take each other's saved registers (retail kick s0); helpers for the pad alloc and free, permuter runs and declaration orders do not move them; ccZMax is a stand-in (only the bytes suggest it)
-// Open: retail gives kick s0 and the scratchpad frame s1, this build the reverse. The rest is
-// retail's, block for block.
+#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 2 of 267 words, schedule: the limit -1 of ccZMax is loaded before the depth it is compared with (retail after); ccZMax is a stand-in (only the bytes suggest it). Every recorded local sits in retail's register. Ruled out: the limit as a literal, a parameter, a static const, a local of a clip helper (all folded or longer), the comparison reversed, a depth getter (4 words)
 // one strip's scratchpad frame (unit-private)
 class S
 {   // size 0x50
@@ -174,7 +172,7 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
         vertex[x].calcFlag[b] = 1;
         sortZ += vertex[x].pos[b][2];
     }
-    if ( s->v1.i32[2] > ccZMax() || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
+    if ( s->v1.ui32[2] > ccZMax() || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
     {
         kick = 0x8000;
     }
@@ -201,13 +199,13 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
     s->pack[ptr].i32[0] = s->v1.i32[0] + 0x7000;
     s->pack[ptr].i32[1] = s->v1.i32[1] + 0x7200;
     s->pack[ptr].i32[2] = s->v1.i32[2];
-    s->pack[ptr++].i32[3] = kick;
+    s->pack[ptr++].ui32[3] = kick;
     s->pack[ptr++].ul128 = s->c.ul128;
     s->pack[ptr].ul128 = 0;
     s->pack[ptr].i32[0] = s->v2.i32[0] + 0x7000;
     s->pack[ptr].i32[1] = s->v2.i32[1] + 0x7200;
     s->pack[ptr].i32[2] = s->v2.i32[2];
-    s->pack[ptr].i32[3] = kick;
+    s->pack[ptr].ui32[3] = kick;
     num++;
     ccSys->spadAdrs = (unsigned int)s;
 }
