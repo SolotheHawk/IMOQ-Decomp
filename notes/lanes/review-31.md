@@ -1,3 +1,8 @@
+| PROVISIONAL-CAST: Disp03, Disp04, DrawCur, cameraMain, animEnemy | Unproven | a conversion node in that place is proven, its wording isn't: 2 to 4 other exact wordings for each but DrawCur, none plainer |
+| STATEMENT ccEventFlagSet, eventSub | Unproven, much stronger | a value for `ev` in the American version only: Vol. 1 fits the plain `break` and lacks the line |
+| STATEMENT MainAcces_control, MainAudio_control | Unproven | one source line, and only a test or a dead store fits; the wording follows the sister MainWebNews |
+| STATEMENT _GetLeafIndex | Unproven | one source line, a value for a local; self-assignment and dropped reads ruled out |
+| STATEMENT SimplePlayStream | Unproven | `ccASSERT` ruled out; a test of ccs behind the loop fits both compilers best |
 # lane review-31: findings
 
 One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
@@ -43,3 +48,36 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Not the cause (probe, about 40 forms; both compilers for DEG2RAD): unions, structs, casts through a pointer, helpers with a `short &` or `short *` parameter, `register`,
   a dead use of the address, the helper in the precompiled header at -O0 or -O2,p.
 - anmctrl.cpp and snow.cpp have the same helper; one definition in an engine header is exact for both (tested), not moved here.
+
+## PROVISIONAL-CAST: a conversion stood there; how it was written stays open
+- None is explained by the precompiled header: without the cast 29 (Disp03), 35 (Disp04), 3 (DrawCur), 9 (cameraMain), 1 (animEnemy) words unpaired with it too.
+- Disp03, Disp04: a member that takes `unsigned int` (an implicit conversion) is exact for both; `int one = 1; x * one` for Disp03 (not compiled for Disp04).
+  Not exact: offsets of 0, a plain helper, `- 0`, a `long` parameter. Older compiler against Vol. 1: Disp04 446 with the conversion, 449 without; Disp03 392 both.
+- DrawCur: of about 27 further forms only `(float)laysize.y` in either spelling; locals, split statements and reorderings leave 3 to 8. The strongest of the five.
+- cameraMain: also `(float)( 970 - tcam.dist )` and `970.0f - (float)tcam.dist`; every form without a cast leaves 2 to 9. It stands after two lines of
+  `(short)( ... )`. Vol. 1: 27 with the cast, 40 without.
+- animEnemy: also `int ofs = 0; strcpy( anmName1 + ofs, ... )`, and an assignment to a `char *` local in the argument (record not checked). Helpers,
+  `&anmName1[0]`, `+ 0` and casts of the source leave 1.
+
+## STATEMENT ccEventFlagSet, eventSub: the statement was added after Vol. 1
+- Line tables. American and Vol. 3: `if` 8899, a free line, `break` 8901, `while` 8904; Vol. 1: `if` 8212, `while` 8216: one line less inside the block, and its
+  `if` leaves by `beq` straight to the end, which is what a plain `break` gives. Behind the loop the American version has 5 lines more than Vol. 1 (eventSub: 7) and no
+  code for them; the start of the loop is on two lines (8896 `ev = 0`, 8897 the jump) where Vol. 1 has one. eventSub shows the same four signs.
+- So our body without the statement is right for Vol. 1 (3 words left, all of them where the constant 50 is loaded), with it for the American one.
+- Exact here: a value for ev or tbl. Ruled out: a flag local of its own (exact, but it leaves a record retail lacks: `census`), a dead store to eot, `0;`, `if ( 0 )`,
+  `return`, `continue`, `goto`, `else while`, nine statements behind the loop without one in the block. `ccASSERT( 1 )` is exact but worse against Vol. 1.
+- Reading (not proven): `ev` was given an end value and tested behind the loop, by a block whose content (a debug print?) is compiled out.
+- The early `li a1,50` of Vol. 1: ten forms (constant locals, `static const`, enum, helpers) leave it unchanged with the older compiler. Open; retail's words are right.
+
+## STATEMENT MainAcces_control, MainAudio_control, _GetLeafIndex: a test or a dead store on one line
+- Line tables of all three discs leave room for one line between the label and the `break` (acces 52, audio 140, boss03 2180), Vol. 1 included.
+- acces: 26 forms. Exact in both compilers: any test of a member whose branch is a `break`, or a block with an unread local (which the debug info would list).
+  Not exact: an empty `if`, bare reads, self-assignment, `do { } while ( 0 )`, an empty `switch`, `ccASSERT( 1 )`, two separate cases, `return`. No local is recorded there, so it was a test.
+  `if ( Accesmode == 2 )` is the plainest, and MainWebNews has the same in the same place (`case 3: if ( Webmode == 3 )`), by the same author, who writes one-line ifs.
+- audio: `m = 0;` is exact as well, since the function has a local m; empty `if` 2, plain 2, `ccASSERT( 1 )` 2.
+- boss03: `len = 0`, `c = 0`, `name = 0` and a test with a `break` are exact in both compilers. `index = index`, a dropped member read, `index = 0`, `ccASSERT( 1 )` aren't.
+  The other cases all set `index`, so a commented-out or empty line isn't what stood here. Which local isn't decidable.
+
+## STATEMENT SimplePlayStream
+- `ccASSERT( 1 )` in its place 10 unpaired, in addition to it 3 (it ends the sharing of `lui 0x8000`), `ccASSERT( ccs )` 4, `while ( ccs )` 2, a guarded SetParam 3. No plainer form.
+- Vol. 1 decides nothing: the 22 words are the clear colour's (an older-compiler difference in ccSetBGColor's sum, gone with a `volatile` asm in the function: then 3).

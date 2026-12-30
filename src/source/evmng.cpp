@@ -7865,8 +7865,9 @@ static void eventSub( int grp )
         if ( *eot == -1 )
         {
             // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: eventSub (AGENTS.md; to be revisited)
-            // retail's line table has a statement here that leaves no code, a value for a local nobody reads after it; which
-            // one isn't known. The loop's end value fits
+            // retail's line table has a line here for a statement without code, and free lines behind the loop; Vol. 1 has neither,
+            // and leaves the loop by a plain break. It set ev, the one local that fits; the value isn't known. The loop's end
+            // value does
             ev = 62;
             break;
         }
@@ -7924,8 +7925,9 @@ void ccEventFlagSet( int grp )
         if ( *eot == -1 )
         {
             // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccEventFlagSet (AGENTS.md; to be revisited)
-            // retail's line table has a statement here that leaves no code, a value for a local nobody reads after it; which
-            // one isn't known. The loop's end value fits
+            // retail's line table has a line here for a statement without code, and free lines behind the loop; Vol. 1 has neither,
+            // and leaves the loop by a plain break. It set ev, the one local that fits; the value isn't known. The loop's end
+            // value does
             ev = 62;
             break;
         }
