@@ -18787,18 +18787,11 @@ void ccMenuCtrl::TradeMenu()
     }
 }
 
-// invented name: whether an item is worth more than a price
-static inline int ccCheckPrice( int ca, int id, int price )
-{
-    return ccGetItemPrice( ca, id ) > price;
-}
-
 /*
 ================
 ccMenuCtrl::TradeSubMenu
 ================
 */
-#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 65 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3); lines: same statements; the S row is the AddSpcItem condition over two lines
 void ccMenuCtrl::TradeSubMenu()
 {
     ccItemList *tsil;
@@ -18838,7 +18831,7 @@ void ccMenuCtrl::TradeSubMenu()
 
         if ( base->type & 4 )
         {
-            tsil = saveData->spcTradeList[base->id - 1];
+            tsil = ccGetSpcTradeList( saveData, base->id - 1 );
         }
         else if ( base->type & 0x02000018 )
         {
@@ -18859,7 +18852,7 @@ void ccMenuCtrl::TradeSubMenu()
                 {
                     id = base->id - 30;
                 }
-                tsil = saveData->npcTradeList[id];
+                tsil = ccGetNpcTradeList( saveData, id );
             }
         }
         if ( !tf )
@@ -18975,23 +18968,13 @@ void ccMenuCtrl::TradeSubMenu()
             }
         }
 
-        int in = 0;
-
-        if ( ccSys->pad[0].repeat & saveData->assignPADcancel )
+        i = ccGetRepeat();
+        if ( i == saveData->assignPADcancel )
         {
-            in = saveData->assignPADcancel;
-        }
-        if ( ccSys->pad[0].repeat & saveData->assignPADok )
-        {
-            in = saveData->assignPADok;
-        }
-
-        if ( in == saveData->assignPADcancel )
-        {
-            int code = ccGetItemCode( il );
+            int in = ( il->category << 16 ) | (unsigned short)il->id;
             int cf = 0;
 
-            if ( drainItem[1] == code )
+            if ( drainItem[1] == in )
             {
                 cf = 1;
                 temp[1]--;
@@ -19001,7 +18984,7 @@ void ccMenuCtrl::TradeSubMenu()
                     temp[1] = 0;
                 }
             }
-            else if ( drainItem[2] == code )
+            else if ( drainItem[2] == in )
             {
                 cf = 1;
                 temp[2]--;
@@ -19011,7 +18994,7 @@ void ccMenuCtrl::TradeSubMenu()
                     temp[2] = 0;
                 }
             }
-            else if ( drainItem[3] == code )
+            else if ( drainItem[3] == in )
             {
                 cf = 1;
                 temp[3]--;
@@ -19033,7 +19016,7 @@ void ccMenuCtrl::TradeSubMenu()
                 ccSeOn( 19 );
             }
         }
-        else if ( in == saveData->assignPADok )
+        else if ( i == saveData->assignPADok )
         {
             int cf = 0;
 
@@ -19046,20 +19029,19 @@ void ccMenuCtrl::TradeSubMenu()
 
                 il = ccGetTpcItem( tsil, ts[temp[4]] ) + 1;
                 n = 0;
-                for ( int k = 0; k < 3; k++ )
+                for ( i = 0; i < 3; i++ )
                 {
-                    if ( il[k].category < 0 || il[k].id < 0 || il[k].num <= 0 )
+                    if ( il[i].category < 0 || il[i].id < 0 || il[i].num <= 0 )
                     {
                         n++;
                         continue;
                     }
                     for ( j = 0; j < 3; j++ )
                     {
-                        id = drainItem[j + 1];
-                        ca = id >> 16;
-                        id &= 0xffff;
-                        if ( ca == il[k].category && id == il[k].id
-                             && temp[j + 1] >= il[k].num )
+                        ca = drainItem[j + 1] >> 16;
+                        id = drainItem[j + 1] & 0xffff;
+                        if ( ca == il[i].category && id == il[i].id
+                             && il[i].num <= temp[j + 1] )
                         {
                             n++;
                             break;
@@ -19122,7 +19104,7 @@ void ccMenuCtrl::TradeSubMenu()
 
                 ccCharBaseParam *base = cmndTargetPrev->GetBaseParam();
 
-                if ( ( base->type & 4 ) && base->id == 1 )
+                if ( ( ccGetCharType( cmndTargetPrev ) & 4 ) && base->id == 1 )
                 {
                     if ( ( drainItem[1] >> 16 ) == 14
                          && ( drainItem[1] & 0xffff ) == 10 )
@@ -19215,11 +19197,11 @@ void ccMenuCtrl::TradeSubMenu()
             }
             if ( cf >= 0 )
             {
-                int id;
+                int in;
 
                 il = &isil[is[temp[6]]];
-                id = ccGetItemCode( il );
-                if ( drainItem[1] == id )
+                in = ( il->category << 16 ) | (unsigned short)il->id;
+                if ( drainItem[1] == in )
                 {
                     if ( temp[1] < il->num )
                     {
@@ -19227,7 +19209,7 @@ void ccMenuCtrl::TradeSubMenu()
                         cf++;
                     }
                 }
-                else if ( drainItem[2] == id )
+                else if ( drainItem[2] == in )
                 {
                     if ( temp[2] < il->num )
                     {
@@ -19235,7 +19217,7 @@ void ccMenuCtrl::TradeSubMenu()
                         cf++;
                     }
                 }
-                else if ( drainItem[3] == id )
+                else if ( drainItem[3] == in )
                 {
                     if ( temp[3] < il->num )
                     {
@@ -19245,19 +19227,19 @@ void ccMenuCtrl::TradeSubMenu()
                 }
                 else if ( drainItem[1] == -1 )
                 {
-                    drainItem[1] = id;
+                    drainItem[1] = in;
                     temp[1] = 1;
                     cf++;
                 }
                 else if ( drainItem[2] == -1 )
                 {
-                    drainItem[2] = id;
+                    drainItem[2] = in;
                     temp[2] = 1;
                     cf++;
                 }
                 else if ( drainItem[3] == -1 )
                 {
-                    drainItem[3] = id;
+                    drainItem[3] = in;
                     temp[3] = 1;
                     cf++;
                 }
@@ -19497,7 +19479,7 @@ void ccMenuCtrl::TradeSubMenu()
         break;
     case 15:
     {
-        int pr;
+        int pr = 0;
         int ix = 0;
 
         for ( int i = 1; i <= 3; i++ )
@@ -19511,7 +19493,7 @@ void ccMenuCtrl::TradeSubMenu()
                 {
                     if ( ca < 10 )
                     {
-                        if ( ccCheckPrice( ca, in, 0 ) )
+                        if ( pr < ccGetItemPrice( ca, in ) )
                         {
                             pr = ccGetItemPrice( ca, in );
                             ix = i;
@@ -19665,7 +19647,6 @@ void ccMenuCtrl::TradeSubMenu()
         break;
     }
 }
-#endif
 
 /*
 ================

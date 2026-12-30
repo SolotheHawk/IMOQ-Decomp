@@ -16,3 +16,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - base, il, tsil and isil are recorded in v0: set from inline calls. `base = cmndTargetPrev->GetBaseParam()`, `isil = saveData->GetItemList( 0 )` (the local census lacked), tsil from ccGetSpcTradeList / ccGetNpcTradeList (book.cpp's helpers, repeated here). Locals in the reverse of the debug info's order.
 - The 40-entry and 16-entry loops' temporaries (a2 for v1) came right with these; what was left was a permutation of saved registers, settled by the declaration order.
 - Ruled out: ccGetTpcItem in the item loop (il and tsil swap, 27).
+
+## TradeSubMenu: matched
+- `( ccGetCharType( cmndTargetPrev ) & 4 ) && base->id == 1` in place of `base->type & 4`: 37 words.
+- The button is `i = ccGetRepeat()` (the existing helper: retail records no local for it); the item code of the two add/remove branches is `in`, recorded in its own register, so written out, not ccGetItemCode.
+- `slt at` against an ordinary register shows which operand is on the left: `il[i].num <= temp[j + 1]`, `pr < ccGetItemPrice( ca, in )`.
+- The recorded `pr` is the best price so far, `pr = 0` first: the compiler folds it to `0 <`. The invented ccCheckPrice helper was a stand-in for it and is gone.
+- Ruled out: getter helpers for the id and category of an item number in the counter-item loop (15 to 20).
