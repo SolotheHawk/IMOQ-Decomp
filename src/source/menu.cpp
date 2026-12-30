@@ -4730,17 +4730,16 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 84 of 210 words, size/frame: pr and vpr sit in each other's saved register, and the second clamp builds its constants in other registers; lines: retail writes each clamp and its store on the lines of a setter call
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
+    int sid;
+    int pr;
+    int in;
+    ccItemList *il;
+    int vp;
+    int vpn;
     int i;
     int vpr;
-    int vpn;
-    int vp;
-    ccItemList *il;
-    int in;
-    int pr;
-    int sid;
 
     sid = spc->base->id;
     pr = ccGetItemPrice( ca, id );
@@ -4749,8 +4748,8 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
     {
         if ( !game->area )
         {
-            vpn = in + num - 99;
-            pr = ccGetGold( spc ) + pr * vpn / 2;
+            vp = in + num - 99;
+            pr = ccGetGold( spc ) + pr * vp / 2;
             if ( pr > 9999999 )
             {
                 pr = 9999999;
@@ -4762,6 +4761,9 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
               && saveData->GetItemNum( sid, ca, id ) <= 0 )
     {
         il = saveData->GetItemList( sid );
+        // retail loads the upper half of this value on a line of its own, before
+        // vpr takes the price
+        vpr = 9999999;
         vpr = pr;
         if ( spc->base->id == 1 && ca == 14 && id == 10 )
         {
@@ -4779,7 +4781,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
                 continue;
             }
             vp = ccGetItemPrice( il->category, il->id );
-            if ( vp <= vpr )
+            if ( vpr >= vp )
             {
                 vpr = vp;
                 vpn = i;
@@ -4795,7 +4797,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
         {
             il = &saveData->GetItemList( sid )[vpn];
             vpn = il->num;
-            saveData->DelItem( sid, il->category, il->id, vpn );
+            saveData->DelItem( sid, il->category, il->id, il->num );
         }
         if ( !game->area )
         {
@@ -4809,7 +4811,6 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
     }
     saveData->AddItem( sid, ca, id, num );
 }
-#endif
 
 inline void ccMenuCtrl::ChangeStatus( int n )
 {

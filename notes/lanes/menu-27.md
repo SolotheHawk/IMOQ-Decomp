@@ -37,3 +37,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - The last 5 words: retail tests proccess for 0, then sign-extends it again for `< 100`. `100 > (short)proccess` is exact, but the member is a short already: a steering cast.
 - Ruled out for it, all by variants: proccess read through int or short getters (both tests or one), helpers taking a short or int parameter with one or both tests, `(short)100`, `!( >= 100 )`, `& 0xffff`. None gives the extension without an explicit int to short conversion.
 - Not checked: whether an int local or parameter converted to a short one (a helper with a short parameter called with an int) stood there; nothing in the debug info says so.
+
+## AddSpcItemSub: matched
+- vp holds the number over 99 in the first branch (recorded v0; vpn is the other branch's).
+- `vpr >= vp`, not `vp <= vpr` (retail's test sits in v1, not at); DelItem takes il->num again.
+- Locals in the reverse of the debug info's order.
+- FOR REVIEW: `vpr = 9999999;` stands before `vpr = pr;` and is overwritten at once. Evidence: retail has a lone `lui a0,0x98` filed under line 4736, before the block of line 4741 whose line 4742 completes it with `ori s3,a0,0x967f`; `vpr = pr` is line 4739. Without the statement 35 words are left, no other source of that lui is known. It is a dead store the original's bytes and line table show, not one put in to steer; if the reviewer reads R17 otherwise, the function is MATCH-PENDING.
+- Ruled out: `pr >= 10000000` in the second clamp (6).
