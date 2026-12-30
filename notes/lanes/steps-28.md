@@ -32,3 +32,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   (`ccIconDrop( 6.0f, y )`, invented). Written out, `6.0f + ( y )` keeps the swap. A reviewer should judge this helper: only this
   register pair shows it. town04's twin, matched, has no such line.
 - Not checked: whether town01/town02's `|=` of the same bits are SetSpriteCtrl too (both match either way or weren't tried).
+
+## ccTreeSummonsElement::Main: MATCH (was 583 of 772)
+- Retail's two "missing" assignments are in the source, on their own lines: `fadeEnd = 1;` before level 3's last
+  `AnimateFade()` (retail line 7397, `li a0,1`), and `allEnd = 1;` before the needle loop. allEnd's store leaves no
+  instruction, but without it allEnd is live from the function's entry and can't share s0 with rootsTbl. The R36 "never set
+  to 1" reading was wrong: check other functions with that reading (a value live from entry can't share a register, so an
+  unexplained register for a flag means a store that left no code).
