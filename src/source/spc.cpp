@@ -1643,25 +1643,18 @@ void ccGetStartPositions( int f1, int f2, int f3 )
 ccSPC::Reboot
 ================
 */
-#ifdef NON_MATCHING
-// invented name: reloads a registry's files and recreates its character
-inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
+// invented name: a registry's files and equipment, loaded again
+inline void ccSPC::LoadRegistry( int listNum )
 {
     ccSPCRegistry *rp;
 
     rp = &registry[listNum];
-    rp->charPtr = 0;
-    rp->body = 0;
-    rp->weapon = 0;
     rp->body = ccStream::GetCCSAdrs( ccGetCharParam( rp->id )->base.ccsname );
     rp->equip = ccGetCharParam( rp->id )->equipment;
     rp->weapon = ccStream::GetCCSAdrs(
         ccGetJobWeaponParam( ccGetCharParam( rp->id )->job, rp->equip.weapon )->ccsname );
-    return ccSpcStart[( spcID & 0xffff )]( listNum, 0 );
 }
-#endif
 
-#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv OPEN: 51 of 125 words, register/order: retail keeps the address of the 28 member in s3 (addiu s3,s2,28) where this build keeps the scaled index; `lines`: retail has the loop body as plain statements, not a helper (written so: 130 words, ours also keeps the addresses of body and weapon)
 void ccSPC::Reboot()
 {
     int i;
@@ -1671,10 +1664,15 @@ void ccSPC::Reboot()
 
     for ( i = 0; i < 5; i++ )
     {
-        spcID = registry[i].id;
+        spcID = GetID( i );
         if ( spcID != -1 )
         {
-            sp = registry[i].charPtr = BootRegistry( i, spcID );
+            registry[i].charPtr = 0;
+            registry[i].body = 0;
+            registry[i].weapon = 0;
+            LoadRegistry( i );
+            sp = ccSpcStart[( spcID & 0xffff )]( i, 0 );
+            registry[i].charPtr = sp;
             ap = new ccAI( ( spcID & 0xffff ) );
             sp->ai = ap;
             sp->ai->bodyPtr = sp;
@@ -1688,7 +1686,6 @@ void ccSPC::Reboot()
     }
     SetParty();
 }
-#endif
 
 /*
 ================

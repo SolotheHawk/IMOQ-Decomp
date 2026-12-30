@@ -122,7 +122,7 @@ public:
     ccStream *LoadWeaponCcs( int listNum, int weaponID );
     void Sleep();
     void LoadSpc( int listNum, int spcID );
-    ccSpcChar *BootRegistry( int listNum, int spcID );
+    void LoadRegistry( int listNum );
     void DelSpc( int listNum );
     void DelWeaponCcs( int listNum, int weaponID );
     void DeleteNoPartyMember();
