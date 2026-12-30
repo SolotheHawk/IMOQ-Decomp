@@ -15,3 +15,18 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Records (probe): int, unsigned, short, long and reference locals are always recorded, read or not. A member of a one- or
   two-member struct or union, or an element of a small array, is not. Nothing shows that there was one: not adopted.
 - Not checked: the permuter; a class with a constructor on that line.
+
+## StoreDLNode (and AddPacketBack with it): exact with a pragma; the pragma is the only explanation left. Needs a ruling
+- Read in the compiler: a function becomes an auto-inline candidate at 0x466157 if auto_inline is on, dont_inline is off, 0x464f10 accepts its
+  type (refuses varargs, and a class passed or returned by value that needs a constructor or destructor) and 0x4660c0 its size (at most
+  15 statements, at most 1 KB of locals). StoreDLNode takes one pointer, returns nothing, has no local and a 48-byte frame.
+  It has about 6 statements; ten more would have to stand on the 5 or 6 free lines of 1184-1200, without a trace.
+- The caller side has no check for recursion: a probe with the same body expands into 127 self-calls under level=6, in ccDLSort's shape, as a
+  free function and with a return value. The 2.4 compiler does the same.
+- Every disc agrees: Vol. 1 and Vol. 3 have the same 24 words and line spacing, and `AddAll`, defined later, calls it on all three
+  although it is small and defined earlier. So the function itself was no candidate, in both builds.
+- How far such a pragma reached (trial, whole group built each time): `auto_inline off` around StoreDLNode only is exact for all 145
+  functions. Up to the end of the file, or for all of syslayer.cpp, it loses ccRefrashDL and InitCCSys, which expand a later function
+  of this file. `dont_inline` over the file loses 19. So it ended before `ccLayer::Refresh` (line 1331).
+- AddPacketBack is called, not expanded, only because it is defined after StoreDLNode; that needs no pragma.
+- Which pragma it was (`dont_inline` or `auto_inline off`) can't be told: both are exact.

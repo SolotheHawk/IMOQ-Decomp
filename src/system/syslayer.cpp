@@ -827,7 +827,7 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
 ccDLSortNode::StoreDLNode
 ================
 */
-#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl MATCH-PENDING: R17, exact only with inlining switched off for it (dont_inline). Two facts agree with such a pragma: retail never expands its recursion (the compiler accepts its 5 statements; the limit is 15), and it calls the inline AddPacketBack, whose out-of-line copy exists for this one call
+#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl MATCH-PENDING: ruling needed. Exact only with inlining switched off for it by pragma (dont_inline here; auto_inline off is exact too). Without it both the 2002 compiler and the older one expand the recursion level by level, here and in AddAll (1549 words for 24), and no disc does. The compiler has no other way out for this function: it refuses an auto-inline only for varargs, a class passed or returned by value, more than 1 KB of locals or more than 15 statements, and retail's line table leaves no room for ten more
 #pragma dont_inline on
 void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
 {
