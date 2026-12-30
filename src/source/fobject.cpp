@@ -190,13 +190,13 @@ FOBJECT2::~FOBJECT2()
 FOBJECT2::SetPosition2
 ================
 */
-#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 5 of 162 words, register/schedule: the inner loop counter takes a1 where retail has a3 (AGENTS.md, inline context); `lines` shows the same statements
+#ifdef NON_MATCHING // 005b1160 SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc OPEN: 9 of 162 words, register: exact with a row for source/fobject.cpp in config/helper-regs.tsv (helperregs -d); no earlier function of the unit calls a helper that sets the record
 void FOBJECT2::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname )
 {
-    int i;
-    int j;
-    float ypos;
     float xpos;
+    float ypos;
+    int j;
+    int i;
 
     flag = 0;
     if ( anmname )

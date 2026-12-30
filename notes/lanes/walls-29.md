@@ -25,3 +25,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   literal (int, unsigned, long, `~0U`, cast short/char) is folded or 64-bit.
 - Weak point: nobody would guess the assignment without the bytes; the only other `li -1` + `sltu` pairs of the images are SDK code.
   The reviewer rules on it.
+
+## FOBJECT2::SetPosition2: exact with a helper-regs row (orchestrator adds it, then unpark)
+- Two causes hid each other: the locals in retail's order (xpos, ypos, j, i) alone give 9 words, the helpers' register record alone 9;
+  both together MATCH (`helperregs -d source/fobject.cpp SetPosition2...`: "exact, not in the table"). No other function of the unit moves.
+- What gave it away: `regs -n i` shows the machine's a0 as a neighbour of i (the later float-to-int calls); retail's a3 means a1 is taken too.
+- The unit's functions before it call fptodp, dptofp, fptosi, sqrt only (disasm): none sets a1.
+- Row: `source/fobject.cpp	SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc`
