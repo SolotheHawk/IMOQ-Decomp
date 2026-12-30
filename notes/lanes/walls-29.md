@@ -1,0 +1,27 @@
+# lane walls-29: findings
+
+One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
+
+## DUNGEON::MakeRoom( ROOMDATA * ): open, 2 of 1307; the cause is known now
+- `regs -a`, then probes of the four tests alone (same bytes as in the function): with `== 0.0f` the zero of the first test is a
+  *kept* constant, shared with the `= 0.0f` stored under the second test. A kept constant gets a low number and so `$f1`; retail's
+  sits in `$f0`, so it is not kept there. The third test's 90 degrees, shared with the store of the fourth, is kept in both.
+  The matched sister MakeRoom( int, ... ) keeps its zero at all three sites.
+- So what retail lacks is not a barrier between the tests: the value stored under the second test isn't the float constant 0.0f to
+  the compiler. Writing that store as an integer zero (`*(int *)&startpos[..][3] = 0`) with `== 0.0f` tests is exact at both sites.
+  That is a cast no evidence supports (R4/R17): not source.
+- Ruled out in the probe, all still kept: the stored zero as 0, 0.0, false, -0.0f, PI - PI, 0 * PI, `( 0 / 180.0f )`, a local, a const, a static
+  const, an int local, through helpers (int, float, reference or pointer parameter, a degree conversion, a clamp), next to
+  `ccASSERT( 1 )`, in `do while ( 0 )`; the tested zero as int, long, unsigned, false, an enum, a product, a helper's result; the first test as `?:`,
+  with an else, in a loop, through a pointer or reference. `!angle` isn't kept but compares the other way round.
+- `uninit` (sets 3,11 / 5,13 / 4,12 / 3,5,11,13 and a 120 s search) changes nothing.
+
+## ccLattice::MakePacket: exact, MATCH-PENDING (was 2 of 267)
+- `n` comes from an if/else, not a `?:`: that puts its record in a1 as retail has it (`regs` hint), bytes unchanged.
+- `if ( s->v1.ui32[2] > ( ptr = 0xffffffff ) || ...`: exact, and every recorded local agrees. The constant sits in v1, ptr's recorded
+  register, on the condition's own line. It replaces the stand-ins ccZ/ccZMax.
+- Tests (variants, all with the if/else): the same assignment to n is 2 words off (a1), to kick 104; `ptr = -1;` as a statement of its own is folded;
+  `--ptr` 2; the assignment to an inline helper's own local 1 or 4; helpers taking depth and limit 4 or 5. Probe: every plain
+  literal (int, unsigned, long, `~0U`, cast short/char) is folded or 64-bit.
+- Weak point: nobody would guess the assignment without the bytes; the only other `li -1` + `sltu` pairs of the images are SDK code.
+  The reviewer rules on it.

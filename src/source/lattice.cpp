@@ -108,24 +108,13 @@ void ccLattice::ClearCnt()
     }
 }
 
-// invented names and a stand-in: the far limit of the screen depth. Retail keeps it as
-// li -1 and compares with it; an enum in an inline function is not folded
-// away, a literal is
-enum ccZ { CC_ZMAX = -1 };
-
-static inline unsigned int ccZMax()
-{
-    ccZ m = CC_ZMAX;
-
-    return m;
-}
 
 /*
 ================
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii OPEN: 2 of 267 words, schedule: the limit -1 of ccZMax is loaded before the depth it is compared with (retail after); ccZMax is a stand-in (only the bytes suggest it). Every recorded local sits in retail's register. Ruled out: the limit as a literal, a parameter, a static const, a local of a clip helper (all folded or longer), the comparison reversed, a depth getter (4 words)
+#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii MATCH-PENDING: ruling needed (R17). Exact, every record agreeing, with the depth limit assigned to ptr inside the condition, `ui32[2] > ( ptr = 0xffffffff )`. Of the four recorded locals only ptr gives the bytes; a literal is folded (the test can't be true), and no inline helper, local or enum tried loads the depth before the limit. Nothing but the bytes shows the assignment
 // one strip's scratchpad frame (unit-private)
 class S
 {   // size 0x50
@@ -172,7 +161,7 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
         vertex[x].calcFlag[b] = 1;
         sortZ += vertex[x].pos[b][2];
     }
-    if ( s->v1.ui32[2] > ccZMax() || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
+    if ( s->v1.ui32[2] > ( ptr = 0xffffffff ) || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
     {
         kick = 0x8000;
     }
@@ -185,7 +174,14 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
     {
         kick = 0x8000;
     }
-    n = ( vertex[x].cnt < 5 ) ? alpha * vertex[x].cnt / 5 : alpha;
+    if ( vertex[x].cnt < 5 )
+    {
+        n = alpha * vertex[x].cnt / 5;
+    }
+    else
+    {
+        n = alpha;
+    }
     s->c.ul128 = *(u_long128 *)latticeAttributeColorTable[color & 0xf];
     s->c.i32[3] = n;
     ptr = num * 4 + 6;
