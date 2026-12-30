@@ -30,3 +30,13 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   of this file. `dont_inline` over the file loses 19. So it ended before `ccLayer::Refresh` (line 1331).
 - AddPacketBack is called, not expanded, only because it is defined after StoreDLNode; that needs no pragma.
 - Which pragma it was (`dont_inline` or `auto_inline off`) can't be told: both are exact.
+
+## Data_Control::Init: MATCH, unparked: `m_StratProc = n = 1;`
+- The stand-in was `n = 1; m_StratProc = n; m_Max = n;`. That the loop counter n holds the 1 is real, though: `regs` shows that of the variables
+  alive there only n (145 neighbours) and `this` have 25 or more, so only n is given its register ahead of the two saveSys loads. With the
+  1 in any variable of its own it gets v1 and the loads v0 (9 words): bool, typed constant, enum, setters, several-return inline.
+- Retail has the 1 and its store on one line (948), with the line before it (947) taken by m_PrevFlg: no line for a separate `n = 1;`.
+- Vol. 1 decides: compiled by the older compiler, `m_StratProc = n = 1;` gives the disc's code there (111 words left in the
+  function, all from members and calls that differ), while `n = 1;` before it, on the same line or by a comma, leaves 9 more. Reversed
+  (`n = m_StratProc = 1`) and `m_Max = n = 1` aren't exact in ours. `m_Max = n` can't be told from `m_Max = 1`; the plain one is used.
+- Not checked: other functions with a constant in a loop counter's register (a cause that can occur elsewhere).

@@ -797,7 +797,6 @@ void Data_Control::SetLoadPar( ccSaveDataInfo *infoState, int no )
 Data_Control::Init
 ================
 */
-#ifdef NON_MATCHING // 00402e40 Init__12Data_ControlFv MATCH-PENDING: R17, the constant 1 goes through the loop counter n only to fix two registers (9 words off without it); the m_Cur->SetTex calls use it plainly
 void Data_Control::Init()
 {
     int n;
@@ -805,12 +804,12 @@ void Data_Control::Init()
     m_CurXY.X = 0;
     m_CurXY.Y = 0;
     m_PrevFlg = 0;
-    n = 1;
-    m_StratProc = n;
+    // the loop counter takes the 1 too: the 1 is kept in its register, which is given out first only to n
+    m_StratProc = n = 1;
     m_LoadFlg = 0;
     m_CurNo = ccSavePort();
     m_DataNO = saveSys->fileNum;
-    m_Max = n;
+    m_Max = 1;
     m_Min = 0;
     m_dialog = 0;
     m_Pushflg = 0;
@@ -892,7 +891,6 @@ void Data_Control::Init()
     m_SelInitFlg = 1;
     saveSys->SlotSelectReq();
 }
-#endif
 
 /*
 ================
