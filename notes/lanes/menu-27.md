@@ -44,3 +44,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Locals in the reverse of the debug info's order.
 - FOR REVIEW: `vpr = 9999999;` stands before `vpr = pr;` and is overwritten at once. Evidence: retail has a lone `lui a0,0x98` filed under line 4736, before the block of line 4741 whose line 4742 completes it with `ori s3,a0,0x967f`; `vpr = pr` is line 4739. Without the statement 35 words are left, no other source of that lui is known. It is a dead store the original's bytes and line table show, not one put in to steer; if the reviewer reads R17 otherwise, the function is MATCH-PENDING.
 - Ruled out: `pr >= 10000000` in the second clamp (6).
+
+## ccHackMenu::Draw: matched
+- `req = selectCnt; if ( req )`: the free line number before the test. 31 words (req in a0 everywhere).
+- sc is recorded v0: `ccGetProtectNum( info, sn )`; `n = sc; n -= setNum[sn];`.
+- Setting the view is two statements with two inline helpers, `ccSetActiveLayer( layer ); SetActiveView( ccGetAnmCam( camAnm ) );`: the layer's value is kept only when the store itself is in an inline function (`ccLayer::active = layer;` written out makes the next read load it again: 4 unpaired).
+- ruled out: one helper for both (camAnm loads first), a reference or pointer to the layer, a chained assignment.
+- NEW FACT, project wide: the `(char *)` cast every literal passed to MakePacketStr needed is an inline helper with a `const char *` parameter that casts for the call (`ccMakeFontStr`, invented name). It also explains the array `str` here, where the cast alone would be a steering one. 27 of this unit's 28 sites are exact with it; at the 28th (the item loop of BuyMenuDisp) it swaps two saved registers, so that one keeps the cast. The function reads the global font itself: passing the font as a parameter loses the order.

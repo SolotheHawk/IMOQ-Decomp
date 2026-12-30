@@ -148,6 +148,13 @@ static inline void SetSpritePosXF( ccSprite *s, int x, float y )
     s->dy = y;
 }
 
+// invented name: a string in the font. Retail loads the string before the font at every call, a literal or an array
+// alike, which is how MW evaluates an inline function's converted argument
+static inline void ccMakeFontStr( const char *str )
+{
+    font->MakePacketStr( (char *)str, 0 );
+}
+
 // invented name: an item as one number, the category above the id
 static inline int ccGetItemCode( ccItemList *il )
 {
@@ -1812,8 +1819,8 @@ void ccMenuCtrl::Disp()
                 str[3] = cheatHpStr[mhp];
                 str[4] = 0;
                 font->SetPos( 55.0f, 132.0f );
-                font->MakePacketStr( str, 0 );
-                font->MakePacketStr( (char *)"/", 0 );
+                ccMakeFontStr( str );
+                ccMakeFontStr( "/" );
                 mhp = cmndt->maxHP;
                 mhp %= 10000;
                 str[0] = cheatHpStr[mhp / 1000];
@@ -1824,7 +1831,7 @@ void ccMenuCtrl::Disp()
                 mhp %= 10;
                 str[3] = cheatHpStr[mhp];
                 str[4] = 0;
-                font->MakePacketStr( str, 0 );
+                ccMakeFontStr( str );
             }
             else
             {
@@ -1842,7 +1849,7 @@ void ccMenuCtrl::Disp()
                 }
                 font->SetPos( ( 75 - ( i - 2 ) * 10 ), 132.0f );
                 font->MakeNum( 0, i, cmndt->HP );
-                font->MakePacketStr( (char *)"/", 0 );
+                ccMakeFontStr( "/" );
                 font->MakeNum( 0, i, cmndt->maxHP );
             }
         }
@@ -1883,7 +1890,7 @@ void ccMenuCtrl::Disp()
             }
             font->SetPos( ( 75 - ( i - 2 ) * 10 ), 154.0f );
             font->MakeNum( 0, i, cmndt->SP );
-            font->MakePacketStr( (char *)"/", 0 );
+            ccMakeFontStr( "/" );
             font->MakeNum( 0, i, cmndt->maxSP );
         }
         else if ( cmndt->GetType() & 0xe0 )
@@ -2255,7 +2262,7 @@ void ccMenuCtrl::Disp()
                             hvE[1] = 336;
                         }
                         font->SetPosInt( ( hvE[0] - 25 ), hvE[1] );
-                        font->MakePacketStr( (char *)"ENEMY", 0 );
+                        ccMakeFontStr( "ENEMY" );
                         eneLife->SetSource( 154, 128, 1 );
                         eneLife->SetSrcSize( 24, 24 );
                         eneLife->SetDrawSize( 68.0f, 24.0f );
@@ -3044,7 +3051,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     }
     font->SetPos( hsx + 6.0f + 16.0f - 10.0f * ( n0 - 2 ), y + 38.0f );
     font->MakeNum( 0, n0, hp );
-    font->MakePacketStr( (char *)"/", 0 );
+    ccMakeFontStr( "/" );
     font->MakeNum( 0, n0, mhp );
     n0 = ccGetNowMaxColor( sp, msp );
     SetFontColor( font, n0 );
@@ -3063,7 +3070,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     }
     font->SetPos( hsx + 6.0f + 16.0f - 10.0f * ( n0 - 2 ), y + 66.0f );
     font->MakeNum( 0, n0, sp );
-    font->MakePacketStr( (char *)"/", 0 );
+    ccMakeFontStr( "/" );
     font->MakeNum( 0, n0, msp );
     SetSpriteRGB( menuFace[cnum], fcol + fcol2 );
     menuFace[cnum]->SetAlpha( a );
@@ -3134,8 +3141,7 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
         clm = 1;
     }
     font->MakeNum( 0, clm, b->exp );
-    // retail loads a literal with this cast before the font
-    font->MakePacketStr( (char *)"/1000", 0 );
+    ccMakeFontStr( "/1000" );
     y += 17.0f;
     settingKanji[0]->SetPos( x, y );
     settingKanji[0]->MakePacket( 2, 1 );
@@ -3151,7 +3157,7 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
         }
     }
     font->MakeNum( 0, clm, b->gold );
-    font->MakePacketStr( (char *)"GP", 0 );
+    ccMakeFontStr( "GP" );
     y += 17.0f;
     settingKanji[0]->SetPos( x, y );
     settingKanji[0]->MakePacket( 3, 1 );
@@ -7396,7 +7402,7 @@ void ccMenuCtrl::ItemMenuDisp()
             }
             font->SetPos( 87.0f, 56.0f );
             font->MakeNum( 0, 2, ins );
-            font->MakePacketStr( (char *)"/", 0 );
+            ccMakeFontStr( "/" );
             font->MakeNum( 0, 2, 40 );
         }
         if ( cmnd == plw.pw )
@@ -7415,7 +7421,7 @@ void ccMenuCtrl::ItemMenuDisp()
                 }
                 font->SetPos( 159.0f, 56.0f );
                 font->MakeNum( 0, 2, in );
-                font->MakePacketStr( (char *)"/", 0 );
+                ccMakeFontStr( "/" );
                 font->MakeNum( 0, 2, 99 );
             }
         }
@@ -7631,7 +7637,7 @@ void ccMenuCtrl::ItemMenuDisp()
                     font->SetPos( 187.0f, y );
                     font->MakeNum(
                         0, 7, ccGetItemPrice( il->category, il->id ) / 2 );
-                    font->MakePacketStr( (char *)"GP", 0 );
+                    ccMakeFontStr( "GP" );
                 }
                 else
                 {
@@ -13672,11 +13678,10 @@ void ccMenuCtrl::ScreenMenuDisp()
     font->ctrl |= 0x10;
     font->SetAlpha( alpha );
     font->SetPos( 216.0f, 204.0f );
-    // retail loads a literal with this cast before the font
-    font->MakePacketStr( (char *)"X :", 0 );
+    ccMakeFontStr( "X :" );
     font->MakeSignedNum( 3, ml->sx / 3 - 16 );
     font->SetPos( 216.0f, 224.0f );
-    font->MakePacketStr( (char *)"Y :", 0 );
+    ccMakeFontStr( "Y :" );
     font->MakeSignedNum( 3, ml->sy - 16 );
     SetSpriteColor( menuWindowA, 10 );
     a = waitCount;
@@ -21056,8 +21061,7 @@ void ccMenuCtrl::SellMenuDisp()
     font->SetAlpha( alpha );
     font->SetPos( 107.0f, 298.0f );
     font->MakeNum( 0, 7, plw.pw->base->gold );
-    // retail loads a literal with this cast before the font
-    font->MakePacketStr( (char *)"GP", 0 );
+    ccMakeFontStr( "GP" );
     if ( exceptionDisp == 2 )
     {
         n0 = ml->x * 14 + 87;
@@ -21076,7 +21080,7 @@ void ccMenuCtrl::SellMenuDisp()
             pr = 9999999;
         }
         font->MakeNum( 0, 7, pr );
-        font->MakePacketStr( (char *)"GP", 0 );
+        ccMakeFontStr( "GP" );
         font->SetPosInt( n0 + 134, n1 );
         font->MakeNum( 0, 2, waitCount );
         menuWindow->SetPosInt( n0, n1 + 32 );
@@ -21487,7 +21491,7 @@ void ccMenuCtrl::BuyMenuDisp()
     }
     font->SetPos( 87.0f, 56.0f );
     font->MakeNum( 0, 2, ins );
-    font->MakePacketStr( (char *)"/", 0 );
+    ccMakeFontStr( "/" );
     font->MakeNum( 0, 2, 40 );
     in = 0;
     il1 = saveData->plItemList;
@@ -21501,7 +21505,7 @@ void ccMenuCtrl::BuyMenuDisp()
     }
     font->SetPos( 159.0f, 56.0f );
     font->MakeNum( 0, 2, in );
-    font->MakePacketStr( (char *)"/", 0 );
+    ccMakeFontStr( "/" );
     font->MakeNum( 0, 2, 99 );
     if ( mlPrev->index & 0x100 )
     {
@@ -21612,6 +21616,7 @@ void ccMenuCtrl::BuyMenuDisp()
         font->SetAlpha( alpha );
         font->SetPos( 187.0f, i * 20 + 112 );
         font->MakeNum( 0, 7, ccGetItemPrice( il[y] >> 16, il[y] & 0xffff ) );
+        // ccMakeFontStr here swaps two saved registers (i * 20 and the row's y)
         font->MakePacketStr( (char *)"GP", 0 );
         itemIcon->SetAlpha( alpha );
         itemIcon->SetPos( 51.0f, i * 20 + 110 );
@@ -21636,8 +21641,7 @@ void ccMenuCtrl::BuyMenuDisp()
     font->SetAlpha( alpha );
     font->SetPos( 107.0f, 298.0f );
     font->MakeNum( 0, 7, plw.pw->base->gold );
-    // retail loads a literal with this cast before the font
-    font->MakePacketStr( (char *)"GP", 0 );
+    ccMakeFontStr( "GP" );
     if ( exceptionDisp == 2 )
     {
         n0 = ml->x * 14 + 87;
@@ -21662,7 +21666,7 @@ void ccMenuCtrl::BuyMenuDisp()
         font->SetAlpha( alpha );
         font->SetPosInt( n0 + 8, n1 );
         font->MakeNum( 0, 7, i );
-        font->MakePacketStr( (char *)"GP", 0 );
+        ccMakeFontStr( "GP" );
         font->SetPosInt( n0 + 134, n1 );
         font->MakeNum( 0, 2, waitCount );
         menuWindow->SetPosInt( n0, n1 + 32 );
@@ -22115,14 +22119,14 @@ void ccMenuCtrl::RecordMenuDisp()
             {
                 font->MakeNum( 0, 2, i + 1 );
             }
-            font->MakePacketStr( (char *)":", 0 );
+            ccMakeFontStr( ":" );
             if ( info->status )
             {
                 ccKanjiStrcat( str, info->name, 16 );
                 settingKanji[sk]->SetPos( n0 + 95, i * 20 + 80 );
                 settingKanji[sk]->MakePacket( n1, 1 );
                 font->SetPos( n0 + 220, i * 20 + 80 );
-                font->MakePacketStr( (char *)"Lv.", 0 );
+                ccMakeFontStr( "Lv." );
                 font->SetPos( n0 + 250, i * 20 + 80 );
                 if ( info->level < 10 )
                 {
@@ -22151,14 +22155,14 @@ void ccMenuCtrl::RecordMenuDisp()
                         sec += 100;
                     }
                     font->MakeNum( 0, 3, hour );
-                    font->MakePacketStr( (char *)":", 0 );
+                    ccMakeFontStr( ":" );
                     font->MakeNum( 0, 2, minute );
-                    font->MakePacketStr( (char *)":", 0 );
+                    ccMakeFontStr( ":" );
                     font->MakeNum( 0, 2, sec );
                 }
                 else
                 {
-                    font->MakePacketStr( (char *)"999:59:59", 0 );
+                    ccMakeFontStr( "999:59:59" );
                 }
             }
             else
@@ -22907,7 +22911,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
         }
         font->SetPos( 87.0f, 56.0f );
         font->MakeNum( 0, 2, ins );
-        font->MakePacketStr( (char *)"/", 0 );
+        ccMakeFontStr( "/" );
         font->MakeNum( 0, 2, 40 );
     }
     {
@@ -22924,7 +22928,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
         }
         font->SetPos( 159.0f, 56.0f );
         font->MakeNum( 0, 2, in );
-        font->MakePacketStr( (char *)"/", 0 );
+        ccMakeFontStr( "/" );
         font->MakeNum( 0, 2, 99 );
     }
     if ( exceptionDisp == 1 )
@@ -24006,7 +24010,7 @@ void ccMenuCtrl::GtNewMenuDisp()
         SetFontColor( font, 7 );
         font->SetAlpha( kanjiAlpha );
         font->SetPos( 95.0f, y + 36 );
-        font->MakePacketStr( (char *)"Lv.", 0 );
+        ccMakeFontStr( "Lv." );
         lv = game->areaLevel;
         if ( lv <= 0 || !game->area )
         {
@@ -25386,35 +25390,56 @@ ccHackMenu::ccHackMenu( ccStream *c )
     hackMask->SetDrawSize( 56.0f, 50.0f );
 }
 
+// invented names: the crystals gate row n asks for, a layer made the active one, an animation's camera and the
+// active layer seen through a camera (SetActiveView as in opening.cpp and desktopMode.cpp)
+static inline int ccGetProtectNum( EVENTAREA_INFO *info, int n )
+{
+    return info->protect[n * 2 + 1];
+}
+
+static inline void ccSetActiveLayer( ccLayer *l )
+{
+    ccLayer::active = l;
+}
+
+static inline ccCam &ccGetAnmCam( ccAnm *anm )
+{
+    return *anm->cam;
+}
+
+static inline void SetActiveView( ccCam const &cam )
+{
+    ccLayer::active->view->SetView( cam, 0 );
+}
+
 /*
 ================
 ccHackMenu::Draw
 ================
 */
-#ifdef NON_MATCHING // 00565510 Draw__10ccHackMenuFv OPEN: 41 of 624 words, register/schedule: the crystal count, item count and button registers, and two argument loads in another order; lines: same statements
 void ccHackMenu::Draw()
 {
-    EVENTAREA_INFO *info;                    // s0
-    int anm;                                 // v0
-    float p2;                                // sp+224
-    ccObj *obj;                              // s1
-    float m[4][4];                           // sp+144
-    int s;                                   // s1
-    int ix;                                  // v1
-    int c;                                   // s5
-    int l;                                   // s1
-    int i;                                   // s2
-    int num0;                                // v0
-    int num1;                                // s3
-    int req;                                 // a0
-    char str[4];                             // sp+220
-    int sn;                                  // v0
-    int alpha;                               // a1
-    int sc;                                  // v0
-    int n;                                   // s1
-
+    EVENTAREA_INFO *info;
+    int anm;
+    float p2;
+    ccObj *obj;
+    float m[4][4];
+    int s;
+    int ix;
+    int c;
+    int l;
+    int i;
+    int num0;
+    int num1;
+    int req;
+    char str[4];
+    int sn;
+    int alpha;
+    int sc;
+    int n;
     info = worldman->GetEventAreaInfo();
-    ( ccLayer::active = layer )->view->SetView( *camAnm->cam, 0 );
+    ccSetActiveLayer( layer );
+    SetActiveView( ccGetAnmCam( camAnm ) );
     anm = backAnm->AnimateForward();
     backAnm->Draw();
     if ( anm )
@@ -25562,15 +25587,15 @@ void ccHackMenu::Draw()
                 str[0] = c * 13 + 'A' + l;
                 str[1] = ' ';
                 str[2] = 0;
-                font->MakePacketStr( str, 0 );
+                ccMakeFontStr( str );
                 font->MakeNum( 0, 2, num1 );
             }
         }
         sn = select;
         alpha = fontAlpha - ( fontAlpha >> 3 );
-        if ( selectCnt )
+        req = selectCnt;
+        if ( req )
         {
-            req = selectCnt;
             if ( req < 0 )
             {
                 req = -req;
@@ -25587,10 +25612,11 @@ void ccHackMenu::Draw()
         }
         SetSpriteColor( hackMask, 7 );
         hackMask->SetAlpha( alpha );
-        sc = info->protect[sn * 2 + 1];
+        sc = ccGetProtectNum( info, sn );
         if ( sc > 0 )
         {
-            n = sc - setNum[sn];
+            n = sc;
+        n -= setNum[sn];
             hackMask->SetPos( 180.0f, 272.0f );
             hackMask->MakePacket( n / 10 + 26, 1 );
             hackMask->MakePacket( n % 10 + 26, 1 );
@@ -25600,7 +25626,6 @@ void ccHackMenu::Draw()
         hackMask->SendPacket();
     }
 }
-#endif
 
 /*
 ================
