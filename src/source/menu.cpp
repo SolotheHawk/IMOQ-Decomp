@@ -444,6 +444,12 @@ static inline short ccGetGateOrderId( ccSaveData *save, int server, int n )
     return save->gateOrderList[server][n];
 }
 
+// invented name: whether the root town n is open (the reading side of ccSaveData::SetTownMove)
+static inline int ccGetTownMove( ccSaveData *save, int n )
+{
+    return save->townMoveFlag & ( 1 << n );
+}
+
 // invented names: a server's gate order, and a character's skills
 static inline short *ccGetGateOrder( short ( *tbl )[64], int server )
 {
@@ -23104,7 +23110,6 @@ void ccMenuCtrl::ItemDrawMenuDisp()
 ccMenuCtrl::GateMenu
 ================
 */
-#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv MATCH-PENDING: R17, one of the three counts needs a local of its own (n here), and retail records only y; the rest is exact
 void ccMenuCtrl::GateMenu()
 {
     char *str;
@@ -23127,22 +23132,22 @@ void ccMenuCtrl::GateMenu()
             }
         }
         ExtractChoices();
-        int n = 0;
+        y = 0;
         for ( i = 0; i < 64; i++ )
         {
-            if ( ccGetGateOrderId( saveData, game->server, i ) >= 0 )
+            if ( ccGetGateOrderId( saveData, game->GetServer(), i ) >= 0 )
             {
-                n++;
+                y++;
             }
         }
-        if ( n == 0 )
+        if ( y == 0 )
         {
             reverseHead |= 4;
         }
         y = 0;
         for ( i = 0; i < 20; i++ )
         {
-            if ( ccGetGateRecord( saveData, game->server, i ) >= 0 )
+            if ( ccGetGateRecord( saveData, game->GetServer(), i ) >= 0 )
             {
                 y++;
             }
@@ -23154,9 +23159,9 @@ void ccMenuCtrl::GateMenu()
         y = 0;
         for ( i = 0; i < 5; i++ )
         {
-            if ( ( saveData->townMoveFlag & ( 1 << i ) ) )
+            if ( ccGetTownMove( saveData, i ) )
             {
-                if ( i != game->town )
+                if ( i != game->GetTown() )
                 {
                     y++;
                 }
@@ -23205,7 +23210,6 @@ void ccMenuCtrl::GateMenu()
     m.str[3] = ccKanjiStrSeparate( str, 2 );
     ccMsg->DispMsg( &m, 0 );
 }
-#endif
 
 /*
 ================
@@ -25103,7 +25107,7 @@ void ccMenuCtrl::GtTownMenu()
             str[0] = 0;
             for ( i = 0; i < 5; i++ )
             {
-                if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
+                if ( ccGetTownMove( saveData, i ) && i != game->town )
                 {
                     townList[ml->y] = i;
                     ml->y++;
@@ -25143,7 +25147,7 @@ void ccMenuCtrl::GtTownMenu()
         y = 0;
         for ( i = 0; i < 5; i++ )
         {
-            if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
+            if ( ccGetTownMove( saveData, i ) && i != game->town )
             {
                 townList[y++] = i;
             }
@@ -25283,7 +25287,7 @@ void ccMenuCtrl::GtTownMenuDisp()
     ty = 0;
     for ( i = 0; i < 5; i++ )
     {
-        if ( ( saveData->townMoveFlag & ( 1 << i ) ) && i != game->town )
+        if ( ccGetTownMove( saveData, i ) && i != game->town )
         {
             townList[ty++] = i;
         }
