@@ -2766,7 +2766,7 @@ static inline int ccStrRight( int x, char *s, int ofs = 0 )
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 29 of 1359 words, register: as Disp04, the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 9 recorded locals agree (x from a line-x helper, y from the title's, num from the helper that adds a string's width to x, with its offset argument: that alone gives retail's move and, with it, the loop's nop). y + 50 through the y helper changes no word count.
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 29 of 1359 words, register: as Disp04, the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 9 recorded locals agree (x from a line-x helper, y from the title's, num from the helper that adds a string's width to x, with its offset argument: that alone gives retail's move and, with it, the loop's nop). With the line x built on a left-edge helper (two inline levels) x takes s2 as retail and only y and the pointer trade places, but 41 words differ; no depth or step form of y moved it below the pointer
 void BOOK::Disp03()
 {
     int i;
