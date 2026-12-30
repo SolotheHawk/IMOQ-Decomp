@@ -69,8 +69,8 @@ static void VolatileFindings( const char *path, int ln, const char *names )
                                       : "volatile short (the PROVISIONAL-VOLATILE ruling is revoked)" );
 }
 
-/* one finding for the function a PROVISIONAL-STATEMENT marker names */
-static void StatementFinding( const char *path, int ln, const char *text )
+/* one finding for the function a PROVISIONAL-STATEMENT marker names; 1 if the ruling counts it */
+static int StatementFinding( const char *path, int ln, const char *text )
 {
     char name[128] = "";
     size_t i, listed = 0;
@@ -78,10 +78,13 @@ static void StatementFinding( const char *path, int ln, const char *text )
     for ( i = 0; i < sizeof g_provStatement / sizeof *g_provStatement; i++ )
         if ( !strcmp( name, g_provStatement[i] ) ) listed = 1;
     if ( listed && PROVISIONAL_STATEMENT )
+    {
         Finding( path, ln, name, "advisory", "R17", "provisional: counted under the PROVISIONAL-STATEMENT ruling" );
-    else
-        Finding( path, ln, name, "match", "R17", listed ? "guessed statement (the PROVISIONAL-STATEMENT ruling is revoked)"
+        return 1;
+    }
+    Finding( path, ln, name, "match", "R17", listed ? "guessed statement (the PROVISIONAL-STATEMENT ruling is revoked)"
                                                         : "guessed statement, not on the PROVISIONAL-STATEMENT ruling's list" );
+    return 0;
 }
 
 /* the text after a control statement's parenthesized head (`for ( a; b; c )`), or s if it has none */
@@ -376,7 +379,7 @@ static void CheckFile( const char *path )
     int volLine = -100;                                   /* the last PROVISIONAL-VOLATILE marker, and its names */
     char volNames[1024] = "";
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
-    int r18Line = -100;
+    int r18Line = -100, stmtLine = -100;
     /* an empty block over several lines: the starts of the two code lines before this one, the nearer first, and the
        line of an empty `if` that waits for its else */
     char before[2][16] = { "", "" }, endsStmt = 0;
@@ -409,7 +412,7 @@ static void CheckFile( const char *path )
         if ( !parked )
         {
             const char *mark = "RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT:", *m = strstr( raw, mark );
-            if ( m ) StatementFinding( path, ln, m + strlen( mark ) );
+            if ( m && StatementFinding( path, ln, m + strlen( mark ) ) ) stmtLine = ln;
         }
         if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;
         {
@@ -589,7 +592,11 @@ static void CheckFile( const char *path )
             /* the whole statement must be `a = b;` (sscanf counts a and b even when the `;` doesn't follow) */
             if ( sscanf( s, "%127[A-Za-z0-9_.>-] = %127[A-Za-z0-9_.>-];%n", a, b, &end ) == 2 && end > 0 &&
                  s[end] == 0 && !strcmp( a, b ) )
-                Finding( path, ln, fn, "match", "R17", "self-assignment" );
+            {
+                /* the statement a counted PROVISIONAL-STATEMENT marker, just above, names can be one: that one only */
+                if ( ln - stmtLine <= 4 ) stmtLine = -100;
+                else Finding( path, ln, fn, "match", "R17", "self-assignment" );
+            }
         }
         if ( strstr( s, "+ 0)" ) || strstr( s, "+ 0;" ) || strstr( s, "+ 0 " ) || strstr( s, "* 1)" ) || strstr( s, "* 1;" ) || strstr( s, "* 1 " ) )
             Finding( path, ln, fn, "match", "R17", "+ 0 / * 1" );
