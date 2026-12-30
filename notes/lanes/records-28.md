@@ -12,3 +12,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `GetType()` (existing) in the six pick tests and in ccEntryCmnd (matched, its record v0 now agrees).
 - With the sort-list getters cmnd's record agrees; cia, fn, cset, ci1 still differ; f has too high a priority.
 
+## ccSPC::Reboot: MATCH
+- The three zero stores are written in Reboot (retail lines 2670-2672, the lead used); the load of body, equipment and weapon is one helper (`LoadRegistry`, invented, one retail line 2675); `spcID = GetID( i )` (existing) gives its v0 record.
+- Then `sp = ccSpcStart[..]( i, 0 ); registry[i].charPtr = sp;`: the chained forms leave one word (v0 stored for s1).
+- BootRegistry, the stand-in helper of the parked body, is gone from spc.h.
+
