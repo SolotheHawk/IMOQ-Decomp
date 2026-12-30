@@ -1,3 +1,4 @@
+| STATEMENT ccBoss06::ccBoss06 | Unproven, old reading refuted | a self-assignment leaves no load on Vol. 1; the pointer the table is stored through is formed on that line |
 | STATEMENT ccBossEffRockTower::Draw | **Replaced** | `reserveSE1 = 1;`: Vol. 1 sets it, clears it before the loop and plays the sound behind it |
 | STATEMENT NextProccess | Unproven | a value for `sel` is the only kind that fits, on all discs; which value is open |
 | STATEMENT ccSelectTarget | **Replaced** | the statement is `cset = 1;`: Vol. 1 has its code; every local's record is right now |
@@ -123,3 +124,11 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## STATEMENT NextProccess
 - Vol. 1 has the same block without code (its 16 + 16 words are cases the American version added). Lines 1081 to 1083 are free, where the sister cases set result and proccess.
 - Only a value for sel is exact, 0 or 1 alike. Not exact: self-assignments of result, proccess or sel, reads, `|= 0`, `return`, `break`, an empty statement, `ccASSERT( 1 )`.
+
+## STATEMENT ccBoss06::ccBoss06: the self-assignment is refuted by Vol. 1
+- Both discs load `this` alone on a line (458; Vol. 1: 286) and store the table through that register four lines later (462; 290). With the older compiler a member assigned to itself, a dead
+  read or a struct copy leaves no such load: 98 words from Vol. 1, as with no statement at all.
+- What gives the load first in both compilers (exact, 95 from Vol. 1) is an address or object formed before the value: `Ref( this ) = BOSS06AnmTbl` with an inline returning a reference, a
+  setter with a pointer local, `ccBoss06 *bs = this; bs->actAnmTbl = ...`. A named local would be recorded (it isn't), and one call puts load and store on one line (`lines`), so two statements.
+- Not exact: setters that store directly, `*( &actAnmTbl )`, `( *this ).`, casts, `?:`, a value from an inline. The seven sister constructors have the plain store.
+- Kept as it is: each exact form is as much a guess. Not known: what formed the pointer on line 458.

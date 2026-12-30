@@ -160,7 +160,8 @@ ccBoss06::ccBoss06()
     SetBaseParam( ccGetBossParam( 5 ), &param );
     // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccBoss06::ccBoss06 (AGENTS.md; to be revisited)
     // retail has a source line of its own here, between SetBaseParam and the table's store, that holds only the load of
-    // this. A member assigned to itself leaves exactly that; which member it was isn't known
+    // this. A member assigned to itself leaves exactly that, but not in Vol. 1's compiler, where the load is there too: a
+    // stand-in. What fits both evaluates the address of actAnmTbl here and stores through it below
     actAnmTbl = actAnmTbl;
     actAnmTbl = BOSS06AnmTbl;
     OffExit();
