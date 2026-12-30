@@ -31,3 +31,18 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Declaration order reversed to the listing's reverse (cmndt first): no change. regs: the merged variable is cmndt with the three
   advance temporaries; retail has cmndt unmerged or with 26 neighbours. Probe (small walk, same shape): the link load takes v1 and
   cmndt a0 for for/while/goto/return forms. variants: `!= 0`, do-while (longer), store-in-if (longer), else advance, operand order.
+
+## gamectrl records: all 23 matched functions now agree
+- GetBaseParam (ccCheckTargetRange, ccCheckTargetTypeId), ccGetCondition (ccSearchNearPerson, ccThGameCtrl), game->GetField,
+  ccGetSpcChar and ccStartGameOverThread (both static in gamectrl.cpp; evmng.cpp has its own ccGetSpcChar).
+- ccCheckTargetRange: `if ( plw.pw && cmnd ) { pl = plw.pw;` (a kept expression, not a getter) gives pl its v0 record and register;
+  the two float locals had each other's names (rd is the radians, ds the distance).
+
+## ccSelectTarget: byte-exact, MATCH-PENDING (was 61 of 351)
+- Declarations in the listing's reverse (con first): ci1/ci2 take s0/s1 (the source had the listing's own order, as videoCallback).
+- `if ( !game->GetInBattle() || f < 2 )` in the last arm: the getter's temporary makes cset a1. Either test alone of the two
+  inBattle reads decides it; both written.
+- The 0xe0 arm: any dead store matches (fn, fn = 0, spc); only `fn = game->GetField()` also gives fn its v0 record, as
+  ccThGameCtrl's own `fn` has it. Still an inferred dead statement: the orchestrator should judge it (R17). cia records v1, ours a0
+  (cia from GetType() records v0).
+- Ruled out: fn = game->GetField() before the field test (124), dead `if ( fn ... ) cset = 1` (longer), no arm body (225).

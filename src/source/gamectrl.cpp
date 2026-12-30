@@ -689,21 +689,21 @@ static inline ccChar *ccGetSortRoot()
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 61 of 351 words, register/schedule: f takes s0 for retail's s3, so ci1, ci2 and cmnd move up. With ccGetCondition, the sort-list getters (cmnd) and GetType() in the pick loops 15 of 19 records agree (all the i's); cia (retail v1) and cset (a1) trade, fn (v0) and ci1 (s0) differ. Ruled out: declaration orders, a helper for the uncontrolled conditions, for pushing to ct1/ct2, for the in-battle test, for the pick test (longer), cia from GetType() (it records v0), fn or cn set from a helper, a two-level sort getter. The empty arm's cset = 1 is a stand-in
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi MATCH-PENDING: R17, the dead `fn = game->GetField()` in the empty 0xe0 arm is inferred (retail keeps the arm's jump, two code-less lines, and records fn as set from an inline, which only this gives); everything else is byte-exact with it. Left in the records: cia (retail v1, ours a0)
 static ccChar *ccSelectTarget( int f )
 {
-    int cn;
-    int cia;
-    ccSpcChar *spc;
-    int fn;
-    int cset;
-    int tr;
-    int ci2;
-    int ci1;
-    ccChar *cmnd;
+    ccCondition *con;
     ccChar *ct1[8];
     ccChar *ct2[8];
-    ccCondition *con;
+    ccChar *cmnd;
+    int ci1;
+    int ci2;
+    int tr;
+    int cset;
+    int fn;
+    ccSpcChar *spc;
+    int cia;
+    int cn;
 
     if ( ccCheckTarget( plw.pw ) )
     {
@@ -729,7 +729,7 @@ static ccChar *ccSelectTarget( int f )
                         cia = cmnd->base->type;
                         if ( cia & 0x0700000f )
                         {
-                            if ( game->inBattle )
+                            if ( game->GetInBattle() )
                             {
                                 cset = 0;
                             }
@@ -754,13 +754,14 @@ static ccChar *ccSelectTarget( int f )
                         else if ( cia & 0xe0 )
                         {
                             // retail keeps a jump for this arm, and its line table has two source
-                            // lines here with no code. Which statement stood there is not
-                            // recorded: this repeated store is a guess (a stand-in)
-                            cset = 1;
+                            // lines here with no code. The debug info records fn as set from an
+                            // inline, which only a read of the field here gives; still a guess at
+                            // the statement (a stand-in)
+                            fn = game->GetField();
                         }
                         else if ( cia )
                         {
-                            if ( !game->inBattle || f < 2 )
+                            if ( !game->GetInBattle() || f < 2 )
                             {
                                 cset = 1;
                             }
