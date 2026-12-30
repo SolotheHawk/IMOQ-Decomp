@@ -1632,6 +1632,8 @@ static inline int ccEvRotSpeed( short chg )
 }
 
 
+// invented name: the tables of messages, the parody mode's or the usual ones, as menu.cpp reads its own;
+// retail's registers in the color case need the test to be an if
 static inline ccEvMsgData **ccEvGetTable( int n )
 {
     if ( saveData->parodyFlag )
@@ -1647,7 +1649,7 @@ static inline ccEvMsgData **ccEvGetTable( int n )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 4374 of 9685 words, size/frame: the instructions agree but for stack offsets, registers and float load order; the frame is 32 bytes short (8 between the slots at sp+208 and sp+232, 24 after the first message lines); this and eot take s2 and s1 in retail and the record pointers s0, this build rotates them; the SetFrame and EntryFlash constants of 9 and 137 load in another order. Ruled out: record-reading helpers, larger line arrays, helpers for the message lines, the turns and the party search (retail's line table puts them in the case blocks)
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 1694 of 9685 words, size/frame: the instructions agree but for stack offsets, registers and float load order; the frame is 32 bytes short (8 between the slots at sp+208 and sp+232, 24 after the first message lines); this and eot take s2 and s1 in retail and the record pointers s0, this build rotates them; the SetFrame and EntryFlash constants of 9 and 137 load in another order. Ruled out: record-reading helpers, larger line arrays, helpers for the message lines, the turns and the party search (retail's line table puts them in the case blocks)
 // invented name: the same for OpenDoor
 static inline void ccOpenDungeonDoor( int dn, int floor, int block )
 {
@@ -1667,8 +1669,6 @@ static inline void ccEvSetAffectColor( ccChar *ch, int color, int rate )
     ch->affectColor = color;
     ch->affectColorRate = rate;
 }
-
-// declared here until stfroll.h has it (the desktop overlay's staff roll thread)
 
 int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
 {

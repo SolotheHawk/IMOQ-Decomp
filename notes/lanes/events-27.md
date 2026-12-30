@@ -20,3 +20,20 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `i` = `eventMng->GetEnablePhase()`, then `game->GetStatus()`; `ep` = `GetEvPos( i )`; `p` = `GetEvPoint( i )`; `id`, `code` =
   `ccGetPartyMemberID( n )`; `ch` = `ccGetSpcChar( n )` (new, unit-local: registry[n].charPtr) or `ccGetPartyChar( n )`.
   With them this and eot take s2/s1 as in retail. What remains is the frame (32 bytes), int p of cases 58/59, int j of 60/65/66 and more below.
+- 570 to 317: the loops of cases 60/65/66 (one variable, outer 3, inner 5), 139/140 through Get/SetEventStatus, 82 through
+  SetMemberCall, `saveData->clearFlag <= vol`, `eos->code == ccGetPartyMemberID( i )`, `ccEvSetParam`, `ccEvRotSpeed`, a `ccMsgData`
+  for the lines of cases 8/9, `else { ch = 0; }` in 45. Each was measured in a variants batch.
+- Float order: uninit set 19,21,23,25 (third SetFrame) and 165,167,170,172,175,177,180,182,187,189,192,194,197,199,206,208,213,215,220,222
+  (the EntryFlash calls of 137): with it no float load differs, and the size is retail's (9677). Taken out of the table while the body is parked.
+- 317 to 305: `ccEvGetTable`, an if/return inline for the message table. It alone put `eos` of case 135 in s4 (20 spellings of the color
+  setter had not). A ternary, or the flag or saveData as a parameter, doesn't. The lead came from menu.cpp's ccGetEvTable; retail's
+  line table splits all seven sites.
+- **Left: the frame only, 1344 against 1328.** All 305 words are stack offsets. Retail's slots: 200, 204, 208 (col), 232 (dmy), 236, 240 (case 8's
+  lines), 268, 272 (case 9's), 288, 304, 332 (lv). Ours: 200, 204, 208, 228, 232, 236, 240, 256, 272, 288, 316.
+  With `ccGetMsgLine` (useitem.cpp's helper) for the lines: 236, 240, 256, 272, 288, 304, 320, 348, 16 bytes too long. So the inlines a
+  case expands decide the unused words, though they leave no code: the next lead is another helper's shape, not a local.
+  Ruled out by count (the count drops only when the frame is right): line arrays of 3, 4 and 8, unused ccMsgData members, a helper by
+  value, reference or pointer that clears an empty line (exact otherwise), table helpers with a local or with the whole number.
+- The stall tool's best (83) comes from a wrong body (one `ccMsgData m` for the function: frame right by accident, 10 words too long), so it
+  counted every later round as no gain. Stalled with its one lead used.
+- Not checked: the slots of each of those shapes (only the count), helpers in cases 138 on (the word before sp+232).
