@@ -6506,7 +6506,6 @@ void ccEvent::DelAreaCode( ccEvAreaCode *e )
 ccEvent::CheckAreaCode
 ================
 */
-#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss OPEN: 8 of 123 words, register/schedule: two of the four word codes trade registers (retail ac a0, bc a2, cc a3, sv t0); every declaration order tried with a chained -1. `lines`: the same statements on both sides
 int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
 {
     int ret;
@@ -6517,10 +6516,9 @@ int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
     ret = 1;
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvAreaCode *t = &areaCode[i];
-        int ac, sv, cc, bc;
+        ccEvAreaCode *t = GetAreaCode( i );
+        int ac = -1, bc = -1, cc = -1, sv = -1;
 
-        sv = cc = bc = ac = -1;
         if ( t->code >= 0 )
         {
             EVENTAREA_INFO *info = worldman->GetEventAreaInfo( t->code );
@@ -6534,14 +6532,14 @@ int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
         }
         if ( t->except == 0 )
         {
-            if ( ac == c0 && bc == c1 && cc == c2 && sv == game->server )
+            if ( ac == c0 && bc == c1 && cc == c2 && sv == game->GetServer() )
             {
                 ret = 0;
             }
         }
         else if ( t->except == 1 )
         {
-            if ( ac != c0 || bc != c1 || cc != c2 || sv != game->server )
+            if ( ac != c0 || bc != c1 || cc != c2 || sv != game->GetServer() )
             {
                 ret = 0;
             }
@@ -6549,7 +6547,6 @@ int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
     }
     return ret;
 }
-#endif
 
 /*
 ================

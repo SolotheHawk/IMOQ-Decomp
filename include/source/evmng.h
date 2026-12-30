@@ -83,6 +83,8 @@ public:
     // invented name: retail records the pointer in CheckOpen as an inline function's result
     ccEvPoint *GetEvPoint( int n ) { return &evPoint[n]; }
     ccEvTarget *GetTarget( int n ) { return &target[n]; }
+    // invented name: retail records the pointer in CheckAreaCode as an inline function's result
+    ccEvAreaCode *GetAreaCode( int n ) { return &areaCode[n]; }
     void DelEntry( int n ) { entry[n].type = -1; }
     void DelEntryMc( int n ) { entryMc[n].type = -1; }
     // invented name: retail loads the manager before the count (ccRegisterEventMng)
