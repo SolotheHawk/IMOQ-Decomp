@@ -2534,26 +2534,18 @@ void DUNGEON::SetMagicCircle()
     }
 }
 
-// invented name: finds the parts of a room by name. The rotation is read and dropped: retail's registers show a
-// second use of the element's address, which nothing in the debug info names
-static inline void SearchRoomObj( DUNGEON *d, int lvl, int idx, char *name, ccSubstSearchResult *result )
-{
-    float rot = d->rotate[lvl][idx];
-
-    d->room[lvl][idx]->GetSubstAdrs( name, result );
-}
-
 /*
 ================
 DUNGEON::EntryBreakObjectMain
 ================
 */
-#ifdef NON_MATCHING // 005bfc40 EntryBreakObjectMain__7DUNGEONFPci MATCH-PENDING: R17, byte-exact only with a dead read of rotate[level][idx] in the helper; retail's other sites with these registers use the element's address twice, but what the second use was isn't known
 void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
 {
     int i;
     ccCoord *coord;
     float entryPos[4];
+    float p[4];
+    float rot[4];
     ccSubstSearchResult result( 64 );
     int idx;
     ccEntryParam param;
@@ -2592,7 +2584,16 @@ void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
         breakID[3] = 12;
         break;
     }
-    SearchRoomObj( this, level, idx, name, &result );
+    room[level][idx]->GetSubstAdrs( name, &result );
+    // R36, the original's quirk: the room's position and rotation are worked out as in SetObject, and nothing here reads
+    // them. The debug info doesn't list arrays that end up without storage; retail has the six source lines, and its
+    // registers show the rotation's address
+    p[0] = pos[level][idx][0];
+    p[1] = pos[level][idx][1];
+    p[2] = 0.0f;
+    rot[0] = 0.0f;
+    rot[1] = 0.0f;
+    rot[2] = rotate[level][idx];
     for ( i = 0; i < result.num; i++ )
     {
         coord = (ccCoord *)result.tbl[i].adrs;
@@ -2615,7 +2616,6 @@ void DUNGEON::EntryBreakObjectMain( char *name, int gimID )
         g_entCtrl->entryObject( &param );
     }
 }
-#endif
 
 /*
 ================

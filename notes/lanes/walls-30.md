@@ -37,3 +37,16 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Test: all 19 functions match at 3, 4, 5, 6, 8 with the row. config/flags.tsv row changed (this lane's); the helper-regs row is the orchestrator's.
 - **Lesson:** the level belongs to the evidence of every wall with inlines: try the next ones up even when no call differs.
 - audio, book, dungeon, gamectrl tried at every level: nothing moves, but audio and book are as exact at `auto,level=3` and up as at `level=3`.
+
+## Mechanism 2: an array that ends up without storage leaves no debug record, so dead element stores are possible source
+- `float rot[4]; rot[2] = rotate[level][idx];` with rot never read: the stores and the load go, the address stays shared with the other subscript of the same
+  indices, and our own object's debug info has no entry for rot (checked with `dwarf1 func` on the object). So "a dead read must be recorded" holds for scalars only.
+- Sign: a table element's address with the registers of a value used twice, and free retail lines beside it.
+
+## DUNGEON::EntryBreakObjectMain: MATCH, for review (was exact with a dead read in an invented helper)
+- The helper SearchRoomObj is gone. Behind `room[level][idx]->GetSubstAdrs( name, &result );` stand p[0], p[1], p[2], rot[0], rot[1], rot[2], as in SetAnmObject
+  (retail lines 4784 to 4789) and the rest of the SetObject family (SetObject, SetDoor, OpenDoor), and SetAllGim has p[0..2] at that very place before the same loop.
+- Evidence: the register of the shared address (rotate's; pos alone leaves the 3 words), and retail's lines: GetSubstAdrs is 3108, the loop 3115, so exactly
+  six lines are free, one for each store. Every record agrees; p and rot are missing from our debug info as from retail's.
+- Weak point: p's three stores and rot[0], rot[1] have only the line count and the sisters behind them; any store of rotate[level][idx] is exact.
+- Ruled out (3 words or more): getters of every shape, a test of the room, the element's address in coord, a discarded read of room.
