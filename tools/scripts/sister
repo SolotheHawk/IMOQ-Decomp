@@ -9,7 +9,7 @@
 # some on the other. The versions differ, so first see whether the function is the same one. Evidence about the original, never a match.
 # Needs the disc's program files in iso/DISC (SLPS_*, DATA/*.PRG); the tables go to build/DISC.
 source "$(dirname "$0")/common.sh"
-usage="usage: sister -c [-a] UNIT SYMBOL | sister [-d | -l]| -l] jp1|jp3 SYMBOL | sister -s jp1|jp3 [SYMBOL...]"
+usage="usage: sister -c [-a] UNIT SYMBOL | sister [-d | -l] jp1|jp3 SYMBOL | sister -s jp1|jp3 [SYMBOL...]"
 if [ "$1" = -c ]; then
   shift; n=2; [ "$1" = -a ] && { n=-1; shift; }
   u=${1:?$usage} s=${2:?$usage}; [ -f "src/$u" ] && [ -d iso/jp1 ] || { echo "sister: no src/$u or no iso/jp1"; exit 2; }

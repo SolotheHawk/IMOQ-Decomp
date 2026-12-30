@@ -20,8 +20,8 @@ This file takes precedence over the skills' defaults. It describes current usage
 **The Japanese discs (optional, from the user's own copies): `iso/jp1/` (Vol. 1, `SLPS_251.21`) and `iso/jp3/` (Vol. 3, `SLPS_251.58`),** each the ELF and
 `DATA/*.PRG`. Neither is stripped: symbols, relocations, debug info and line tables, as in ours. Vol. 1 is an earlier state of this source, Vol. 3 a
 later one, and many functions are the same in all three. Vol. 3's code looks like our compiler's. Vol. 1 was built by an older CodeWarrior: our source
-compiled by 2.4 (001213) gives its code word for word, but for how `ra` is saved (`sq` there, `sd` on the disc), in most functions whose source did
-not change. So a spelling can be judged by two compilers: one that is exact in ours and not in Vol. 1 is wrong, if the two games' source is the same
+compiled by 2.4 (001213) gives its code word for word, but for how `ra` is saved (`sq` there, `sd` on the disc), in 61 of the 122
+functions of `audio`, `calc`, `camera` and `evmng`; many of the others visibly have other source there. So a spelling can be judged by two compilers: one that is exact in ours and not in Vol. 1 is wrong, if the two games' source is the same
 there. That it is the same is an assumption to check first (`sister`: the same calls, constants and line spacing); 2.4 is close to Vol. 1's build, not
 proven to be it. Neither disc is a target: nothing is counted from them.
 
