@@ -102,7 +102,8 @@ every tracked function.
   - **A local retail records in `v0`, while the code keeps it in another register, was set straight from an inline call** (a
     float: recorded at `sp+` the frame's size). It holds in our build too, so it proves or rejects a proposed getter even when the
     word count doesn't move, or rises because a second one is still missing. `locals -v` lists every parked function that lacks
-    such a call. Nine menu functions closed on it (`ccGetCondition( cmnd )`, `GetBaseParam()`, `saveData->GetItemList( 0 )`).
+    such a call. A matched function can lack one too (exact, but not as the original was written): the same local in its sister
+    functions confirms an accessor (`GetLinkRoot()`: four staff-roll functions). Nine menu functions closed on it (`ccGetCondition( cmnd )`, `GetBaseParam()`, `saveData->GetItemList( 0 )`).
   - **What an inline accessor changes besides:** a getter's load comes before a call in the same expression
     (`rand() % 100 + ccGetErosion( saveData ) / 2`); a global stored inside an inline (`ccSetActiveLayer( layer )`) isn't loaded
     again by the next read.
@@ -154,6 +155,8 @@ every tracked function.
   - **A helper that changes its own parameter in steps is worked out again at every call.** `x *= 2; x += ox;` in an inline gives
     the `sll` anew each time (`FIELD_MESH::SetHeight`); `x * 2` passed in, or `return n * u;`, is reused. Look here first where
     retail repeats a small sum. An always-true `ccASSERT` on a parameter does it as well (`world.cpp`): `MATCH-PENDING`.
+    The parameter's type counts: with `short d`, `d -= 512; return d;` closed `evoActPon1`, where `int` left 3 words and an
+    extension; `n &= ~1; return n;` closed `ccTransCode2Name`.
   - **A constant in an inline helper's local loads before what it is added to**, at every use: `float y = 36.0f; return y +
     pos[i].y;`. Written out, `36.0f + pos[i].y` loads the constant first only at some of its uses, and a parameter doesn't do it.
     The town maps' `ccIconMapY` closed on this.
