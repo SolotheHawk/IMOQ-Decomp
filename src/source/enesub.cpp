@@ -2453,7 +2453,7 @@ static inline unsigned int ccScaleAlpha( unsigned int col, float rate )
 ccEnemyWeapon::makePacketCell
 ================
 */
-#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 18 of 266 words, register/schedule: the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments. Ruled out: a pointer or value-returning colour helper, another spelling of the argument
+#ifdef NON_MATCHING // 0043d720 makePacketCell__13ccEnemyWeaponFP10ccPrimVerti OPEN: 18 of 266 words, register/schedule: every recorded local agrees; the address of s->c2 is computed before the colour's quadword copy, not with makePacket's other arguments. Ruled out: a pointer or value-returning colour helper, one that returns its destination, another spelling of the argument
 void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
 {
     struct S
@@ -2465,23 +2465,27 @@ void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
         float tp[4];
     };
     S *s;
+    unsigned int kick;
     ccPrimVert *lv2;
+    ccPrimVert *lv1;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
+    lv1 = &lv0[0];
     lv2 = &lv0[1];
-    if ( lv0->calcFlag )
+    kick = k;   // recorded, and nothing reads it (with it in the calls the registers move)
+    if ( lv1->calcFlag )
     {
-        sceVu0CopyVector( s->v1.fv, (float *)lv0->pos2 );
+        sceVu0CopyVector( s->v1.fv, (float *)lv1->pos2 );
     }
     else
     {
-        ccTransPosFW2LW( lv0->pos, lv0->pos );
-        sceVu0CopyVector( s->tp, lv0->pos );
+        ccTransPosFW2LW( lv1->pos, lv1->pos );
+        sceVu0CopyVector( s->tp, lv1->pos );
         sceVu0RotTransPers( s->v1.i32, ccLayer::active->view->world_screen, s->tp, 0 );
-        sceVu0CopyVector( (float *)lv0->pos2, s->v1.fv );
-        lv0->calcFlag = 1;
+        sceVu0CopyVector( (float *)lv1->pos2, s->v1.fv );
+        lv1->calcFlag = 1;
     }
-    ccColorToQW( s->c1, lv0->color );
+    ccColorToQW( s->c1, lv1->color );
     if ( lv2->calcFlag )
     {
         sceVu0CopyVector( s->v2.fv, (float *)lv2->pos2 );
@@ -2501,7 +2505,7 @@ void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
     }
     if ( type & 8 )
     {
-        ccColorToQW( s->c1, ccScaleAlpha( lv0->color, 1.1f ) );
+        ccColorToQW( s->c1, ccScaleAlpha( lv1->color, 1.1f ) );
         ccColorToQW( s->c2, ccScaleAlpha( lv2->color, 1.1f ) );
         packetL.makePacket( s->v1, s->c1, s->v2, s->c2, k );
     }

@@ -221,6 +221,9 @@ public:
     void DelPlItem( int ca, int iid, int n );
     void InitSpcParam();
     int CheckEventEntry( int num );
+    // invented names: the player's names (retail records the locals set from them as an inline function's results)
+    char *GetPlName() { return plName; }
+    char *GetPlRealName() { return plRealName; }
     int GetPlItemSlot();
     void SetTradeItemTown();
     void NewMail( int num );

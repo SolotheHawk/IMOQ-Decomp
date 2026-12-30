@@ -32,19 +32,26 @@ static const char *SR_CCS_NAME;
 
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize );
 
+// invented name: a size rounded down to whole two-byte characters. Retail works it out anew at each use, as MW does for a
+// helper that changes its own parameter
+static inline int ccEvenSize( int n )
+{
+    n &= ~1;
+    return n;
+}
+
 /*
 ================
 ccTransCode2Name
 ================
 */
-#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: 76 of 86 words, register/schedule and size: retail recomputes bufferSize & -2 in each copy loop's test, ours carries the outer test's value into the loops; lines: retail writes the declarations of each copy and each post-increment copy on one line. Even-size, is-full and copy-name helpers, loop forms and declaration orders do not end the carried value
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize )
 {
     int writeIndex;
     int i;
 
     writeIndex = 0;
-    for ( i = 0; i < ( bufferSize & ~1 ) || writeIndex < ( bufferSize & ~1 ); i++ )
+    for ( i = 0; i < ccEvenSize( bufferSize ) || writeIndex < ccEvenSize( bufferSize ); i++ )
     {
         if ( inBuffer[i] == 0 )
         {
@@ -54,12 +61,12 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
         {
             if ( inBuffer[i + 1] == '0' )
             {
-                char *playerName = saveData->plName;
                 int readIndex = 0;
+                char *playerName = saveData->GetPlName();
 
                 for ( ;; )
                 {
-                    if ( writeIndex >= ( bufferSize & ~1 ) || playerName[readIndex] == 0 )
+                    if ( writeIndex >= ccEvenSize( bufferSize ) || playerName[readIndex] == 0 )
                     {
                         break;
                     }
@@ -69,12 +76,12 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
             }
             else if ( inBuffer[i + 1] == '1' )
             {
-                char *playerRealName = saveData->plRealName;
                 int readIndex = 0;
+                char *playerRealName = saveData->GetPlRealName();
 
                 for ( ;; )
                 {
-                    if ( writeIndex >= ( bufferSize & ~1 ) || playerRealName[readIndex] == 0 )
+                    if ( writeIndex >= ccEvenSize( bufferSize ) || playerRealName[readIndex] == 0 )
                     {
                         break;
                     }
@@ -93,7 +100,6 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
         }
     }
 }
-#endif
 
 /*
 ================
@@ -896,7 +902,7 @@ void ccThStaffRollLine::Build()
     ccSRData *data;
 
     buffer = m_strBuild;
-    link = m_linkRoot;
+    link = GetLinkRoot();
     memset( buffer, 0, 45 );
     if ( !link )
     {
@@ -955,7 +961,7 @@ void ccThStaffRollLine::DrawFix()
     int x;
     LINKELEMENT_T *link;
 
-    link = m_linkRoot;
+    link = GetLinkRoot();
     while ( link )
     {
         x = link->x - 262;
@@ -986,7 +992,7 @@ void ccThStaffRollLine::Except()
     LINKELEMENT_T *link;
 
     viewBuffer = m_viewBuffer;
-    link = m_linkRoot;
+    link = GetLinkRoot();
     orgnStrBuffer = m_strBuild;
     a = (unsigned char *)orgnStrBuffer;
     while ( link )
@@ -1017,12 +1023,6 @@ void ccThStaffRollLine::Except()
 ccThStaffRollLine::DrawBackShadow
 ================
 */
-// invented name: the back shadow's alpha, half the line's (retail loads the argument before the constant)
-static inline float ccHalfAlpha( float a )
-{
-    return 0.5f * a;
-}
-#ifdef NON_MATCHING // 00414210 DrawBackShadow__17ccThStaffRollLineFP6ccMask MATCH-PENDING: R17, exact only through ccHalfAlpha, a one-site 0.5f * a helper nothing else in the unit uses (a steering device); a member accessor or a (float) cast on m_backShadowAlpha is exact too and has no other evidence; without any, or with t set to the member and then halved (t *= 0.5f, t = t * 0.5f), 2 words open (load order of the member and 0.5f, not the uninitialized byte); lines: same statements
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
     float t;
@@ -1031,8 +1031,8 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
     ccKanji *kanji;
     LINKELEMENT_T *link;
 
-    link = m_linkRoot;
-    t = ccHalfAlpha( m_backShadowAlpha );
+    link = GetLinkRoot();
+    t = 0.5f * GetBackShadowAlpha();
     while ( link )
     {
         x = link->x;
@@ -1046,5 +1046,4 @@ void ccThStaffRollLine::DrawBackShadow( ccMask * )
         link = link->next;
     }
 }
-#endif
 

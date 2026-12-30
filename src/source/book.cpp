@@ -3042,7 +3042,7 @@ static inline int ccGetKillCnt( ENEMYINFO *e, int n )
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: y and the message pointer of the loops swap their saved registers (retail y s3, pointer s1). The dead store after the SP compare stands in for whatever made retail keep that compare
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: y and the message pointer of the loops swap their saved registers (retail y s3, pointer s1). Retail records x, y, num and id in v0, as from inline calls: with helpers for the page's title x, line x and y and for the enemy's item and skills all 15 locals agree, and what is left is BookOfs[type] read again for the title's y (4 words longer). The dead store after the SP compare stands in for whatever made retail keep that compare
 void BOOK::Disp04()
 {
     int i;

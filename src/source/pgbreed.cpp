@@ -1472,12 +1472,19 @@ void ccPGuso::evoActChibi2()
     }
 }
 
+// invented name: the camera's angle one step (512 of 65536) further round. Retail works it out anew at each use, as MW does
+// for a helper that changes its own parameter, and passes it on without extending it
+static inline short ccStepDeg( short d )
+{
+    d -= 512;
+    return d;
+}
+
 /*
 ================
 ccPGuso::evoActPon1
 ================
 */
-#ifdef NON_MATCHING // 0050cbb0 evoActPon1__7ccPGusoFv OPEN: 460 of 634 words, register/schedule: retail keeps deg in a saved register and computes deg - 512 again for each use, passing it to DEG2RAD without the extension; ours keeps the difference. Casts and spellings of the argument and inline wrappers of DEG2RAD all extend it
 void ccPGuso::evoActPon1()
 {
     short deg;
@@ -1543,7 +1550,7 @@ void ccPGuso::evoActPon1()
             camdist -= 2.0f;
         }
         deg = RAD2DEG( camdeg );
-        camdeg = DEG2RAD( deg - 512 );
+        camdeg = DEG2RAD( ccStepDeg( deg ) );
         pos1[0] = pos[0] + camdist * sin( camdeg );
         pos1[1] = pos[1] - camdist * cos( camdeg );
         pos1[2] = camPos[2];
@@ -1559,7 +1566,7 @@ void ccPGuso::evoActPon1()
         SetFontColor( font, 7 );
         SetFontCell( font, 4.0f, 13.0f );
         ccMakeFontStr( "DEG  :" );
-        font->MakeNum( 4, 4, (short)( deg - 512 ) );
+        font->MakeNum( 4, 4, ccStepDeg( deg ) );
         evocnt++;
         if ( evocnt > 128 )
         {
@@ -1657,7 +1664,6 @@ void ccPGuso::evoActPon1()
     }
     worldman->SetActiveLayer( 0 );
 }
-#endif
 
 /*
 ================

@@ -542,12 +542,29 @@ void endDisplay()
     isCountVblank = 0;
 }
 
+// invented names: retail records videoCallback's rb, ps0 and s0 as set from inline functions: the callback's buffer, a packet's
+// data, and the bytes from it to the end of the buffer
+static inline ReadBuf *ccCbBuf( void *d )
+{
+    return (ReadBuf *)d;
+}
+
+static inline unsigned char *ccCbData( sceMpegCbDataStr *s )
+{
+    return s->data;
+}
+
+static inline int ccCbRest( ReadBuf *b, unsigned char *p )
+{
+    return b->data + b->size - p;
+}
+
 /*
 ================
 videoCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 7 of 75 words, register/schedule: retail keeps data (ps1) in s0 and the recorded local s0 in s3 (ours swapped); declaration orders, statement orders, min helpers and ternaries, an uncached-address helper and the permuter do not move it
+#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 4 of 75 words, register/schedule: s1 and ps1 trade s0 and s1. Retail records rb, ps0 and s0 in v0, as set from inline calls, and all three now agree; ps1 it records in s0, so ps1 isn't set from rb, which would give it rb's v0. Ruled out: ps1 from data, late, or as &rb->data[0], minimum helpers, declaration orders
 int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
     int s0;                                  // v0
@@ -563,10 +580,10 @@ int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
     unsigned char *ps0;                      // v0
     ReadBuf *rb;                             // v0
 
-    rb = (ReadBuf *)data;
+    rb = ccCbBuf( data );
     ps1 = rb->data;
-    ps0 = str->data;
-    s0 = rb->data + rb->size - ps0;
+    ps0 = ccCbData( str );
+    s0 = ccCbRest( rb, ps0 );
     if ( str->len < s0 )
     {
         s0 = str->len;

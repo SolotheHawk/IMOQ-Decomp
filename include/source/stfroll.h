@@ -75,6 +75,10 @@ public:
     float m_backShadowAlpha;                     // 0xf4
     int m_x;                                     // 0xf8
     int m_y;                                     // 0xfc
+    // invented name: the first line (retail records DrawBackShadow's link as an inline function's result)
+    LINKELEMENT_T *GetLinkRoot() { return m_linkRoot; }
+    // invented name: how far the shadow behind the lines shows
+    float GetBackShadowAlpha() { return m_backShadowAlpha; }
     LINKELEMENT_T *m_linkRoot;                   // 0x100
 };
 

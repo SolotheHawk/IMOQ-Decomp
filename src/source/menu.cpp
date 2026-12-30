@@ -21702,7 +21702,6 @@ static inline int ccGetResultBits( int pn, int mask )
 ccMenuCtrl::RecordMenu
 ================
 */
-#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv MATCH-PENDING: R17, a cast of proccess (a short) to short in the range test: retail extends it again for the second comparison; every recorded local agrees
 void ccMenuCtrl::RecordMenu()
 {
     ccMenuList *ml;
@@ -21843,7 +21842,7 @@ void ccMenuCtrl::RecordMenu()
     {
         waitCount = 0;
     }
-    if ( proccess && 100 > (short)proccess )
+    if ( proccess && proccess < 100 )
     {
         int pn;
         int pns;
@@ -22000,7 +21999,6 @@ void ccMenuCtrl::RecordMenu()
         }
     }
 }
-#endif
 
 /*
 ================
