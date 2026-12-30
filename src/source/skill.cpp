@@ -52,7 +52,7 @@ void ccThSkill( void *data )
         tsm->Breath( 1 );
         for ( sp = SkillEntryTop; sp; sp = np )
         {
-            np = sp->next;
+            np = sp->GetNext();
             if ( sp->Main() )
             {
                 delete sp;
@@ -73,7 +73,7 @@ void ccThSkillDelete( void * )
 
     for ( sp = SkillEntryTop; sp; sp = np )
     {
-        np = sp->next;
+        np = sp->GetNext();
         delete sp;
     }
 }
@@ -90,7 +90,7 @@ int ccSkillCheck( ccChar *cp )
 
     for ( sp = SkillEntryTop; sp; sp = np )
     {
-        np = sp->next;
+        np = sp->GetNext();
         if ( sp->creator == cp && sp->ID != 0 && sp->endFlag == 0 && ( cp->base->type & 0x0700000f ) )
         {
             if ( sp->unwired == 1 || ( ccGetSkillParam( sp->ID )->type & 1 ) ||
@@ -326,7 +326,7 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
     {
         for ( sp = SkillEntryTop; sp; sp = np )
         {
-            np = sp->next;
+            np = sp->GetNext();
             if ( sp->creator == cp && sp->ID == 1 )
             {
                 cp->skillStatus = 0;
@@ -352,7 +352,7 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
         if ( ccCheckTarget( tp ) )
         {
             sceVu0CopyVector( sp->tPos, tp->pos );
-            sp->tType = tp->base->type;
+            sp->tType = tp->GetType();
             if ( cp != tp && id != 1 && !( ccGetSkillParam( id )->type & 0x30000 ) && id != 178 && id != 179 && id != 180 &&
                  ( type == 0 || type == 2 ) )
             {
@@ -1086,7 +1086,7 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, s
     }
     halfDmgFlag = skillParam->type & 0x8000;
     rType = skillParam->type & 0x2000;
-    tType = target->base->type;
+    tType = target->GetType();
     range = skillParam->targetRange;
     if ( range > 0.0f )
     {
@@ -1456,7 +1456,7 @@ int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param )
         return 0;
     }
     skillParam = ccGetSkillParam( id );
-    tType = creator->base->type;
+    tType = creator->GetType();
     rType = skillParam->type & 0x2000;
     range = skillParam->targetRange;
     if ( range > 0.0f )
@@ -1576,7 +1576,7 @@ int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
         return 0;
     }
     skillParam = ccGetSkillParam( id );
-    tType = creator->base->type;
+    tType = creator->GetType();
     rType = skillParam->type & 0x2000;
     range = skillParam->targetRange;
     if ( range > 0.0f )
@@ -1831,7 +1831,7 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
-    tType = target->base->type;
+    tType = target->GetType();
     range = ccGetSkillParam( skillID )->targetRange;
     eType = ( item == 2 ) ? 1 : 0;
     if ( range > 0.0f )
@@ -1982,10 +1982,10 @@ void _ccSkillModifyCondition( ccChar *creator, ccChar *target, int ID )
     ccCondition *cp;
     int charType;
 
-    cp = &target->condition;
+    cp = ccGetCondition( target );
     if ( target->condition.dead == 0 )
     {
-        charType = target->base->type;
+        charType = target->GetType();
         if ( charType & 0x60 )
         {
             baTemp = &( (ccEnemyParam *)target->personality )->temp;
@@ -2485,8 +2485,8 @@ void ccSkill::RecoverySystem()
     {
         if ( count == 0 && ccCheckConditionSkillSuccess( target, ID ) )
         {
-            cp = &target->condition;
-            charType = target->base->type;
+            cp = ccGetCondition( target );
+            charType = target->GetType();
             if ( charType & 0x60 )
             {
                 baTemp = &( (ccEnemyParam *)target->personality )->temp;
@@ -3479,7 +3479,7 @@ int ccCheckTargetConditionBySkill( ccChar *tp, int sid )
     ccAttribute *at;
     ccCondition *cd;
 
-    cd = &tp->condition;
+    cd = ccGetCondition( tp );
     if ( tp->base->type & 0x60 )
     {
         ba = &( (ccEnemyParam *)tp->personality )->temp.battleAbility;
