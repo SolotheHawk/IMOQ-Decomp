@@ -576,7 +576,7 @@ void Audio_control::StartStream()
 Audio_control::SimplePlayStream
 ================
 */
-#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse. tsmStrm is set from an inline that only starts the thread (retail stores param[0] four lines later). regs asks for ccs with 2 neighbours more or tsmStrm with 2 fewer. Ruled out: GetParam/SetParam, inline waits for the stream, its state and the thread's end, state predicates of several types, no-op calls with a local, initializers; the permuter's only exact state uses `ccSys->bgColor += 0` and two extra temporaries
+#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi MATCH-PENDING: R17, exact, every record right. ccs is live through the last loop in retail (the two neighbours regs asked for are that loop's two temporaries), so something behind it still tests ccs and left no code: a test of ccs around a store nobody reads does it (retail lines 705 to 709 or 711, 712 are free). Which statement stood there isn't known
 void Audio_control::SimplePlayStream( int num )
 {
     unsigned int bgcol;
@@ -602,6 +602,11 @@ void Audio_control::SimplePlayStream( int num )
             break;
         }
         ccBreathThread( 1 );
+    }
+    // retail's registers show that ccs is still tested behind the last loop, by a test that left no code; what it guarded isn't known
+    if ( ccs )
+    {
+        ccs = 0;
     }
     ccDeleteThread( tsmStrm );
     ccSetBGColor( ccSys, bgcol & 0xffffff );
