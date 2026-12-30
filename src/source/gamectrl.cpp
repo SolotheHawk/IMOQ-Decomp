@@ -660,12 +660,24 @@ static void ccSortCmnd( ccChar *cmnd )
     ccSys->spadAdrs = (unsigned int)s;
 }
 
+// the sorted command list: its first entry and the one after c (invented
+// names)
+static inline ccChar *ccGetSortRoot()
+{
+    return cmndSortRoot;
+}
+
+static inline ccChar *ccGetNextCmnd( ccChar *c )
+{
+    return c->cmndSort;
+}
+
 /*
 ================
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 83 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3); retail records cmnd in v0, as from an inline result (none found). Ruled out: declaration orders, sort-list accessors, cmnd = ct[i] in the pick loops, cmnd = 0 returned at the end, sort root/step accessors, ccNextCmnd, a pick-loop helper, a permuter run. The empty arm's cset = 1 is a stand-in
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 61 of 351 words, register/schedule: f takes s0 for retail's s3, so ci1, ci2 and cmnd move up. With ccGetCondition, the sort-list getters (cmnd) and GetType() in the pick loops 15 of 19 records agree (all the i's); cia, fn, cset and ci1 differ. Ruled out: declaration orders, a helper for the uncontrolled conditions, for pushing to ct1/ct2, for the in-battle test, for the pick test (longer). The empty arm's cset = 1 is a stand-in
 static ccChar *ccSelectTarget( int f )
 {
     int cn;
@@ -683,7 +695,7 @@ static ccChar *ccSelectTarget( int f )
 
     if ( ccCheckTarget( plw.pw ) )
     {
-        con = &plw.pw->condition;
+        con = ccGetCondition( plw.pw );
         if ( !con->dead && !con->sleep && !con->confusion && !con->charm && !con->paralysis )
         {
             for ( int i = 0; i < 8; i++ )
@@ -691,7 +703,7 @@ static ccChar *ccSelectTarget( int f )
                 ct1[i] = 0;
                 ct2[i] = 0;
             }
-            cmnd = cmndSortRoot;
+            cmnd = ccGetSortRoot();
             ci1 = 0;
             ci2 = 0;
             while ( cmnd )
@@ -756,7 +768,7 @@ static ccChar *ccSelectTarget( int f )
                         }
                     }
                 }
-                cmnd = cmnd->cmndSort;
+                cmnd = ccGetNextCmnd( cmnd );
             }
             cn = ci1 + ci2;
             if ( f == 2 && cn )
@@ -770,7 +782,7 @@ static ccChar *ccSelectTarget( int f )
             fn = 0;
             for ( int i = 0; i < ci1; i++ )
             {
-                if ( ct1[i] && ( ct1[i]->base->type & 0xe0 ) )
+                if ( ct1[i] && ( ct1[i]->GetType() & 0xe0 ) )
                 {
                     if ( fn >= cmndTargetPriNum )
                     {
@@ -783,7 +795,7 @@ static ccChar *ccSelectTarget( int f )
             {
                 for ( int i = 0; i < ci2; i++ )
                 {
-                    if ( ct2[i] && ( ct2[i]->base->type & 0xe0 ) )
+                    if ( ct2[i] && ( ct2[i]->GetType() & 0xe0 ) )
                     {
                         if ( fn >= cmndTargetPriNum )
                         {
@@ -795,7 +807,7 @@ static ccChar *ccSelectTarget( int f )
             }
             for ( int i = 0; i < ci1; i++ )
             {
-                if ( ct1[i] && !( ct1[i]->base->type & 0x070000ef ) )
+                if ( ct1[i] && !( ct1[i]->GetType() & 0x070000ef ) )
                 {
                     if ( fn >= cmndTargetPriNum )
                     {
@@ -808,7 +820,7 @@ static ccChar *ccSelectTarget( int f )
             {
                 for ( int i = 0; i < ci2; i++ )
                 {
-                    if ( ct2[i] && !( ct2[i]->base->type & 0x070000ef ) )
+                    if ( ct2[i] && !( ct2[i]->GetType() & 0x070000ef ) )
                     {
                         if ( fn >= cmndTargetPriNum )
                         {
@@ -820,7 +832,7 @@ static ccChar *ccSelectTarget( int f )
             }
             for ( int i = 0; i < ci1; i++ )
             {
-                if ( ct1[i] && ( ct1[i]->base->type & 0x0700000f ) )
+                if ( ct1[i] && ( ct1[i]->GetType() & 0x0700000f ) )
                 {
                     if ( fn >= cmndTargetPriNum )
                     {
@@ -833,7 +845,7 @@ static ccChar *ccSelectTarget( int f )
             {
                 for ( int i = 0; i < ci2; i++ )
                 {
-                    if ( ct2[i] && ( ct2[i]->base->type & 0x0700000f ) )
+                    if ( ct2[i] && ( ct2[i]->GetType() & 0x0700000f ) )
                     {
                         if ( fn >= cmndTargetPriNum )
                         {
@@ -986,7 +998,7 @@ void ccEntryCmnd( ccChar *cmnd )
     {
         return;
     }
-    ct = cmnd->base->type;
+    ct = cmnd->GetType();
     if ( ct & 0x7 )
     {
         if ( !cmndPcLast )
@@ -1031,7 +1043,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0. Ruled out: while form, assignment in the if, declaration orders, reads of the link and its unlinking through helpers, testing the root itself
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, testing the root itself
 void ccDeleteCmnd( ccChar *cmnd )
 {
     int ct;
