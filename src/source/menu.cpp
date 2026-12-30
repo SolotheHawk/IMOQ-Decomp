@@ -21689,24 +21689,35 @@ static inline int ccGetSaveFile()
     return saveSys->fileNum;
 }
 
+// invented names: the save sequencer's result, and the part of it under a mask (its number, its button and dialog
+// flags). Retail records both locals set from them as an inline function's result
+static inline int ccGetSaveResult()
+{
+    return saveSys->result;
+}
+
+static inline int ccGetResultBits( int pn, int mask )
+{
+    return pn & mask;
+}
+
+// invented name: the cursor the message window shows (retail loads ccMsg before the number)
+static inline void ccSetMsgCursol( ccMessage *msg, int n )
+{
+    msg->cursol = n;
+}
+
+
 /*
 ================
 ccMenuCtrl::RecordMenu
 ================
 */
-#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv OPEN: 72 of 724 words, register/schedule: the result word, ml and the message strings' registers, the cursol store's load order; lines: same statements; an inline ccMessage::SetCursol (message.h) would leave 66
+#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv MATCH-PENDING: R17, a cast of proccess (a short) to short in the range test: retail extends it again for the second comparison; every recorded local agrees
 void ccMenuCtrl::RecordMenu()
 {
-    ccMsgData m;                             // sp+112
-    char *str3;                              // v0
-    char *str1;                              // s3
-    char *str0;                              // s0
-    char *str;                               // s4
-    int pns;                                 // v0
-    int pn;                                  // v0
-    int i;                                   // v0
-    ccMenuList *ml;                          // s4
-    char *str2;                              // s5
+    ccMenuList *ml;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -21843,10 +21854,13 @@ void ccMenuCtrl::RecordMenu()
     {
         waitCount = 0;
     }
-    if ( proccess != 0 && (short)proccess < 100 )
+    if ( proccess && 100 > (short)proccess )
     {
-        pn = saveSys->result;
-        pns = pn & 0xfff;
+        int pn;
+        int pns;
+
+        pn = ccGetSaveResult();
+        pns = ccGetResultBits( pn, 0xfff );
         if ( pns == 0 )
         {
             if ( proccess != 1 )
@@ -21893,7 +21907,7 @@ void ccMenuCtrl::RecordMenu()
                 waitCount = 10;
             }
         }
-        pns = pn & 0x3000;
+        pns = ccGetResultBits( pn, 0x3000 );
         if ( pns )
         {
             if ( menuStatus != 0 && menuStatus != 3 )
@@ -21907,7 +21921,7 @@ void ccMenuCtrl::RecordMenu()
                 {
                     saveSys->NextProccess( 0 );
                     waitCount = 10;
-                    ccMsg->cursol = 0;
+                    ccSetMsgCursol( ccMsg, 0 );
                 }
             }
         }
@@ -21926,6 +21940,8 @@ void ccMenuCtrl::RecordMenu()
             }
             if ( waitCount == 0 )
             {
+                int i;
+
                 Select( 0, 0, 0 );
                 i = ccPushButton();
                 if ( i == saveData->assignPADok )
@@ -21945,15 +21961,15 @@ void ccMenuCtrl::RecordMenu()
         ml->sx = pn;
         if ( waitCount == 0 )
         {
-            str = saveSys->GetMessage( pn );
+            char *str = saveSys->GetMessage( pn );
             if ( str )
             {
                 if ( pn & 0x1b000 )
                 {
-                    str0 = ccKanjiStrSeparate( str, 0 );
-                    str1 = ccKanjiStrSeparate( str, 1 );
-                    str2 = ccKanjiStrSeparate( str, 2 );
-                    str3 = ccKanjiStrSeparate( str, 3 );
+                    char *str0 = ccKanjiStrSeparate( str, 0 );
+                    char *str1 = ccKanjiStrSeparate( str, 1 );
+                    char *str2 = ccKanjiStrSeparate( str, 2 );
+                    char *str3 = ccKanjiStrSeparate( str, 3 );
                     if ( !*str0 )
                     {
                         str0 = 0;
@@ -21973,15 +21989,17 @@ void ccMenuCtrl::RecordMenu()
                     ccMsg->DispInfo( str0, str1, str2, str3 );
                     if ( pns )
                     {
-                        ccMsg->cursol = 1;
+                        ccSetMsgCursol( ccMsg, 1 );
                     }
                     else if ( !( pn & 0x8000 ) )
                     {
-                        ccMsg->cursol = 3;
+                        ccSetMsgCursol( ccMsg, 3 );
                     }
                 }
                 else if ( menuStatus )
                 {
+                    ccMsgData m;
+
                     m.emode = 256;
                     m.str[0] = 0;
                     m.str[1] = ccKanjiStrSeparate( str, 0 );

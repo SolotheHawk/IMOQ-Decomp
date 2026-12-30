@@ -30,3 +30,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `in` is the item code first (recorded v1), then the number shown; the first list shows its number by a conditional expression in the MakeNum call (one retail statement).
 - What was left was one float pair's order (278.0f at the second cursor): uninit set 75 alone.
 - ccKanjiStrcat( str, cmndTargetPrev->GetName(), 16 ) stays as it was; reading base->name there costs 2.
+
+## RecordMenu: exact, MATCH-PENDING (one cast)
+- pn and pns are recorded in v0, so both come from inline calls: `ccGetSaveResult()` (beside ccGetSavePort and ccGetSaveFile) and `ccGetResultBits( pn, mask )` for the number and the button flag. With both, and the locals in the scopes the debug info's order implies (a second `int i`, which the census lacked), all eleven recorded registers agree and 5 words were left.
+- The message window's cursor goes through `ccSetMsgCursol( ccMsg, n )`: ccMsg loads before the number at all three sites. It would better be a ccMessage member (message.h, orchestrator's).
+- The last 5 words: retail tests proccess for 0, then sign-extends it again for `< 100`. `100 > (short)proccess` is exact, but the member is a short already: a steering cast.
+- Ruled out for it, all by variants: proccess read through int or short getters (both tests or one), helpers taking a short or int parameter with one or both tests, `(short)100`, `!( >= 100 )`, `& 0xffff`. None gives the extension without an explicit int to short conversion.
+- Not checked: whether an int local or parameter converted to a short one (a helper with a short parameter called with an int) stood there; nothing in the debug info says so.
