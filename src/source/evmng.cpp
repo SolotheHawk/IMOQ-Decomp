@@ -6374,7 +6374,7 @@ ccEntryObj *ccEvent::GetEnemy( int code )
 
     for ( int i = 0; i < g_entCtrl->enNum; i++ )
     {
-        if ( ( ch->GetType() & 0x60 ) && code == ch->GetBaseParam()->id )
+        if ( ( ch->GetBaseParam()->type & 0x60 ) && code == ch->GetBaseParam()->id )
         {
             ret = ch;
             break;
@@ -6735,7 +6735,7 @@ void ccEvent::SetEventPoint( int floor, int block, int evnum )
 ccEvent::CamCtrl
 ================
 */
-#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 982 of 1086 words, register/schedule: retail reloads ch->base for the id test in the inlined enemy search (charType 0x60 branch); this build keeps it in a register, two words short. Ruled out: spellings of ccEvent::GetEnemy and no-op calls in it; a separate search helper testing type and id through helpers aligns every word but leaves 18 differing (16 unpaired), the reload still missing
+#ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 979 of 1086 words, register/schedule: in the inlined GetEnemy retail loads ch->base again for the id (and has the alignment nop that follows from it); this build keeps it from the type test, two words short, and everything else agrees. A probe loads it again only when the id test starts a block of its own (a type test written with ||, or a predicate that returns 1 or 0), but each of those leaves words of its own there or breaks GetEnemy, which is matched
 void ccEvent::CamCtrl()
 {
     short tr1;
@@ -6790,7 +6790,7 @@ void ccEvent::CamCtrl()
             sceVu0CopyVector( cam.vpTarget, ch->pos );
             cam.vpTarget[2] += cam.height;
         }
-        if ( cam.vpRate != 0.0f )
+        if ( cam.vpRate )
         {
             sceVu0SubVector( s->view, cam.vpTarget, cam.vp );
             float r = cam.vpRate;
@@ -6823,7 +6823,7 @@ void ccEvent::CamCtrl()
             cam.dist = cam.distTarget;
             break;
         case 2:
-            if ( cam.cpRate != 0.0f )
+            if ( cam.cpRate )
             {
                 s->rot[0] = DEG2RAD( cam.rotTarget[0] ) - cam.rot[0];
                 if ( s->rot[0] > PI )

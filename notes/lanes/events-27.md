@@ -37,3 +37,14 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - The stall tool's best (83) comes from a wrong body (one `ccMsgData m` for the function: frame right by accident, 10 words too long), so it
   counted every later round as no gain. Stalled with its one lead used.
 - Not checked: the slots of each of those shapes (only the count), helpers in cases 138 on (the word before sp+232).
+
+## ccEvent::CamCtrl: 15 to 5 unpaired, open
+- `GetEnemy` (still exact) reads the type through `GetBaseParam()->type`, not `GetType()`: every register of the inlined copy agrees.
+- `if ( cam.vpRate )` and `if ( cam.cpRate )`, not `!= 0.0f`. **Compiler fact (probe):** `if ( x )` on a float gives `c.eq.s x,zero`,
+  `x != 0.0f` and `0.0f != x` give `c.eq.s zero,x`. Uninit sets don't decide it.
+- Left: one reload of `ch->base` before the id test, and the alignment nop after it. **Compiler fact (probe):** in a function with a volatile
+  asm (ccVu0ClearVector here) loads are shared only along a fall-through chain of blocks, so the reload means another branch reaches the id
+  test: `( a & 0x20 ) || ( a & 0x40 )` or `if ( .. ) return 1; return 0;` reloads in the inlined copy and not in the one out of line, as
+  retail does. Each leaves an extra test or `li`, so the original has a form that folds away later; not found.
+- Ruled out (variants or probe): nested ifs, continue, switch, empty else, unread local, base in a local, both tests in one predicate, a
+  bool or ternary predicate, GetID, raw members, the loop's step in the for header.
