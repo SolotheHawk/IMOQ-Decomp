@@ -39,3 +39,13 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   instruction, but without it allEnd is live from the function's entry and can't share s0 with rootsTbl. The R36 "never set
   to 1" reading was wrong: check other functions with that reading (a value live from entry can't share a register, so an
   unexplained register for a flag means a store that left no code).
+
+## ccSkill::SummonsSystem: open (126 of 465)
+- With the locals declared in the debug info's order every recorded local is right against the others; only `this` (s0 retail,
+  s3 ours) is left. regs: `this` one neighbour more (158 to 159). Ruled out (variants): Damage(), helpers for attribute,
+  creator, type test, release, end, shake: none adds a long-lived neighbour.
+
+## ccSkill::TornadoSystem, UpheavalSystem: open, unchanged
+- Tornado: retail spills BLUR and TC1 into 16-byte slots (handed to inline parameters, big-28's rule), Upheaval's TE likewise.
+  Helpers taking them for the count tests don't move the spill choice (variants). The shared-30 trick of the note is not source.
+  Not found: which helper the original had.
