@@ -718,14 +718,14 @@ static ccChar *ccSelectTarget( int f )
                     if ( tr )
                     {
                         cset = 1;
-                        cia = cmnd->base->type;
-                        if ( cia & 0x0700000f )
+                        if ( ( cia = cmnd->GetType() & 0x0700000f ) )
                         {
                             if ( game->GetInBattle() )
                             {
                                 cset = 0;
                             }
-                            if ( game->field > 0 && game->field < 13 )
+                            fn = game->GetField();
+                            if ( fn > 0 && fn < 13 )
                             {
                                 cset = 0;
                             }
@@ -734,7 +734,7 @@ static ccChar *ccSelectTarget( int f )
                             {
                                 cset = 0;
                             }
-                            if ( cia & 0x4 )
+                            if ( cmnd->GetType() & 0x4 )
                             {
                                 spc = (ccSpcChar *)cmnd;
                                 if ( spc->actNum == 12 || spc->actNum == 13 || spc->actNum == 14 )
@@ -743,14 +743,12 @@ static ccChar *ccSelectTarget( int f )
                                 }
                             }
                         }
-                        else if ( cia & 0xe0 )
+                        else if ( cmnd->GetType() & 0xe0 )
                         {
-                            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccSelectTarget (AGENTS.md; to be revisited)
-                            // retail keeps a jump for this arm, and its line table has two source lines here with no code.
-                            // Which statement it was isn't known; only a read of the field gives fn's record, set from an inline
-                            fn = game->GetField();
+                            // leaves no code: cset is still 1. Vol. 1, built by an older compiler, has the store
+                            cset = 1;
                         }
-                        else if ( cia )
+                        else if ( cmnd->GetType() )
                         {
                             if ( !game->GetInBattle() || f < 2 )
                             {

@@ -1,3 +1,4 @@
+| STATEMENT ccSelectTarget | **Replaced** | the statement is `cset = 1;`: Vol. 1 has its code; every local's record is right now |
 | STATEMENT SetCenter | **Improved** | now the position within the mesh, as GetHeight takes it; fits Vol. 1 wholly |
 | STATEMENT MakeHill | Unproven, old explanation refuted | Vol. 1 has no asm there; an exact form without the statement exists, but needs a cast (a decision for the user) |
 | STATEMENT DrawMiniMap | Unproven, old explanation refuted | Vol. 1 has no asm there; something renewed subx and suby |
@@ -102,3 +103,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   It rests on a cast to the same type instead: a PROVISIONAL-CAST case, so the choice is the user's. I think it the better one.
 - Not exact: helpers that step their parameter (they merge x with it), about 30 other forms. For DrawMiniMap no form without a statement was found (casts 82, stepping helpers 21).
 - Open: the 18 words are a rotation of this, size and the first cell on Vol. 1. What the real statement was.
+
+## STATEMENT ccSelectTarget: replaced, the statement is known
+- It is `cset = 1;`. Vol. 1 has `li a0,1` on a line of its own in that arm (926, +180); the newer compiler drops the store because the register still holds 1.
+- fn's record in v0 comes from `fn = game->GetField(); if ( fn > 0 && fn < 13 )`: retail's lines 1011 (the load) and 1012 (the two tests) ask for the split.
+- With both, ci1, ci2 and cset were in other registers (124 words), until `cia` was only the masked value: `if ( ( cia = cmnd->GetType() & 0x0700000f ) )`, GetType() again at the later
+  tests. Exact, 0 of 19 records elsewhere, no `S` row. `cia = ...; if ( cia )` is exact too but leaves cia's record wrong.
+- Method worth using elsewhere: a store the newer compiler drops as redundant is still there in Vol. 1's code.
