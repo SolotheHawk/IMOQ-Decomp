@@ -55,3 +55,43 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   between the `if` and the `break`, and that `ev = 0` has its own line. A chosen one would be a guess, so the hook stays.
 - `ev++` lies on the closing brace's line in retail, as a `for`'s step does: `ev = 0; for ( ; ev < 62; ev++ )` fits, a `while` with its own `ev++;` line doesn't.
 - No matched loop of src/ was found that sets its counter before a `break` in the same way (one grep over src/source and src/system).
+
+## ccSetupGameCtrl: MATCH (was 543 of 784)
+- Two causes that hid each other. (1) Float order: uninit set 1,2,3,4, the same as its neighbour ccThMother; with it the size grew by two
+  words, so by words differing it looked worse (589) while the unpaired count fell from 5 to 2. (2) `game->ClearInBattle()` (new member, mother.h):
+  retail holds both stores on one line and loads `game` once. gamectrl.cpp has the same helper of its own, `ccClearInBattle( g )`.
+- Lesson: judge an `uninit -t` set by unpaired words, with the lines tool's J rows still open.
+
+## ccEntryChangeCLUT, ccAnalyzeEnemyList: still exact, source corrected
+- ccEntryChangeCLUT calls `GetChunk( name )` twice, not `GetChunkAdrsF( name, 0 )`: the out-of-line copy is the same, the copy inlined
+  into ccThDrainEnemy isn't (12 words to 0).
+- ccAnalyzeEnemyList: `eneListP` is the list's start and `registerTable` the moving pointer, as the records say (v0 and a1); ours had them the other way round.
+
+## ccThDrainEnemy: exact, MATCH-PENDING (59 to 0 words)
+- `if ( ene->ccsc2 ) { ccs2 = ene->ccsc2; ...`, the parameters through `GetParam( n )`, and ccEntryChangeCLUT as above.
+- Needs a ruling on two things: cname with `aligned( 8 )` (5 words without), and `( (ccTscb *)data )->` for `tsm->` in the second half (39
+  with tsm; no matched function spells it so, and a typed helper returning tsm gives 17).
+
+## initEntryCCS: exact, MATCH-PENDING (38 to 0 words)
+- Both ccsName with `aligned( 8 )`: 31 to 6 words. **Compiler fact (probe):** a local array of 16 bytes or more is aligned to 16 and placed first,
+  the caller's before the inlined helpers'; smaller objects and ones with an attribute of 8 or 4 come after all of those. Retail's name
+  buffers at sp+232 and sp+272 come after the helpers' ones, and 232 isn't a multiple of 16: over all recorded locals it is the only char
+  array of 16 or more at such an offset. Probed without effect: typedef, struct, union, class, two dimensions, signed, initializer, reference.
+  The attribute is a guess at the cause; the offset is the evidence.
+- The name helpers copy through a second pointer (next entry).
+
+## ccAddRequestFileListEntry: exact, MATCH-PENDING (6 to 0 words)
+- `ent->clut = entB->clut;`: the compiler accepts an array assigned whole and copies it as retail does; the 30-char struct was a stand-in.
+- In ccGetNameBossCCS retail forms the buffer's address before it loads the source name. `np = name; strcpy( np, sfl->name );` gives that;
+  nothing records np, so it is a stand-in (R17). Ruled out by variants (1 word pair left each): `&name[0]`, the source in a local, the result
+  of strcpy, a nested copy helper with (dst, list), (list, dst), (dst, src) or returning dst; `cp` set twice changes the size.
+
+## ccRegisterEnemyList: open, 26 of 328, the records now agree
+- `eneListP = eneList->list; registerTable = eneListP + lrk;` with the declarations in retail's order: every recorded local sits where
+  retail has it, the count stays 26. ccAnalyzeEnemyList confirms the reading (exact both ways).
+- Left: in the inlined ccRegisterEnemyOne (exact out of line) the entry pointer and the temporaries swap t3 and t4.
+- Ruled out by variants, all 26 words: ccSetEnemyExist through a table pointer, an int pointer, an accessor, or written out in
+  ccRegisterEnemyOne; the append as a helper, alone or with ccSetEnemyExist; `[n++]`; the middle-boss test in a local, through the table or as a
+  ternary. Worse: no entry pointer, a setter for `exist`, the last drain call in both branches. A 200-second permuter run saved no better state.
+- Not checked: a longer search; the bodies of ccGetEnemyRace and ccGetDrainId, both exact out of line.
+- The stall tool's best (19) is from a variant that breaks ccRegisterEnemyOne and is too long.

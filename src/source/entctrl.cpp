@@ -977,8 +977,8 @@ void ccEntryChangeCLUT( ccEntry *ent, ccClump *clump )
     cp = ent->clut;
     if ( *cp )
     {
-        mater = (ccMaterialChunk *)ccsc->GetChunkAdrsF( "MAT_clut", 0 );
-        clut = (ccClutChunk *)ccsc->GetChunkAdrsF( cp, 0 );
+        mater = (ccMaterialChunk *)ccsc->GetChunk( "MAT_clut" );
+        clut = (ccClutChunk *)ccsc->GetChunk( cp );
         clump->Duplicate( 0x2000 );
         clump->ChangeClut( clut, mater );
     }
@@ -1063,30 +1063,30 @@ void ccRegisterEnemyOne( int lid )
 ccRegisterEnemyList
 ================
 */
-#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii OPEN: 26 of 328 words, register/schedule: the inlined ccRegisterEnemyOne keeps its entry pointer in t3 where retail uses t4. Ruled out: declaration orders, spellings of ccSetEnemyExist's address
+#ifdef NON_MATCHING // 0042ed70 ccRegisterEnemyList__Fiii OPEN: 26 of 328 words, register/schedule: every record agrees; the inlined ccRegisterEnemyOne keeps its entry pointer in t3 and its temporaries in t4, retail the reverse. Ruled out by variants: declaration orders, an entry or table pointer in ccSetEnemyExist or written out, the table append as a helper, spellings of ccCheckMiddleBoss; a 200-second permuter run found nothing
 void ccRegisterEnemyList( int lsv, int ltp, int lrk )
 {
-    int eneListEnd;
     int i;
     int lid;
-    int *eneListP;
-    ccEnemyList *eneList;
     int *registerTable;
+    ccEnemyList *eneList;
+    int *eneListP;
+    int eneListEnd;
 
     eneList = &ccEnemyListInfo[lsv][ltp];
-    registerTable = eneList->list;
-    eneListP = registerTable + lrk;
+    eneListP = eneList->list;
+    registerTable = eneListP + lrk;
     for ( i = 0; i < ccRegisterEnemyRange; i++ )
     {
-        lid = *eneListP;
+        lid = *registerTable;
         ccRegisterEnemyOne( lid );
-        eneListP++;
+        registerTable++;
         eneListEnd = eneList->num;
         lrk++;
         if ( lrk == eneListEnd )
         {
             lrk--;
-            eneListP--;
+            registerTable--;
         }
     }
 }
@@ -1102,28 +1102,28 @@ int ccAnalyzeEnemyList( int lsv, int ltp, int lrk )
     int eneListEnd;
     int i;
     int lid;
-    int *eneListP;
-    ccEnemyList *eneList;
     int *registerTable;
+    ccEnemyList *eneList;
+    int *eneListP;
     int eneLevel[3];
     int ret;
     ccCharBaseParam *bParam;
 
     eneList = &ccEnemyListInfo[lsv][ltp];
-    registerTable = eneList->list;
-    eneListP = registerTable + lrk;
+    eneListP = eneList->list;
+    registerTable = eneListP + lrk;
     for ( i = 0; i < 3; i++ )
     {
-        lid = *eneListP;
+        lid = *registerTable;
         bParam = &enemyTbl[lid].param.base;
         eneLevel[i] = bParam->level;
-        eneListP++;
+        registerTable++;
         eneListEnd = eneList->num;
         lrk++;
         if ( lrk == eneListEnd )
         {
             lrk--;
-            eneListP--;
+            registerTable--;
         }
     }
     for ( i = 0, ret = 0; i < 3; i++ )
@@ -1231,14 +1231,20 @@ void ccRegisterNpc( int lid )
 ccGetNameBossCCS
 ================
 */
-// invented name: retail expands this (a copy of a name with its fourth letter replaced) into ccAddRequestFileListEntry
-static inline void ccGetNameBossCCS( char *sp, ccFileList *dfl )
+// invented name: retail expands this (a copy of a name with its fourth letter replaced) into
+// ccAddRequestFileListEntry and ccEntryCtrl::initEntryCCS.
+// np is a stand-in: retail forms the buffer's address before it loads the source name
+static inline void ccGetNameBossCCS( ccFileList *sfl, ccFileList *dfl )
 {
     char name[30];
+    char *np;
+    char *cp;
 
-    strcpy( name, sp );
-    name[3] = 'X';
-    strcpy( dfl->name, name );
+    np = name;
+    strcpy( np, sfl->name );
+    cp = name;
+    cp[3] = 'X';
+    strcpy( dfl->name, cp );
 }
 
 /*
@@ -1246,21 +1252,13 @@ static inline void ccGetNameBossCCS( char *sp, ccFileList *dfl )
 ccAddRequestFileListEntry
 ================
 */
-#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv OPEN: 6 of 138 words, register/schedule: with the clut copied as a 30-char struct (the debug info types it char[30]), only argument order of the two strcpy and name address is left; helpers around them reach 4 words; ccGetNameBossCCS with reversed parameters or a reference output, and declaration orders, do not move it
-// the copy retail makes: two bytes a pass, as a struct of 30 chars is copied
-struct ccClutName
-{
-    char name[30];
-};
-
+#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv MATCH-PENDING: R17, exact only with np in ccGetNameBossCCS, a second pointer to the buffer that makes its address load before the source name; nothing in retail records it, and no helper or plain spelling tried gives that order
 void ccAddRequestFileListEntry()
 {
-    ccEntry *ent;                            // s0
-    int i;                                   // s1
-    int bid;                                 // v0
-    ccEntry *entB;                           // a3
-    int j;
-
+    ccEntry *ent;
+    int i;
+    int bid;
+    ccEntry *entB;
     for ( i = 0; i < 303; i++ )
     {
         ent = &enemyTbl[i].entry;
@@ -1272,14 +1270,15 @@ void ccAddRequestFileListEntry()
             {
                 entB = &enemyTbl[bid].entry;
                 ent->anm = entB->anm;
-                *(ccClutName *)ent->clut = *(ccClutName *)entB->clut;
+                // the compiler accepts an array assigned whole; retail copies the 30 bytes in pairs, as for a struct
+                ent->clut = entB->clut;
                 ent->fileList = entB->fileList;
             }
             ccAddFileListOne( &ent->fileList );
             if ( bid >= 0 )
             {
                 bossFileList.category = ent->fileList.category;
-                ccGetNameBossCCS( ent->fileList.name, &bossFileList );
+                ccGetNameBossCCS( &ent->fileList, &bossFileList );
                 bossFileList.category = ent->fileList.category;
                 ccAddFileListOne( &bossFileList );
             }
@@ -1493,9 +1492,11 @@ ccGetNameCCS
 static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 {
     char *cp;
+    char *np;
     char name[30];
 
-    strcpy( name, fl->name );
+    np = name;
+    strcpy( np, fl->name );
     cp = strchr( name, '.' );
     if ( cp )
     {
@@ -1513,12 +1514,12 @@ static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 ccEntryCtrl::initEntryCCS
 ================
 */
-#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv OPEN: 38 of 210 words, size/frame: retail puts the inlined name helper's buffers below the function-scope ccsName (sp+64.. then sp+232), compiled puts ccsName first; arguments load in the other order. Ruled out: the helper's declaration order or a returning form, ccsName in each loop
+#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv MATCH-PENDING: R17 and a ruling needed. Exact with (1) the pointers np in the two name helpers, as in ccAddRequestFileListEntry, (2) both ccsName aligned to 8 by attribute: retail has them at sp+232 and sp+272, after the inlined helpers' 16-aligned buffers, and 232 rules out the 16 this compiler gives any char[16] or longer. The debug info doesn't record alignment
 void ccEntryCtrl::initEntryCCS()
 {
     ccEntry *ent;                            // s0
     int i;                                   // s1
-    char ccsName[30];                        // sp+232
+    char ccsName[30] __attribute__( ( aligned( 8 ) ) );
 
     for ( i = 0; i < 303; i++ )
     {
@@ -1531,10 +1532,10 @@ void ccEntryCtrl::initEntryCCS()
             int ctype = enemyTbl[i].param.base.type;
             if ( ctype == 64 )
             {
-                char ccsName[30];            // sp+272
+                char ccsName[30] __attribute__( ( aligned( 8 ) ) );
 
                 bossFileList.category = ent->fileList.category;
-                ccGetNameBossCCS( ent->fileList.name, &bossFileList );
+                ccGetNameBossCCS( &ent->fileList, &bossFileList );
                 bossFileList.category = ent->fileList.category;
                 ccGetNameCCS( ccsName, &bossFileList );
                 ent->ccsc2 = ccStream::GetCCSAdrs( ccsName );
@@ -2706,12 +2707,13 @@ void ccThEntryCtrlDelete( void *t )
     }
 }
 
+
 /*
 ================
 ccThDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv OPEN: 59 of 488 words, register/schedule: size and branches agree; tsm and ene take other saved registers, and the inlined ccGetNameBossAnm buffer and cname swap stack places (retail cname sp+272)
+#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv MATCH-PENDING: ruling needed. Exact with cname aligned to 8 by attribute (retail has it after the inlined helpers' 16-aligned buffers, as in initEntryCCS; 5 words without) and with (ccTscb *)data for tsm in the second half (39 with tsm), which retail's registers show but no record explains
 // invented name: whether a layer is not waiting for its flip (menu.cpp has the same test)
 static inline int ccLayerShown( ccLayer *l )
 {
@@ -2727,7 +2729,7 @@ void ccThDrainEnemy( void *data )
     ccEntry *ent1;                           // s0
     float pos[4];                            // sp+208
     float dirc[4];                           // sp+224
-    char cname[30];                          // sp+272
+    char cname[30] __attribute__( ( aligned( 8 ) ) );
     ccStream *strmccs;                       // v0
     ccDispDrainEnemy *wk;                    // s1
     int did;                                 // v0
@@ -2758,10 +2760,9 @@ void ccThDrainEnemy( void *data )
     id = ccGetDrainId( did );
     ent1 = &enemyTbl[did].entry;
     ccs1 = ent1->ccsc;
-    strmccs = ene->ccsc2;
-    if ( strmccs )
+    if ( ene->ccsc2 )
     {
-        ccs2 = strmccs;
+        ccs2 = ene->ccsc2;
         wk->eflag = 1;
     }
     entd = &enemyTbl[id].entry;
@@ -2790,14 +2791,14 @@ void ccThDrainEnemy( void *data )
     wk->anmd->SetAnm( (ccAnmChunk *)ccsd->GetChunk( entd->anm[6] ), 0 );
     wk->anmd->Animate();
     wk->anmd->SetShadowSw( 0 );
-    strmccs = (ccStream *)tsm->param[2];
+    strmccs = (ccStream *)tsm->GetParam( 2 );
     while ( !( strmccs->state & 0x8 ) )
     {
-        tsm->Breath( 1 );
+        ( (ccTscb *)data )->Breath( 1 );
     }
     while ( 1 )
     {
-        tsm->Breath( 1 );
+        ( (ccTscb *)data )->Breath( 1 );
         if ( !strmccs->GetCCSAdrs( strmccs ) || !( strmccs->state & 0x40 ) )
         {
             break;
@@ -2810,11 +2811,11 @@ void ccThDrainEnemy( void *data )
             }
             ccLayer::active = strmccs->defaultLayer;
         }
-        if ( tsm->param[1] == 3 )
+        if ( ( (ccTscb *)data )->GetParam( 1 ) == 3 )
         {
             break;
         }
-        switch ( tsm->param[1] )
+        switch ( ( (ccTscb *)data )->GetParam( 1 ) )
         {
         case 0:
             break;
@@ -2840,7 +2841,7 @@ void ccThDrainEnemy( void *data )
     }
     while ( 1 )
     {
-        tsm->Breath( 1 );
+        ( (ccTscb *)data )->Breath( 1 );
     }
 }
 #endif
