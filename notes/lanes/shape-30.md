@@ -40,3 +40,23 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   function, all from members and calls that differ), while `n = 1;` before it, on the same line or by a comma, leaves 9 more. Reversed
   (`n = m_StratProc = 1`) and `m_Max = n = 1` aren't exact in ours. `m_Max = n` can't be told from `m_Max = 1`; the plain one is used.
 - Not checked: other functions with a constant in a loop counter's register (a cause that can occur elsewhere).
+
+## initEntryCCS, and cname in ccThDrainEnemy: the alignment of 8 was written in the source. Needs a ruling
+Read in the compiler, then checked by building:
+- 0x434960 gives stack locals their places: one pass for each alignment, 1, 2, 4, 8, 16, ..., each going through the locals and filling the
+  frame from its top down. That is why the 16-aligned buffers of the inlined helpers lie below the caller's three names.
+- 0x459000 gives a local's alignment: its own alignment bits if it has any; else, for 16 bytes or more, at least 16. The flag for that
+  (0x57db5f) is set by the processor, R5900, at 0x436cfc, and nothing clears it. So a char[30] gets 8 only from its own bits.
+- Those bits come from an `aligned` attribute (0x430c40), on the declaration or in a typedef of the array (probe: same code). The
+  other setter, `#pragma align(8)` (0x4381b5), moves globals only: tried around both functions and over the whole unit, no change.
+- Values (variants): only 8 is exact; 4 leaves 10 words, 1 and 2 leave 12, 16 or none 31. Both ccsName need it.
+- Second witness: Vol. 1 (older compiler) and Vol. 3 have all three names at the same offsets (232, 272; 272). Built by the older
+  compiler our body is 11 words from Vol. 1 with 8, 41 without, 21 with 4.
+- Not known: whether the attribute stood at each name or in a typedef for a file name. The debug info keeps neither.
+
+## ccThDrainEnemy: the `( (ccTscb *)data )->` casts are gone; only cname's alignment is left
+- `tsm = (ccTscb *)data;` belongs after `wk->eflag = 0;`, not first: exact with plain `tsm->` everywhere. Retail has free lines there (4372 to
+  4375) and none between `wk = new` (4370) and `wk->eflag = 0;` (4371); set first it is 93 words off.
+- Why: retail records tsm in v0, so it is merged into the parameter `data` (number 32 for the register allocator, not 122). The compiler replaces
+  tsm by data only when the copy is the function's first statement; any later use of data undid that, which is all the casts did.
+- Can occur elsewhere: a local copied from a parameter, recorded in v0, with s0 and its neighbours rotated: try the copy further down.

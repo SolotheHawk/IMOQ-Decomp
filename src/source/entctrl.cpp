@@ -1505,7 +1505,7 @@ static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 ccEntryCtrl::initEntryCCS
 ================
 */
-#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv MATCH-PENDING: ruling needed. Exact with both ccsName aligned to 8 by attribute: retail has them at sp+232 and sp+272, after the inlined helpers' 16-aligned buffers, and 232 rules out the 16 this compiler gives any char[16] or longer (31 words without). The debug info doesn't record alignment
+#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv MATCH-PENDING: ruling needed. Exact with both ccsName aligned to 8 by attribute (31 words without). Retail's frame shows the 8, and the compiler gives a local of 16 bytes or more less than 16 only when its declaration or its typedef carries an alignment attribute; all three discs have it, and the older compiler needs it too. Which of the two it was isn't recorded
 void ccEntryCtrl::initEntryCCS()
 {
     ccEntry *ent;                            // s0
@@ -2713,7 +2713,7 @@ void ccThEntryCtrlDelete( void *t )
 ccThDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv MATCH-PENDING: ruling needed. Exact with cname aligned to 8 by attribute (retail has it after the inlined helpers' 16-aligned buffers, as in initEntryCCS; 5 words without) and with (ccTscb *)data for tsm in the second half (39 with tsm), which retail's registers show but no record explains
+#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv MATCH-PENDING: ruling needed. Exact with cname aligned to 8 by attribute (5 words without), the only thing that holds it back; see initEntryCCS
 void ccThDrainEnemy( void *data )
 {
     ccTscb *tsm;                             // v0
@@ -2731,9 +2731,9 @@ void ccThDrainEnemy( void *data )
     char cname[30] __attribute__( ( aligned( 8 ) ) );
     ccStream *strmccs;                       // v0
 
-    tsm = (ccTscb *)data;
     wk = new ccDispDrainEnemy;
     wk->eflag = 0;
+    tsm = (ccTscb *)data;
     tsm->mask |= 2;
     tsm->SetName( "DISP ENEMY" );
     tsm->SetDelete( ccThDrainEnemyDelete, wk );
@@ -2784,11 +2784,11 @@ void ccThDrainEnemy( void *data )
     strmccs = (ccStream *)tsm->GetParam( 2 );
     while ( !( strmccs->state & 0x8 ) )
     {
-        ( (ccTscb *)data )->Breath( 1 );
+        tsm->Breath( 1 );
     }
     while ( 1 )
     {
-        ( (ccTscb *)data )->Breath( 1 );
+        tsm->Breath( 1 );
         if ( !strmccs->GetCCSAdrs( strmccs ) || !( strmccs->state & 0x40 ) )
         {
             break;
@@ -2801,11 +2801,11 @@ void ccThDrainEnemy( void *data )
             }
             ccLayer::active = strmccs->defaultLayer;
         }
-        if ( ( (ccTscb *)data )->GetParam( 1 ) == 3 )
+        if ( tsm->GetParam( 1 ) == 3 )
         {
             break;
         }
-        switch ( ( (ccTscb *)data )->GetParam( 1 ) )
+        switch ( tsm->GetParam( 1 ) )
         {
         case 0:
             break;
@@ -2831,7 +2831,7 @@ void ccThDrainEnemy( void *data )
     }
     while ( 1 )
     {
-        ( (ccTscb *)data )->Breath( 1 );
+        tsm->Breath( 1 );
     }
 }
 #endif
