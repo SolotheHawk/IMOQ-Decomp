@@ -97,7 +97,7 @@ public:
     void ChangeFieldClut( ccAnm *anm );
     void ChangeDungeonClut( ccAnm *anm );
     void DoorSe( float *pos );
-    int GetRoomNumber( float *p );
+    unsigned char GetRoomNumber( float *p );
     void AddGimPos( float *p, float *dirc, int room, int kind );
     void SetFogParam( float *normal, float *hacked );
 

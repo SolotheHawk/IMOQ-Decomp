@@ -406,13 +406,13 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
         {
             if ( tp->base->type & 0x60 )
             {
-                tbt = &( (ccEnemyParam *)tp->personality )->real.battleAbility;
+                tbt = &ccGetEnemyParam( tp )->real.battleAbility;
                 tbtElm = &ccGetEnemyParam( tp->base->id )->elm.battleAbility;
                 adef = ccGetEnemyParam( tp->base->id )->Exdefense;
             }
             else if ( tp->base->type & 0x80 )
             {
-                tbt = &( (ccBossParam *)tp->personality )->real.battleAbility;
+                tbt = &ccGetBossParam( tp )->real.battleAbility;
                 tbtElm = &ccGetBossParam( tp->base->id )->elm.battleAbility;
                 adef = ccGetBossParam( tp->base->id )->Exdefense;
             }

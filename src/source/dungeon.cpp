@@ -1701,7 +1701,7 @@ static inline int GetRoomIndex( ROOMDATA *roomdata )
 DUNGEON::MakeRoom
 ================
 */
-#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 2 of 1307 words, register/schedule: at both start-direction tests retail compares zero with the angle (c.eq.s $f0,$f1), ours the angle with zero; == 0.0f gives the order but swaps f0 and f1 (6 words), because the next test reads the same angle: in retail something without code of its own separates the first test from the second. Zero-test helpers and start-rotation helpers do not do it. `lines`: each of the tests is a one-line if. Integer zero, a typed constant zero and zero on the left are all 6 words
+#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 2 of 1307 words, register/schedule: at both start-direction tests retail compares zero with the angle (c.eq.s $f0,$f1), ours the angle with zero. == 0.0f gives the order but f0 and f1 swap (6 words): the tested zero is then a kept constant, shared with the 0.0f stored under the second test, and in retail it is not. Ruled out by probe: every other spelling of the stored or the tested zero, locals, consts and helpers for either
 void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 {
     int k;
@@ -3296,8 +3296,8 @@ void DUNGEON::ChangeClut( ccEff *eff, char *add )
         }
         strcpy( clutname, clutlist );
         strcat( clutname, add );
-        clutA = (ccClutChunk *)ccs->GetChunkAdrsF( clutlist, 0 );
-        clutB = (ccClutChunk *)ccs->GetChunkAdrsF( clutname, 0 );
+        clutA = (ccClutChunk *)ccs->GetChunk( clutlist );
+        clutB = (ccClutChunk *)ccs->GetChunk( clutname );
         eff->ChangeClut( clutB, clutA );
         clutlist++;
     }
@@ -5966,7 +5966,7 @@ static inline unsigned int ccGetBGColor( ccSystem *sys )
 
 // invented name: the room number under a position, from the floor's map of 750-wide cells
 // (retail also works out xp and yp, which nothing reads)
-inline int DUNGEON::GetRoomNumber( float *p )
+inline unsigned char DUNGEON::GetRoomNumber( float *p )
 {
     float xofs;
     float yofs;

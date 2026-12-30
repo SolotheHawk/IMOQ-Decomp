@@ -1572,6 +1572,12 @@ void ccEntryCtrl::deleteEventEntry( ccEntryParam *ep )
     }
 }
 
+// invented name: one of the registered enemies at random (four sites here)
+static inline int ccRandRegisterEnemy()
+{
+    return ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+}
+
 /*
 ================
 ccEntryCtrl::entryEnemyObject
@@ -1655,7 +1661,7 @@ void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
             }
             break;
         case 0:
-            lid = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+            lid = ccRandRegisterEnemy();
             break;
         }
     }
@@ -1766,7 +1772,7 @@ unsigned char ccEntryCtrl::entryObjectCheck( ccEntryParam *ep, ccEntryObj *ret )
     case 0:
         if ( ep->id == -1 )
         {
-            ep->id = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+            ep->id = ccRandRegisterEnemy();
         }
         break;
     case 2:
@@ -1859,7 +1865,7 @@ ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep, int objNum )
                 ret = entryEnemy( ep );
                 if ( ep->entRoot != 0 && ep->entRoot != 3 )
                 {
-                    lid = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+                    lid = ccRandRegisterEnemy();
                     entT = &enemyTbl[lid].entry;
                     switch ( entT->esize )
                     {
@@ -1899,12 +1905,15 @@ ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep )
     case 0:
         if ( ep->id == -1 )
         {
-            ep->id = ccRegisterEnemyTbl[ccAbsInt( ccRand() % ccRegisterEnemyNum )];
+            ep->id = ccRandRegisterEnemy();
         }
         entT = &enemyTbl[ep->id].entry;
         objNum = entT->esize;
         objNum = ccRand() % objNum;
-        objNum = ccAbsInt( objNum );
+        if ( objNum < 0 )
+        {
+            objNum = -objNum;
+        }
         objNum++;
         switch ( entT->esize )
         {
@@ -2666,7 +2675,7 @@ void ccThEntryCtrlDelete( void *t )
     int gameSta;
     ccEntryCtrl *entc;
     entc = (ccEntryCtrl *)t;
-    gameSta = game->status;
+    gameSta = game->GetStatus();
     if ( game->CheckSceneReplace() || gameSta != 5 )
     {
         entc->deleteAllEnemy();

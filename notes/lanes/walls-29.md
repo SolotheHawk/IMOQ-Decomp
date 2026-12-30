@@ -2,13 +2,14 @@
 
 One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
 
-## DUNGEON::MakeRoom( ROOMDATA * ): open, 2 of 1307; the cause is known now
+## DUNGEON::MakeRoom( ROOMDATA * ): open, 2 of 1307; what differs is known, its source is not
 - `regs -a`, then probes of the four tests alone (same bytes as in the function): with `== 0.0f` the zero of the first test is a
   *kept* constant, shared with the `= 0.0f` stored under the second test. A kept constant gets a low number and so `$f1`; retail's
   sits in `$f0`, so it is not kept there. The third test's 90 degrees, shared with the store of the fourth, is kept in both.
   The matched sister MakeRoom( int, ... ) keeps its zero at all three sites.
 - So what retail lacks is not a barrier between the tests: the value stored under the second test isn't the float constant 0.0f to
-  the compiler. Writing that store as an integer zero (`*(int *)&startpos[..][3] = 0`) with `== 0.0f` tests is exact at both sites.
+  the compiler. Writing that store as an integer zero (`*(int *)&startpos[..][3] = 0`) with `== 0.0f` tests gives retail's order and registers in
+  the probe of the four tests; in the function itself that variant had 10 differing words, so the store is not simply that.
   That is a cast no evidence supports (R4/R17): not source.
 - Ruled out in the probe, all still kept: the stored zero as 0, 0.0, false, -0.0f, PI - PI, 0 * PI, `( 0 / 180.0f )`, a local, a const, a static
   const, an int local, through helpers (int, float, reference or pointer parameter, a degree conversion, a clamp), next to
@@ -91,8 +92,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## ccSystem::SetScreenModeMain: MATCH (was 545 of 569); no goal function of system.cpp left
 - ccPageHeight (invented name) is a `switch` over the pixel format, `default` first, then 2, 10, 50, 58 (the GS 16-bit formats) with `break`s.
   Ours had `psm != 58 && psm != 50 && ...`, which gives the same instructions. Retail tests 58, 50, 10, 2: a switch's labels, last to first.
-- Test: exact in the default build, census clean. Forms with a `return` per case: 44 unpaired. `default` last wasn't measured against
-  `default` first (variants printed only the winner); retail's block order (32 before 64) is the evidence for first.
+- Test: exact in the default build, census clean. Forms with a `return` per case, and `default` last: 44 unpaired. Retail has the 32-line
+  block before the 64-line one, which fits `default` first.
 - Compiler, read in the disassembly and under gdb: the block-optimization pass (0x4b1600) loops until it changes nothing. A change threads a
   branch to a jump, deletes a jump to the next block, or merges two blocks. After a change it clears the predecessor lists and builds them again; the
   delay-slot filler (0x4b1ef0) moves a target's first instruction only if that block has one predecessor in the list, else copies it.
@@ -101,3 +102,14 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   `else { return; }`: one threaded branch, and the leftovers appear).
 - Weakest point: how the lists end up longer after the rebuild is inferred from the probe, not traced.
 - Open: retail files the second ccPageNum's product under a line of its own (1756); splitting `* 64` off doesn't change ours.
+
+## Accessors for locals retail records in v0 (matched functions, every match kept)
+- skill.cpp: all 11 records right now: GetType(), ccGetCondition( ch ), ccGetEnemyParam( tp ), ccGetBossParam( tp ) (existing helpers) and
+  ccSkill::GetNext() (invented name).
+- boss08.cpp: all 9: GetMaxHP() with GetAffectParam( 0 ) (either alone breaks Affect, by 5 and 7 words; together exact), GetTransparency(),
+  ccGetPartyChar( i ) (existing); GetSeeds(), GetBoss() (invented names, one line each).
+- lattice.cpp: ccLayer::GetActive(). dungeon.cpp: GetRoomNumber returns `unsigned char`, the type of MAP_INFO::here: its result then
+  gets a register of its own, as retail records `here` (`unsigned short` is exact too, `short` isn't). ChangeClut: ccStream::GetChunk( name ).
+- entctrl.cpp: game->GetStatus(), ccRandRegisterEnemy() (invented name, four sites), and `if ( objNum < 0 ) objNum = -objNum;` for a helper that was one too many.
+- Left: routine__10ccEntryObjFv's ltr wants a getter for ccChar::setTransparency, which belongs in common.h (orchestrator); not tried.
+  SetDoor's flag (retail v0) and SetIDOL's id (retail a1, ours v0): three spellings of the id exact, none checked for the record.
