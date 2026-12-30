@@ -35,8 +35,8 @@ public:
     void ConvergenceSystem();
     void HealingSystem();
     void UpheavalSystem();
-    // invented name: the skill's damage on its target position (retail inlines it in effect2's elements)
     ccSkill *GetNext() { return next; }              // invented name: the next skill of the entry list
+    // invented name: the skill's damage on its target position (retail inlines it in effect2's elements)
     inline void Damage();
     // invented name: the skill's damage by an attacker on its target position, when it has no target character
     // (retail inlines it: the tornado's levels)
