@@ -53,3 +53,24 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Ruled out under the record (stale verdicts retried): the height read inside the helper, helpers by vertex, by offset (x, y, -1, 0), with the model or the
   scale passed, all parameter orders, a comma, a cast, `x + -1`, a block, z initialised elsewhere, the colour written out.
 - Orchestrator: no row is justified until the first vertex is explained.
+
+## A constant local that is loaded again leaves no debug record (compiler fact, three functions)
+- An `int X = 30;` the allocator can't keep in a register isn't given a stack slot: the constant is loaded (`li`) before each use, and the
+  debug info of our own objects then has no entry for X either. So "a local retail lacks is invented" doesn't hold for such a constant.
+- Signs: a small constant loaded into a scratch register and then used by `addu`, or by `addiu` with a second constant, where a literal
+  would be folded into the instruction (`li v1,14; addu v1,s0,v1`; `li v1,30; addiu v1,v1,10`).
+- `regs` lists such a local with 0 neighbours and cost 0.
+
+## ccSkill::TornadoSystem: MATCH (was 104 of 315)
+- `int START = 30;` (as above; named after the sisters' START), used by BLUR, TC1 and the ring's test. The declarations with initializers in
+  retail's order put all 11 recorded locals right, spills included; the old size was one word too long.
+- Last 4 words: the counts' tests are in an `else` of `if ( m_effElm && level >= 3 )`; an else-if chain and a return land the branches elsewhere.
+- Test: variants start1, start2, start3, init (START used at all three places: 4 words), start1b (not in the ring's test: 13 unpaired), const (folded: 14).
+
+## ccSkill::UpheavalSystem: MATCH (was 24 of 528)
+- `TE = TS * 3 + 30`: the `daddiu 4` is the compiler's own shift of the known 2. ccEmitTime (stand-in) is gone.
+- `int HIT = 14;` (invented name, no record, as above) for `li 14; addu` at both strikes; ccIsStrikeCount (stand-in) is gone.
+- gp->SetPos( tPos ), the class's existing helper, gives gp the cost regs asked for (53 to 9 words, with retail's declaration order).
+- The result of ccSkillDamage2 is dropped: assigned to dmg the last 9 words stay. dmg is recorded (v0) and nothing reads it: `int dmg = 0`, as the
+  guide says. Damage() (skill.h) is equally exact there; the plain call was kept.
+- Weakest point: dmg.

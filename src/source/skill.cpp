@@ -2766,10 +2766,13 @@ void ccSkill::TornadoSystem()
                 ccSkillDamage( creator, tPos, tType, ID );
             }
         }
-        if ( count == BLUR && checkCameraShakeRange( tPos ) )
+        if ( count == BLUR )
         {
-            ccMenu->menuNoiz->SetNoizBs( 20 );
-            cameraShake( 0, 2, 20, 2 );
+            if ( checkCameraShakeRange( tPos ) )
+            {
+                ccMenu->menuNoiz->SetNoizBs( 20 );
+                cameraShake( 0, 2, 20, 2 );
+            }
         }
         if ( count > TC9 )
         {
@@ -3077,48 +3080,19 @@ void ccSkill::ConvergenceSystem()
     }
 }
 
-// invented names: the upheaval's count helpers. Retail keeps their constants
-// unfolded (daddiu 4 from a bool, li 14 and addu), which this compiler does
-// for an inline's own local in a function with a volatile asm
-static inline int ccEmitTime( int step )
-{
-    bool b = true;
-
-    return ( b << 2 ) + step;
-}
-
-static inline bool ccIsStrikeCount( short count, int rise )
-{
-    int n = 14;
-
-    return count == rise + n;
-}
-
 /*
 ================
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 24 of 528 words, register: the same instructions, TC3 in s4 (retail s6) and s1 and gp in s6 (retail s4). regs asks for TC3 cost 9 to 8 or neighbours 100 to 104, or s1 cost 8 to 9, or gp 7 to 9. Ruled out: declaration orders (variants -d). ccEmitTime and ccIsStrikeCount are stand-ins (R17 to judge even if exact): they rest on unfolded constants (daddiu 4 comes only from a bool in probes); TC3 declared last is the order that matches best, against the debug info's listing
 void ccSkill::UpheavalSystem()
 {
-    int START;
-    int TC1;
-    int TC2;
-    int TC4;
-    int TS;
-    int TE;
-    int s;
-    int TC3;
+    int START = 20, TC1 = START + 15, TC2 = TC1 + 20, TC3 = TC2 + 20, TC4 = TC3 + 20, TS = 2, TE = TS * 3 + 30;
+    int s = 0;
+    // invented name: the debug info has no such local, because its constant is loaded again at each use, so it had no
+    // register to record; a literal 14 would be folded into the additions
+    int HIT = 14;
 
-    START = 20;
-    TC1 = START + 15;
-    TC2 = TC1 + 20;
-    TC3 = TC2 + 20;
-    TC4 = TC3 + 20;
-    TS = 2;
-    TE = ccEmitTime( TS ) + 30;
-    s = 0;
     if ( count == 0 )
     {
         if ( target && ccCheckTarget( target ) )
@@ -3179,7 +3153,7 @@ void ccSkill::UpheavalSystem()
         ccVu0ZeroVector( pp );
         pp[2] = 40.0f;
         sceVu0CopyVector( gp->offset, pp );
-        sceVu0CopyVector( gp->pos, tPos );
+        gp->SetPos( tPos );
         startParticleGenerator( gp );
     }
     if ( level > 0 )
@@ -3270,21 +3244,24 @@ void ccSkill::UpheavalSystem()
             ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
         }
     }
-    if ( ( level < 3 && ccIsStrikeCount( count, TC1 ) ) || ( level == 2 && ccIsStrikeCount( count, TC2 ) ) )
+    if ( ( level < 3 && count == TC1 + HIT ) || ( level == 2 && count == TC2 + HIT ) )
     {
-        int dmg;
+        int dmg = 0;    // recorded by the debug info; nothing reads it
 
-        dmg = ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
+        ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
         ccSeOn3DNote( 56, tPos, 67 );
         if ( checkCameraShakeRange( tPos ) )
         {
             cameraShake( 0, 2, 10, 0 );
         }
     }
-    if ( count == TC1 && creator && ( type == 0 || type == 2 ) )
+    if ( count == TC1 )
     {
-        creator->skillID = 0;
-        creator->skillStatus = 0;
+        if ( creator && ( type == 0 || type == 2 ) )
+        {
+            creator->skillID = 0;
+            creator->skillStatus = 0;
+        }
     }
     if ( ( level == 1 && count == TC1 + TE ) || ( level == 2 && count == TC2 + TE ) || ( level >= 3 && m_effElm && m_effElm->m_delFlag ) )
     {
@@ -3292,7 +3269,6 @@ void ccSkill::UpheavalSystem()
         endFlag = 1;
     }
 }
-#endif
 
 /*
 ================
