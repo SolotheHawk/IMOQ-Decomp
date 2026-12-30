@@ -62,3 +62,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - So retail's y has a lower register priority than one variable used in all three loops gets from us. What lowers it isn't known.
 - Ruled out with y alone (`variants`): the getters without parameters or one level deeper, a getter for the town, its flag or its bit, `continue` for the nested tests, `y += 1`, `++y`, `y = y + 1`, `!y`, `y <= 0`, unsigned, long and short y, y as a reference parameter, the init from the declaration, a helper for reverseHead, i of its own for the button, `int y[1]` (43).
 - A helper that counts is ruled out by the line table: each loop's lines are GateMenu's own.
+
+## DataDrainMenu: matched (uninit row 21)
+- fn is the stream frame, both drain rolls and the erosion rate; sn counts the drained enemies. That removes the three invented locals (two r, one i).
+- `rand() % 100 + ccGetErosion( saveData ) / 2`: the getter is evaluated before rand and halved after it. The same getter gives ero its v0 record. ccGetDrainCount and ccGetDrainEvolution (v0 for dn and de), ccGetSpcParam (v0 for param), ccGetHalf for HP and SP, ccGetCharType for the drained target.
+- `level > 1`, not `>= 2` (`slti at`); a do-while round Disp in the last case; the case blocks' locals in retail's order.
+- The table is read at `[dc - 1]`: the old body read one row too far, seen once everything else agreed. The loop's i = 4 reads past the row, as retail does (`i < 5`, rows of 4).
+- Not explained: tsmStrm is recorded v0 (ours s3), so ccStartThread probably went through an inline helper; retail line 8317 loads the target's id by itself (a local set from a getter, which MW doesn't record). Neither shows in the bytes.

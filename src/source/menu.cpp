@@ -8829,12 +8829,34 @@ static inline void ccCountDrain( ccSaveData *save )
     }
 }
 
+// invented name: the erosion rate
+static inline int ccGetErosion( ccSaveData *save )
+{
+    return save->erosion;
+}
+
+// invented names: the data drains so far and the drain's stage
+static inline int ccGetDrainCount( ccSaveData *save )
+{
+    return save->drainCount;
+}
+
+static inline int ccGetDrainEvolution( ccSaveData *save )
+{
+    return save->drainEvolution;
+}
+
+// invented name: half of a character's HP or SP, rounded up
+static inline int ccGetHalf( int n )
+{
+    return ( n + 1 ) / 2;
+}
+
 /*
 ================
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 645 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently; lines: same statements; the S row is a two-line condition, the only-ours rows are `else if` lines retail files under the brace
 void ccMenuCtrl::DataDrainMenu()
 {
     ccTscb *tsmEne;
@@ -8846,8 +8868,6 @@ void ccMenuCtrl::DataDrainMenu()
     ccTscb *tsmStrm;
     ccStream *ccs;
     float fl;
-    char *str;
-    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -8975,15 +8995,15 @@ void ccMenuCtrl::DataDrainMenu()
         {
             if ( tsmEne )
             {
-                r = ccGetStreamFrame();
+                fn = ccGetStreamFrame();
                 sn = ccGetStreamNum();
                 if ( sn == 0 )
                 {
-                    if ( r == 229 )
+                    if ( fn == 229 )
                     {
                         tsmEne->SetParam( 1, 3 );
                     }
-                    else if ( r == 30 )
+                    else if ( fn == 30 )
                     {
                         tsmEne->SetParam( 1, 1 );
                     }
@@ -9025,27 +9045,25 @@ void ccMenuCtrl::DataDrainMenu()
         {
             drainItem[i] = -1;
         }
-        if ( cmndTarget->GetBaseParam()->type & 0x60 )
+        if ( ccGetCharType( cmndTarget ) & 0x60 )
         {
             ccEnemyParamData *ed =
                 ccGetEnemyParam( cmndTarget->GetBaseParam()->id );
-            int r;
 
             if ( itemNum >= 4 )
             {
-                r = rand() % 100 + 60;
+                fn = rand() % 100 + 60;
             }
             else
             {
-                r = saveData->erosion;
-                r = rand() % 100 + r / 2;
+                fn = rand() % 100 + ccGetErosion( saveData ) / 2;
             }
             drainItemCnt++;
-            if ( r >= 96 )
+            if ( fn >= 96 )
             {
                 drainItem[0] = ed->item[2];
             }
-            else if ( r >= 50 )
+            else if ( fn >= 50 )
             {
                 drainItem[0] = ed->item[1];
             }
@@ -9054,7 +9072,7 @@ void ccMenuCtrl::DataDrainMenu()
                 drainItem[0] = ed->item[0];
             }
         }
-        else if ( cmndTarget->GetBaseParam()->type & 0x80 )
+        else if ( ccGetCharType( cmndTarget ) & 0x80 )
         {
             ccBossParamData *ed = ccGetBossParam( cmndTarget->GetBaseParam()->id );
 
@@ -9065,10 +9083,9 @@ void ccMenuCtrl::DataDrainMenu()
         {
             ccChar *cmnd = cmndEneRoot;
             float pos0[4];
-            int i;
 
             sceVu0CopyVector( pos0, cmndTarget->posP );
-            i = 0;
+            sn = 0;
             while ( cmnd )
             {
                 if ( cmnd != cmndTarget && !cmnd->condition.dead )
@@ -9107,24 +9124,22 @@ void ccMenuCtrl::DataDrainMenu()
                     {
                         if ( cmnd->GetBaseParam()->type & 0x60 )
                         {
-                            int r = saveData->erosion;
                             ccEnemyParamData *ed =
                                 ccGetEnemyParam( cmnd->GetBaseParam()->id );
 
-                            r = rand() % 100 + r / 2;
-
+                            fn = rand() % 100 + ccGetErosion( saveData ) / 2;
                             drainItemCnt++;
-                            if ( r >= 96 )
+                            if ( fn >= 96 )
                             {
-                                drainItem[i + 1] = ed->item[0];
+                                drainItem[sn + 1] = ed->item[0];
                             }
-                            else if ( r >= 50 )
+                            else if ( fn >= 50 )
                             {
-                                drainItem[i + 1] = ed->item[1];
+                                drainItem[sn + 1] = ed->item[1];
                             }
                             else
                             {
-                                drainItem[i + 1] = ed->item[2];
+                                drainItem[sn + 1] = ed->item[2];
                             }
                         }
                         else if ( cmnd->GetBaseParam()->type & 0x80 )
@@ -9133,10 +9148,10 @@ void ccMenuCtrl::DataDrainMenu()
                                 ccGetBossParam( cmnd->GetBaseParam()->id );
 
                             drainItemCnt++;
-                            drainItem[i + 1] = ed->item[0];
+                            drainItem[sn + 1] = ed->item[0];
                         }
-                        i++;
-                        if ( i >= 16 )
+                        sn++;
+                        if ( sn >= 16 )
                         {
                             break;
                         }
@@ -9162,7 +9177,7 @@ void ccMenuCtrl::DataDrainMenu()
         ccBreathThread( 1 );
     case 1:
     {
-        int ero = saveData->erosion / 2;
+        int ero = ccGetErosion( saveData ) / 2;
 
         if ( rand() % 100 > ero )
         {
@@ -9210,20 +9225,18 @@ void ccMenuCtrl::DataDrainMenu()
         break;
     case 10:
     {
-        int i = saveData->erosion;
-
-        ml->index = dataDrainErosionTbl[i / 25][rand() % 16];
-        ml->page = 0;
-
-        int rnd;
-        int exp;
-        float pos[4];
-        ccBattleAbility *baTime;
-        ccBattleAbility *baTemp;
-        ccSpcParam *param;
         ccChar *c;
+        ccSpcParam *param;
+        ccBattleAbility *baTemp;
+        ccBattleAbility *baTime;
+        float pos[4];
+        int exp;
+        int rnd;
 
-        param = (ccSpcParam *)plw.pw->personality;
+        fn = saveData->erosion;
+        ml->index = dataDrainErosionTbl[fn / 25][rand() % 16];
+        ml->page = 0;
+        param = ccGetSpcParam( plw.pw );
         baTemp = &param->temp.battleAbility;
         baTime = &param->time.battleAbility;
 
@@ -9425,7 +9438,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.body )
                     {
                         c->condition.poison = 5400;
@@ -9447,7 +9460,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.body )
                     {
                         c->condition.paralysis = 450;
@@ -9469,7 +9482,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.body )
                     {
                         c->condition.speed = 900;
@@ -9492,7 +9505,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.spirit )
                     {
                         c->condition.charm = 300;
@@ -9514,7 +9527,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.spirit )
                     {
                         c->condition.confusion = 300;
@@ -9536,7 +9549,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.spirit )
                     {
                         c->condition.sleep = 450;
@@ -9558,7 +9571,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    param = (ccSpcParam *)c->personality;
+                    param = ccGetSpcParam( c );
                     if ( rnd >= param->real.tolerance.spirit )
                     {
                         c->condition.curse = 5400;
@@ -9580,7 +9593,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    c->HP = ( c->HP + 1 ) / 2;
+                    c->HP = ccGetHalf( c->HP );
                     effSkillStartEffect( c, 0, 1 );
                 }
             }
@@ -9592,7 +9605,7 @@ void ccMenuCtrl::DataDrainMenu()
 
                 if ( c && !c->condition.dead )
                 {
-                    c->SP = ( c->SP + 1 ) / 2;
+                    c->SP = ccGetHalf( c->SP );
                     effSkillStartEffect( c, 0, 1 );
                 }
             }
@@ -9604,7 +9617,7 @@ void ccMenuCtrl::DataDrainMenu()
 
             if ( exp < 0 )
             {
-                if ( plw.pw->GetBaseParam()->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level > 1 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9626,7 +9639,7 @@ void ccMenuCtrl::DataDrainMenu()
 
             if ( exp < 0 )
             {
-                if ( plw.pw->GetBaseParam()->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level > 1 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9648,7 +9661,7 @@ void ccMenuCtrl::DataDrainMenu()
 
             if ( exp < 0 )
             {
-                if ( plw.pw->GetBaseParam()->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level > 1 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9670,7 +9683,7 @@ void ccMenuCtrl::DataDrainMenu()
 
             if ( exp < 0 )
             {
-                if ( plw.pw->GetBaseParam()->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level > 1 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9692,7 +9705,7 @@ void ccMenuCtrl::DataDrainMenu()
 
             if ( exp < 0 )
             {
-                if ( plw.pw->GetBaseParam()->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level > 1 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9837,11 +9850,14 @@ void ccMenuCtrl::DataDrainMenu()
     case 20:
     {
         int dc;
+        int de;
+        int dn;
+        char *str;
+        int i;
 
         ccCountDrain( saveData );
-
-        int dn = saveData->drainCount;
-        int de = saveData->drainEvolution;
+        dn = ccGetDrainCount( saveData );
+        de = ccGetDrainEvolution( saveData );
 
         dc = 0;
         if ( dn >= 10 && de == 0 )
@@ -9936,18 +9952,19 @@ void ccMenuCtrl::DataDrainMenu()
         }
         if ( dc )
         {
-            str = dataDrainEvolutionStr[dc][0];
+            str = dataDrainEvolutionStr[dc - 1][0];
             ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                           ccKanjiStrSeparate( str, 1 ) );
             ccSeOn( 74 );
-            for ( i = 1; i <= 4; i++ )
+            // a row holds four strings: the original reads one too many, the next row's first
+            for ( i = 1; i < 5; i++ )
             {
-                while ( !ccMsg->Check( 0 ) )
+                do
                 {
                     Disp();
                     ccBreathThread( 1 );
-                }
-                str = dataDrainEvolutionStr[dc][i];
+                } while ( !ccMsg->Check( 0 ) );
+                str = dataDrainEvolutionStr[dc - 1][i];
                 ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                               ccKanjiStrSeparate( str, 1 ) );
             }
@@ -9959,7 +9976,6 @@ void ccMenuCtrl::DataDrainMenu()
     }
     }
 }
-#endif
 
 /*
 ================
