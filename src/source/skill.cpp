@@ -2671,35 +2671,17 @@ void ccSkill::RecoverySystem()
 ccSkill::TornadoSystem
 ================
 */
-#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 104 of 315 words, register/schedule: retail spills BLUR and TC1 (30 loaded into a scratch register each time) and keeps TC2..TC9 in s8..s3. A local holding 30 once for both (not in the debug info) gives every word but the two loads; declaration orders, spellings of the initialisation, an inline add helper and a permuter run do not give the spill choice. In retail BLUR and TC1 have 16-byte stack slots (sp+160, sp+176), which this compiler gives a spilled value that is handed to an inline helper's parameter; count tests through helpers (of BLUR, of TC1, of all nine counts) and a blur-shake helper don't move the spill choice. UpheavalSystem's helpers (constants from an inline's bool or int local, a bool count test) don't move it either
 void ccSkill::TornadoSystem()
 {
-    int TC9;
-    int TC2;
+    // the debug info has no START: its constant is loaded again at each use, so it had no register to record. The name
+    // is the one its sisters UpheavalSystem and SummonsSystem have for the same count
+    int START = 30;
+    int BLUR = START + 10;
+    int LAG = 5;
+    int TC1 = START + LAG, TC2 = TC1 + LAG, TC3 = TC2 + LAG, TC4 = TC3 + LAG;
+    int TC5 = TC4 + LAG, TC6 = TC5 + LAG, TC7 = TC6 + LAG;
+    int TC8 = TC7 + LAG, TC9 = TC8 + LAG;
     float offset[4];
-    int TC8;
-    int TC7;
-    int TC6;
-    int TC5;
-    int TC4;
-    int TC3;
-    int TC1;
-    int LAG;
-    int BLUR;
-
-    BLUR = 30;
-    BLUR += 10;
-    LAG = 5;
-    TC1 = 30;
-    TC1 += LAG;
-    TC2 = TC1 + LAG;
-    TC3 = TC2 + LAG;
-    TC4 = TC3 + LAG;
-    TC5 = TC4 + LAG;
-    TC6 = TC5 + LAG;
-    TC7 = TC6 + LAG;
-    TC8 = TC7 + LAG;
-    TC9 = TC8 + LAG;
 
     if ( count == 0 )
     {
@@ -2753,46 +2735,49 @@ void ccSkill::TornadoSystem()
             }
         }
     }
-    else if ( count == 20 )
+    else
     {
-        ccVu0ClearVector( offset );
-        effSkillTornadeSmoke( tPos, offset, param->type & 0xfc, level );
-    }
-    else if ( count == 30 )
-    {
-        int sndcode[4] = { 59, 59, 60, 61 };
+        if ( count == 20 )
+        {
+            ccVu0ClearVector( offset );
+            effSkillTornadeSmoke( tPos, offset, param->type & 0xfc, level );
+        }
+        else if ( count == START )
+        {
+            int sndcode[4] = { 59, 59, 60, 61 };
 
-        ccSeOn3D( sndcode[level - 1], tPos );
-        effSkillTornadeRingsPos( tPos, param->type & 0xfc, level );
-        if ( creator && ( type == 0 || type == 2 ) )
-        {
-            creator->skillID = 0;
-            creator->skillStatus = 0;
+            ccSeOn3D( sndcode[level - 1], tPos );
+            effSkillTornadeRingsPos( tPos, param->type & 0xfc, level );
+            if ( creator && ( type == 0 || type == 2 ) )
+            {
+                creator->skillID = 0;
+                creator->skillStatus = 0;
+            }
         }
-    }
-    else if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
-    {
-        if ( ccCheckTarget( target ) && target->condition.dead == 0 )
+        else if ( count == TC1 || count == TC2 || count == TC3 || count == TC4
+                 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
         {
-            ccSkillDamage( creator, target, acFlag, ID );
+            if ( ccCheckTarget( target ) && target->condition.dead == 0 )
+            {
+                ccSkillDamage( creator, target, acFlag, ID );
+            }
+            else
+            {
+                ccSkillDamage( creator, tPos, tType, ID );
+            }
         }
-        else
+        if ( count == BLUR && checkCameraShakeRange( tPos ) )
         {
-            ccSkillDamage( creator, tPos, tType, ID );
+            ccMenu->menuNoiz->SetNoizBs( 20 );
+            cameraShake( 0, 2, 20, 2 );
         }
-    }
-    if ( count == BLUR && checkCameraShakeRange( tPos ) )
-    {
-        ccMenu->menuNoiz->SetNoizBs( 20 );
-        cameraShake( 0, 2, 20, 2 );
-    }
-    if ( count > TC9 )
-    {
-        holdFlag = 0;
-        endFlag = 1;
+        if ( count > TC9 )
+        {
+            holdFlag = 0;
+            endFlag = 1;
+        }
     }
 }
-#endif
 
 /*
 ================
