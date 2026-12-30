@@ -51,3 +51,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Setting the view is two statements with two inline helpers, `ccSetActiveLayer( layer ); SetActiveView( ccGetAnmCam( camAnm ) );`: the layer's value is kept only when the store itself is in an inline function (`ccLayer::active = layer;` written out makes the next read load it again: 4 unpaired).
 - ruled out: one helper for both (camAnm loads first), a reference or pointer to the layer, a chained assignment.
 - NEW FACT, project wide: the `(char *)` cast every literal passed to MakePacketStr needed is an inline helper with a `const char *` parameter that casts for the call (`ccMakeFontStr`, invented name). It also explains the array `str` here, where the cast alone would be a steering one. 27 of this unit's 28 sites are exact with it; at the 28th (the item loop of BuyMenuDisp) it swaps two saved registers, so that one keeps the cast. The function reads the global font itself: passing the font as a parameter loses the order.
+
+## ControllerMenuDisp: matched (uninit row 5)
+- Setting and clearing the window's control bits is `SetSpriteCtrl( menuWindow, 0x20, 1 )` (sprite.h's helper): constants in a0/v1 and the window in a1 come from its parameters. 34 words.
+- sn is recorded v0 and the census lacked it: `sn = ccGetCamType( saveData )` before each switch, the getter beside ccSetCamType.
+- What was left was the cursor's 39.0f: uninit set 5. The former note "no uninit set makes it exact" was true only beside the two causes above.

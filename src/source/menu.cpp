@@ -13161,12 +13161,18 @@ static void ccThControllerMenu( ccTscb *tscb )
     }
 }
 
+// invented name: how the camera is controlled (retail loads the save data before the member's offset)
+static inline int ccGetCamType( ccSaveData *save )
+{
+    return save->camType;
+}
+
+
 /*
 ================
 ccMenuCtrl::ControllerMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 45 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact; lines: same statements
 void ccMenuCtrl::ControllerMenuDisp()
 {
     ccMenuList *ml;
@@ -13318,7 +13324,8 @@ void ccMenuCtrl::ControllerMenuDisp()
     menuWindow->SetPos( x, y );
     menuWindow->MakePacket( 1, 1 );
     x += 24.0f;
-    switch ( saveData->camType )
+    sn = ccGetCamType( saveData );
+    switch ( sn )
     {
     case 0:
     case 1:
@@ -13347,7 +13354,8 @@ void ccMenuCtrl::ControllerMenuDisp()
     menuWindow->MakePacket( 32, 1 );
     menuWindow->MakePacket( 33, 1 );
     settingKanji[2]->SetPos( x + 32.0f, y );
-    switch ( saveData->camType )
+    sn = ccGetCamType( saveData );
+    switch ( sn )
     {
     case 0:
     case 1:
@@ -13363,7 +13371,8 @@ void ccMenuCtrl::ControllerMenuDisp()
     menuWindow->MakePacket( 34, 1 );
     menuWindow->MakePacket( 35, 1 );
     settingKanji[2]->SetPos( x + 32.0f, y );
-    switch ( saveData->camType )
+    sn = ccGetCamType( saveData );
+    switch ( sn )
     {
     case 0:
     case 1:
@@ -13380,7 +13389,8 @@ void ccMenuCtrl::ControllerMenuDisp()
     menuWindow->SetPos( x, y );
     menuWindow->MakePacket( 36, 1 );
     menuWindow->MakePacket( 37, 1 );
-    switch ( saveData->camType )
+    sn = ccGetCamType( saveData );
+    switch ( sn )
     {
     case 0:
     case 1:
@@ -13398,7 +13408,8 @@ void ccMenuCtrl::ControllerMenuDisp()
     menuWindow->MakePacket( 38, 1 );
     menuWindow->MakePacket( 39, 1 );
     settingKanji[2]->SetPos( 355.0f, y );
-    switch ( saveData->camType )
+    sn = ccGetCamType( saveData );
+    switch ( sn )
     {
     case 0:
     case 1:
@@ -13410,17 +13421,18 @@ void ccMenuCtrl::ControllerMenuDisp()
         break;
     }
     menuWindow->SetType( 1 );
-    switch ( saveData->camType )
+    sn = ccGetCamType( saveData );
+    switch ( sn )
     {
     case 0:
         x = 165.0f;
         y = 60.0f;
-        menuWindow->ctrl |= 0x20;
+        SetSpriteCtrl( menuWindow, 0x20, 1 );
         menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->SetPos( 165.0f, 76.0f );
         menuWindow->MakePacket( 32, 1 );
-        menuWindow->ctrl &= ~0x20;
+        SetSpriteCtrl( menuWindow, 0x20, 0 );
         x = 355.0f;
         y = 60.0f;
         menuWindow->SetPos( x, y );
@@ -13431,30 +13443,30 @@ void ccMenuCtrl::ControllerMenuDisp()
     case 1:
         x = 165.0f;
         y = 56.0f;
-        menuWindow->ctrl |= 0x40;
-        menuWindow->ctrl |= 0x20;
+        SetSpriteCtrl( menuWindow, 0x40, 1 );
+        SetSpriteCtrl( menuWindow, 0x20, 1 );
         menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 165.0f, 72.0f );
         menuWindow->MakePacket( 14, 1 );
-        menuWindow->ctrl &= ~0x20;
+        SetSpriteCtrl( menuWindow, 0x20, 0 );
         x = 355.0f;
         y = 56.0f;
         menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 355.0f, 72.0f );
         menuWindow->MakePacket( 14, 1 );
-        menuWindow->ctrl &= ~0x40;
+        SetSpriteCtrl( menuWindow, 0x40, 0 );
         break;
     case 2:
         x = 345.0f;
         y = 290.0f;
-        menuWindow->ctrl |= 0x20;
+        SetSpriteCtrl( menuWindow, 0x20, 1 );
         menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->SetPos( 345.0f, 306.0f );
         menuWindow->MakePacket( 32, 1 );
-        menuWindow->ctrl &= ~0x20;
+        SetSpriteCtrl( menuWindow, 0x20, 0 );
         x = 375.0f;
         y = 290.0f;
         menuWindow->SetPos( x, y );
@@ -13465,24 +13477,23 @@ void ccMenuCtrl::ControllerMenuDisp()
     case 3:
         x = 345.0f;
         y = 286.0f;
-        menuWindow->ctrl |= 0x40;
-        menuWindow->ctrl |= 0x20;
+        SetSpriteCtrl( menuWindow, 0x40, 1 );
+        SetSpriteCtrl( menuWindow, 0x20, 1 );
         menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 345.0f, 302.0f );
         menuWindow->MakePacket( 14, 1 );
-        menuWindow->ctrl &= ~0x20;
+        SetSpriteCtrl( menuWindow, 0x20, 0 );
         x = 375.0f;
         y = 286.0f;
         menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 375.0f, 302.0f );
         menuWindow->MakePacket( 14, 1 );
-        menuWindow->ctrl &= ~0x40;
+        SetSpriteCtrl( menuWindow, 0x40, 0 );
         break;
     }
 }
-#endif
 
 /*
 ================
