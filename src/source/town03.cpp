@@ -630,12 +630,18 @@ static inline float ccIconMapY( int i )
     return y + RT03ICONPOS[i].y;
 }
 
+// invented name: an icon set lower by ofs (the fourth icon of this map)
+static inline float ccIconDrop( float ofs, float y )
+{
+    return ofs + y;
+}
+
 /*
 ================
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 113 of 1004 words, register: a2 where this build uses a0 (town03.cpp also needs a row in config/helper-regs.tsv; 63 words with it); then only i (retail s7, ours s3, which moves three pointers) and 6.0f and y, which trade $f2 and $f3 in the SetPos of icon 3. With the second i == 3 test written as a comparison of element addresses every register sits right and 8 words stay unpaired: one use of i counts for less in the original. Ruled out: a switch, a predicate helper, 20.0f for the last two constants, ccIconMapX in that SetPos
+#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 54 of 1004 words, register: a2 where this build uses a0, nothing else: the body is exact with town03.cpp in config/helper-regs.tsv (helperregs -d), which the orchestrator owns
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
@@ -718,8 +724,8 @@ void ROOTTOWN03::DrawMap()
                 if ( i == 3 )
                 {
                     map[1]->SetDrawSize( 54.0f, 59.0f );
-                    map[1]->ctrl |= 0x20;
-                    map[1]->ctrl |= 0x40;
+                    SetSpriteCtrl( map[1], 0x20, 1 );
+                    SetSpriteCtrl( map[1], 0x40, 1 );
                 }
                 else
                 {
@@ -737,7 +743,7 @@ void ROOTTOWN03::DrawMap()
                     map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 6.0f - 54.0f, ccIconMapY( i ) - cy - addy - 59.0f );
                     RT03ICONPOS[i].tmpx = ccIconMapX( i ) + 6.0f - 54.0f;
                     RT03ICONPOS[i].tmpy = ccIconMapY( i ) - cy - addy - 59.0f;
-                    map[1]->ctrl |= 0x20;
+                    SetSpriteCtrl( map[1], 0x20, 1 );
                 }
                 map[1]->SetAlpha( RT03ICONPOS[i].alpha );
                 map[1]->MakePacket( 0, 1 );
@@ -757,7 +763,7 @@ void ROOTTOWN03::DrawMap()
                 {
                     if ( i == 3 )
                     {
-                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f + 6.0f );
+                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconDrop( 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f ) );
                     }
                     else
                     {
@@ -792,7 +798,7 @@ void ROOTTOWN03::DrawMap()
                     }
                     else
                     {
-                        map[1]->ctrl |= 0x20;
+                        SetSpriteCtrl( map[1], 0x20, 1 );
                     }
                     map[1]->MakePacket( 0, 1 );
                     ClearSpriteCtrl( map[1], 0x20 );

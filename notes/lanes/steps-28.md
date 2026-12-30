@@ -24,3 +24,11 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   for `obj[j]` is numbered before the loop counter, which then has one neighbour fewer and is served after `this` (`regs`: the
   counter needed 24 neighbours, had 25). An accessor `ccGetObj( obj, j )->matrix[3]` matches too; which of the two levels the
   original had isn't decided. ccNearestObj stays (retail's counter has no record).
+
+## ROOTTOWN03::DrawMap: exact with a helper-regs row (was 113 of 1004; 54 without the row)
+- Needs `source/town03.cpp	DrawMap__10ROOTTOWN03Fv` in config/helper-regs.tsv (orchestrator); `helperregs -d` then says MATCH.
+- The counter's one use too many was the `|=` of the flip bits: written with `SetSpriteCtrl( map[1], bit, 1 )` (sprite.h) i goes to s7.
+- The last $f2/$f3 swap: the lowered y of the fourth icon goes through a helper's parameters, constant first
+  (`ccIconDrop( 6.0f, y )`, invented). Written out, `6.0f + ( y )` keeps the swap. A reviewer should judge this helper: only this
+  register pair shows it. town04's twin, matched, has no such line.
+- Not checked: whether town01/town02's `|=` of the same bits are SetSpriteCtrl too (both match either way or weren't tried).
