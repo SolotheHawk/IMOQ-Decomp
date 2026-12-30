@@ -49,3 +49,11 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Tornado: retail spills BLUR and TC1 into 16-byte slots (handed to inline parameters, big-28's rule), Upheaval's TE likewise.
   Helpers taking them for the count tests don't move the spill choice (variants). The shared-30 trick of the note is not source.
   Not found: which helper the original had.
+
+## ccSkill::UpheavalSystem: 498 to 24 of 528, open (register)
+- Probe: in a function with a volatile asm, `daddiu rN,zero,4` then `addu` comes from `bool b = true; b << 2` in an inline; a
+  plain int local of an inline stays unfolded too (`li 14; addu`). Retail's three unfolded constants are such helpers
+  (ccEmitTime for TE, ccIsStrikeCount for TC1/TC2 + 14; `bool` return and `short` count give retail's load order).
+- Every instruction now agrees. Left: TC3 against s1/gp (s4/s6). Declaring TC3 last is the best order, which contradicts the
+  debug listing: something else must move TC3 or s1/gp.
+- TornadoSystem has the same unfolded shape; the same helpers didn't move its spill choice.

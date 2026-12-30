@@ -2680,7 +2680,7 @@ void ccSkill::RecoverySystem()
 ccSkill::TornadoSystem
 ================
 */
-#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 104 of 315 words, register/schedule: retail spills BLUR and TC1 (30 loaded into a scratch register each time) and keeps TC2..TC9 in s8..s3. A local holding 30 once for both (not in the debug info) gives every word but the two loads; declaration orders, spellings of the initialisation, an inline add helper and a permuter run do not give the spill choice. In retail BLUR and TC1 have 16-byte stack slots (sp+160, sp+176), which this compiler gives a spilled value that is handed to an inline helper's parameter; count tests through helpers (of BLUR, of TC1, of all nine counts) and a blur-shake helper don't move the spill choice
+#ifdef NON_MATCHING // 00577540 TornadoSystem__7ccSkillFv OPEN: 104 of 315 words, register/schedule: retail spills BLUR and TC1 (30 loaded into a scratch register each time) and keeps TC2..TC9 in s8..s3. A local holding 30 once for both (not in the debug info) gives every word but the two loads; declaration orders, spellings of the initialisation, an inline add helper and a permuter run do not give the spill choice. In retail BLUR and TC1 have 16-byte stack slots (sp+160, sp+176), which this compiler gives a spilled value that is handed to an inline helper's parameter; count tests through helpers (of BLUR, of TC1, of all nine counts) and a blur-shake helper don't move the spill choice. UpheavalSystem's helpers (constants from an inline's bool or int local, a bool count test) don't move it either
 void ccSkill::TornadoSystem()
 {
     int TC9;
@@ -3101,22 +3101,39 @@ void ccSkill::ConvergenceSystem()
     }
 }
 
+// invented names: the upheaval's count helpers. Retail keeps their constants
+// unfolded (daddiu 4 from a bool, li 14 and addu), which this compiler does
+// for an inline's own local in a function with a volatile asm
+static inline int ccEmitTime( int step )
+{
+    bool b = true;
+
+    return ( b << 2 ) + step;
+}
+
+static inline bool ccIsStrikeCount( short count, int rise )
+{
+    int n = 14;
+
+    return count == rise + n;
+}
+
 /*
 ================
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 498 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem. Enum-typed constants stay unfolded but give addu without the daddiu; inline and const-int forms fold
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 24 of 528 words, register: the same instructions, TC3 in s4 (retail s6) and s1 and gp in s6 (retail s4). regs asks for TC3 cost 9 to 8 or neighbours 100 to 104, or s1 cost 8 to 9, or gp 7 to 9. Ruled out: declaration orders (variants -d). Its helpers rest on unfolded constants (daddiu 4 comes only from a bool in probes); TC3 declared last is the order that matches best, against the debug info's listing
 void ccSkill::UpheavalSystem()
 {
-    int TC3;
     int START;
+    int TC1;
     int TC2;
     int TC4;
     int TS;
     int TE;
     int s;
-    int TC1;
+    int TC3;
 
     START = 20;
     TC1 = START + 15;
@@ -3124,7 +3141,7 @@ void ccSkill::UpheavalSystem()
     TC3 = TC2 + 20;
     TC4 = TC3 + 20;
     TS = 2;
-    TE = 4 + TS + 30;
+    TE = ccEmitTime( TS ) + 30;
     s = 0;
     if ( count == 0 )
     {
@@ -3277,7 +3294,7 @@ void ccSkill::UpheavalSystem()
             ( (ccClump *)eff->effPtr )->SetFogSw( 1 );
         }
     }
-    if ( ( level < 3 && count == TC1 + 14 ) || ( level == 2 && count == TC2 + 14 ) )
+    if ( ( level < 3 && ccIsStrikeCount( count, TC1 ) ) || ( level == 2 && ccIsStrikeCount( count, TC2 ) ) )
     {
         int dmg;
 
