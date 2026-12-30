@@ -50,3 +50,37 @@ the statement in ebx, its expression at +0xa; node: +0 op, +1 cost, +4 result un
 - The earlier trial used `{ float x, y, z, w; }`, which stores after each load (6 unpaired), and dropped the idea because no such type is recorded. MW
   records only the types of variables and members, not one that only a cast names (probe: `VEC4` in a cast is missing, `USED u;` is there).
 - For the orchestrator: boss.cpp's `ccCopyVector4` and the nine member copies in ccBossAfterImageEx::Init should become `m_eai = *eai;`, and the helper go.
+- Limits of the evidence: Init's nine member copies with the old helper are exact too, so it shows that the structure copy gives this code, not that nothing
+  else does. The type and its name are invented, and the statement does cast both arrays: the reviewer should judge it at the merge.
+
+## ccEnemy::animEnemy: open, the conversion stays
+- Tree: strcpy( op30( anmName1 ), ... ). An array argument is a lazy operand, moved into a0 last; the conversion's node forces it first.
+- `variants`, 1 unpaired (6 words) each: copy helpers with (src, dst), (dst, src), const, with the enemy as parameter, a helper returning strcpy's
+  result, getters for the name and for anmNum, &anmName1[0], anmName1 + 0, a structure pointer as a helper's parameter.
+- `strcpy( ( (ccAnmName *)anmName1 )->name, ... )` is exact, but it is the same conversion in another form, with no trace of such a type: not used.
+- `lines`: strcpy has a line of its own (1845), without a `J`: no helper's trace.
+
+## SaveData_control::DrawCur: open, the cast stays
+- Retail loads MoveY, laysize.y, listNO. Float operands are generated first and the lazy ones loaded after, so a plain laysize.y on the left loads after listNO.
+- Closest without the cast: 2 words (`ccRow( laysize.y, listNO, MoveY ) + MoveY + 3.0f`, 1 unpaired; getters for laysize.y and listNO, 2 unpaired).
+  About 45 spellings in five batches: row helpers in every parameter order, getters alone and together, RECT by reference, split statements.
+- Retail's lines (X 475, Y 478, call 483) show no helper.
+
+## cameraMain, cameraPosCalc: open, the cast stays
+- The right operand is generated first only when its cost is more than the left's plus 2. `970 - tcam.dist` costs 2 (tcam is a global), so 0.25 loads first; the
+  cast adds 1, and the difference goes first as in retail. CamCtrl's twin line (evmng.cpp) needs no cast, because its `cam.dist` is a member and costs 4.
+- So the original's expression cost at least 3. Folded, typed and local constants: 12 words; a helper taking the difference, or a getter: 6; others 12 to 42.
+- cameraPosCalc has no difference of its own: it waits for cameraMain (its note).
+
+## ccLattice::MakePacket: open, the assignment in the condition stays
+- Retail: `lw v0,24(s1); li v1,-1; sltu at,v1,v0`, all on line 231. A literal, const, enum or 64-bit limit is folded, the test being never true
+  (best 159 of 267 words); helpers with the limit as a parameter or a local are folded or leave 165 words. 29 spellings.
+- Only the assignment to the recorded local `ptr` inside the condition is exact. It is legal, ordinary C, but only the bytes speak for it: a ruling is needed.
+
+## Mechanism, in short
+- A conversion to the type a value already has keeps a node of its own in this compiler; it adds 1 to the cost and forces its operand into a register at once.
+  That is all these casts do. What gave the same without a cast: a value from an inline helper's return (EnergyGrow), a structure assignment (Move).
+- A member assigned to itself leaves only the load of `this`: look for it where a retail line holds just that (ccBoss06).
+
+## Not checked
+- `flags=0x80` nodes the optimizer makes were read in a few functions only. The other lanes' functions were not tried.

@@ -214,7 +214,7 @@ int checkCameraType()
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance, on the difference or on tcam.dist: tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f; no source evidence for it. Ruled out: the plain expression, 970, -= and swapped forms (12 words, no uninit set), a local for the difference and easing helpers (6 words), / 4.0f (2 words, retail multiplies). Also exact: 0.25f * (float)( 970.0f - tcam.dist ). Easing helpers taking a float leave 6 words
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance: tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f. The right operand goes first only if it costs more than the left plus 2; the difference costs 2, the cast adds 1 (evmng.cpp's CamCtrl needs none: its dist is a member, cost 4). Ruled out: folded, typed and local constants, -= and swapped forms (12 words), a local for the difference and easing helpers (6 words), / 4.0f (2 words, retail multiplies)
 void cameraMain()
 {
     float t[4];
