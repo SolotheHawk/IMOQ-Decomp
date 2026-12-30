@@ -2744,12 +2744,29 @@ void BOOK::Disp02()
     }
 }
 
+// the pages' layout, from the frame's row of BookOfs (invented names)
+static inline int ccBookLineX( int t )
+{
+    return ( 512 - ( BookOfs[t][1] + 2 ) * 14 ) / 2 + 28;
+}
+
+static inline int ccBookY( int t, int n )
+{
+    return BookOfs[t][0] + n;
+}
+
+// where the text after s starts when s is printed at x (invented name)
+static inline int ccStrRight( int x, char *s, int ofs = 0 )
+{
+    return x + ccKanjiStrWidth( s, 0 ) + ofs;
+}
+
 /*
 ================
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 920 of 1359 words, register/schedule: ignoring registers only two places differ, a move v1,v0 after x + ccKanjiStrWidth (num = that sum, passed in the same statement, does not give it) and a nop before the condition of the first ccGetFriendTotal loop; y, x and the message pointer take other saved registers. With that loop indexed, c[i], the size is equal and 205 words differ, but retail steps a pointer there; an inline predicate in the loop gives the nop with another compare
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 29 of 1359 words, register: as Disp04, the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 9 recorded locals agree (x from a line-x helper, y from the title's, num from the helper that adds a string's width to x, with its offset argument: that alone gives retail's move and, with it, the loop's nop). y + 50 through the y helper changes no word count.
 void BOOK::Disp03()
 {
     int i;
@@ -2767,11 +2784,11 @@ void BOOK::Disp03()
     memset( help, 0, sizeof( help ) );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
         ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle3 ) / 2 * 20 ) / 2;
-    y = BookOfs[type][0] + 10;
+    y = ccBookY( type, 10 );
     title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle3, -1, 1.0f, 1.0f );
-    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    x = ccBookLineX( type );
     y = BookOfs[type][0] + 50;
     if ( isSubWinOpen == 0 )
     {
@@ -2828,7 +2845,7 @@ void BOOK::Disp03()
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2], 7 );
         }
         msg[scrollInfo.pageIndexNum * 2]->Disp( bookCharList, -1, 1.0f, 1.0f );
-        num = x + ccKanjiStrWidth( bookTradeTotal, 0 );
+        num = ccStrRight( x, bookTradeTotal );
         msg[scrollInfo.pageIndexNum * 2 + 1]->SetPosInt( num, y );
         if ( countOver )
         {
@@ -2897,7 +2914,7 @@ void BOOK::Disp03()
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 2], 7 );
         }
         msg[scrollInfo.pageIndexNum * 2 + 2]->Disp( bookTradeTotal, -1, 1.0f, 1.0f );
-        msg[scrollInfo.pageIndexNum * 2 + 3]->SetPosInt( x + ccKanjiStrWidth( bookTradeTotal, 0 ) + 24, y + 20 );
+        msg[scrollInfo.pageIndexNum * 2 + 3]->SetPosInt( ccStrRight( x, bookTradeTotal, 24 ), y + 20 );
         if ( countOver )
         {
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 3], 18 );
@@ -2974,7 +2991,7 @@ void BOOK::Disp03()
         SetSpriteColor( msg[3], 17 );
         msg[3]->Disp( bookTradeItem, -1, 1.0f, 1.0f );
         y += 40;
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+        x = ccBookLineX( type );
         for ( i = 0; i < 8; y += 20, i++ )
         {
             msg[4 + i]->SetPosInt( x, y );
@@ -3035,17 +3052,6 @@ How often enemy n of the list was slain (invented name).
 static inline int ccGetKillCnt( ENEMYINFO *e, int n )
 {
     return e[n].killCnt;
-}
-
-// the pages' layout, from the frame's row of BookOfs (invented names)
-static inline int ccBookLineX( int t )
-{
-    return ( 512 - ( BookOfs[t][1] + 2 ) * 14 ) / 2 + 28;
-}
-
-static inline int ccBookY( int t, int n )
-{
-    return BookOfs[t][0] + n;
 }
 
 // an enemy's drop item and its skills (invented names)
