@@ -29,6 +29,7 @@ public:
     virtual void Order( int order );
     virtual void Think();
     ccBoss08Seed();
+    ccBoss08 *GetBoss() { return (ccBoss08 *)master; } // invented name: the boss it belongs to
     void OnThinkDead();
     void OnThinkFire();
     void OnThinkCountDown();
@@ -80,6 +81,7 @@ public:
     void OnThinkMagic();
     void OnThinkBodyPress();
     ccBoss08();
+    ccBoss08Seed *GetSeeds() { return m_seedTbl; } // invented name: its eight seeds
     void OnThinkEscape();
     void SetPatternMode( int mode );
     void OnMagicCamera( float *vp, float *d, float *offset, int id );

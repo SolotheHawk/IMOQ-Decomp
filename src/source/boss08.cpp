@@ -79,7 +79,7 @@ inline void ccBoss08::_ShotSeed( int num )
     int n;
     int i;
 
-    s = m_seedTbl;
+    s = GetSeeds();
     for ( n = 0; n < num; n++ )
     {
         for ( i = 0; i < 8; i++ )
@@ -104,7 +104,7 @@ inline void ccBoss08::_EntrySeedTargets()
     ccBoss08Seed *s;
     int i;
 
-    s = m_seedTbl;
+    s = GetSeeds();
     for ( i = 0; i < 8; i++ )
     {
         if ( !s->CheckExit() )
@@ -147,7 +147,7 @@ inline void ccBoss08::_EraseSeedTargets()
     ccBoss08Seed *s;
     int i;
 
-    s = m_seedTbl;
+    s = GetSeeds();
     for ( i = 0; i < 8; i++ )
     {
         if ( !s->CheckExit() )
@@ -319,7 +319,7 @@ ccBoss08::ccBoss08()
     m_entrySeedNum = 1;
     cmn_thisPtr = this;
     SetPatternMode( 0 );
-    s = m_seedTbl;
+    s = GetSeeds();
     for ( i = 0; i < 8; i++ )
     {
         s->SetMaster( this, i );
@@ -358,7 +358,7 @@ void ccBoss08::Slave()
     ccBoss08Seed *s;
     int num;
 
-    s = m_seedTbl;
+    s = GetSeeds();
     num = 8;
     while ( num-- )
     {
@@ -386,8 +386,8 @@ void ccBoss08::Affect()
     if ( actForbid != 2 && !lockPlayer )
     {
         hp = HP;
-        mhp = maxHP;
-        p0 = affectParam[0];
+        mhp = GetMaxHP();
+        p0 = GetAffectParam( 0 );
         switch ( affectType )
         {
         case 1:
@@ -401,7 +401,7 @@ void ccBoss08::Affect()
                 {
                     hp = 0;
                     m_pauseCntDownFlag = 1;
-                    s = m_seedTbl;
+                    s = GetSeeds();
                     for ( i = 0; i < 8; i++ )
                     {
                         if ( !s->CheckExit() )
@@ -602,7 +602,7 @@ void ccBoss08::SendMessage( ccBoss08Seed *seedPtr, int msg )
     switch ( msg )
     {
     case 0:
-        s = m_seedTbl;
+        s = GetSeeds();
         targetRange = ccGetBossSkillParam( 31 )->targetRange;
         sceVu0CopyVector( posP, seedPtr->posP );
         for ( i = 0; i < 8; i++ )
@@ -1092,7 +1092,7 @@ void ccBoss08::OnThinkFlash()
             ccEntryScreenFlash3( 30, 15, 15, 0x80e0ffff );
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ch )
                 {
                     sceVu0CopyVector( tposP, ch->posP );
@@ -1482,8 +1482,8 @@ void ccBoss08Seed::Affect()
     if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
     {
         hp = HP;
-        mhp = maxHP;
-        p0 = affectParam[0];
+        mhp = GetMaxHP();
+        p0 = GetAffectParam( 0 );
         switch ( affectType )
         {
         case 1:
@@ -1558,7 +1558,7 @@ void ccBoss08Seed::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 0, 0, 0 );
@@ -1685,7 +1685,7 @@ void ccBoss08Seed::Order( int order )
     float v;
     ccParticleForceFieldParam *ff;
 
-    p = (ccBoss08 *)master;
+    p = GetBoss();
     switch ( order )
     {
     case 3:
@@ -1795,7 +1795,7 @@ void ccBoss08Seed::OnThinkFly()
     }
     else if ( m_rangeOutFlag )
     {
-        t = transparency;
+        t = GetTransparency();
         t -= 1.0f / 15.0f;
         if ( t <= 0.0f )
         {
@@ -1841,7 +1841,7 @@ void ccBoss08Seed::OnThinkCountDown()
     float offset[4];
     int fp[4];
 
-    boss = (ccBoss08 *)master;
+    boss = GetBoss();
     ccVu0ClearVector( offset );
     sceVu0CopyVector( p, pos );
     offset[2] += 100.0f;
@@ -1904,7 +1904,7 @@ void ccBoss08Seed::OnThinkFire()
             {
                 eff->SetScaleAnm( 1.0f, 4.0f, 15.0f );
             }
-            p = (ccBoss08 *)master;
+            p = GetBoss();
             p->SendMessage( this, 0 );
             actProccess++;
             EraseCmndTarget();
@@ -1938,7 +1938,7 @@ void ccBoss08Seed::OnThinkDead()
         actProccess++;
         break;
     case 1:
-        t = transparency;
+        t = GetTransparency();
         t -= 1.0f / 30.0f;
         if ( t < 0.0f )
         {
