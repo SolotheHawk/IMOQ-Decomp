@@ -26,3 +26,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - pcmCallback: same order; `ps0 = ccCbData( str ); ps0 = ccCbWrap( rb, ps0 + 4 )` (ccCbWrap invented), `s0 = ccCbRest( rb, ps0 )`.
   All 11 records agree (they did not before), bytes unchanged.
 - Left in mpeg.cpp records: readMpeg (writerest, ctrlmask), viBufAddDMA (index/consume): not connected to an open function.
+
+## ccDeleteCmnd: open (33 of 111), nothing gained
+- Declaration order reversed to the listing's reverse (cmndt first): no change. regs: the merged variable is cmndt with the three
+  advance temporaries; retail has cmndt unmerged or with 26 neighbours. Probe (small walk, same shape): the link load takes v1 and
+  cmndt a0 for for/while/goto/return forms. variants: `!= 0`, do-while (longer), store-in-if (longer), else advance, operand order.
