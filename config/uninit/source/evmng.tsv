@@ -1,4 +1,5 @@
 # source/evmng.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
 DispInfo__7ccEventFPcPcPc	0,1,2,8
+Execute__7ccEventFRPsiii	19,21,23,25,165,167,170,172,175,177,180,182,187,189,192,194,197,199,206,208,213,215,220,222
 ccEventStream__Fii	7
