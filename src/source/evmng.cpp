@@ -310,33 +310,6 @@ short *ccEvent::SetCurrentOpen( short *tbl )
     return eot;
 }
 
-// invented name: counts the phase condition that holds; retail loads the phase
-// once, before the comparison switch (CheckOpen)
-static inline void ccEvCompPhase( int phase, ccEvPhase *eos, int &onum1 )
-{
-    switch ( eos->comp )
-    {
-    case 0:
-        if ( phase == eos->phase )
-        {
-            onum1++;
-        }
-        break;
-    case 1:
-        if ( phase >= eos->phase )
-        {
-            onum1++;
-        }
-        break;
-    case 2:
-        if ( phase <= eos->phase )
-        {
-            onum1++;
-        }
-        break;
-    }
-}
-
 /*
 ================
 ccEvent::CheckCurrentOpen
@@ -471,19 +444,22 @@ int ccEvent::CheckCurrentOpen( int grp )
     return ret;
 }
 
-// invented names: an event record read from the script, which moves on past it
-static inline ccEvTarget *ccEvReadTarget( short *&eot )
+// invented names: the party's size and a member's id by slot; retail records the id as an inline
+// function's result (CheckOpen)
+static inline int ccGetPartyNum()
 {
-    ccEvTarget *eos = (ccEvTarget *)eot;
-    eot = (short *)( eos + 1 );
-    return eos;
+    return ccPartyManager.num;
 }
 
-static inline ccEvItem *ccEvReadItem( short *&eot )
+static inline int ccGetPartyMemberID( int n )
 {
-    ccEvItem *eos = (ccEvItem *)eot;
-    eot = (short *)( eos + 1 );
-    return eos;
+    return ccPartyManager.memberID[n];
+}
+
+// invented name: a character's parameters in the save data, as in menu.cpp
+static inline ccSpcParam *ccGetSpcData( ccSaveData *save, int id )
+{
+    return &save->spcParam[id];
 }
 
 /*
@@ -491,7 +467,6 @@ static inline ccEvItem *ccEvReadItem( short *&eot )
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 176 of 1606 words, register/schedule: the instructions agree; the eot pointer and loop counter of the point-number case, the eot and id registers of some member cases and lobj of case 30 take other registers than retail. Ruled out: declaration orders, a record-reading helper at the member cases
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
     int ret = 0;
@@ -560,7 +535,28 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    ccEvCompPhase( eventMng->enablePhase, eos, onum1 );
+                    i = eventMng->GetEnablePhase();
+                    switch ( eos->comp )
+                    {
+                    case 0:
+                        if ( i == eos->phase )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 1:
+                        if ( i >= eos->phase )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    case 2:
+                        if ( i <= eos->phase )
+                        {
+                            onum1++;
+                        }
+                        break;
+                    }
                 }
             }
             break;
@@ -1059,7 +1055,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     onum0++;
                     if ( eos->code == -1 )
                     {
-                        if ( ccPartyManager.num >= 2 )
+                        if ( ccGetPartyNum() >= 2 )
                         {
                             onum1++;
                         }
@@ -1086,7 +1082,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     onum0++;
                     if ( eos->code == -1 )
                     {
-                        if ( ccPartyManager.num < 2 )
+                        if ( ccGetPartyNum() < 2 )
                         {
                             onum1++;
                         }
@@ -1111,7 +1107,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( ccPartyManager.num == 2 && ccPartyManager.CheckMemberID( eos->code ) != -1 )
+                    if ( ccGetPartyNum() == 2 && ccPartyManager.CheckMemberID( eos->code ) != -1 )
                     {
                         onum1++;
                     }
@@ -1130,7 +1126,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     onum0++;
                     for ( int i = 1; i < 3; i++ )
                     {
-                        int id = ccPartyManager.memberID[i];
+                        int id = ccGetPartyMemberID( i );
                         if ( id != -1 && id != eos->code )
                         {
                             onum1++;
@@ -1160,7 +1156,8 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
         }
         case 28:
         {
-            ccEvTarget *eos = ccEvReadTarget( eot );
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
             if ( lv > 0 )
             {
                 if ( onum0 == onum1 )
@@ -1223,7 +1220,8 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
         }
         case 29:
         {
-            ccEvTarget *eos = ccEvReadTarget( eot );
+            ccEvTarget *eos = (ccEvTarget *)eot;
+            eot = (short *)( eos + 1 );
             if ( lv > 0 )
             {
                 if ( onum0 == onum1 )
@@ -1291,7 +1289,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         ccEntryObj *lobj = g_entCtrl->gimHead;
                         for ( i = 0; i < g_entCtrl->gimNum; i++ )
                         {
-                            if ( lobj->objFlag && ( lobj->GetType() & 0x100000 ) && lobj->cmndFlag != 1 )
+                            if ( lobj->objFlag && ( lobj->GetBaseParam()->type & 0x100000 ) && lobj->cmndFlag != 1 )
                             {
                                 ret++;
                                 break;
@@ -1339,14 +1337,15 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
         }
         case 33:
         {
-            ccEvItem *eos = ccEvReadItem( eot );
+            ccEvItem *eos = (ccEvItem *)eot;
+            eot = (short *)( eos + 1 );
             if ( lv > 0 )
             {
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int ret = 0;
                     ccItemList *il;
+                    int ret = 0;
                     if ( eos->num == 0 && ( eos->comp == 2 || eos->comp == 0 ) )
                     {
                         il = saveData->GetItemList( eos->code );
@@ -1359,7 +1358,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                             }
                             il++;
                         }
-                        if ( !eos->code && !ret )
+                        if ( eos->code == 0 && ret == 0 )
                         {
                             char *imp = saveData->GetImpItemList();
                             if ( eos->category == 15 && imp[eos->id] > 0 )
@@ -1404,7 +1403,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                             }
                             il++;
                         }
-                        if ( !eos->code && !ret )
+                        if ( eos->code == 0 && ret == 0 )
                         {
                             char *imp = saveData->GetImpItemList();
                             if ( eos->category == 15 && imp[eos->id] > 0 )
@@ -1450,7 +1449,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int num = saveData->GetFriendship( eos->code );
+                    int num = ccGetSpcData( saveData, eos->code )->friendship;
                     switch ( eos->comp )
                     {
                     case 0:
@@ -1591,7 +1590,6 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
     }
     return ret;
 }
-#endif
 
 // invented name: opens a message window; retail loads the arguments before
 // ccMsg

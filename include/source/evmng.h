@@ -69,6 +69,8 @@ public:
 
     // invented name: retail loads the manager before a constant phase (ccDisableThEvent, ccThEvent)
     void SetEnablePhase( int ph ) { enablePhase = ph; }
+    // invented name: retail records CheckOpen's `i` as an inline function's result where it holds the phase
+    int GetEnablePhase() { return enablePhase; }
     // invented name: retail loads the manager again for it (ccThEvHold)
     int GetBossEntry() { return bossEntry; }
     void SetBossEntry( int n ) { bossEntry = n; }
