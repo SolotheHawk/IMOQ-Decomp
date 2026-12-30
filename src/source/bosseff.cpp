@@ -4856,7 +4856,8 @@ void ccBossEffRockTower::Draw()
     tbl = m_towerTbl;
     tblNum = m_tblNum;
     bAllEnd = 1;
-    m_actCount++;
+    cnt = m_actCount++;                      // recorded; nothing reads it
+    reserveSE1 = 0;
     while ( tblNum-- )
     {
         cmp = &tbl->tower;
@@ -4885,13 +4886,9 @@ void ccBossEffRockTower::Draw()
                 r[0] = DEG2RAD( -0x4000 );
                 r[2] = ccRandF( PI );
                 effRadiateSomething2( tbl->pos, r, v, 4, 4 );
-                // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccBossEffRockTower::Draw (AGENTS.md; to be revisited)
-                // the flag of a sound that is never played: nothing reads reserveSE1.
-                // The test's `andi` is still in retail, on a line of its own, and
-                // the debug info records both locals (reserveSE1 with the register
-                // of a value never stored); the value set is not recorded
-                cnt = tblNum & 1;
-                if ( cnt )
+                // the flag of a sound this version no longer plays, so only the test is left in the code; Vol. 1 sets the
+                // flag here and plays the sound behind the loop
+                if ( tblNum & 1 )
                 {
                     reserveSE1 = 1;
                 }

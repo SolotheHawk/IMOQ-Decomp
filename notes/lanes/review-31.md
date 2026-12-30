@@ -1,3 +1,5 @@
+| STATEMENT ccBossEffRockTower::Draw | **Replaced** | `reserveSE1 = 1;`: Vol. 1 sets it, clears it before the loop and plays the sound behind it |
+| STATEMENT NextProccess | Unproven | a value for `sel` is the only kind that fits, on all discs; which value is open |
 | STATEMENT ccSelectTarget | **Replaced** | the statement is `cset = 1;`: Vol. 1 has its code; every local's record is right now |
 | STATEMENT SetCenter | **Improved** | now the position within the mesh, as GetHeight takes it; fits Vol. 1 wholly |
 | STATEMENT MakeHill | Unproven, old explanation refuted | Vol. 1 has no asm there; an exact form without the statement exists, but needs a cast (a decision for the user) |
@@ -110,3 +112,14 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - With both, ci1, ci2 and cset were in other registers (124 words), until `cia` was only the masked value: `if ( ( cia = cmnd->GetType() & 0x0700000f ) )`, GetType() again at the later
   tests. Exact, 0 of 19 records elsewhere, no `S` row. `cia = ...; if ( cia )` is exact too but leaves cia's record wrong.
 - Method worth using elsewhere: a store the newer compiler drops as redundant is still there in Vol. 1's code.
+
+## STATEMENT ccBossEffRockTower::Draw: replaced, the statement is known
+- Vol. 1 records reserveSE1 in s3 and uses it: `reserveSE1 = 0;` before the loop (5669), `reserveSE1 = 1;` in this block (5709), `if ( reserveSE1 ) ccSeOn3DNote( 56, ..., 72 )` behind it (5735).
+  The American version lost that use (its lines 6957 to 6978 are free) and plays another sound; the two stores then leave no code. Its free line 6891 is where `reserveSE1 = 0;` stands.
+- `if ( tblNum & 1 )` is the `andi` on line 6932. cnt is something else: Vol. 1 has no such test but records cnt in v1 as well. `cnt = m_actCount++;` gives v1 and matches; three
+  sisters of the unit have `count = m_actCount++;`. `while ( ( cnt = tblNum-- ) )` gives v1 too; `cnt = 0` and a copy of interval don't.
+- No exception is left: 0 words, 0 of 10 records elsewhere.
+
+## STATEMENT NextProccess
+- Vol. 1 has the same block without code (its 16 + 16 words are cases the American version added). Lines 1081 to 1083 are free, where the sister cases set result and proccess.
+- Only a value for sel is exact, 0 or 1 alike. Not exact: self-assignments of result, proccess or sel, reads, `|= 0`, `return`, `break`, an empty statement, `ccASSERT( 1 )`.
