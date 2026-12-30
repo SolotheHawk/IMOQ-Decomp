@@ -1649,7 +1649,7 @@ static inline ccEvMsgData **ccEvGetTable( int n )
 ccEvent::Execute
 ================
 */
-#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 1694 of 9685 words, size/frame: the instructions agree but for stack offsets, registers and float load order; the frame is 32 bytes short (8 between the slots at sp+208 and sp+232, 24 after the first message lines); this and eot take s2 and s1 in retail and the record pointers s0, this build rotates them; the SetFrame and EntryFlash constants of 9 and 137 load in another order. Ruled out: record-reading helpers, larger line arrays, helpers for the message lines, the turns and the party search (retail's line table puts them in the case blocks)
+#ifdef NON_MATCHING // 001a8d20 Execute__7ccEventFRPsiii OPEN: 1694 of 9685 words, size/frame: every instruction and register agrees once uninit set 19,21,23,25,165,167,170,172,175,177,180,182,187,189,192,194,197,199,206,208,213,215,220,222 is in the table; then only the frame is 16 bytes short: retail has one more unused word between the slots at sp+208 and sp+232, and six between the message lines of cases 8 (sp+236, 240) and 9 (sp+268, 272). A helper that reads a line and clears it when empty makes it 16 bytes too long
 // invented name: the same for OpenDoor
 static inline void ccOpenDungeonDoor( int dn, int floor, int block )
 {
