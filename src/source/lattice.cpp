@@ -108,7 +108,6 @@ void ccLattice::ClearCnt()
     }
 }
 
-
 /*
 ================
 ccLattice::MakePacket
