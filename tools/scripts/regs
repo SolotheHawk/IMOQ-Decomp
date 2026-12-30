@@ -13,6 +13,7 @@
 #               retail records in v0 (read it in the disassembly); #N=REG for a variable without a name
 # regs -v [UNIT...]     every parked function (of those units) for which the tool has something to say: the hints and the changes
 #             that would do, without the tables
+# A stalled function is refused, and a changed body counts as a round (tools/src/stall.c).
 # The parked build is read for a parked function, else the default one. A lead, not proof: the replay moves a number and leaves
 # everything else as it is, and a real change of source moves more. How it works: tools/src/regs.c.
 source "$(dirname "$0")/common.sh"
@@ -23,7 +24,7 @@ if [ "$1" = -v ]; then
   make -s tools $(cut -d' ' -f1 <<< "$list" | sort -u | while read -r u; do parked_obj_of "$u"; done) || exit 2
   T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
   xargs -P "$HALF" -L1 bash -c '
-    o=$("$1" "$2" "$3" 2>&1); r=$?; f="$0/${2//\//.} $3"
+    o=$(REGS_SWEEP=1 "$1" "$2" "$3" 2>&1); r=$?; f="$0/${2//\//.} $3"
     if [ $r != 0 ] || grep -q "does NOT agree" <<< "$o"; then printf "%s %s\n  %s\n" "$2" "$3" "$(grep -m1 "regs:\|does NOT" <<< "$o")" > "$f.failed"; exit 0; fi
     o=$(grep -vE "^  ours |^  \(|^  from an|^(integer|float) registers|^every recorded|orders tried|^  none$|^[* ] ([a-z][a-z0-9]|\\\$f|stack)[^#]* [0-9]+ +[0-9]+!? +[0-9]+ +[0-9]+ " <<< "$o" |
         awk "/^(one|two|uses)/ { head = \$0; next } head != \"\" { print head; head = \"\" } { print }")
@@ -45,6 +46,11 @@ u=${1:?usage: regs [-a] [-m] [-n LOCAL] UNIT SYMBOL [NAME=REG...]}; s=${2:?usage
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 if is_parked "$u" "$s"; then o=$(parked_obj_of "$u"); else o=$(obj_of "$u"); fi
 make -s tools "$o" || exit 2
+# the stall limit counts a changed body here too; a sweep (-v) is no attempt
+if [ -z "$REGS_SWEEP" ] && is_parked "$u" "$s"; then
+  w=$(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1 | stall_words)
+  [ -z "$w" ] || said=$(stall_record "$o" "$s" "$w") || { echo "$said"; exit 3; }
+fi
 cmd=$(compile_cmd "$u" "$o"); [ -n "$cmd" ] || { echo "regs: no compile command for $u"; exit 2; }
 [ -z "$record" ] || { make -s build/mwcc/mwccps2-a0a1.exe || exit 2; cmd=${cmd/mwccps2.exe/mwccps2-a0a1.exe}; }
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT

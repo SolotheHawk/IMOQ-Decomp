@@ -827,7 +827,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
 ccDLSortNode::StoreDLNode
 ================
 */
-#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl MATCH-PENDING: ruling needed. Exact only with inlining switched off for it by pragma (dont_inline here; auto_inline off is exact too). Without it both the 2002 compiler and the older one expand the recursion level by level, here and in AddAll (1549 words for 24), and no disc does. The compiler has no other way out for this function: it refuses an auto-inline only for varargs, a class passed or returned by value, more than 1 KB of locals or more than 15 statements, and retail's line table leaves no room for ten more
+// RULE-EXCEPTION: R17, PROVISIONAL-NOINLINE: ccDLSortNode::StoreDLNode (AGENTS.md; to be revisited)
+// no disc expands the recursion, here or in AddAll, and the compiler does unless inlining is off for this function
 #pragma dont_inline on
 void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
 {
@@ -842,7 +843,6 @@ void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
     }
 }
 #pragma dont_inline reset
-#endif
 
 // invented name: the next node of the sort buffer, filled
 static inline ccDLSortNode *ccNewSortNode( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )

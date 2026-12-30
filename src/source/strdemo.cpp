@@ -277,7 +277,9 @@ inline BossSkillName::BossSkillName( int no )
 
     if ( !game )
     {
-    none: // retail has this block once, and jumps back to it from the test below
+    none:
+        // RULE-EXCEPTION: R17, PROVISIONAL-GOTO: Func_str9000 (AGENTS.md; to be revisited)
+        // retail has this block once, and jumps back to it from the test below; no form without a label gives that
         layer = 0;
         mask = 0;
     }
@@ -749,7 +751,6 @@ static void Func_str9001( ccTscb *tscb )
 Func_str9000
 ================
 */
-#ifdef NON_MATCHING // 00186af0 Func_str9000__FP6ccTscb MATCH-PENDING: ruling needed (R14 or R17). Exact with a goto into BossSkillName's zeroing block, the only thing that holds it back. Retail has that block once, between the test of game and the tests of its status, which jump back to it; the compiler doesn't merge equal blocks, and no form without a label gave that (some 30 tried: one condition leaves 6 words unpaired, a while 4)
 static void Func_str9000( ccTscb *tscb )
 {
     ccStream *ccs;
@@ -833,7 +834,6 @@ static void Func_str9000( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================

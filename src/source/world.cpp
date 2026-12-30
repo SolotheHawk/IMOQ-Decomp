@@ -435,7 +435,6 @@ static char *mapmsg[2] = { "Overall Map", "Default Map" };
 WORLD::DrawMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv MATCH-PENDING: ruling needed. Exact from plain source and three code-less statements whose wording isn't known, written ccASSERT( 1 ), at lines both discs leave free. Retail works subx * 2 and ( suby - 80 ) * 2 out again at every call: the same cause and evidence as in MakeHill
 void WORLD::DrawMiniMap()
 {
     static float r = 0.0f;
@@ -500,8 +499,9 @@ void WORLD::DrawMiniMap()
     {
         ypos[0] = 240;
     }
+    // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::DrawMiniMap (AGENTS.md; to be revisited)
     // statements stood here and after the next two calls that left no code, each with an asm in a branch that is never
-    // taken: only that makes retail work subx * 2 out again. Their wording isn't known
+    // taken: only that makes retail work subx * 2 out again. Their wording isn't known; all three are needed
     ccASSERT( 1 );
     DrawHeightOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
     ccASSERT( 1 );
@@ -567,7 +567,6 @@ void WORLD::DrawMiniMap()
     minimap->SendPacketS();
     worldman->SetActiveLayer( 1 );
 }
-#endif
 
 /*
 ================
@@ -1189,7 +1188,6 @@ inline int WORLD::CheckHill( int x, int y, int size, int *cell )
 WORLD::MakeHill
 ================
 */
-#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi MATCH-PENDING: ruling needed. Exact from plain source and one code-less statement whose wording isn't known, written ccASSERT( 1 ). Retail works x / 2 * 2 out again in the loop; the compiler (0x4c1050, 0x4c1130) gives that up only at an unreachable block it can't remove, and it keeps one only for an asm in it. American disc and Vol. 1 both have a free line there. Ruled out: helpers that step their parameter (retail records x, y, i and j as variables of their own), other dead branches, x or y through a pointer
 int WORLD::MakeHill( int size )
 {
     int x;
@@ -1220,6 +1218,7 @@ retry:
         for ( j = 0; j < size; j++ )
         {
             field->SetHeight( i + x / 2 * 2, j + y / 2 * 2, fractal->getHeight( i, j ) );
+            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::MakeHill (AGENTS.md; to be revisited)
             // a statement stood here that left no code, with an asm in a branch that is never taken (the free line
             // 2079): only that makes retail work x / 2 * 2 out again. Its wording isn't known
             ccASSERT( 1 );
@@ -1229,7 +1228,6 @@ retry:
     delete fractal;
     return 1;
 }
-#endif
 
 /*
 ================

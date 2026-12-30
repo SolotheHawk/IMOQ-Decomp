@@ -1,16 +1,19 @@
 #!/bin/bash
-# probe [-b] UNIT FILE.cpp [SPEC]     what the compiler does with a small test file, compiled as UNIT is (its flags, its
+# probe [-b] [-l] [-j] UNIT FILE.cpp [SPEC]     what the compiler does with a small test file, compiled as UNIT is (its flags, its
 # compiler copy, include/ on the path); with SPEC (`variants`' format, `-` for standard input), with each variant of it:
 #   tools/scripts/probe -b source/boss.cpp t.cpp - <<'V'
 #   @@ swapped
 #   a <= b ==> b >= a
 #   V
 #   -b   only branches, jumps and calls
+#   -l   the file's line beside each instruction, then the locals as the compiler records them (what `lines` and `locals` show of a unit)
+#   -j   by the older compiler, the one close to Vol. 1's (common.sh, old_cmd)
 # Variants that compile to the same code as an earlier one are only named. Keep FILE outside src/. What a probe shows
 # of the compiler is a lead: a function's own code decides (AGENTS.md).
 source "$(dirname "$0")/common.sh"
-only=.; [ "$1" != -b ] || { only=$'^(b[a-z0-9]*|j[a-z]*)(\t|$)'; shift; }
-u=${1:?usage: probe [-b] UNIT FILE.cpp [SPEC]}; f=${2:?usage: probe [-b] UNIT FILE.cpp [SPEC]}
+only=.; beside=; old=
+while :; do case $1 in -b) only=$'^(b[a-z0-9]*|j[a-z]*)(\t|$)'; shift ;; -l) beside=1; shift ;; -j) old=1; shift ;; *) break ;; esac; done
+u=${1:?usage: probe [-b] [-l] [-j] UNIT FILE.cpp [SPEC]}; f=${2:?usage: probe [-b] [-l] [-j] UNIT FILE.cpp [SPEC]}
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }; [ -f "$f" ] || { echo "no $f (a path from the repository root)"; exit 2; }
 make -s tools || exit 2
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
@@ -21,12 +24,16 @@ if [ -n "$3" ]; then
 fi
 cmd=$(compile_cmd "$u" "$(obj_of "$u")"); src=src/$(host_of "$u")
 [ -n "$cmd" ] || { echo "probe: no compile command for $u"; exit 2; }
+[ -z "$old" ] || cmd=$(old_cmd "$cmd")
 declare -A seen
 for n in $names; do
   if ! MWCIncludes=include eval "${cmd/ $src/ $W/$n.cpp} -o $W/$n.o" < /dev/null > "$W/$n.log" 2>&1; then
     echo "== $n: does not compile: $(grep -A3 -i error "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-200)"; continue; fi
   sym_table "$W/$n.o" | awk '$4 == "FUNC" { print $8 }' | while read -r s; do
-    echo "$s:"; compiled_text "$W/$n.o" "$s" | grep -E "$only" | sed 's/^/  /'; done > "$W/$n.txt"
+    echo "$s:"
+    if [ -z "$beside" ]; then compiled_text "$W/$n.o" "$s" | grep -E "$only" | sed 's/^/  /'; continue; fi
+    compiled_text "$W/$n.o" "$s" | awk -F'\t' -v only="$only" 'FNR == NR { at[$1] = $2; next } { o = 4 * (FNR - 1); l = (o in at) ? at[o] : ""; if (l != "") cur = l; if ($0 ~ only) { printf "%5s  %s\n", cur != was ? cur : "", $0; was = cur } }' <(tools/build/lines obj "$W/$n.o" "$s") -
+    tools/build/dwarf1 func "$W/$n.o" "$s" | grep ";.*//"; done > "$W/$n.txt"
   h=$(md5sum < "$W/$n.txt")
   if [ -n "${seen[$h]}" ]; then echo "== $n: same as ${seen[$h]}"; else seen[$h]=$n; echo "== $n"; cat "$W/$n.txt"; fi
 done

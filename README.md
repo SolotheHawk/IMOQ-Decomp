@@ -37,7 +37,7 @@ Two things about the count are worth knowing:
 - **The compiler is patched.** Some of the original's output depends on state the compiler carried over from code it
   had compiled earlier, which no source can express. The build uses a patched copy that sets that state from tables in
   `config/`, one row per affected function or unit, and the source stays ordinary.
-- **A few matches are provisional.** Some need a `#pragma` or a `volatile` that fits the retail code, but that nothing
+- **A few matches are provisional.** Some need a `#pragma`, a `volatile` or a `goto` that fits the retail code, but that nothing
   proves the original had. In others, retail shows that a statement stood somewhere but not which one, and the source has
   a plain one that fits. All are marked in the source and will be looked at again.
 

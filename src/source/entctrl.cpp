@@ -1505,11 +1505,12 @@ static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 ccEntryCtrl::initEntryCCS
 ================
 */
-#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv MATCH-PENDING: ruling needed. Exact with both ccsName aligned to 8 by attribute (31 words without). Retail's frame shows the 8, and the compiler gives a local of 16 bytes or more less than 16 only when its declaration or its typedef carries an alignment attribute; all three discs have it, and the older compiler needs it too. Which of the two it was isn't recorded
 void ccEntryCtrl::initEntryCCS()
 {
-    ccEntry *ent;                            // s0
-    int i;                                   // s1
+    ccEntry *ent;
+    int i;
+    // RULE-EXCEPTION: R17, LOCAL-ALIGNMENT: the frames of all three discs have the name buffers at multiples of 8, and the
+    // compiler gives a char[30] 16 unless its declaration, or its typedef, says otherwise (AGENTS.md)
     char ccsName[30] __attribute__( ( aligned( 8 ) ) );
 
     for ( i = 0; i < 303; i++ )
@@ -1523,6 +1524,7 @@ void ccEntryCtrl::initEntryCCS()
             int ctype = enemyTbl[i].param.base.type;
             if ( ctype == 64 )
             {
+                // RULE-EXCEPTION: R17, LOCAL-ALIGNMENT: as above
                 char ccsName[30] __attribute__( ( aligned( 8 ) ) );
 
                 bossFileList.category = ent->fileList.category;
@@ -1552,7 +1554,6 @@ void ccEntryCtrl::initEntryCCS()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -2713,24 +2714,23 @@ void ccThEntryCtrlDelete( void *t )
 ccThDrainEnemy
 ================
 */
-#ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv MATCH-PENDING: ruling needed. Exact with cname aligned to 8 by attribute (5 words without), the only thing that holds it back; see initEntryCCS
 void ccThDrainEnemy( void *data )
 {
-    ccTscb *tsm;                             // v0
-    ccEnemy *ene;                            // v0
-    ccEntry *ent1;                           // s0
-    ccEntry *entd;                           // s6
-    ccStream *ccs1;                          // s7
-    ccStream *ccs2;                          // fp
-    ccStream *ccsd;                          // sp+160
-    float pos[4];                            // sp+208
-    float dirc[4];                           // sp+224
-    int id;                                  // v0
-    int did;                                 // v0
-    ccDispDrainEnemy *wk;                    // s1
+    ccTscb *tsm;
+    ccEnemy *ene;
+    ccEntry *ent1;
+    ccEntry *entd;
+    ccStream *ccs1;
+    ccStream *ccs2;
+    ccStream *ccsd;
+    float pos[4];
+    float dirc[4];
+    int id;
+    int did;
+    ccDispDrainEnemy *wk;
+    // RULE-EXCEPTION: R17, LOCAL-ALIGNMENT: as in ccEntryCtrl::initEntryCCS
     char cname[30] __attribute__( ( aligned( 8 ) ) );
-    ccStream *strmccs;                       // v0
-
+    ccStream *strmccs;
     wk = new ccDispDrainEnemy;
     wk->eflag = 0;
     tsm = (ccTscb *)data;
@@ -2834,7 +2834,6 @@ void ccThDrainEnemy( void *data )
         tsm->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================

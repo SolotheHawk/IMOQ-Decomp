@@ -60,11 +60,11 @@ echo ", $pp parked (#ifdef NON_MATCHING ... MATCH-PENDING)"
 prov=$(awk -F'\t' "$NAMES"'
   FNR==NR { if ($3=="advisory" && $5 ~ /^provisional:/) { split($1,f,":"); u=f[1]; sub(/^src\//,"",u)
       if (u ~ /^include\//) u = "*"   # defined in a header: any unit may hold the copy that counts
-      p[u SUBSEP rname($2)] = ($5 ~ /VOLATILE/) ? "volatile" : ($5 ~ /STATEMENT/) ? "statement" : "pragma" } next }
+      p[u SUBSEP rname($2)] = ($5 ~ /VOLATILE/) ? "volatile" : ($5 ~ /STATEMENT/) ? "statement" : ($5 ~ /NOINLINE/) ? "noinline" : ($5 ~ /GOTO/) ? "goto" : "pragma" } next }
   $3=="MATCH" { k = $1 SUBSEP short($2); if (!(k in p)) k = $1 SUBSEP qual($2); if (!(k in p)) k = "*" SUBSEP qual($2); if (k in p) { c++; n[p[k]]++ } }
-  END { printf "%d %d %d %d\n", c, n["pragma"], n["volatile"], n["statement"] }' "$out.rules" "$out")
-read -r prov pr vo st <<< "$prov"
-[ "$prov" = 0 ] || printf 'provisional:             %d of the matched count under provisional rulings (PROVISIONAL-PRAGMA %d, PROVISIONAL-VOLATILE %d, PROVISIONAL-STATEMENT %d)\n' "$prov" "$pr" "$vo" "$st"
+  END { printf "%d %d %d %d %d %d\n", c, n["pragma"], n["volatile"], n["statement"], n["noinline"], n["goto"] }' "$out.rules" "$out")
+read -r prov pr vo st ni gt <<< "$prov"
+[ "$prov" = 0 ] || printf 'provisional:             %d of the matched count under provisional rulings (PROVISIONAL-PRAGMA %d, PROVISIONAL-VOLATILE %d, PROVISIONAL-STATEMENT %d, PROVISIONAL-NOINLINE %d, PROVISIONAL-GOTO %d)\n' "$prov" "$pr" "$vo" "$st" "$ni" "$gt"
 # functions whose float-load order rests on the patched compiler's tables (config/uninit/<unit>.tsv, mwpatch.c)
 tables=$(find config/uninit -name '*.tsv' 2>/dev/null | sort)
 ut=$(awk -F'\t' '

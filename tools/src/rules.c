@@ -34,15 +34,22 @@ static int g_matchFindings;
    every one of them MATCH-PENDING */
 #define PROVISIONAL_VOLATILE 1
 
-/* AGENTS.md, "PROVISIONAL-STATEMENT ruling": 1 counts the functions below, each with a PROVISIONAL-STATEMENT marker at a
-   statement retail proves but doesn't spell; set to 0 to revoke the ruling, which makes them MATCH-PENDING. A marker
-   that names any other function is a [match] finding: only the user adds one */
+/* AGENTS.md, the rulings that count a named function by a marker at its code: PROVISIONAL-STATEMENT (statements retail proves
+   but doesn't spell), PROVISIONAL-NOINLINE (inlining switched off around one function) and PROVISIONAL-GOTO (a jump back
+   to a shared block). Set a kind's switch to 0 to revoke its ruling, which makes its functions MATCH-PENDING. A marker that
+   names a function its list lacks is a [match] finding: only the user adds one */
 #define PROVISIONAL_STATEMENT 1
-static const char *const g_provStatement[] = {
-    "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream", "ccBoss03::_GetLeafIndex",
-    "ccBoss06::ccBoss06",
-    "ccBossEffRockTower::Draw", "ccFallElement::ccFallElement", "eventSub", "ccEventFlagSet", "ccSelectTarget",
-    "ccSaveSys::NextProccess", "WORLD::SetCenter" };
+#define PROVISIONAL_NOINLINE 1
+#define PROVISIONAL_GOTO 1
+enum { P_STATEMENT, P_NOINLINE, P_GOTO, P_KINDS };
+static const struct { const char *name; int on; const char *functions[24]; } g_prov[P_KINDS] = {
+    { "PROVISIONAL-STATEMENT", PROVISIONAL_STATEMENT,
+      { "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream",
+        "ccBoss03::_GetLeafIndex", "ccBoss06::ccBoss06", "ccBossEffRockTower::Draw", "ccFallElement::ccFallElement", "eventSub",
+        "ccEventFlagSet", "ccSelectTarget", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::MakeHill",
+        "WORLD::DrawMiniMap" } },
+    { "PROVISIONAL-NOINLINE", PROVISIONAL_NOINLINE, { "ccDLSortNode::StoreDLNode" } },
+    { "PROVISIONAL-GOTO", PROVISIONAL_GOTO, { "Func_str9000" } } };
 
 
 /* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
@@ -69,22 +76,28 @@ static void VolatileFindings( const char *path, int ln, const char *names )
                                       : "volatile short (the PROVISIONAL-VOLATILE ruling is revoked)" );
 }
 
-/* one finding for the function a PROVISIONAL-STATEMENT marker names; 1 if the ruling counts it */
-static int StatementFinding( const char *path, int ln, const char *text )
+/* one finding for each function a marker of g_prov names, `<marker>: A, B::c (AGENTS.md; ...)`; 1 if the ruling counts them all */
+static int MarkerFindings( const char *path, int ln, int kind, const char *text )
 {
-    char name[128] = "";
-    size_t i, listed = 0;
-    sscanf( text, " %127[A-Za-z0-9_:~]", name );
-    for ( i = 0; i < sizeof g_provStatement / sizeof *g_provStatement; i++ )
-        if ( !strcmp( name, g_provStatement[i] ) ) listed = 1;
-    if ( listed && PROVISIONAL_STATEMENT )
+    char list[512], msg[160], *name, *save;
+    int i, names = 0, all = 1;
+    snprintf( list, sizeof list, "%s", text );
+    list[strcspn( list, "(" )] = 0;
+    for ( name = strtok_r( list, ", \t", &save ); name; name = strtok_r( NULL, ", \t", &save ), names++ )
     {
-        Finding( path, ln, name, "advisory", "R17", "provisional: counted under the PROVISIONAL-STATEMENT ruling" );
-        return 1;
+        const char *const *f = g_prov[kind].functions;
+        for ( i = 0; f[i] && strcmp( name, f[i] ); i++ ) {}
+        if ( f[i] && g_prov[kind].on )
+        {
+            snprintf( msg, sizeof msg, "provisional: counted under the %s ruling", g_prov[kind].name );
+            Finding( path, ln, name, "advisory", "R17", msg );
+            continue;
+        }
+        snprintf( msg, sizeof msg, f[i] ? "the %s ruling is revoked" : "a marker for a function that isn't on the %s ruling's list", g_prov[kind].name );
+        Finding( path, ln, name, "match", "R17", msg );
+        all = 0;
     }
-    Finding( path, ln, name, "match", "R17", listed ? "guessed statement (the PROVISIONAL-STATEMENT ruling is revoked)"
-                                                        : "guessed statement, not on the PROVISIONAL-STATEMENT ruling's list" );
-    return 0;
+    return names && all;
 }
 
 /* the text after a control statement's parenthesized head (`for ( a; b; c )`), or s if it has none */
@@ -379,7 +392,7 @@ static void CheckFile( const char *path )
     int volLine = -100;                                   /* the last PROVISIONAL-VOLATILE marker, and its names */
     char volNames[1024] = "";
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
-    int r18Line = -100, stmtLine = -100;
+    int r18Line = -100, alignLine = -100, provLine[P_KINDS] = { -100, -100, -100 }, noInline = 0;
     /* an empty block over several lines: the starts of the two code lines before this one, the nearer first, and the
        line of an empty `if` that waits for its else */
     char before[2][16] = { "", "" }, endsStmt = 0;
@@ -411,10 +424,18 @@ static void CheckFile( const char *path )
         }
         if ( !parked )
         {
-            const char *mark = "RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT:", *m = strstr( raw, mark );
-            if ( m && StatementFinding( path, ln, m + strlen( mark ) ) ) stmtLine = ln;
+            int k;
+            for ( k = 0; k < P_KINDS; k++ )
+            {
+                char mark[64];
+                const char *m;
+                snprintf( mark, sizeof mark, "RULE-EXCEPTION: R17, %s:", g_prov[k].name );
+                m = strstr( raw, mark );
+                if ( m && MarkerFindings( path, ln, k, m + strlen( mark ) ) ) provLine[k] = ln;
+            }
         }
         if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;
+        if ( strstr( raw, "RULE-EXCEPTION: R17, LOCAL-ALIGNMENT" ) ) alignLine = ln;
         {
             const char *mark = "RULE-EXCEPTION: R2, UNIT-DECLARATION:", *m = strstr( raw, mark );
             if ( m && sscanf( m + strlen( mark ), " %127[A-Za-z0-9_]", unitDecl ) == 1 ) unitDeclLine = ln;
@@ -445,7 +466,13 @@ static void CheckFile( const char *path )
                 if ( schedOff && !isSource && !schedMarked )
                     Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header, without the PROVISIONAL-PRAGMA marker" );
             }
-            if ( !parked && !if0 && SteeringPragma( s, hit, sizeof hit ) ) Finding( path, ln, fn, "match", "R17", hit );
+            if ( !parked && !if0 && SteeringPragma( s, hit, sizeof hit ) )
+            {
+                /* dont_inline over the one function a counted PROVISIONAL-NOINLINE marker, just above, names */
+                if ( strstr( s, "dont_inline" ) && strstr( s, " on" ) && ln - provLine[P_NOINLINE] <= 6 ) { noInline = 1; provLine[P_NOINLINE] = -100; }
+                else if ( !noInline ) Finding( path, ln, fn, "match", "R17", hit );   /* the marked region's own reset */
+            }
+            if ( strstr( s, "dont_inline" ) && strstr( s, "reset" ) ) noInline = 0;
             if ( Token( s, "INCLUDE_ASM" ) ) Finding( path, ln, fn, "match", "R18", "INCLUDE_ASM" );
             continue;
         }
@@ -460,6 +487,13 @@ static void CheckFile( const char *path )
             p = e;
             while ( p > s && ( isalnum( (unsigned char)p[-1] ) || p[-1] == '_' || p[-1] == ':' || p[-1] == '~' ) ) p--;
             if ( e > p ) snprintf( pendingName, sizeof pendingName, "%.*s", (int)( e - p ), p );
+        }
+
+        /* R17: an alignment below the 16 this compiler gives a larger local steers the frame; counted where the discs prove it */
+        if ( isSource && depth > 0 && ( strstr( s, "aligned( 8 )" ) || strstr( s, "aligned( 4 )" ) || strstr( s, "aligned( 2 )" ) || strstr( s, "aligned( 1 )" ) ) )
+        {
+            if ( ln - alignLine <= 6 ) Finding( path, ln, fn, "advisory", "R17", "a local's alignment (AGENTS.md, LOCAL-ALIGNMENT ruling)" );
+            else Finding( path, ln, fn, "match", "R17", "a local's alignment without the LOCAL-ALIGNMENT marker" );
         }
 
         /* R2: extern outside a header; a unit's own declaration the debug info proves is marked right above it */
@@ -594,7 +628,7 @@ static void CheckFile( const char *path )
                  s[end] == 0 && !strcmp( a, b ) )
             {
                 /* the statement a counted PROVISIONAL-STATEMENT marker, just above, names can be one: that one only */
-                if ( ln - stmtLine <= 4 ) stmtLine = -100;
+                if ( ln - provLine[P_STATEMENT] <= 4 ) provLine[P_STATEMENT] = -100;
                 else Finding( path, ln, fn, "match", "R17", "self-assignment" );
             }
         }
@@ -669,6 +703,8 @@ static void CheckFile( const char *path )
         if ( depth == 0 && opens && pendingName[0] && ( isSource || schedOff ) && !parked && !if0 )
         {
             snprintf( fn, sizeof fn, "%s", pendingName );
+            /* the marked region holds one function */
+            if ( noInline && ++noInline > 2 ) Finding( path, ln, fn, "match", "R17", "inlining switched off for more than the marked function" );
             if ( !recentBanner && isSource ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
             if ( schedOff && schedMarked && PROVISIONAL_PRAGMA )
                 Finding( path, ln, fn, "advisory", "R17", "provisional: counted under the PROVISIONAL-PRAGMA ruling" );
