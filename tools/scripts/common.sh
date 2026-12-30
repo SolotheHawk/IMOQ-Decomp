@@ -28,6 +28,8 @@ HALF=$(( ($(nproc) + 1) / 2 ))
 LANE_SECS=200
 # how far a function is from retail, from fcheck's line for it: the unpaired words, else the differing ones, 0 for a match
 distance() { awk '$1 == "MATCH" { print 0 } $1 == "DIFF" { n = $3; if (match($0, /[0-9]+ unpaired/)) n = substr($0, RSTART) + 0; print n }'; }
+# the same for the stall limit: `s` after the count when the size differs from retail's (tools/src/stall.c)
+stall_words() { local l; read -r l; echo "$(distance <<< "$l")$([[ $l != *'size differs'* ]] || echo s)"; }
 # a unit's flags (config/flags.tsv; the including file's for a file compiled inside another)
 flags_of() { awk -F'\t' -v u="$(host_of "$1")" '$1 == u { print $2; exit }' "$ROOT/config/flags.tsv"; }
 # readelf's symbol table of an ELF or object, one field per column: a processor-specific binding prints as three
@@ -54,7 +56,7 @@ body_hash() { # UNIT SYMBOL
   awk -v s="$2" '/^#ifdef NON_MATCHING \/\/ /{ x = $5; sub(/:$/, "", x); p = (x == s); next } p && /^#endif/{ exit } p' "src/$1" |
     md5sum | sed 's/ .*//; s/^d41d8cd98f00b204e9800998ecf8427e$//'
 }
-# record one compile of a function for the stall limit (WORDS: its `distance`); prints the STALL notice and returns 3 when stalled
+# record one compile of a function for the stall limit (WORDS: its `stall_words`); prints the STALL notice and returns 3 when stalled
 stall_record() { # OBJ SYMBOL WORDS [BODY]
   [ -x tools/build/stall ] || return 0   # a fresh checkout before `make tools`: nothing to record
   if [ "$3" = 0 ]; then tools/build/stall clear "$2"; return 0; fi

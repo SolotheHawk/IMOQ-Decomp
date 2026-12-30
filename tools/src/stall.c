@@ -4,7 +4,8 @@
  *   stall record SYMBOL WORDS HASH [BODY]   one compile of SYMBOL: WORDS differing words, HASH of its compiled
  *                                    code, BODY a hash of its source
  *   stall check SYMBOL               exit 3 when SYMBOL is stalled
- *   stall batch SYMBOL WORDS HASH    one batch of variants, the best one's WORDS and HASH: a round unless it
+ *   stall batch SYMBOL WORDS HASH [SAME]   one batch of variants, the best one's WORDS and HASH, and the fewest words
+ *                                    of one with retail's size: a round unless either
  *                                    improved, even when the best is the code the function already had
  *   stall best SYMBOL                the fewest words it reached (nothing if it isn't tracked)
  *   stall lead SYMBOL REASON...      a new lead: reopen a stalled SYMBOL, the reason logged; once per function
@@ -14,7 +15,13 @@
  *
  * A round counts only when the compiled code changed (HASH differs from the last round), so re-running a diff
  * on the same body costs nothing. With BODY given (a `match` of the whole unit) the function's own source must
- * have changed too: another function's or a header's edit that moves its code is not its round. A round that lowers the word count resets the count; any other changed round
+ * have changed too: another function's or a header's edit that moves its code is not its round.
+ *
+ * WORDS ends in `s` when the function's size differs from retail's. The two kinds have a best of their own: a wrong body of
+ * another size can leave few words unpaired by accident, and must not be the bar for one of the right size. A body of
+ * another size gains only below every best, one of retail's size below the best of that size.
+ *
+ * A round that lowers that count resets the rounds; any other changed round
  * adds one. After the limit's number of such rounds in a row (STALL_LIMIT in the environment, else
  * build/stall.limit, which `lane start --stall N` writes, else 6) the function is stalled: `diff` stops showing it
  * and `match` marks it, until a new lead is logged with `stall lead`. The worker then parks the function with
@@ -24,7 +31,7 @@
  * SYMBOL+uninit: under the set it differs in fewer words, and that count must not become the best the plain build is
  * held to. Either name reaches the same record while the row is there.
  *
- * State: build/stall.tsv (symbol, best, rounds since best, last hash, leads used, last body), per checkout; leads are
+ * State: build/stall.tsv (symbol, best, rounds since best, last hash, leads used, last body, best at retail's size), per checkout; leads are
  * appended to build/stall-leads.tsv (symbol, words, reason) for the lane's report.
  * Exit: 0 normal, 3 stalled (or a lead refused), 2 usage.
  */
@@ -41,6 +48,7 @@ typedef struct
 {
     char sym[512];
     int best, rounds, leads;
+    int same;               /* the best with retail's size, -1: none yet */
     char hash[80], body[80];
 } Row;
 
@@ -60,7 +68,9 @@ static void Load( void )
     {
         Row r;
         memset( &r, 0, sizeof r );
-        if ( sscanf( line, "%511s\t%d\t%d\t%79s\t%d\t%79s", r.sym, &r.best, &r.rounds, r.hash, &r.leads, r.body ) < 4 )
+        r.same = -1;
+        if ( sscanf( line, "%511s\t%d\t%d\t%79s\t%d\t%79s\t%d", r.sym, &r.best, &r.rounds, r.hash, &r.leads, r.body,
+                     &r.same ) < 4 )
         {
             continue;
         }
@@ -88,8 +98,8 @@ static void Save( void )
     {
         if ( g_rows[i].sym[0] )
         {
-            fprintf( f, "%s\t%d\t%d\t%s\t%d\t%s\n", g_rows[i].sym, g_rows[i].best, g_rows[i].rounds, g_rows[i].hash,
-                     g_rows[i].leads, g_rows[i].body[0] ? g_rows[i].body : "-" );
+            fprintf( f, "%s\t%d\t%d\t%s\t%d\t%s\t%d\n", g_rows[i].sym, g_rows[i].best, g_rows[i].rounds, g_rows[i].hash,
+                     g_rows[i].leads, g_rows[i].body[0] ? g_rows[i].body : "-", g_rows[i].same );
         }
     }
     fclose( f );
@@ -118,7 +128,7 @@ static Row *Find( const char *sym, int add )
     }
     memset( &g_rows[g_n], 0, sizeof *g_rows );
     snprintf( g_rows[g_n].sym, sizeof g_rows[g_n].sym, "%s", sym );
-    g_rows[g_n].best = -1;
+    g_rows[g_n].best = g_rows[g_n].same = -1;
     strcpy( g_rows[g_n].hash, "-" );
     return &g_rows[g_n++];
 }
@@ -149,10 +159,28 @@ static int Limit( void )
     return n ? n : ( n = 6 );
 }
 
+/* one count, `N` or `Ns` (another size than retail's): is it a gain? The bests take it in */
+static int Gain( Row *r, const char *count )
+{
+    int words = atoi( count );
+    int other = strchr( count, 's' ) != NULL;
+    int gain = other ? r->best < 0 || words < r->best : r->same < 0 || words < r->same;
+
+    if ( r->best < 0 || words < r->best )
+    {
+        r->best = words;
+    }
+    if ( !other && ( r->same < 0 || words < r->same ) )
+    {
+        r->same = words;
+    }
+    return gain;
+}
+
 static void Stalled( const Row *r )
 {
     printf( "STALL: %s has had %d changed rounds without going below %d words (limit %d).\n"
-            "Park it with its measured note and move on.\n", r->sym, r->rounds, r->best, Limit() );
+            "Park it with its measured note and move on.\n", r->sym, r->rounds, r->same < 0 ? r->best : r->same, Limit() );
     if ( r->leads )
     {
         printf( "It was already reopened once: a further lead goes into the lane's report, for the orchestrator.\n" );
@@ -208,19 +236,19 @@ int main( int argc, char **argv )
         int i;
         for ( i = 0; i < g_n; i++ )
         {
-            printf( "%-60s best %5d  rounds %2d%s  leads %d\n", g_rows[i].sym, g_rows[i].best, g_rows[i].rounds,
+            printf( "%-60s best %5d  at retail's size %5d  rounds %2d%s  leads %d\n", g_rows[i].sym, g_rows[i].best, g_rows[i].same, g_rows[i].rounds,
                     g_rows[i].rounds >= Limit() ? " STALLED" : "        ", g_rows[i].leads );
         }
         return 0;
     }
     if ( argc < 3 )
     {
-        fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | batch SYMBOL WORDS HASH | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
+        fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | batch SYMBOL WORDS HASH [SAME] | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
                          "reopen SYMBOL REASON | clear SYMBOL | list\n" );
         return 2;
     }
     argv[2] = Key( argv[2] );
-    if ( ( !strcmp( cmd, "record" ) && ( argc == 5 || argc == 6 ) ) || ( !strcmp( cmd, "batch" ) && argc == 5 ) )
+    if ( ( !strcmp( cmd, "record" ) && ( argc == 5 || argc == 6 ) ) || ( !strcmp( cmd, "batch" ) && ( argc == 5 || argc == 6 ) ) )
     {
         int words = atoi( argv[3] );
         if ( words == 0 )
@@ -235,17 +263,23 @@ int main( int argc, char **argv )
         r = Find( argv[2], 1 );
         if ( !strcmp( cmd, "batch" ) || strcmp( r->hash, argv[4] ) )
         {
-            if ( r->best < 0 || words < r->best )
+            int batch = !strcmp( cmd, "batch" );
+            int gain = Gain( r, argv[3] );
+
+            if ( batch && argc == 6 )
             {
-                r->best = words;
+                gain |= Gain( r, argv[5] );
+            }
+            if ( gain )
+            {
                 r->rounds = 0;
             }
-            else if ( r->rounds < Limit() && ( argc == 5 || strcmp( r->body, argv[5] ) ) )
+            else if ( r->rounds < Limit() && ( argc == 5 || batch || strcmp( r->body, argv[5] ) ) )
             {
                 r->rounds++;
             }
             snprintf( r->hash, sizeof r->hash, "%s", argv[4] );
-            if ( argc == 6 )
+            if ( argc == 6 && !batch )
             {
                 snprintf( r->body, sizeof r->body, "%s", argv[5] );
             }
@@ -267,7 +301,7 @@ int main( int argc, char **argv )
     {
         if ( ( r = Find( argv[2], 0 ) ) )
         {
-            printf( "%d\n", r->best );
+            printf( "%d\n", r->same < 0 ? r->best : r->same );
         }
         return 0;
     }
@@ -321,7 +355,7 @@ int main( int argc, char **argv )
         printf( "%s reopened for %d more rounds (lead logged in " LEADS ")\n", r->sym, Limit() );
         return 0;
     }
-    fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | batch SYMBOL WORDS HASH | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
+    fprintf( stderr, "usage: stall record SYMBOL WORDS HASH [BODY] | batch SYMBOL WORDS HASH [SAME] | check SYMBOL | best SYMBOL | lead SYMBOL REASON | "
                          "reopen SYMBOL REASON | clear SYMBOL | list\n" );
     return 2;
 }

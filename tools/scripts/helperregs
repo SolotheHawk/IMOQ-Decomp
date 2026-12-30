@@ -8,11 +8,16 @@
 #              record brings it closer; STALE otherwise, or when the record breaks a function of the unit (exit 1)
 #   -s         every unit: what setting the record gains and loses, to find units the table lacks
 #   UNIT...    the same for these units
+#   -d UNIT SYMBOL [DIFF OPTIONS]   that function's diff with the record set (parked bodies in; no round is recorded)
 # Output, tab-separated: unit, symbol, words without, words with, verdict.
 source "$(dirname "$0")/common.sh"
 T=config/helper-regs.tsv
 make -s tools build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 2
-mode=scan
+mode=scan; show=
+if [ "$1" = -d ]; then
+  [ $# -ge 3 ] && [ -f "src/$2" ] || { echo "usage: helperregs -d UNIT SYMBOL [DIFF OPTIONS]"; exit 2; }
+  du=$2; show=$3; shift 3; dopts=("$@"); set -- "$du"
+fi
 case ${1:-} in
   '') mode=check; units=$(awk -F'\t' '!/^#/ && NF > 1 { print $1 }' $T | sort -u) ;;
   -s) units=$(cd src && find source system -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | sort) ;;
@@ -38,6 +43,10 @@ one() { # UNIT: "unit symbol without with" for each function
   join -t $'\t' "$W/$n.mwccps2" "$W/$n.mwccps2-a0a1" | tr '|' '\t'
 }
 export -f one group_of host_of obj_of parked_obj_of compile_cmd; export ROOT
+if [ -n "$show" ]; then
+  one "$units" > /dev/null || exit 1
+  DIFF_OBJ=$W/mwccps2-a0a1/obj/${units%.*}.o tools/scripts/diff -n "${dopts[@]}" "$du" "$show"; exit
+fi
 printf '%s\n' $units | xargs -P "$HALF" -I{} bash -c 'one "$1" > "$W/$(echo "$1" | tr / _).out" || touch "$W/failed"' _ {}
 cat "$W"/*.out | sort > "$W/all"
 awk -F'\t' -v mode=$mode 'BEGIN { OFS = "\t" }

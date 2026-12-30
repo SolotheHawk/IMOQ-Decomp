@@ -10,18 +10,18 @@
  *      its replacement
  *      >>>>
  *
- * The old text must occur exactly once in SYMBOL's parked block (#ifdef NON_MATCHING // ADDR SYMBOL ... #endif) or,
- * if it isn't there, exactly once in the unit. `<<<< include/source/x.h` replaces in that header instead (up to 8
+ * The old text must occur exactly once in SYMBOL's parked block (#ifdef NON_MATCHING // ADDR SYMBOL ... #endif), or in
+ * its definition when it isn't parked, or, if it isn't there, exactly once in the unit. `<<<< include/source/x.h` replaces in that header instead (up to 8
  * of them in one variant): its copy goes to OUTDIR/NAME/include/, which the script puts before include/ on the search path. A replacement sees the
  * ones before it. Text matches exactly, indentation included.
  *
  * `@@ *` first: its replacements go into every variant after it (and are no variant themselves).
  * A line `...` alone in the old text stands for any lines up to the text after it, and each such line in the new text
  * puts back what the one of the same number stood for: a long block needs only its first and last lines.
- * `<<<< all` replaces every occurrence in the parked block (`<<<< all include/...`: in that header).
+ * `<<<< all` replaces every occurrence in that block or definition (`<<<< all include/...`: in that header).
  *
  * Two short forms. A line `OLD ==> NEW` outside such a section replaces part of a line (both sides exactly as written,
- * the leading blanks included). `<<<< above`, a text and `>>>>`, with no `====`, puts the text before the parked
+ * the leading blanks included). `<<<< above`, a text and `>>>>`, with no `====`, puts the text before the
  * function's banner: a helper to try.
  *
  * SYMBOL `-`: SOURCE is any file, and every text is looked for in the whole of it (tools/scripts/probe).
@@ -105,7 +105,83 @@ static int Block( const char *text, const char *sym, const char **lo, const char
     return 0;
 }
 
-/* where a helper of the parked block at LO goes: before the function's banner, if one ends right above the block */
+/* the definition of a function that isn't parked, found by the name SYMBOL mangles (Execute__7ccEvent...): the only one at
+   the start of a line, from there to its closing brace */
+static int Defined( const char *text, const char *sym, const char **lo, const char **hi )
+{
+    char name[256], cls[128] = "", head[400];
+    const char *u = sym + 1, *p, *e;
+    int n = 0, len, dtor = !strncmp( sym, "__dt__", 6 );
+
+    while ( ( u = strstr( u, "__" ) ) && !isdigit( (unsigned char)u[2] ) && u[2] != 'F' && u[2] != 'C' )
+    {
+        u++;
+    }
+    if ( !u || sscanf( u + 2 + ( u[2] == 'C' ), "%d%n", &len, &n ) != 1 )
+    {
+        len = n = 0;
+    }
+    if ( n && len < (int)sizeof cls )
+    {
+        snprintf( cls, sizeof cls, "%.*s", len, u + 2 + ( u[2] == 'C' ) + n );
+    }
+    snprintf( name, sizeof name, "%.*s", u ? (int)( u - sym ) : 255, sym );
+    if ( cls[0] && ( dtor || !strcmp( name, "__ct" ) ) )
+    {
+        snprintf( name, sizeof name, "%s%s", dtor ? "~" : "", cls );
+    }
+    snprintf( head, sizeof head, "%s%s%s(", cls, cls[0] ? "::" : "", name );
+    n = 0;
+    for ( p = text; ( p = strstr( p, head ) ); p++ )
+    {
+        const char *b = p;
+
+        while ( b > text && b[-1] != '\n' )
+        {
+            b--;
+        }
+        if ( p > b && ( isalnum( (unsigned char)p[-1] ) || strchr( "_:~", p[-1] ) ) )
+        {
+            continue;
+        }
+        e = strpbrk( p, "{;" );
+        if ( isspace( (unsigned char)*b ) || strchr( "/#*", *b ) || !e || *e != '{' || !strstr( e, "\n}" ) )
+        {
+            continue;
+        }
+        *lo = b;
+        *hi = strstr( e, "\n}" ) + 2;
+        n++;
+    }
+    return n == 1;
+}
+
+/* SYMBOL's text: its parked block, else its definition */
+static int Extent( const char *text, const char *sym, const char **lo, const char **hi )
+{
+    return Block( text, sym, lo, hi ) || Defined( text, sym, lo, hi );
+}
+
+/* the lines a text stands at, for one that isn't unique */
+static void Several( const char *name, const char *text, const char *lo, const char *hi, const char *old )
+{
+    const char *p, *q = text;
+    int line = 1, shown = 0;
+
+    fprintf( stderr, "variants: %s: text occurs more than once (`<<<< all` replaces every one), at lines", name );
+    for ( p = lo; ( p = strstr( p, old ) ) && p + strlen( old ) <= hi && shown < 8; p++, shown++ )
+    {
+        for ( ; q < p; q++ )
+        {
+            line += *q == '\n';
+        }
+        fprintf( stderr, " %d", line );
+    }
+    fprintf( stderr, ": %.*s\n", (int)strcspn( old, "\n" ), old );
+    exit( 2 );
+}
+
+/* where a helper of the function at LO goes: before the function's banner, if one ends right above the block */
 static const char *AboveBanner( const char *text, const char *lo )
 {
     const char *p;
@@ -366,9 +442,9 @@ int main( int argc, char **argv )
             {
                 Die( NULL, "a replacement before the first `@@ NAME`", NULL );
             }
-            if ( !Block( text, argv[2], &lo, &hi ) )
+            if ( !Extent( text, argv[2], &lo, &hi ) )
             {
-                Die( name, "`<<<< above` is for a parked function", NULL );
+                Die( name, "`<<<< above`: the function's definition isn't found", NULL );
             }
             p = nl ? nl + 1 : p + strlen( p );
             add = Part( &p, ">>>>", name );
@@ -381,7 +457,7 @@ int main( int argc, char **argv )
         else if ( !strncmp( p, "<<<<", 4 ) || arrow )
         {
             char file[512] = "", **buf = &text, *old, *new, *out, *skip[MAX_GAPS];
-            const char *at = NULL, *lo, *hi, *till = NULL;
+            const char *at = NULL, *lo = NULL, *hi = NULL, *till = NULL;
             int n = 0, gaps = 0, all, block;
 
             if ( !text )
@@ -427,7 +503,7 @@ int main( int argc, char **argv )
                 }
                 buf = &header[h];
             }
-            block = !file[0] && Block( text, argv[2], &lo, &hi );
+            block = !file[0] && Extent( text, argv[2], &lo, &hi );
             if ( all )
             {
                 const char *q;
@@ -435,7 +511,7 @@ int main( int argc, char **argv )
 
                 if ( !file[0] && !block )
                 {
-                    Die( name, "`<<<< all` is for a parked function or a header", NULL );
+                    Die( name, "`<<<< all`: the function's definition isn't found", NULL );
                 }
                 if ( !block )
                 {
@@ -462,10 +538,18 @@ int main( int argc, char **argv )
             if ( block )
             {
                 at = Gapped( lo, hi, old, &n, &till, skip, &gaps );
+                if ( n > 1 && !strstr( old, GAP ) )
+                {
+                    Several( name, *buf, lo, hi, old );
+                }
             }
             if ( !n )
             {
                 at = Gapped( *buf, *buf + strlen( *buf ), old, &n, &till, skip, &gaps );
+            }
+            if ( n > 1 && !strstr( old, GAP ) )
+            {
+                Several( name, *buf, *buf, *buf + strlen( *buf ), old );
             }
             if ( n > 1 )
             {
@@ -487,7 +571,7 @@ int main( int argc, char **argv )
     }
     if ( !count )
     {
-        Die( NULL, "no `@@ NAME` line in ", argv[3] );
+        Die( NULL, shared ? "`@@ *` alone: its replacements need a variant (`@@ NAME`) to go into" : "no `@@ NAME` line in the SPEC", NULL );
     }
     return 0;
 }
