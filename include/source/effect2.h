@@ -913,6 +913,16 @@ public:
     ccAnm *m_anm;                                // 0x190
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
+// invented name: the place of an energy texture (ids 134 to 140, one for each
+// element: ccSummonsSystemElement's energyTex) in a table of their clut names.
+// ccEnergyGrowElement and ccBossEffEnergyGrow both work it out as a value of
+// its own before the subscript; `c[type - 134]` matches neither, as MW folds
+// the 134 into the table's address
+static inline int ccEnergyClutNo( int type )
+{
+    return type - 134;
+}
+
 class ccEnergyGrowElement : public ccDrawElement
 {   // size 0x250
 public:

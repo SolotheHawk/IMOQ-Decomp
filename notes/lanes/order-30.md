@@ -26,3 +26,19 @@ the statement in ebx, its expression at +0xa; node: +0 op, +1 cost, +4 result un
 - Ruled out by `variants`: a read, an empty `if`, `+= 0`, `*= 1`, `|= 0`, `&= -1`, `<<= 0`, `/= 1` (4 words, no trace); `= 0` or the table stored
   twice (256: not eliminated); a float member or `base->width` assigned to itself (stays).
 - This is the PROVISIONAL-STATEMENT case; only the user can add the function.
+
+## mwBload, ccDecodeMpeg: still MATCH-PENDING (the user's ruling stands)
+- Mechanism: `argp[0]` stores sp-relative; the cast's node puts `argp`'s address into a register after the value (`li v0,16`, `addiu a2`), and the call reuses it.
+- mwBload's recorded `void *pBuffer` (v0): `pBuffer = argp; *(unsigned char *)pBuffer = 16;` would make the cast real and does record v0, but the
+  address then comes out before the 16 (2 words, `variants`), so it isn't that. `pBuffer = pAddress` (read by sceRead or not read) records v0 as well, without
+  changing a byte, with the cast still needed: a guess, not put into the source.
+- Any other pointer conversion is exact too (a struct laid over argp, a helper with `void *`); the bytes can't tell which. Both functions hold the same
+  two lines, so one snippet was pasted into both.
+
+## ccEnergyGrowElement::ccEnergyGrowElement: MATCH, with an index helper
+- `static inline int ccEnergyClutNo( int type ) { return type - 134; }` in effect2.h, `cltStr = c[ccEnergyClutNo( type )];`. Every record agrees.
+- Why: MW folds the constant of a plain `c[type - 134]` into the table's address in the frontend, before inlining. Retail has the difference as
+  a value of its own, at both sites of the table (here and ccBossEffEnergyGrow, bosseff.cpp): the helper is exact at both, the plain
+  subscript at neither (`variants`). The old note's "index helpers (folded)" doesn't hold for a helper that returns the index.
+- For the orchestrator: ccBossEffEnergyGrow now has `type -= 134; cltStr = c[type];`, exact too; the helper should replace it (tested: MATCH).
+- Also exact: the helper with a local (`int n = type - 134; return n;`).

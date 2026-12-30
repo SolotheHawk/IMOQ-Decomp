@@ -6719,7 +6719,6 @@ void ccExplodeElement::Draw()
 ccEnergyGrowElement::ccEnergyGrowElement
 ================
 */
-#ifdef NON_MATCHING // 004fde60 __ct__19ccEnergyGrowElementFPfPfPfPfi MATCH-PENDING: R17, exact only with a conversion on the table index ((int)( type - 134 ), type - 134u), or with a one-site helper that takes the table, the id and the first id; the same spellings match the twin ccBossEffEnergyGrow in bosseff.cpp too. Ruled out: type -= 134 (2 words, the result in s1, retail v0), n = type - 134, an enum or const int for 134, pointer forms and index helpers (folded)
 ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float *fp, int type )
 {
     int n;
@@ -6756,7 +6755,7 @@ ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float
     {
         char *c[7] = { "CLT_x005", "CLT_x005c1", "CLT_x005c2", "CLT_x005c3", "CLT_x005c4", "CLT_x005c5", "CLT_x005c6" };
 
-        cltStr = c[(unsigned int)(type - 134)];
+        cltStr = c[ccEnergyClutNo( type )];
     }
     if ( cltStr )
     {
@@ -6767,7 +6766,6 @@ ccEnergyGrowElement::ccEnergyGrowElement( float *gp, float *vp, float *rp, float
     m_energy.SetFogSw( 0 );
     m_energy.scaleX = m_energy.scaleY = 5.0f;
 }
-#endif
 
 /*
 ================
