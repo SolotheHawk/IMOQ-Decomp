@@ -186,7 +186,6 @@ inline void FIELD::SetVertexColor( ccModelDmaColor *c, int x, int y )
 FIELD::SetSmallMESH
 ================
 */
-#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: 40 of 439 words, register: coordinates in a0/a1 where retail has a2/a3, only the helpers' register record: exact with a row for it in config/helper-regs.tsv (no retail function earlier in the unit sets the record)
 void FIELD::SetSmallMESH( int x, int y, ccModel *model )
 {
     ccMmat *mat;
@@ -218,7 +217,6 @@ void FIELD::SetSmallMESH( int x, int y, ccModel *model )
     model->bbox->vertex[0][2] = z[0];
     model->bbox->vertex[1][2] = z[1];
 }
-#endif
 
 /*
 ================

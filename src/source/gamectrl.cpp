@@ -1041,12 +1041,20 @@ void ccEntryCmnd( ccChar *cmnd )
     cmnd->cmndLink = 0;
 }
 
+// invented name: the next character of a command list, for ccDeleteCmnd. The link is kept in a variable of the helper: retail's
+// registers show one at the relink and at the test behind it, where ccNextCmnd (common.h), which the walks of the other units
+// need as it is, has none
+static inline ccChar *ccGetCmndLink( ccChar *ch )
+{
+    ccChar *link = ch->cmndLink;
+    return link;
+}
+
 /*
 ================
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register: exact, every record right, once ccNextCmnd (common.h) keeps the link in its own parameter, `ch = ch->cmndLink; return ch;`: the link then sits in a temporary numbered below cmndt, at the relink and at the test behind it. With that header ccCheckInAreaCmnd needs the plain cmndPcRoot->cmndLink; every other match holds
 void ccDeleteCmnd( ccChar *cmnd )
 {
     ccChar *cmndt;
@@ -1061,7 +1069,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     {
         if ( ( cmndt = cmndPcRoot ) == cmnd )
         {
-            if ( !( cmndPcRoot = cmnd->cmndLink ) )
+            if ( !( cmndPcRoot = ccGetCmndLink( cmnd ) ) )
             {
                 cmndPcRoot = 0;
                 cmndPcLast = 0;
@@ -1071,16 +1079,16 @@ void ccDeleteCmnd( ccChar *cmnd )
         {
             while ( cmndt )
             {
-                if ( cmndt->cmndLink == cmnd )
+                if ( ccGetCmndLink( cmndt ) == cmnd )
                 {
-                    cmndt->cmndLink = ccNextCmnd( cmnd );
-                    if ( !ccNextCmnd( cmndt ) )
+                    cmndt->cmndLink = ccGetCmndLink( cmnd );
+                    if ( !ccGetCmndLink( cmndt ) )
                     {
                         cmndPcLast = cmndt;
                     }
                     break;
                 }
-                cmndt = cmndt->cmndLink;
+                cmndt = ccGetCmndLink( cmndt );
             }
         }
     }
@@ -1088,7 +1096,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     {
         if ( ( cmndt = cmndEneRoot ) == cmnd )
         {
-            if ( !( cmndEneRoot = cmnd->cmndLink ) )
+            if ( !( cmndEneRoot = ccGetCmndLink( cmnd ) ) )
             {
                 cmndEneRoot = 0;
                 cmndEneLast = 0;
@@ -1098,16 +1106,16 @@ void ccDeleteCmnd( ccChar *cmnd )
         {
             while ( cmndt )
             {
-                if ( cmndt->cmndLink == cmnd )
+                if ( ccGetCmndLink( cmndt ) == cmnd )
                 {
-                    cmndt->cmndLink = ccNextCmnd( cmnd );
-                    if ( !ccNextCmnd( cmndt ) )
+                    cmndt->cmndLink = ccGetCmndLink( cmnd );
+                    if ( !ccGetCmndLink( cmndt ) )
                     {
                         cmndEneLast = cmndt;
                     }
                     break;
                 }
-                cmndt = cmndt->cmndLink;
+                cmndt = ccGetCmndLink( cmndt );
             }
         }
     }
@@ -1115,7 +1123,7 @@ void ccDeleteCmnd( ccChar *cmnd )
     {
         if ( ( cmndt = cmndObjRoot ) == cmnd )
         {
-            if ( !( cmndObjRoot = cmnd->cmndLink ) )
+            if ( !( cmndObjRoot = ccGetCmndLink( cmnd ) ) )
             {
                 cmndObjRoot = 0;
                 cmndObjLast = 0;
@@ -1125,16 +1133,16 @@ void ccDeleteCmnd( ccChar *cmnd )
         {
             while ( cmndt )
             {
-                if ( cmndt->cmndLink == cmnd )
+                if ( ccGetCmndLink( cmndt ) == cmnd )
                 {
-                    cmndt->cmndLink = ccNextCmnd( cmnd );
-                    if ( !ccNextCmnd( cmndt ) )
+                    cmndt->cmndLink = ccGetCmndLink( cmnd );
+                    if ( !ccGetCmndLink( cmndt ) )
                     {
                         cmndObjLast = cmndt;
                     }
                     break;
                 }
-                cmndt = cmndt->cmndLink;
+                cmndt = ccGetCmndLink( cmndt );
             }
         }
     }
@@ -1143,7 +1151,6 @@ void ccDeleteCmnd( ccChar *cmnd )
         ccChangeCmndTarget( 0 );
     }
 }
-#endif
 
 /*
 ================

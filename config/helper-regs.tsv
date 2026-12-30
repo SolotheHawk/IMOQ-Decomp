@@ -15,6 +15,7 @@ source/dungeon.cpp	__ct__7DUNGEONFi
 source/enesub.cpp	ccFractionalRgba__FUiUif
 source/enesub.cpp	setAlphaPart__10ccPrimPartFf
 source/fellow.cpp	Action__8ccFellowFv
+source/field.cpp	SetSmallMESH__5FIELDFiiP7ccModel
 source/fieldmesh.cpp	draw__10FIELD_MESHFv
 source/fobject.cpp	SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc
 source/fractal.cpp	Move__7FIREFLYFv

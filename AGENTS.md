@@ -213,6 +213,17 @@ every tracked function.
   - **A constant subtracted in a subscript is folded into the table's address,** `c[type - 134]`; retail keeping the difference as a value
     points to an index helper (`ccEnergyClutNo( type )`: `ccEnergyGrowElement`).
   - **A retail line that holds only the load of `this`** is what a member assigned to itself leaves (`ccBoss06`'s constructor).
+  - **A wrong inline level can leave a wall of one register or one instruction, with every call expanded as in retail:** `SetSmallMESH` was
+    exact at `level=3`, where `level=2` shared one argument with a kept expression. On a wall with inlines two deep, try the next levels up (`flags`)
+    first; what a note ruled out at the wrong level says nothing.
+  - **A test whose block leaves no code keeps its variable alive up to there** for the register allocator: `if ( x ) { y = 0; }`, `y` unread. Its sign is
+    `regs` asking for more neighbours on a local that has no later use (`SimplePlayStream`). It proves a test, not its wording: `MATCH-PENDING`.
+  - **An array that ends up without storage leaves no debug record,** ours included, so dead stores into one can be source, where a dead scalar would be
+    recorded. They count only with a trace: free lines in retail's table, one for each store, and a sister function with the same statements
+    (`EntryBreakObjectMain` has `SetObject`'s six, `MakeRoom` `SetRoom`'s third). Such a store of a constant can also decide, far below, whether
+    that constant is kept in a register (`MakeRoom`).
+  - **A getter that keeps its value in a local isn't one that just returns the member:** the value gets a variable numbered with the inlines' temporaries, below the
+    named locals (`ccGetCmndLink`: `ccDeleteCmnd`). Test the change of a shared getter on every user (`report -d`): there both forms are needed.
   - **How saved registers are given out** (read from the compiler at `0x4a72e0`, `0x4aed10`, `0x4af040`, checked under gdb on two
     functions). Graph coloring: the variables are gone through by ascending internal number, each taken out once it has fewer than
     25 neighbours left, pass after pass; the last one taken out gets `s0`. Use counts matter only when none can be taken out. The
