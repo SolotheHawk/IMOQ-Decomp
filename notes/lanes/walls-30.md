@@ -49,6 +49,7 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Evidence: the register of the shared address (rotate's; pos alone leaves the 3 words), and retail's lines: GetSubstAdrs is 3108, the loop 3115, so exactly
   six lines are free, one for each store. Every record agrees; p and rot are missing from our debug info as from retail's.
 - Weak point: p's three stores and rot[0], rot[1] have only the line count and the sisters behind them; any store of rotate[level][idx] is exact.
+- Added at the review: SetObject has GetSubstAdrs on retail line 5306 and these six stores on 5307 to 5312, the very lines free here (3108, then 3109 to 3114).
 - Ruled out (3 words or more): getters of every shape, a test of the room, the element's address in coord, a discarded read of room.
 
 ## Mechanism 3: a dead constant store into a promoted array changes which constants are kept later
