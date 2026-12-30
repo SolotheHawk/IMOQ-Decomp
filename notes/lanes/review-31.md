@@ -1,3 +1,14 @@
+# lane review-31: findings
+
+One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
+
+## Verdicts
+
+| item | verdict | reason in one line |
+|---|---|---|
+| PROVISIONAL-PRAGMA, ten merged copies | **Replaced** (needs the Makefile patch) | the engine headers were a precompiled header built at `-O2,p`; plain in-class bodies are exact, `~ccMorpher` included |
+| PROVISIONAL-NOINLINE, StoreDLNode | **Improved** | the pragma was `dont_inline`: `auto_inline off` would expand AddPacketBack, whose body is in that header |
+| PROVISIONAL-VOLATILE, all five | **Improved** | a plain short loses the 16-bit wrap in this compiler, a reason for the word; a pointer to the local is exact too, so the word itself is not proven |
 | UNINIT-TABLE (180) | **Confirmed**, one group **Improved** | every row needed; one more flag gives Vol. 3 in five functions; the full-screen fades were default arguments (40 functions) |
 | HELPER-REGS (46) | **Confirmed** | every row needed; without the record ten functions of the same source are Vol. 3 to the word, with it 22 are |
 | GOTO Func_str9000 | Unproven | Vol. 3 is identical and Vol. 1 lacks the block; 27 more forms without a label leave 5 words or more |
@@ -13,24 +24,13 @@
 | STATEMENT NextProccess | Unproven | a value for `sel` is the only kind that fits, on all discs; which value is open |
 | STATEMENT ccSelectTarget | **Replaced** | the statement is `cset = 1;`: Vol. 1 has its code; every local's record is right now |
 | STATEMENT SetCenter | **Improved** | now the position within the mesh, as GetHeight takes it; fits Vol. 1 wholly |
-| STATEMENT MakeHill | Unproven, old explanation refuted | Vol. 1 has no asm there; an exact form without the statement exists, but needs a cast (a decision for the user) |
-| STATEMENT DrawMiniMap | Unproven, old explanation refuted | Vol. 1 has no asm there; something renewed subx and suby |
+| STATEMENT MakeHill | Unproven, old explanation refuted | Vol. 1 has no assertion there; an exact form without the statement exists, but needs a cast (a decision for the user) |
+| STATEMENT DrawMiniMap | Unproven, old explanation refuted | Vol. 1 has no assertion there; something renewed subx and suby |
 | PROVISIONAL-CAST: Disp03, Disp04, DrawCur, cameraMain, animEnemy | Unproven | a conversion node in that place is proven, its wording isn't: 2 to 4 other exact wordings for each but DrawCur, none plainer |
 | STATEMENT ccEventFlagSet, eventSub | Unproven, much stronger | a value for `ev` in the American version only: Vol. 1 fits the plain `break` and lacks the line |
 | STATEMENT MainAcces_control, MainAudio_control | Unproven | one source line, and only a test or a dead store fits; the wording follows the sister MainWebNews |
 | STATEMENT _GetLeafIndex | Unproven | one source line, a value for a local; self-assignment and dropped reads ruled out |
 | STATEMENT SimplePlayStream | Unproven | `ccASSERT` ruled out; a test of ccs behind the loop fits both compilers best |
-# lane review-31: findings
-
-One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
-
-## Verdicts
-
-| item | verdict | reason in one line |
-|---|---|---|
-| PROVISIONAL-PRAGMA, ten merged copies | **Replaced** (needs the Makefile patch) | the engine headers were a precompiled header built at `-O2,p`; plain in-class bodies are exact, `~ccMorpher` included |
-| PROVISIONAL-NOINLINE, StoreDLNode | **Improved** | the pragma was `dont_inline`: `auto_inline off` would expand AddPacketBack, whose body is in that header |
-| PROVISIONAL-VOLATILE, all five | **Improved** | a plain short loses the 16-bit wrap in this compiler, a reason for the word; a pointer to the local is exact too, so the word itself is not proven |
 
 ## PROVISIONAL-PRAGMA: the ruling can go. The engine headers were precompiled at the game's -O2,p
 - Test (scratch clone, `build/review-31/engine-pch.patch`): the inline bodies written plainly in their classes, all engine headers but `libccs2.h` in one
