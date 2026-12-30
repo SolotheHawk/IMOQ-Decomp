@@ -3037,12 +3037,39 @@ static inline int ccGetKillCnt( ENEMYINFO *e, int n )
     return e[n].killCnt;
 }
 
+// the pages' layout, from the frame's row of BookOfs (invented names)
+static inline int ccBookLineX( int t )
+{
+    return ( 512 - ( BookOfs[t][1] + 2 ) * 14 ) / 2 + 28;
+}
+
+static inline int ccBookY( int t, int n )
+{
+    return BookOfs[t][0] + n;
+}
+
+// an enemy's drop item and its skills (invented names)
+static inline int ccGetEnemyItem( int n, int i )
+{
+    return enemyTbl[n].param.item[i];
+}
+
+static inline int ccGetEnemyMag0( int n )
+{
+    return enemyTbl[n].skill.mag0;
+}
+
+static inline int ccGetEnemyMag1( int n )
+{
+    return enemyTbl[n].skill.mag1;
+}
+
 /*
 ================
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: y and the message pointer of the loops swap their saved registers (retail y s3, pointer s1). Retail records x, y, num and id in v0, as from inline calls: with helpers for the page's title x, line x and y and for the enemy's item and skills all 15 locals agree, and what is left is BookOfs[type] read again for the title's y (4 words longer). The dead store after the SP compare stands in for whatever made retail keep that compare
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 15 recorded locals agree (x and y from inline calls: line x, title y; num and id: the enemy's item and skills). With y + 50 through the same helper too the order is x, y, pointer (62). Ruled out by variants: the title's x through a helper (BookOfs read again, 4 words longer), a helper taking msg[i] or an accessor for it, cursor and name helpers, y += 20 in the loop body. The dead store after the SP compare stands in for whatever made retail keep that compare
 void BOOK::Disp04()
 {
     int i;
@@ -3065,11 +3092,11 @@ void BOOK::Disp04()
     memset( help, 0, sizeof( help ) );
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 +
         ( ( BookOfs[type][1] + 2 ) * 14 - strlen( bookTitle4 ) / 2 * 20 ) / 2;
-    y = BookOfs[type][0] + 10;
+    y = ccBookY( type, 10 );
     title->SetPosInt( x, y );
     SetSpriteColor( title, 7 );
     title->Disp( bookTitle4, -1, 1.0f, 1.0f );
-    x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+    x = ccBookLineX( type );
     y = BookOfs[type][0] + 50;
     if ( isSubWinOpen == 0 )
     {
@@ -3232,7 +3259,7 @@ void BOOK::Disp04()
         msg[9]->Disp( bookEnemySKILL, -1, 1.0f, 1.0f );
         msg[10]->SetPosInt( x, y + 160 );
         SetSpriteColor( msg[10], 7 );
-        id = enemyTbl[now].skill.mag0;
+        id = ccGetEnemyMag0( now );
         if ( id )
         {
             msg[10]->Disp( skillTbl[id].name, -1, 1.0f, 1.0f );
@@ -3243,12 +3270,12 @@ void BOOK::Disp04()
         }
         msg[11]->SetPosInt( x, y + 180 );
         SetSpriteColor( msg[11], 7 );
-        id = enemyTbl[now].skill.mag1;
+        id = ccGetEnemyMag1( now );
         if ( id )
         {
             msg[11]->Disp( skillTbl[id].name, -1, 1.0f, 1.0f );
         }
-        x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
+        x = ccBookLineX( type );
         y = BookOfs[type][0] + 50;
         msg[12]->SetPosInt( x + 126, y + 40 );
         SetSpriteColor( msg[12], 7 );
@@ -3258,7 +3285,7 @@ void BOOK::Disp04()
         {
             msg[13 + i]->SetPosInt( x + 126, y );
             SetSpriteColor( msg[13 + i], 7 );
-            num = enemyTbl[now].param.item[i];
+            num = ccGetEnemyItem( now, i );
             if ( num )
             {
                 msg[13 + i]->Disp( ccGetItemName( category = (int)( num & 0xffff0000 ) >> 16, ccGetCodeID( num ) ), -1, 1.0f, 1.0f );
