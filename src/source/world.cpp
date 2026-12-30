@@ -2343,9 +2343,9 @@ void WORLD::SetCenter( float x, float y )
     field->my = (int)( y / 600.0f );
     // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::SetCenter (AGENTS.md; to be revisited)
     // retail records both locals and has a line for them here, and its address form shows a second use of field->mx
-    // and my; what they held isn't known
-    addx = field->mx;
-    addy = field->my;
+    // and my. What is left of the position within the mesh is a guess, after GetHeight, which takes it the same way
+    addx = x - field->mx * 600.0f;
+    addy = y - field->my * 600.0f;
     for ( i = 0; i < 40; i++ )
     {
         for ( j = 0; j < 40; j++ )
