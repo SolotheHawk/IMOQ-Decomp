@@ -1,9 +1,10 @@
 #!/bin/bash
 # lane     start, merge and push lanes (AGENTS.md, "Lanes"). Run from the main checkout.
 #   lane start [--stall N] SLOT NAME UNIT...
-#                                       branch lane-NAME from main in slot SLOT (1-3), drafts linked, function list;
-#                                       the slot's stall state cleared and its stall limit set (N, default 6)
-#   lane merge SLOT [--accept SYMBOL...] rebase (else merge) main into the lane, make, check, regression gate,
+#                                       branch lane-NAME from main in slot SLOT (1-3), drafts linked, function list,
+#                                       findings file notes/lanes/NAME.md; the slot's stall state cleared and its stall limit set (N, default 6)
+#   lane merge SLOT [--tools-reviewed] [--accept SYMBOL...]
+#                                        rebase (else merge) main into the lane, make, check, regression gate,
 #                                        fast-forward main, park the slot, delete the branch
 #   lane push                           scan the outgoing commits for local paths and symlinks, push main
 source "$(dirname "$0")/common.sh"
@@ -26,7 +27,9 @@ start)
   case $name in *[!A-Za-z0-9_-]*|'') die "lane name: letters, digits, - and _ only";; esac
   git rev-parse --verify -q "refs/heads/$br" >/dev/null && die "branch $br exists"
   git -C "$S" checkout -q --detach main && git -C "$S" checkout -q -b "$br" main || die "checkout failed"
-  mkdir -p "$S/build"
+  mkdir -p "$S/build" "$S/notes/lanes"
+  # the worker's conclusions, committed as they are reached: they outlive an interrupted session
+  printf '# lane %s: findings\n\nOne entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.\n' "$name" > "$S/notes/lanes/$name.md"
   [ -e "$S/build/drafts" ] || ln -s "$ROOT/build/drafts" "$S/build/drafts"
   # a new lane starts every function's stall count afresh (tools/src/stall.c), at this lane's limit
   rm -f "$S/build/stall.tsv" "$S/build/stall-leads.tsv"; echo "$stall" > "$S/build/stall.limit"
@@ -68,17 +71,19 @@ start)
     echo "lane: no statement survey (run tools/scripts/lines -s in the slot)" >&2
   echo "list: $S/build/lane-functions.tsv   relatives: $S/build/lane-clones.txt ($(grep -c . "$S/build/lane-clones.txt"))"
   echo "statements: $S/build/lane-lines.txt ($(tail -1 "$S/build/lane-lines.txt"))"
+  echo "findings: notes/lanes/$name.md"
   echo "branch: $br   stall limit: $stall"
   ;;
 merge)
-  [ $# -ge 1 ] || die "usage: lane merge SLOT [--accept SYMBOL...]"
-  S=$(slot_dir "$1"); shift; accept=
+  [ $# -ge 1 ] || die "usage: lane merge SLOT [--tools-reviewed] [--accept SYMBOL...]"
+  S=$(slot_dir "$1"); shift; accept= reviewed=
+  if [ "$1" = --tools-reviewed ]; then reviewed=1; shift; fi
   if [ "$1" = --accept ]; then shift; accept=" $* "; fi
   br=$(git -C "$S" rev-parse --abbrev-ref HEAD); case $br in lane-*) ;; *) die "slot is on '$br', not a lane branch";; esac
   [ -z "$(git status --porcelain --untracked-files=no)" ] || die "main has uncommitted changes"
   [ -z "$(git -C "$S" status --porcelain --untracked-files=no)" ] || die "lane has uncommitted changes: commit first"
-  un=$(git -C "$S" status --porcelain -- src include config tools/src tools/scripts Makefile | grep '^??')
-  [ -z "$un" ] || { echo "$un"; die "untracked files in the lane: commit or remove them (the slot's build would see them, main would not)"; }
+  un=$(git -C "$S" status --porcelain --ignored -- src include config tools/src tools/scripts Makefile | grep -E '^(\?\?|!!)' | grep -vF __pycache__)
+  [ -z "$un" ] || { echo "$un"; die "untracked or ignored files in the lane: commit or remove them (the slot's build would see them, main would not)"; }
   echo "== baseline on main"; tools/scripts/report | head -2; cp build/report.tsv build/report.base.tsv
   echo "== bring main into $br"
   rows="merge.rows.driver=tools/scripts/merge-rows %O %A %B %P"
@@ -94,10 +99,27 @@ merge)
     own=$(for u in $units; do echo "src/$u"; echo "include/${u%.*}.h"; echo "config/uninit/${u%.*}.tsv"; done)
     fl=$(git diff main "$br" -- config/flags.tsv | sed -nE 's/^[-+]([a-z]+\/[^\t]*)\t.*/\1/p' | sort -u | grep -vxF "$units")
     [ -z "$fl" ] || die "the lane changed other units' rows of config/flags.tsv: $(echo $fl)"
-    ot=$(git diff --name-only main "$br" | grep -vxF "$own" | grep -vx config/flags.tsv)
+    ot=$(git diff --name-only main "$br" | grep -vxF "$own" | grep -vxE 'config/flags.tsv|notes/lanes/.*')
     [ -z "$ot" ] || { echo "== outside the lane's units (review these)"; echo "$ot"; }
   fi
+  # the files that judge the lane: a change to one is reviewed by itself before any result counts
+  jd=$(git diff --name-only main "$br" -- tools Makefile config ':!config/flags.tsv' ':!config/uninit')
+  if [ -n "$jd" ]; then
+    echo "== the lane changed files it is judged by"; echo "$jd"
+    [ -n "$reviewed" ] || die "review them (git diff main $br -- tools Makefile config), then rerun with --tools-reviewed"
+  fi
+  # the findings file: kept in main's build/findings/, off the branch
+  mkdir -p build/findings; cp "$S"/notes/lanes/*.md build/findings/ 2>/dev/null
+  if [ -n "$(git -C "$S" ls-files notes/lanes)" ]; then
+    git -C "$S" rm -rq notes/lanes && git -C "$S" commit -qm "notes: lane findings folded in" || die "could not remove the findings file"
+  fi
+  if [ -s "build/findings/${br#lane-}.md" ]; then
+    echo "== findings (move what stays useful into park notes or AGENTS.md): build/findings/${br#lane-}.md"
+  fi
+  rm -f "$S/notes/lanes/${br#lane-}.md"
   echo "== build and check in the lane"
+  # the judges are built afresh from the committed sources
+  [ -L "$S/tools/build" ] || rm -rf "$S/tools/build"
   (cd "$S" && make -s -j"$(nproc)" all) || die "lane build failed"
   # word counts in park notes that main's changes (or the lane's) moved
   (cd "$S" && tools/scripts/walls -w 2>&1 | grep 'note written'

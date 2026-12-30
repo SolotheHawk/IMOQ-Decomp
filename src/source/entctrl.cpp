@@ -1246,7 +1246,7 @@ static inline void ccGetNameBossCCS( char *sp, ccFileList *dfl )
 ccAddRequestFileListEntry
 ================
 */
-#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv OPEN: 6 of 138 words, register/schedule: with the clut copied as a 30-char struct (the debug info types it char[30]), only argument order of the two strcpy and name address is left; helpers around them reach 4 words
+#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv OPEN: 6 of 138 words, register/schedule: with the clut copied as a 30-char struct (the debug info types it char[30]), only argument order of the two strcpy and name address is left; helpers around them reach 4 words; ccGetNameBossCCS with reversed parameters or a reference output, and declaration orders, do not move it
 // the copy retail makes: two bytes a pass, as a struct of 30 chars is copied
 struct ccClutName
 {

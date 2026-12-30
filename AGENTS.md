@@ -31,12 +31,13 @@ The skills hold the method; this file holds the project's commands and rulings, 
 
 | skill | when | here |
 |---|---|---|
-| `matcher` | reconstructing a function or unit; "Finish the source" after each match | Workflow below |
+| `matcher` | reconstructing a function or unit; "Finish the source" after each match | Workflow below. Its near-duplicate pass is `clones`; library code is already named (kinds `sdk` and `msl` come from the retail symbols) |
 | `decomp-code-rules` | writing or reviewing any source; judging a byte-exact body | `rules` checks the [match] subset, `census` the locals; the reader test is a person's (or reviewer's) job |
-| `wall-identifier` | a function stalls below exact | `diff`'s last line names the class; `walls` lists every parked function by class |
+| `wall-identifier` | a function stalls below exact | the referent check comes first: when `diff` marks only relocated words, the wall is a wrong target, not code. Then `diff`'s last line names the class; `walls` lists every parked function by class; its "settings" check is `flags` |
 | `helper-recovery` | an argument loaded early, a stand-in helper, a value with no recorded local, a `MATCH-PENDING` body | restore the inline in its class's header, invented name marked (Toolchain, "An argument loaded early") |
 | `permute` | only a diagnosed register/schedule residue, after the source-shape checklist | `permute` row below; a candidate is re-applied to the real source and rechecked |
-| `orchestrator` | planning lanes, launching workers, merging | Lanes below |
+| `orchestrator` | planning lanes, launching workers, merging | Lanes below; its findings file and its check of the judging files are built into `lane` |
+| `native-platform-porting`, `port-parity-verification` | porting the finished source to another platform, and proving that the port behaves like the game | not used while matching: no lane loads them, and nothing in them is a reason to change matched source |
 
 ## The stall limit
 
@@ -62,6 +63,9 @@ every tracked function.
   again. On a `lane-*` branch `permuter` and `uninit` therefore stop after 200 seconds. `uninit` run again goes on from where
   it stopped; `permuter` run again takes another random start. Never end a turn to wait for a longer job, and never `sleep`
   for one: work on another function meanwhile. A search that needs hours is `overnight`'s, run by the orchestrator.
+- **A verdict is a lead, not a fact.** "Ruled out" and "same" hold for the evidence and the source they were tested on. A note
+  says by which test. When the body, its types, a helper or a tool has changed since, or the test covered less than the note
+  claims, that is a lead (above), and the old verdict may be tried again.
 - Trials of a header's or a helper's shape go through `variants` too, on one function that needs it: a loop of
   whole-unit `match` runs doesn't count them. Trying variants of a stalled function by any other route breaks the limit.
 
@@ -244,7 +248,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report [-d]` (`-d`: also the functions gained and lost since the last run, for a header change's effect on every unit; both progress numbers; its byte count equals the gate's bytes from source, and a difference between them is a tool bug) |
 | `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress map, from `tools/src/progressmap.c`: every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s; it also rewrites the README's figure blocks (`<!-- figures:begin NAME -->`) from `report`, `walls` and the data check; it states that the images are identical only for a commit the gate passed, and runs the gate itself when that commit isn't the current one; run it after `check` passes on `main`) |
-| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state; their relatives by `clones` in `build/lane-clones.txt`; a unit of a compile-unit group brings the whole group); `lane merge SLOT [--accept SYMBOL...]` (rebase onto `main`, else merge it, `config/flags.tsv` and `config/helper-regs.tsv` row by row (`tools/scripts/merge-rows`); refuse a change to another unit's row of `config/flags.tsv`, list the other files changed outside the lane's units; `make`, `walls -w` (stale word counts, in a commit of its own), `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
+| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state; their relatives by `clones` in `build/lane-clones.txt`; a unit of a compile-unit group brings the whole group; the findings file, `notes/lanes/NAME.md`); `lane merge SLOT [--tools-reviewed] [--accept SYMBOL...]` (rebase onto `main`, else merge it, `config/flags.tsv` and `config/helper-regs.tsv` row by row (`tools/scripts/merge-rows`); refuse a change to another unit's row of `config/flags.tsv`, list the other files changed outside the lane's units; stop if the lane changed a file it is judged by (`tools/`, `Makefile`, `config/` but for `flags.tsv` and `uninit/`) until `--tools-reviewed` says that change was reviewed by itself; move the findings file to `build/findings/`; build the tools afresh, `make`, `walls -w` (stale word counts, in a commit of its own), `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
 | `rules [<files>]` | `tools/build/rules FILE...` (R1, R2, R4, R17, R18 as [match] findings, the rest as advisories; under R17 also what no body needs: a `#pragma` that steers the compiler, `if ( 0 )`, `( 0, x )`, `(void)x;`, an empty block that isn't a loop's or followed by `else`; R13 is not checked here: `vptr` checks where each vtable pointer sits, not which virtuals the vtable lists) |
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail; `check` fails unless every one agrees. It makes its retail tables, `build/headergen/`, the first time) |
 | `xcheck` | `tools/build/xcheck [-v] iso/SLUS_202.67 OBJ...` (an independent judge: shares no code with `fcheck`, reads the ELFs itself and decides from raw bytes; every compiled function must agree with retail, and `check` fails if its count differs from the byte-matched count; `UNVERIFIED` is a form it doesn't model, never a match) |
@@ -413,13 +417,18 @@ unit see the PROVISIONAL-PRAGMA ruling. `check` lists the targets no unit writes
 ## Lanes
 
 Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes.
-Every lane runs on Sonnet (Haiku lanes are suspended by the user's ruling).
+Lanes run on Sonnet, or on Opus where the user asks for it (Haiku lanes are suspended by the user's ruling).
 One lane owns its units: each one's source, its own module header and its `config/uninit/` table, and its row of `config/flags.tsv`
 (through `flags -w`). A module header that units outside the lane include is shared: the prompt says whether the lane owns it
 (then no match may drop) or the orchestrator does. Every other header stays with the orchestrator: the worker reports a
 change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
 (branch, drafts, function list, relatives) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
 slot parked, branch deleted).
+
+**Findings file.** `lane start` makes `notes/lanes/NAME.md` in the slot. The worker writes each conclusion there before it starts
+the next function, and commits it with the work: the function, the conclusion, its evidence and the commit, what was ruled out
+and by which test, what was not checked. A replacement worker reads it first. After the merge the orchestrator moves what stays
+useful into park notes and this file; `main` keeps no lane log.
 
 **Passes.** The orchestrator skill's passes apply to every lane.
 1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Every function gets written; work each one
@@ -434,7 +443,8 @@ lanes for passes 2 to 4. A lane may run `permute` on a diagnosed register/schedu
 rest without AI. A worker prompt holds the slot and branch, "read `AGENTS.md` first", the skill to start with, the
 goal and the lane's function list, what the other lanes and the orchestrator own, and the working rules; the checks
 run once, at merge. A worker that runs something in the background waits for its completion notice, never with
-`tail --pid=$(pgrep -f ...)`: the pattern finds the waiting shell itself. The lane's report is the two numbers and one line per open function.
+`tail --pid=$(pgrep -f ...)`: the pattern finds the waiting shell itself. The lane's report is the two numbers, one line per open function, and what was not checked. A cause that can
+occur elsewhere is searched for in the whole project after the merge, and its hits become a lane.
 
 ## Repository hygiene
 
@@ -449,6 +459,8 @@ run once, at merge. A worker that runs something in the background waits for its
   the original's quirks. No history, scores, dates or campaign notes (a park note's measured word count is
   evidence, kept current).
 - Generated output goes in `build/` (ignored); tool inputs in `config/`.
+- A new tool is written in C (`tools/src/`), or in bash where it only joins existing ones. No Python.
+- A check that tested nothing has failed: read its count, not only its verdict.
 - Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's
   checks (`pin_check.sh`, `headertest`, the gate). Claim a match only from `match`'s result and `check`'s
   `GATE OK`.
