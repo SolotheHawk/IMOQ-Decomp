@@ -114,7 +114,7 @@ every tracked function.
     inlined helpers'; smaller objects come after all of them. Retail has three `char[30]` name buffers of `entctrl` after the helpers',
     one at sp+232, not a multiple of 16. `aligned( 8 )` gives that, but nothing shows the original had it: `MATCH-PENDING`.
   - **In a function with a `volatile` asm, a load is shared only along blocks that fall through** (probe): a load retail repeats
-    after a test means that another branch reaches it.
+    after a test means that another branch reaches it, or that one of the two reads is through a `const` access (`ccGetCharType( const ccChar &ch )`: `CamCtrl`).
   - **Two causes can hide each other.** Judge an `uninit -t` set by the words unpaired, not the words differing, and with the missing
     inline calls restored: `ccSetupGameCtrl` got worse by words differing while its set was right.
   - **A stack slot no local explains** can be the compiler's own: a repeated expression (`n0 & 0xe0` in three conditions) it keeps.
@@ -172,6 +172,19 @@ every tracked function.
   - **A cast to the type a value already has changes evaluation order** (that operand loads first, or a stack array is read
     through one pointer). It shows where the original had a conversion or a typed helper; by itself it is a steering cast:
     `MATCH-PENDING` (`mwBload`, `DrawCur`).
+  - **How saved registers are given out** (read from the compiler at `0x4a72e0`, `0x4aed10`, `0x4af040`, checked under gdb on two
+    functions). Graph coloring: the variables are gone through by ascending internal number, each taken out once it has fewer than
+    25 neighbours left, pass after pass; the last one taken out gets `s0`. Use counts matter only when none can be taken out. The
+    numbers: `this` and the parameters first, then repeated expressions and the inlines' temporaries, then results of inlines with
+    several returns, then named locals. A local set from an inline's result or a `?:` takes that temporary's number (the ones retail
+    records in `v0`). So on a rotation:
+    - put back accessors for raw member reads, all of them before judging: their temporaries leave first, which can move a named
+      local without changing an instruction (`GateMenu` needed three together; any two left 51 words);
+    - try an inline with a `return` per branch where ours has one `return` or a `?:` (`ccIsOn( still )`: `ccMenuCtrl::Disp`);
+    - an accessor too many does as much harm: `Disp` reads `cmndt->base->type` itself.
+  - **What a stack slot's size tells:** a spilled value handed to an inline helper's parameter gets 16 bytes, aligned to 16; an ordinary
+    spilled local, or the first element of a small array kept in registers, 4. So unused words between slots are no hidden local, and
+    each slot shows whether its value went through a helper. A frame of the wrong size: compare the slots, not the count (`Execute`).
   - **How deep an accessor is counts.** A local set through a second inline level (`GetLayer()` reading `ccLayer::GetActive()`) ranks
     lower for the saved registers than one set through a single level: that alone closed `MakePacketStr` (481 words to 0) once its
     records agreed. Where the records agree and only saved registers rotate, try the accessor's own read through a second one.
