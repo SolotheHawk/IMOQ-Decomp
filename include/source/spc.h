@@ -149,6 +149,12 @@ public:
 
 extern ccSPC ccSpcManager;
 
+// invented name: a registered party character by slot
+static inline ccSpcChar *ccGetSpcChar( int n )
+{
+    return ccSpcManager.registry[n].charPtr;
+}
+
 void ccSpcShoutOperationName();
 int ccSpcRegistryNum();
 void ccSpcConditionEffectON();

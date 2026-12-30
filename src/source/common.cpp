@@ -998,7 +998,7 @@ void ccStoreSpcCondition()
         id = ccSpcManager.CheckSpc( i );
         if ( id >= 0 )
         {
-            ch = ccSpcManager.registry[id].charPtr;
+            ch = ccGetSpcChar( id );
             if ( ch )
             {
                 ccStoreSpcConditionOne( ch );
@@ -1078,10 +1078,10 @@ void ccClearSpcCondition()
         id = ccSpcManager.CheckSpc( i );
         if ( id >= 0 )
         {
-            ch = ccSpcManager.registry[id].charPtr;
+            ch = ccGetSpcChar( id );
             if ( ch )
             {
-                con = &ch->condition;
+                con = ccGetCondition( ch );
                 df = con->dead;
                 ch->ManualModeAI( 1 );
                 ch->ai->SetRemoteCmd( 0 );

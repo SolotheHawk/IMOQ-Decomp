@@ -59,12 +59,6 @@ static int ccCheckTargetRange( ccChar *cmnd );
 static int ccCheckInAreaCmnd( ccChar *ch, int type, int dcon, float lim );
 static int Int2StrFF( char *str, int r, int k );
 
-// invented name: a registered party character by slot (evmng.cpp has the same)
-static inline ccSpcChar *ccGetSpcChar( int n )
-{
-    return ccSpcManager.registry[n].charPtr;
-}
-
 // invented name: starts the game over thread (retail records the thread as set from an inline function)
 static inline ccTscb *ccStartGameOverThread()
 {

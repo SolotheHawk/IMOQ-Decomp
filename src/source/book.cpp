@@ -4149,6 +4149,13 @@ void ccThBookDelete( void * )
     book = 0;
 }
 
+// invented name: the menu's fade
+static inline ccScFade *ccGetMenuFade()
+{
+    return ccMenu->menuFade;
+}
+
+
 /*
 ================
 ccThBook
@@ -4156,22 +4163,19 @@ ccThBook
 */
 void ccThBook( void *data )
 {
-    int bgcol;
-    ccScFade *fd;
-    int fn;
     ccTscb *tsm = (ccTscb *)data;
     int streamNum;
+    ccScFade *fd;
+    int fn;
+    int bgcol;
     ccTscb *tsmStrm;
     ccStream *ccs;
-    ccStream *ccsc;
-    ccClutChunk *clut;
-    ccMaterial *mat;
 
     tsm->name = (char *)"BOOK";
     tsm->SetDelete( ccThBookDelete, 0 );
     tsm->Breath( 1 );
     streamNum = tsm->param[0] + 112;
-    fd = ccMenu->menuFade;
+    fd = ccGetMenuFade();
     fn = fd->EntryFade( 12, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 448.0f );
     while ( fd->CheckFade( fn ) )
     {
@@ -4183,7 +4187,7 @@ void ccThBook( void *data )
     ccSetBGColor( ccSys, 0 );
     ccBreathThread( 2 );
     fd->DeleteFade( fn );
-    tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream, 65, 2048 );
+    tsmStrm = ccStartStreamThread( 65, 2048 );
     tsmStrm->param[0] = streamNum;
     ccBreathThread( 2 );
     while ( !( ccs = ccGetStreamAdrs() ) )
@@ -4200,9 +4204,12 @@ void ccThBook( void *data )
             "CLT_x800bac1",   "CLT_x800bac1c1", "CLT_x800bac1c2", "CLT_x800bac1c3",
             "CLT_x800bac1c4", "CLT_x800bac1c8", "CLT_x800bac1c6", "CLT_x800bac1c7",
         };
+        ccClutChunk *clut;
+        ccStream *ccsc;
+        ccMaterial *mat;
 
         ccsc = ccStream::GetCCSAdrs( "str8800e" );
-        clut = (ccClutChunk *)ccsc->GetChunkAdrsF( clutname[tsm->param[0]], 0 );
+        clut = (ccClutChunk *)ccsc->GetChunk( clutname[tsm->param[0]] );
         mat = (ccMaterial *)ccsc->GetSubstAdrsF( "MAT_clut", 0 );
         mat->tex.clutChunk = clut;
     }

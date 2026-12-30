@@ -1592,13 +1592,6 @@ static inline ccAI *ccEvGetAI( ccSpcChar *ch )
     return ch->ai;
 }
 
-// invented name: a registered character by slot; retail records what Execute takes from it as an inline
-// function's result
-static inline ccSpcChar *ccGetSpcChar( int n )
-{
-    return ccSpcManager.registry[n].charPtr;
-}
-
 // invented name: a thread's start value; retail loads the value before the thread
 static inline void ccEvSetParam( ccTscb *t, int n, int v )
 {
@@ -7630,7 +7623,7 @@ void ccEventStream( int num, int mf )
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
-    tsmStrm = ccStartThread( (void ( * )( void * ))ccThExecuteStream, 33, 4096 );
+    tsmStrm = ccStartStreamThread( 33, 4096 );
     tsmStrm->param[0] = num;
     while ( !( ccs = ccGetStreamAdrs() ) )
     {

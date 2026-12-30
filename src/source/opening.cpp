@@ -965,7 +965,7 @@ void ccOpening_Control::PlayOpeningStream()
     ccStream *ccs;
     ccTscb *tsmStrm;
 
-    tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream, 33, 0x1000 );
+    tsmStrm = ccStartStreamThread( 33, 0x1000 );
     switch ( m_NowVol )
     {
     case 1:

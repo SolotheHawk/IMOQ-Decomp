@@ -893,7 +893,7 @@ static void ccSetupGameCtrl()
             }
             if ( game->setupMode )
             {
-                tscb = ccStartThread( (void (*)(void *))ccThExecuteStream, 65, 4096 );
+                tscb = ccStartStreamThread( 65, 4096 );
                 tscb->param[0] = 107;
                 ccBreathThread( 1 );
                 while ( strPtr == 0 )

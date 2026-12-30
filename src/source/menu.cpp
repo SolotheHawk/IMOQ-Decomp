@@ -8950,8 +8950,7 @@ void ccMenuCtrl::DataDrainMenu()
         {
             sn = 109;
         }
-        tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream,
-                                 65, 4096 );
+        tsmStrm = ccStartStreamThread( 65, 4096 );
         tsmStrm->SetParam( 0, sn );
         ccBreathThread( 2 );
         if ( ccCheckTarget( cmndTarget ) )
@@ -10018,7 +10017,7 @@ void ccMenuCtrl::StreamMenu()
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
     ccBreathThread( 2 );
-    tsmStrm = ccStartThread( (void (*)( void * ))ccThExecuteStream, 65, 2048 );
+    tsmStrm = ccStartStreamThread( 65, 2048 );
     tsmStrm->SetParam( 0, streamNum );
     ccBreathThread( 2 );
     while ( !( ccs = ccGetStreamAdrs() ) )

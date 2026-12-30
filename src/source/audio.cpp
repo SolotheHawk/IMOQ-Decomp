@@ -575,12 +575,6 @@ void Audio_control::StartStream()
     }
 }
 
-// invented name: starts the thread that plays a stream (retail records each thread set from it)
-static inline ccTscb *ccStartStreamThread()
-{
-    return ccStartThread( (void (*)(void *))ccThExecuteStream, 33, 0x1000 );
-}
-
 /*
 ================
 Audio_control::SimplePlayStream
@@ -595,7 +589,7 @@ void Audio_control::SimplePlayStream( int num )
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
-    tsmStrm = ccStartStreamThread();
+    tsmStrm = ccStartStreamThread( 33, 0x1000 );
     tsmStrm->SetParam( 0, num );
     while ( ( ccs = ccGetStreamAdrs() ) == 0 )
     {
