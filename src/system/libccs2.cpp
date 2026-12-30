@@ -3530,8 +3530,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmObjCtrl *ctrl;
         S0 *s;
 
-        s = (S0 *)ccSys->spadAdrs;
-        ccSys->spadAdrs += ( sizeof( S0 ) + 15 ) & ~15;
+        s = (S0 *)ccSpadAlloc( sizeof( S0 ) );
         ctrl = (ccAnmObjCtrl *)wp->ctrl;
         ccAnmCtrlFVec3_Set( s->tr, work, time, ctrl->flag.trans );
         ccAnmCtrlRot_Set( s->m2, work, time, ctrl->flag.rot );
@@ -3583,8 +3582,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccMaterial *material;
         int i;
 
-        s = (S1 *)ccSys->spadAdrs;
-        ccSys->spadAdrs += ( sizeof( S1 ) + 15 ) & ~15;
+        s = (S1 *)ccSpadAlloc( sizeof( S1 ) );
         ctrl = (ccAnmMatCtrl *)wp->ctrl;
         ccAnmCtrlFloat_Set( s->uf, work, time, ctrl->flag.upos, 0.0f );
         ccAnmCtrlFloat_Set( s->vf, work, time, ctrl->flag.vpos, 0.0f );
@@ -3605,8 +3603,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmDistantLightCtrl *ctrl0;
         SLightWork *s0;
 
-        s0 = (SLightWork *)ccSys->spadAdrs;
-        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        s0 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light0 = (ccDistantLight *)wp->anmIndex->subst;
         ctrl0 = (ccAnmDistantLightCtrl *)wp->ctrl;
         ccAnmCtrlRot_Set( s0->rot, work, time, ctrl0->flag.rot );
@@ -3624,8 +3621,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmDirectLightCtrl *ctrl1;
         SLightWork *s1;
 
-        s1 = (SLightWork *)ccSys->spadAdrs;
-        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        s1 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light1 = (ccDirectLight *)wp->anmIndex->subst;
         ctrl1 = (ccAnmDirectLightCtrl *)wp->ctrl;
         ccAnmCtrlFVec3_Set( s1->trans, work, time, ctrl1->flag.trans );
@@ -3653,8 +3649,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmSpotLightCtrl *ctrl2;
         SLightWork *s2;
 
-        s2 = (SLightWork *)ccSys->spadAdrs;
-        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        s2 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light2 = (ccSpotLight *)wp->anmIndex->subst;
         ctrl2 = (ccAnmSpotLightCtrl *)wp->ctrl;
         ccAnmCtrlFVec3_Set( s2->trans, work, time, ctrl2->flag.trans );
@@ -3682,8 +3677,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
         ccAnmOmniLightCtrl *ctrl3;
         SLightWork *s3;
 
-        s3 = (SLightWork *)ccSys->spadAdrs;
-        ccSys->spadAdrs += ( sizeof( SLightWork ) + 15 ) & ~15;
+        s3 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light3 = (ccOmniLight *)wp->anmIndex->subst;
         ctrl3 = (ccAnmOmniLightCtrl *)wp->ctrl;
         ccAnmCtrlFVec3_Set( s3->trans, work, time, ctrl3->flag.trans );

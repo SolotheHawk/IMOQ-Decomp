@@ -193,8 +193,7 @@ float ccGetDirc0( float *pos0, float *pos1 )
     S *s;
     float dirc;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     s->dx = pos1[0] - pos0[0];
     s->dy = pos1[1] - pos0[1];
     s->rad = atan2f( s->dy, s->dx );
@@ -221,8 +220,7 @@ float ccGetDirc( float *pos0, float *pos1 )
     S *s;
     float dirc;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     s->dx = pos1[0] - pos0[0];
     s->dy = pos1[1] - pos0[1];
     s->rad = atan2f( s->dy, s->dx );
@@ -254,8 +252,7 @@ float ccGetDist( float *pos0, float *pos1 )
     S *s;
     float dist;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0SubVector( s->diff, pos1, pos0 );
     s->diff[2] = 0.0f;
     s->diff[3] = 1.0f;
@@ -279,8 +276,7 @@ float ccGetDist3D( float *pos0, float *pos1 )
     S *s;
     float dist;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0SubVector( s->diff, pos1, pos0 );
     s->diff[3] = 1.0f;
     dist = sqrtf( sceVu0InnerProduct( s->diff, s->diff ) );
@@ -588,8 +584,7 @@ float ccGetDircPL( float *pos )
     S *s;
     float dirc;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     ccTransPosW2P( (float *)s, pos );
     s->dx *= -1.0f;
     s->dy *= -1.0f;
@@ -629,8 +624,7 @@ int ccCheckCameraDeg( float *pos, short pdeg )
     S *s;
     int ret;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->wpos, pos );
     sceVu0CopyVector( s->campos, activeCamPtr->pos );
     sceVu0CopyVector( s->camview, activeCamPtr->view );

@@ -582,6 +582,12 @@ void ccThGameCtrl( ccTscb *tsm )
     }
 }
 
+// invented name: the entry after c in the sorted command list
+static inline ccChar *ccGetNextCmnd( ccChar *c )
+{
+    return c->cmndSort;
+}
+
 /*
 ================
 ccSortCmnd
@@ -606,8 +612,7 @@ static void ccSortCmnd( ccChar *cmnd )
     {
         return;
     }
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->posPl, pl->posP );
     for ( ; cmnd; cmnd = cmnd->cmndLink )
     {
@@ -638,7 +643,7 @@ static void ccSortCmnd( ccChar *cmnd )
                 {
                     while ( 1 )
                     {
-                        cmndn = cmnds->cmndSort;
+                        cmndn = ccGetNextCmnd( cmnds );
                         if ( !cmndn )
                         {
                             cmnds->cmndSort = cmnd;
@@ -660,16 +665,10 @@ static void ccSortCmnd( ccChar *cmnd )
     ccSys->spadAdrs = (unsigned int)s;
 }
 
-// the sorted command list: its first entry and the one after c (invented
-// names)
+// invented name: the first entry of the sorted command list
 static inline ccChar *ccGetSortRoot()
 {
     return cmndSortRoot;
-}
-
-static inline ccChar *ccGetNextCmnd( ccChar *c )
-{
-    return c->cmndSort;
 }
 
 /*
@@ -1269,8 +1268,7 @@ ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim )
     ccChar *cmnd;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     ret = 0;
     sceVu0CopyVector( s->pos0, ch->posP );
     s->distm = -1.0f;

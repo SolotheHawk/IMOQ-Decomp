@@ -4078,8 +4078,7 @@ void ccMenuCtrl::SetMerchantCamera()
     };
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     changeCamera( 3 );
     if ( cmndTarget->base->type & 0x8000000 )
     {

@@ -1560,8 +1560,7 @@ void ccParticle::Main()
     }
     else
     {
-        s = (S *)ccSys->spadAdrs;
-        ccSys->spadAdrs = (unsigned int)( s + 1 );
+        s = (S *)ccSpadAlloc( sizeof( S ) );
         switch ( style )
         {
         case 0:
@@ -1867,8 +1866,7 @@ void ccParticle::MainStr()
         }
         else
         {
-            s = (S *)ccSys->spadAdrs;
-            ccSys->spadAdrs = (unsigned int)( s + 1 );
+            s = (S *)ccSpadAlloc( sizeof( S ) );
             switch ( style )
             {
             case 0:

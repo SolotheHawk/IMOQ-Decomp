@@ -1748,8 +1748,7 @@ unsigned char ccEnemy::checkSkillRange( ccChar *ch, float range )
     S0 *s0;
 
     ret = 0;
-    s0 = (S0 *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s0 + 1 );
+    s0 = (S0 *)ccSpadAlloc( sizeof( S0 ) );
     sceVu0CopyVector( s0->pos0, posP );
     if ( !ch->condition.dead )
     {

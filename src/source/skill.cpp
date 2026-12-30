@@ -1075,8 +1075,7 @@ int ccSkillDamage( ccChar *attacker, ccChar *target, ccSkillParam *skillParam, s
     S *s;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     hitRate = -1;
     if ( !ccCheckTarget( attacker ) || ( attacker->condition.dead != 0 && attacker->condition.dead != 1 ) ||
@@ -1222,8 +1221,7 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skill
     S *s;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     if ( !ccCheckTarget( attacker ) || ( attacker->condition.dead != 0 && attacker->condition.dead != 1 ) )
     {
@@ -1315,8 +1313,7 @@ int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, cc
     S *s;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     hitRate = -1;
     if ( !ccCheckTarget( attacker ) || ( attacker->condition.dead != 0 && attacker->condition.dead != 1 ) )
@@ -1451,8 +1448,7 @@ int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param )
     ccSkillParam *skillParam;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     if ( !creator || !ccCheckTarget( creator ) || creator->condition.dead != 0 )
     {
@@ -1572,8 +1568,7 @@ int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
     ccSkillParam *skillParam;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     if ( !creator || !ccCheckTarget( creator ) || creator->condition.dead != 0 )
     {
@@ -1677,11 +1672,10 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
     int tType;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     rType = skillParam->type & 0x2000;
-    tType = target->base->type;
+    tType = target->GetType();
     range = skillParam->targetRange;
     if ( range > 0.0f )
     {
@@ -1761,8 +1755,7 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillPara
     int rType;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     rType = skillParam->type & 0x2000;
     range = skillParam->targetRange;
@@ -1836,8 +1829,7 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
     ccChar *cmnd;
     int eType;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     tType = target->base->type;
     range = ccGetSkillParam( skillID )->targetRange;
@@ -1923,8 +1915,7 @@ int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID,
     S *s;
     ccChar *cmnd;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     range = ccGetSkillParam( skillID )->targetRange;
     eType = ( item == 2 ) ? 1 : 0;

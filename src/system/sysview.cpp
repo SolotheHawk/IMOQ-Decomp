@@ -37,8 +37,7 @@ inline S *ccSpadAllocS()
 {
     S *p;
 
-    p = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( p + 1 );
+    p = (S *)ccSpadAlloc( sizeof( S ) );
     return p;
 }
 
@@ -185,8 +184,7 @@ void ccView::SetView( ccCam const &cam, float (*mat)[4] )
     S *s;
     float proj;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     if ( mat )
     {
         sceVu0MulMatrix( s->m0, mat, (float (*)[4])cam.matrix );

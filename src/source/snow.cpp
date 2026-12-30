@@ -773,8 +773,7 @@ void LEAF::Draw()
     S *s;
     float p[4];
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0AddVector( p, base, pos );
     sceVu0UnitMatrix( s->local_world );
     sceVu0RotMatrixZ( s->local_world, s->local_world, roll );

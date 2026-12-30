@@ -89,8 +89,7 @@ void FIELD_MESH::draw()
         l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
         if ( l < 8400.0f )
         {
-            s = (S *)ccSys->spadAdrs;
-            ccSys->spadAdrs = (unsigned int)( s + 1 );
+            s = (S *)ccSpadAlloc( sizeof( S ) );
             sceVu0UnitMatrix( s->local_world );
             sceVu0TransMatrix( s->local_world, s->local_world, wp );
             if ( l < 6700.0f )

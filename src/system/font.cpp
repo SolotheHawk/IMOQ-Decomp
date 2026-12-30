@@ -428,8 +428,7 @@ void ccKanji::Extract( char *str )
     texAdrsIndex++;
     texAdrsIndex &= 1;
     biT->SetDataAdrs( texAdrs[texAdrsIndex] );
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs += ( sizeof( S ) + 15 ) & ~15;
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     s->tw = 1 << tex0.TW;
     s->th = 1 << tex0.TH;
     s->c = 0;

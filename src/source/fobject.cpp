@@ -316,8 +316,7 @@ void FOBJECT2::Draw()
     }
     else if ( model )
     {
-        s = (S *)ccSys->spadAdrs;
-        ccSys->spadAdrs = (unsigned int)( s + 1 );
+        s = (S *)ccSpadAlloc( sizeof( S ) );
         sceVu0UnitMatrix( s->local_world );
         sceVu0TransMatrix( s->local_world, s->local_world, pos );
         SetDrawModelParam( &s->param, &s->local_world, 1.0f );
@@ -435,8 +434,7 @@ void FCOVER::Draw( float *p )
         l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
         if ( l <= 7200.0f )
         {
-            s = (S *)ccSys->spadAdrs;
-            ccSys->spadAdrs = (unsigned int)( s + 1 );
+            s = (S *)ccSpadAlloc( sizeof( S ) );
             sceVu0UnitMatrix( s->local_world );
             sceVu0TransMatrix( s->local_world, s->local_world, p );
             if ( l < 6700.0f )

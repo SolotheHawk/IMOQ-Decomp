@@ -1393,8 +1393,7 @@ void ccEntryObj::routine()
             grotSpd = 0;
         }
     }
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     ccTransPosW2P( s->fv, pos );
     s->fv[0] *= -1.0f;
     s->fv[1] *= -1.0f;

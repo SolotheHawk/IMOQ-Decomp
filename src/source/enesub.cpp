@@ -397,8 +397,7 @@ void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
     unsigned int kick;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->v1.fv, v1.fv );
     sceVu0CopyVector( s->v2.fv, v2.fv );
     sceVu0CopyVector( s->c1.fv, c1.fv );
@@ -730,8 +729,7 @@ void ccPrimRadiate::create()
     };
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->rot, rot );
     if ( type & 1 )
     {
@@ -1047,8 +1045,7 @@ void ccPrimRadiate::disp( ccPrimPart *ptop )
     if ( packet.beginPacket( pnum * 2 ) )
     {
         worldman->SetActiveLayer( 6 );
-        s = (S *)ccSys->spadAdrs;
-        ccSys->spadAdrs = (unsigned int)( s + 1 );
+        s = (S *)ccSpadAlloc( sizeof( S ) );
         for ( i = 0; i < pnum; i++ )
         {
             lc = &ptop[i];
@@ -1255,8 +1252,7 @@ void ccEnemyEffDustRing( ccChar *chr, float *opos, float scale, float radius, in
     };
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->spd, chr->dirc );
     sceVu0UnitMatrix( s->mat );
     sceVu0RotMatrix( s->mat, s->mat, s->spd );
@@ -1388,8 +1384,7 @@ void ccEnemyDustCtrl::ctrl( ccEntryObj *lobj, int note )
                         }
                         ldp->frameNum = fn;
                     }
-                    s = (S *)ccSys->spadAdrs;
-                    ccSys->spadAdrs = (unsigned int)( s + 1 );
+                    s = (S *)ccSpadAlloc( sizeof( S ) );
                     sceVu0CopyVector( s->spd, ene->dirc );
                     sceVu0UnitMatrix( s->mat );
                     sceVu0RotMatrix( s->mat, s->mat, s->spd );
@@ -1785,8 +1780,7 @@ void ccEnemyBrPart::explode()
     float lrad;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->pos, eff->pos );
     s->pos[0] += ccRandF( 50.0f );
     s->pos[1] += ccRandF( 50.0f );

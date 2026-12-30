@@ -36,8 +36,7 @@ void waterUVModifi( ccObj *obj )
 
     if ( obj->CheckBoundingBox() )
     {
-        s = (S *)ccSys->spadAdrs;
-        ccSys->spadAdrs = (unsigned int)( s + 1 );
+        s = (S *)ccSpadAlloc( sizeof( S ) );
         sceVu0CopyVector( s->pos, obj->matrix[3] );
         s->model = obj->model;
         s->mat = s->model->mmat;
@@ -104,8 +103,7 @@ int waterUVModifi2( ccObj *obj, float *camPos, float clp )
     {
         return 0;
     }
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->pos, obj->matrix[3] );
     sceVu0SubVector( s->wp, camPos, s->pos );
     s->l = sqrt( s->wp[0] * s->wp[0] + s->wp[1] * s->wp[1] );

@@ -7129,8 +7129,7 @@ void ccEvent::CamzCtrl()
     ccEvCamz *lzp;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     lzp = &cam.zcam[0];
     if ( lzp->rate )
     {
@@ -7183,8 +7182,7 @@ void ccEvent::CamzMovMain( ccEvCamz *lzp )
     S *s;
     float lper;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     if ( lzp->cnt < lzp->rate )
     {
         lzp->cnt += 1.0f;
@@ -7243,8 +7241,7 @@ void ccEvent::CamzInpCtrl()
     ccEvCamz *lzp;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     lzp = &cam.zcam[0];
     if ( lzp->rate )
     {
@@ -7312,8 +7309,7 @@ void ccEvent::CamzInpMain( ccEvCamz *lzp )
     float lper1;
     float lper0;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     if ( lzp->cnt < lzp->rate )
     {
         lzp->cnt += 1.0f;
