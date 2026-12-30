@@ -1,3 +1,6 @@
+| STATEMENT SetCenter | **Improved** | now the position within the mesh, as GetHeight takes it; fits Vol. 1 wholly |
+| STATEMENT MakeHill | Unproven, old explanation refuted | Vol. 1 has no asm there; an exact form without the statement exists, but needs a cast (a decision for the user) |
+| STATEMENT DrawMiniMap | Unproven, old explanation refuted | Vol. 1 has no asm there; something renewed subx and suby |
 | PROVISIONAL-CAST: Disp03, Disp04, DrawCur, cameraMain, animEnemy | Unproven | a conversion node in that place is proven, its wording isn't: 2 to 4 other exact wordings for each but DrawCur, none plainer |
 | STATEMENT ccEventFlagSet, eventSub | Unproven, much stronger | a value for `ev` in the American version only: Vol. 1 fits the plain `break` and lacks the line |
 | STATEMENT MainAcces_control, MainAudio_control | Unproven | one source line, and only a test or a dead store fits; the wording follows the sister MainWebNews |
@@ -81,3 +84,21 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## STATEMENT SimplePlayStream
 - `ccASSERT( 1 )` in its place 10 unpaired, in addition to it 3 (it ends the sharing of `lui 0x8000`), `ccASSERT( ccs )` 4, `while ( ccs )` 2, a guarded SetParam 3. No plainer form.
 - Vol. 1 decides nothing: the 22 words are the clear colour's (an older-compiler difference in ccSetBGColor's sum, gone with a `volatile` asm in the function: then 3).
+
+## STATEMENT SetCenter: improved
+- `a2` for `a0` is the helpers' register record (the unit's row); with it our body fits Vol. 1 wholly, so nothing is left to explain there.
+- Exact: any use of field->mx and field->my after both stores. Now `addx = x - field->mx * 600.0f` instead of `addx = field->mx`: the locals are floats, and GetHeight
+  (same class, same two divisions) goes on to take exactly this remainder. Not exact: any value without mx and my, either before the stores, differences of ofs_x.
+
+## STATEMENT MakeHill and DrawMiniMap: the given explanation (an asm in a dead branch) is refuted by Vol. 1
+- Vol. 1's MakeHill has `80 - size` in one register for both calls and the two cells in s7 and s8. The older compiler does neither in a function with an asm
+  (six forms of dead asm tried, 89 words from Vol. 1 each). Without one it does both. DrawMiniMap on Vol. 1 likewise keeps `&xpos[1]` and `&ypos[1]`, which an asm ends there.
+  FIELD::Hide and SetObjectPosition2, which do have a `ccASSERT`, fit Vol. 1 with 0 words, so the older compiler is a fair judge.
+- shape-30's claim that only an asm ends the sharing is wrong: an assignment to x that is later folded away does it too. `x++; x--; y++; y--;` in the loop is exact in MakeHill
+  and 18 words from Vol. 1 instead of 89; in DrawMiniMap the same leaves 4 words (120 from Vol. 1, against 122).
+- MakeHill has a form without any codeless statement, without the invented CheckHill and without the unrecorded array `cell`, exact, 18 from Vol. 1:
+  `if ( field->CheckMount( CX, CY, CX + Half( size ), CY + Half( size ) ) )`, `SetHeight( i + (int)x / 2 * 2, j + (int)y / 2 * 2, ... )`, `mnt[i / 2 + CX][j / 2 + CY] = 1`, where
+  CX is `x / 2 * 2 / 2`, CY the same of y and Half an inline returning `n / 2` (without Half: 2 words). The kept expressions explain why neither disc records the cells.
+  It rests on a cast to the same type instead: a PROVISIONAL-CAST case, so the choice is the user's. I think it the better one.
+- Not exact: helpers that step their parameter (they merge x with it), about 30 other forms. For DrawMiniMap no form without a statement was found (casts 82, stepping helpers 21).
+- Open: the 18 words are a rotation of this, size and the first cell on Vol. 1. What the real statement was.
