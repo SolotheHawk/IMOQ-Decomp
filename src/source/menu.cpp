@@ -18469,32 +18469,44 @@ void ccMenuCtrl::TalkMenu()
     }
 }
 
+// invented names, as in book.cpp: the items a character has to trade
+static inline ccItemList *ccGetSpcTradeList( ccSaveData *save, int n )
+{
+    return save->spcTradeList[n];
+}
+
+static inline ccItemList *ccGetNpcTradeList( ccSaveData *save, int n )
+{
+    return save->npcTradeList[n];
+}
+
+
 /*
 ================
 ccMenuCtrl::TradeMenu
 ================
 */
-#ifdef NON_MATCHING // 0054e720 TradeMenu__10ccMenuCtrlFv OPEN: 57 of 867 words, register/schedule: the item loops' count and index registers; lines: same statements
 void ccMenuCtrl::TradeMenu()
 {
-    ccMenuList *ml;                          // s4
-    int id;                                  // a1
-    ccCharBaseParam *base;                   // v0
-    int tf;                                  // s0
-    ccItemList *il;                          // v0
-    ccItemList *tsil;                        // v0
-    int tsn;                                 // a0
-    int isn;                                 // v1
-    short is[40];                            // sp+96
-    short ts[16];                            // sp+176
-    ccMsgData m;                             // sp+208
-    int i;                                   // v0
-
+    ccMenuList *ml;
+    int i;
+    short is[40];
+    short ts[16];
+    int isn;
+    int tsn;
+    ccItemList *isil;
+    ccItemList *tsil;
+    ccItemList *il;
+    int tf;
+    ccCharBaseParam *base;
+    int id;
+    ccMsgData m;
     ml = &menuList[menu];
     isn = 0;
     tsn = 0;
     tf = 0;
-    il = saveData->itemList[0];
+    isil = saveData->GetItemList( 0 );
+    il = isil;
     for ( i = 0; i < 40; i++ )
     {
         is[i] = -1;
@@ -18511,10 +18523,10 @@ void ccMenuCtrl::TradeMenu()
     }
     else
     {
-        base = cmndTargetPrev->base;
+        base = cmndTargetPrev->GetBaseParam();
         if ( base->type & 4 )
         {
-            tsil = saveData->spcTradeList[base->id - 1];
+            tsil = ccGetSpcTradeList( saveData, base->id - 1 );
         }
         else if ( base->type & 0x02000018 )
         {
@@ -18533,7 +18545,7 @@ void ccMenuCtrl::TradeMenu()
                 {
                     id = base->id - 30;
                 }
-                tsil = saveData->npcTradeList[id];
+                tsil = ccGetNpcTradeList( saveData, id );
             }
         }
         if ( !tf )
@@ -18774,7 +18786,6 @@ void ccMenuCtrl::TradeMenu()
         break;
     }
 }
-#endif
 
 // invented name: whether an item is worth more than a price
 static inline int ccCheckPrice( int ca, int id, int price )
