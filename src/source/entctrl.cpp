@@ -1233,18 +1233,15 @@ ccGetNameBossCCS
 */
 // invented name: retail expands this (a copy of a name with its fourth letter replaced) into
 // ccAddRequestFileListEntry and ccEntryCtrl::initEntryCCS.
-// np is a stand-in: retail forms the buffer's address before it loads the source name
 static inline void ccGetNameBossCCS( ccFileList *sfl, ccFileList *dfl )
 {
     char name[30];
-    char *np;
     char *cp;
 
-    np = name;
-    strcpy( np, sfl->name );
+    strcpy( name, sfl->name );
     cp = name;
     cp[3] = 'X';
-    strcpy( dfl->name, cp );
+    strcpy( (char *)dfl->name, cp );
 }
 
 /*
@@ -1252,7 +1249,6 @@ static inline void ccGetNameBossCCS( ccFileList *sfl, ccFileList *dfl )
 ccAddRequestFileListEntry
 ================
 */
-#ifdef NON_MATCHING // 0042f5a0 ccAddRequestFileListEntry__Fv MATCH-PENDING: R17, exact only with np in ccGetNameBossCCS, a second pointer to the buffer that makes its address load before the source name; nothing in retail records it, and no helper or plain spelling tried gives that order. Plain helpers are exact if ccFileList::name is const char * (the debug info drops const), but that breaks three filelib functions, which load the source first
 void ccAddRequestFileListEntry()
 {
     ccEntry *ent;
@@ -1302,7 +1298,6 @@ void ccAddRequestFileListEntry()
         }
     }
 }
-#endif
 
 /*
 ================
@@ -1491,11 +1486,9 @@ ccGetNameCCS
 static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 {
     char *cp;
-    char *np;
     char name[30];
 
-    np = name;
-    strcpy( np, fl->name );
+    strcpy( name, fl->name );
     cp = strchr( name, '.' );
     if ( cp )
     {
@@ -1513,7 +1506,7 @@ static inline void ccGetNameCCS( char *dp, ccFileList *fl )
 ccEntryCtrl::initEntryCCS
 ================
 */
-#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv MATCH-PENDING: R17 and a ruling needed. Exact with (1) the pointers np in the two name helpers, as in ccAddRequestFileListEntry, (2) both ccsName aligned to 8 by attribute: retail has them at sp+232 and sp+272, after the inlined helpers' 16-aligned buffers, and 232 rules out the 16 this compiler gives any char[16] or longer. The debug info doesn't record alignment
+#ifdef NON_MATCHING // 0042feb0 initEntryCCS__11ccEntryCtrlFv MATCH-PENDING: ruling needed. Exact with both ccsName aligned to 8 by attribute: retail has them at sp+232 and sp+272, after the inlined helpers' 16-aligned buffers, and 232 rules out the 16 this compiler gives any char[16] or longer (31 words without). The debug info doesn't record alignment
 void ccEntryCtrl::initEntryCCS()
 {
     ccEntry *ent;                            // s0

@@ -16,7 +16,7 @@ struct FILELIST;
 struct ccFileList
 {   // size 0x8
     int category;                                // 0x00
-    char *name;                                  // 0x04
+    const char *name;                            // 0x04, const inferred: entctrl.cpp's strcpy calls need it
 };
 
 struct FILELIST

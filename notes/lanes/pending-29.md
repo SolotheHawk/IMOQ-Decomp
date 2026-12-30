@@ -61,3 +61,11 @@ No function of the lane counts. Parked bodies now declare their locals in retail
 - MainAudio_control, Func_str9000 (one new note: tim is the only record that differs, s2 retail, v0 ours),
   DrawMiniMap, MakeHill, SetCenter, ccRegisterEnemyList: earlier verdicts stand; only orders were applied where given.
 - permuter and variants -d were not run.
+
+## ccFileList::name is const char * (orchestrator, after the lane)
+
+A plain `strcpy( buf, p->name )` forms the buffer's address first when `name` is `const char *`, and loads the source first when it
+is `char *` (probe). Both name helpers of entctrl.cpp need the first order and are exact plainly with a const member. The four copies in
+filelib.cpp load the source first: exact through a one-line copy helper (`ccCopyName`), whose parameter is loaded early. Every unit
+compiles with the const member and no match is lost. One write through the member then needs a `(char *)` cast. The direct table's copy
+doesn't take the helper. Ruled out with a `char *` member: const struct parameter, reference, getters, copy helpers, a cast to const.

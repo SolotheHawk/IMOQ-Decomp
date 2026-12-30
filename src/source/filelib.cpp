@@ -109,6 +109,13 @@ static void ccFileListLoad( void *data );
 static int fileConflictCheck( ccFileList *check );
 static int loadCheck();
 
+// invented name: copies a file name. Retail loads the source before the buffer's address at all four sites, as for a
+// helper's argument; a plain strcpy from the const member forms the address first, as in entctrl.cpp
+static inline void ccCopyName( char *d, const char *n )
+{
+    strcpy( d, n );
+}
+
 /*
 ================
 ccInitFileList
@@ -155,7 +162,7 @@ int ccFileListDeleteOne( ccFileList *fl )
     {
         return 0;
     }
-    strcpy( name, fl->name );
+    ccCopyName( name, fl->name );
     tmp = strchr( name, '.' );
     if ( tmp )
     {
@@ -243,7 +250,7 @@ void ccAddFileList( ccFileList *fl )
         sfl->deleteCnt++;
         sfl->category = fl->category;
         sfl->addFlag = -1;
-        strcpy( sfl->name, fl->name );
+        ccCopyName( sfl->name, fl->name );
         tmp = strchr( sfl->name, '.' );
         if ( tmp )
         {
@@ -301,7 +308,7 @@ void ccAddFileListOne( ccFileList *fl )
         sfl->deleteCnt++;
         sfl->category = fl->category;
         sfl->addFlag = -1;
-        strcpy( sfl->name, fl->name );
+        ccCopyName( sfl->name, fl->name );
         tmp = strchr( sfl->name, '.' );
         if ( tmp )
         {
@@ -406,7 +413,7 @@ static int fileConflictCheck( ccFileList *check )
     char name[64];
     int i;
 
-    strcpy( name, check->name );
+    ccCopyName( name, check->name );
     tmp = strchr( name, '.' );
     if ( tmp )
     {
