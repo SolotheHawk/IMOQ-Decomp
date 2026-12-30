@@ -2770,14 +2770,14 @@ BOOK::Disp03
 void BOOK::Disp03()
 {
     int i;
+    int x;
+    int y;
+    int num;
+    int tradeNum;
+    int charNum;
     char s0[128];
     char s1[128];
     char help[128];
-    int charNum;
-    int tradeNum;
-    int num;
-    int y;
-    int x;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3079,6 +3079,7 @@ BOOK::Disp04
 void BOOK::Disp04()
 {
     int i;
+    int x;
     int y;
     int num;
     int id;
@@ -3091,7 +3092,6 @@ void BOOK::Disp04()
     char s1[128];
     char help[128];
     WORDPARAM *wordparam;
-    int x;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
