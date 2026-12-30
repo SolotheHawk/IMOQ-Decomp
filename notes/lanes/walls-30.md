@@ -27,3 +27,13 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   Tested together: 1 gained, 0 lost in the whole project, census and locals clean.
 - The other form, `ccChar *next = ch->cmndLink; return next;`, loses ccSkillDamage, both ccSkillModifyCondition and CheckBossEntry.
 - Not checked: whether other getters of the headers want the same form.
+
+## FIELD::SetSmallMESH: MATCH with the unit's right inline level and a helper-regs row (was 40 of 439)
+- field.cpp was built with `-inline auto,level=2`. With level=3 (4, 5, 6 and 8 too) the plain body that was parked is exact, with the row
+  `source/field.cpp	SetSmallMESH__5FIELDFiiP7ccModel` in config/helper-regs.tsv; without the row 40 words, as before.
+- Why level 2 looked right: every call is expanded at 2 as well, so call set and size agree. One value differs: GetHeight's argument
+  `x - 1`, two inlines deep, is merged into the kept expression at 2 and has a variable of its own at 3 (seen in `regs -m -a`; why isn't traced).
+- Everything the notes ruled out before was tested at level 2 and says nothing.
+- Test: all 19 functions match at 3, 4, 5, 6, 8 with the row. config/flags.tsv row changed (this lane's); the helper-regs row is the orchestrator's.
+- **Lesson:** the level belongs to the evidence of every wall with inlines: try the next ones up even when no call differs.
+- audio, book, dungeon, gamectrl tried at every level: nothing moves, but audio and book are as exact at `auto,level=3` and up as at `level=3`.
