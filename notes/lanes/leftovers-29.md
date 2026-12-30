@@ -59,3 +59,16 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   and `dst = q` the address of s->c2 was kept from the helper's parameter and reused for makePacket's argument.
 - Also exact: a cczQW member with the same body (needs enesub.h), and `*(u_long128 *)q.ul64`. Not: `dst = q`, `*this = q`,
   `dst.ul128 = q.ul128`, a pointer parameter. All other users of the helper in the unit still match.
+
+## Disp03, Disp04: open (29, 35), nothing gained
+- Locals now declared in the listing's reverse (same words). regs with pointer=s1, x=s2, y=s3 (pointer is the unnamed #55/#62):
+  no one or two number changes give it; all three have >=25 neighbours, so only their numbers order them.
+- `lines`: every S row is a condition split over two retail lines (`helpDisp && sel == n`, `!countOver && volumeNum == 4`,
+  the loop's braces), not a missing statement.
+- Disp03 variants: y+50 through ccBookY at either or both places (29), title x through helpers of four shapes (longer).
+  Not tried: the same for Disp04; records of BookAddItem and ccThBook.
+
+## Not done
+- locals -m left: audio SetLength (Len/T), book BookAddItem and ccThBook, ccnavi RouteSearchByMap, enesub interpolateCell,
+  mpeg readMpeg and viBufAddDMA, stfroll ccThStaffRoll and Except, uprollstr ccConditionIconNum, CtrlAll, DrawAll. None hangs on
+  an open function.

@@ -1056,7 +1056,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, link getters of one and two levels, testing the root itself
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, link getters of one and two levels, testing the root itself. Also the listing's declaration order, goto loops, and ccNextCmnd at single sites; regs asks for cmndt unmerged or with 26 neighbours
 void ccDeleteCmnd( ccChar *cmnd )
 {
     int ct;

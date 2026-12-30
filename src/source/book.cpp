@@ -2766,7 +2766,7 @@ static inline int ccStrRight( int x, char *s, int ofs = 0 )
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 29 of 1359 words, register: as Disp04, the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 9 recorded locals agree (x from a line-x helper, y from the title's, num from the helper that adds a string's width to x, with its offset argument: that alone gives retail's move and, with it, the loop's nop). With the line x built on a left-edge helper (two inline levels) x takes s2 as retail and only y and the pointer trade places, but 41 words differ; no depth or step form of y moved it below the pointer
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 29 of 1359 words, register: as Disp04, the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 9 recorded locals agree (x from a line-x helper, y from the title's, num from the helper that adds a string's width to x, with its offset argument: that alone gives retail's move and, with it, the loop's nop). With the line x built on a left-edge helper (two inline levels) x takes s2 as retail and only y and the pointer trade places, but 41 words differ; no depth or step form of y moved it below the pointer. Declaring the locals in the listing's reverse changes nothing; regs with the pointer in s1, x in s2, y in s3 finds no one or two number changes
 void BOOK::Disp03()
 {
     int i;
@@ -3075,7 +3075,7 @@ static inline int ccGetEnemyMag1( int n )
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 15 recorded locals agree (x and y from inline calls: line x, title y; num and id: the enemy's item and skills). With y + 50 through the same helper too the order is x, y, pointer (62). Ruled out by variants: the title's x through a helper (BookOfs read again, 4 words longer), a helper taking msg[i] or an accessor for it, cursor and name helpers, y += 20 in the loop body. The dead store after the SP compare stands in for whatever made retail keep that compare
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 15 recorded locals agree (x and y from inline calls: line x, title y; num and id: the enemy's item and skills). With y + 50 through the same helper too the order is x, y, pointer (62). Ruled out by variants: the title's x through a helper (BookOfs read again, 4 words longer), a helper taking msg[i] or an accessor for it, cursor and name helpers, y += 20 in the loop body. The dead store after the SP compare stands in for whatever made retail keep that compare. Declaring the locals in the listing's reverse changes nothing; regs with the pointer in s1, x in s2, y in s3 finds no one or two number changes
 void BOOK::Disp04()
 {
     int i;
