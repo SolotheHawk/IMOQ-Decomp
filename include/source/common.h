@@ -87,6 +87,10 @@ public:
     char *GetName() { return base->name; }
     short GetID() { return base->id; }
     short GetLevel() { return base->level; }
+    // invented names: the experience it has (ccExpDistributor adds to it
+    // through both)
+    short GetExp() { return base->exp; }
+    void SetExp( short e ) { base->exp = e; }
     // invented name: the skill points left (ccSkill::ConditionModifySystem reads them
     // before it looks up the skill's cost)
     short GetSP() { return SP; }

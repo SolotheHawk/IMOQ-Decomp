@@ -3479,7 +3479,6 @@ static inline void ccSubErosion( ccSaveData *s, int n )
 ccExpDistributor
 ================
 */
-#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 11 of 147 words, register: lv, pc and the exp of the branch for characters in play take each other's saved registers (retail lv s2, pc s1, exp s3). pc comes from ccGetPartyChar (the debug info records it in v0). Ruled out: declaration orders, a permuter run, clamp helpers; a plain memberChar read is 6 words, with pc kept in a saved register. An accessor for expCalcTbl gives 6 words but records exp in v0 (retail s3); level-difference and exp-adding helpers and exp worked out in steps move nothing
 void ccExpDistributor( short lv )
 {
     int n;
@@ -3510,7 +3509,7 @@ void ccExpDistributor( short lv )
                     dlv = 10;
                 }
                 exp = expCalcTbl[dlv + 10];
-                pc->base->exp += exp;
+                pc->SetExp( exp + pc->GetExp() );
                 sceVu0CopyVector( pos, pc->pos );
                 ccEntryFlyFontNewExp( 19, exp, pos, pc );
             }
@@ -3539,7 +3538,6 @@ void ccExpDistributor( short lv )
         }
     }
 }
-#endif
 
 /*
 ================
