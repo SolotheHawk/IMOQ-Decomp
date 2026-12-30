@@ -13,9 +13,9 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,392 of 4,462 (98.43%)**, 94.00% of the code bytes |
-| byte-exact, but held back by the code rules | 30 |
-| written, not matching yet | 39 |
+| **matched** | **4,395 of 4,462 (98.50%)**, 94.36% of the code bytes |
+| byte-exact, but held back by the code rules | 33 |
+| written, not matching yet | 33 |
 | not in the build yet: waits for a parked function | 1 |
 
 With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays
@@ -41,7 +41,7 @@ Two things about the count are worth knowing:
   proves the original had. They are marked in the source and may still be withdrawn.
 
 <!-- figures:begin rest -->
-Today 173 matches rest on `config/uninit/`, 40 on `config/helper-regs.tsv`, and 15 are provisional.
+Today 174 matches rest on `config/uninit/`, 40 on `config/helper-regs.tsv`, and 15 are provisional.
 <!-- figures:end rest -->
 
 ## Setup
