@@ -575,13 +575,10 @@ void Audio_control::StartStream()
     }
 }
 
-// invented name: starts the thread that plays stream num
-static inline ccTscb *ccStartStreamThread( int num )
+// invented name: starts the thread that plays a stream (retail records each thread set from it)
+static inline ccTscb *ccStartStreamThread()
 {
-    ccTscb *tsmStrm = ccStartThread( (void (*)(void *))ccThExecuteStream, 33, 0x1000 );
-
-    tsmStrm->param[0] = num;
-    return tsmStrm;
+    return ccStartThread( (void (*)(void *))ccThExecuteStream, 33, 0x1000 );
 }
 
 /*
@@ -589,7 +586,7 @@ static inline ccTscb *ccStartStreamThread( int num )
 Audio_control::SimplePlayStream
 ================
 */
-#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse. tsmStrm is set from an inline that starts the thread (its v0 record agrees); ccs still records s2 for s1. Ruled out: GetParam/SetParam, inline waits for the stream and its state (no change), a thread-end predicate (longer), no-op calls with a local, initializers; the permuter's only exact state uses `ccSys->bgColor += 0` and two extra temporaries
+#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse. tsmStrm is set from an inline that only starts the thread (retail stores param[0] four lines later). regs asks for ccs with 2 neighbours more or tsmStrm with 2 fewer. Ruled out: GetParam/SetParam, inline waits for the stream, its state and the thread's end, state predicates of several types, no-op calls with a local, initializers; the permuter's only exact state uses `ccSys->bgColor += 0` and two extra temporaries
 void Audio_control::SimplePlayStream( int num )
 {
     unsigned int bgcol;
@@ -598,7 +595,8 @@ void Audio_control::SimplePlayStream( int num )
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
-    tsmStrm = ccStartStreamThread( num );
+    tsmStrm = ccStartStreamThread();
+    tsmStrm->SetParam( 0, num );
     while ( ( ccs = ccGetStreamAdrs() ) == 0 )
     {
         ccBreathThread( 1 );
