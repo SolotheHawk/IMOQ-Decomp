@@ -736,7 +736,8 @@ RAD2DEG
 ================
 */
 // RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: RAD2DEG (AGENTS.md; may be revoked)
-// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
+// retail sends the 16-bit angle through a stack slot (sh/lh). With a plain short the compiler drops the wrap to 16 bits the
+// sum relies on, which is a reason for the word; a pointer to the local gives the same code
 short RAD2DEG( float r )
 {
     volatile short result;
@@ -753,7 +754,8 @@ DEG2RAD
 ================
 */
 // RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: DEG2RAD (AGENTS.md; may be revoked)
-// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
+// retail sends the 16-bit angle through a stack slot (sh/lh), as in RAD2DEG; besides volatile only a helper that copies a
+// pointer to the local gives that
 float DEG2RAD( short d )
 {
     volatile short t;

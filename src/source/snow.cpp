@@ -494,7 +494,8 @@ CLOUD::~CLOUD()
 // degrees to radians through a 16-bit angle, as anmctrl.cpp's (invented name: retail inlines it; its
 // short leaves no debug-info entry)
 // RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: CLOUD::SetPos, CLOUD::Move (AGENTS.md; may be revoked)
-// retail sends the 16-bit angle through a stack slot (sh/lh); only volatile gives that
+// retail sends the 16-bit angle through a stack slot (sh/lh). With a plain short the compiler drops the wrap to 16 bits, which
+// is a reason for the word; a pointer to the local gives the same code
 static inline float DegToRad( float deg )
 {
     volatile short t;
