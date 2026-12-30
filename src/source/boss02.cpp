@@ -388,12 +388,15 @@ static inline void ccSetTargetPos( ccBoss02Slave *s, float *p )
     sceVu0CopyVector( s->TargetPOS, p );
 }
 
+// invented name: the camera the slave is filmed with
+static inline void ccSetSlaveCam( ccBoss02Slave *s, ccBossCam *c ) { s->bcamera = c; }
+
 /*
 ================
 ccBoss02::Action
 ================
 */
-#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 18 of 964 words, register/schedule: three causes. A boss02.cpp row in config/helper-regs.tsv takes 4 words, uninit set 5,13,15,22 the four SpdDown( 0, 5.0f ) load orders; what is left is the first slave loop, where retail tests i with slti v1. i < 3 gives that but swaps this and i (s2, s3); i <= 2, kept here, gives slti at and the registers. dirCou as the bound, typed constants, helpers and inner-block declarations do not do it
+#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 16 of 964 words, register/schedule: exact with two rows of tables, and only with both: source/boss02.cpp in config/helper-regs.tsv (the orchestrator's) and uninit set 5,13,15,22 for this function in config/uninit/source/boss02.tsv (helperregs -d)
 void ccBoss02::Action()
 {
     unsigned char check;
@@ -555,12 +558,12 @@ void ccBoss02::Action()
             break;
         case 5:
             slv = (ccBoss02Slave *)slaveCtrl[0];
-            for ( i = 0; i <= 2; i++ )
+            for ( i = 0; i < 3; i++ )
             {
                 slv->EndFlg = 0;
                 slv->SetMonster( MonsterID );
                 ccSetTargetPos( slv, *targetPOS );
-                slv->bcamera = bossCam;
+                ccSetSlaveCam( slv, bossCam );
                 EntrySlave( 0, 1 );
                 slv++;
             }

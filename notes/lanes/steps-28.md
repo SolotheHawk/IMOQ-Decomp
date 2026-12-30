@@ -62,3 +62,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - SetVertexHeight scales the height in its own parameter (`h = 4096.0f * ( h / scale ); v->z = h;`): retail keeps it in $f12.
 - With `source/field.cpp	SetSmallMESH__5FIELDFiiP7ccModel` in helper-regs.tsv (orchestrator) only the copy of y (`move a3,s3`)
   before the first call's `x - 1` is missing. Not a match yet, so no row is justified until that is explained.
+
+## ccBoss02::Action: exact with two table rows, parked (16 of 964 without them)
+- The first slave loop is `for ( i = 0; i < 3; i++ )` as retail's `slti v1`; `this` and `i` then agree once the camera is set
+  through a setter (`ccSetSlaveCam`, invented; regs asked for one neighbour fewer on `i`).
+- `helperregs -d` says MATCH with uninit set 5,13,15,22 in place; `helperregs source/boss02.cpp` says "exact, not in the table".
+  Orchestrator: add `source/boss02.cpp	Action__8ccBoss02Fv` to helper-regs.tsv and the uninit row, then unpark.
+- census: `float Z` is retail-only (advisory), not looked at.
