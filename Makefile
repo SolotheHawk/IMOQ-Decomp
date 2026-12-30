@@ -25,6 +25,10 @@ UNINIT   := $(shell find config/uninit -name '*.tsv' 2>/dev/null | sort)
 EXTRA_STAMP := build/extra-flags
 $(shell mkdir -p build; printf '%s\n' '$(EXTRA)' | cmp -s - $(EXTRA_STAMP) || printf '%s\n' '$(EXTRA)' > $(EXTRA_STAMP))
 CFLAGS   := -c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc -Iinclude
+# the engine headers, precompiled at the game's -O2,p and put before every C++ unit: the compiler keeps the settings an
+# inline body was parsed with, so retail's merged copies of these headers' functions are unscheduled in the -O4,p units too
+# and have no debug or line records (include/system/engine.pch). -include looks for it from the include directory
+PCH      := build/mwcc/engine.mch
 # per-unit optimization flags: config/flags.tsv (unit, flags, evidence); -O2 if the unit isn't listed
 unitflags = $(or $(shell awk -F'\t' -v u='$(1)' '$$1==u{print $$2; exit}' config/flags.tsv),-O2)
 export MWCIncludes := include
@@ -62,15 +66,19 @@ $(HELPER_EXE): $(MWCC_EXE)
 	tools/build/mwpatch -m 0x30 $(CC_DIR)/mwccps2.exe $@ $(UNINIT)
 
 HEADERS := $(shell find include -name '*.h' 2>/dev/null)
+
+$(PCH): include/system/engine.pch $(HEADERS) $(MWCC_EXE)
+	$(WIBO) $(MWCC_EXE) $(CFLAGS) -O2,p -precompile $@ $<
+
 # one unit's two objects, by the extension the original tree gives it: build/obj/, and build/parked/ with the parked
 # (NON_MATCHING) bodies compiled in, kept apart so a check of unfinished work never leaves a stale default object
 # behind (`match -n`)
 # $(1) directory, $(2) its source tree, $(3) extension, $(4) language, $(5) extra define
 define unit_rule
-build/$(1)/%.o: $(2)/%.$(3) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
+build/$(1)/%.o: $(2)/%.$(3) $$(PCH) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
 	@mkdir -p $$(dir $$@)
 	@rm -f $$@
-	$$(call mwcc_for,$$*.$(3)) $$(subst -lang c++,-lang $(4),$$(CFLAGS)) $$(call unitflags,$$*.$(3))$(5) $$(EXTRA) $$< -o $$@
+	$$(call mwcc_for,$$*.$(3)) $$(subst -lang c++,-lang $(4),$$(CFLAGS))$(if $(filter c++,$(4)), -include ../$(PCH)) $$(call unitflags,$$*.$(3))$(5) $$(EXTRA) $$< -o $$@
 endef
 # mwUtils_PS2.c is the one C unit: its symbols are unmangled
 lang_of = $(if $(filter c,$(1)),c,c++)

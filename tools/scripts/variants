@@ -40,7 +40,7 @@ if [ $dir = obj ]; then
 fi
 tools/build/stall check "$s" || exit 3
 # the script's own files start with +, which no variant's name can
-W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+W=$(mktemp -d); P=$(mktemp -d build/pch.XXXXXX); trap 'rm -rf "$W" "$P"' EXIT   # P: the compiler takes precompiled headers by relative paths only
 if [ -n "$decls" ]; then
   [ $dir = parked ] || { echo "variants: -d is for a parked function"; exit 2; }
   # the locals as the debug info lists them (an inner block's too: it keeps no blocks)
@@ -52,14 +52,14 @@ if [ -n "$write" ]; then
   grep -qxF -- "$write" <<< "$names" || { echo "variants: no variant $write"; exit 2; }
   names=$write; cp "$W/$write.cpp" "$W/+write"
 fi
-cmd=$(compile_cmd "$u" "$o")
+cmd=$(compile_cmd "$u" "$o"); pch=$(pch_cmd)
 src=src/$host; [ $dir = obj ] || src=build/parked/$src
 group=$(group_of "$u"); [ "$group" = "$u" ] && group=
 # every function of the object: the other files of a group too
 matches() { tools/build/fcheck -U "$1" | awk -F'\t' '$2 ~ /^MATCH/ { split($2, w, " "); if (w[2] !~ /^__sinit_/) print w[2] }' | sort; }
 matches "$o" > "$W/+match"
 [ -z "$vol1" ] || [ -d iso/jp1 ] || { echo "variants: -j needs iso/jp1"; exit 2; }
-export W u s cmd OD src dir host group vol1 OLDCC ROOT; export -f code_hash distance matches old_cmd vol1_align retail_text compiled_text
+export W P u s cmd pch PCH OD src dir host group vol1 OLDCC ROOT; export -f code_hash distance matches old_cmd vol1_align retail_text compiled_text
 one() { # NAME: "words name note", and the code's hash
   local n=$1 k w x j
   [ $dir = obj ] || { tools/scripts/written "$W/$n.cpp" > "$W/$n.w" && mv "$W/$n.w" "$W/$n.cpp"; }
@@ -68,7 +68,13 @@ one() { # NAME: "words name note", and the code's hash
     mkdir -p "$W/$n.g"; for x in $group; do cp "${src%"$host"}$x" "$W/$n.g/"; done
     cp "$W/$n.cpp" "$W/$n.g/${u##*/}"; k=${cmd/ $src/ $W/$n.g/${host##*/}}
   fi
-  [ -d "$W/$n/include" ] && k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
+  if [ -d "$W/$n/include" ]; then   # a header changed: its text has to be in the precompiled one as well
+    k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
+    x=${pch/ -Iinclude/ -I$W/$n/include -Iinclude}
+    MWCIncludes=include eval "${x/-precompile $PCH/-precompile $P/$n.mch}" < /dev/null > "$W/$n.log" 2>&1 ||
+      { printf '99999\t%s\tthe engine headers do not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
+    k=${k/ -include ..\/$PCH/ -include ../$P/$n.mch}   # looked for from the include directories
+  fi
   MWCIncludes=include eval "$k -o $W/$n.o" < /dev/null > "$W/$n.log" 2>&1 ||
     { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)

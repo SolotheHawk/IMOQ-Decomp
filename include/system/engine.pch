@@ -1,0 +1,29 @@
+// engine.pch -- the engine headers as one precompiled header (invented name; the original's isn't recorded)
+//
+// Evidence: retail's merged copies of the inline functions these headers define have no debug or line records and
+// are unscheduled, in the -O4,p units too; a copy from a game header (source/boss.h) has records, and the destructor
+// the compiler makes itself (ccMorpher's) is scheduled. Both follow from a header precompiled at the game's -O2,p.
+
+#include "system/system.h"
+#include "system/libccs.h"
+#include "system/sysmem.h"
+#include "system/syslayer.h"
+#include "system/sysview.h"
+#include "system/sysdrawenv.h"
+#include "system/sysblt.h"
+#include "system/syshelper.h"
+#include "system/syspcm.h"
+#include "system/sysaxis.h"
+#include "system/sysdl.h"
+#include "system/sysframe.h"
+#include "system/syspad.h"
+#include "system/sysdebug.h"
+#include "system/shadow.h"
+#include "system/font.h"
+#include "system/sprite.h"
+#include "system/fade.h"
+#include "system/anmctrl.h"
+#include "system/libhit.h"
+#include "system/ringbuff.h"
+#include "system/thread.h"
+#include "sdk/libvu0.h"

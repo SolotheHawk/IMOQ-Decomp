@@ -594,6 +594,19 @@ static int Unpaired( const uint64_t *a, int na, const uint64_t *b, int nb )
     return ( na > nb ? na : nb ) - common;
 }
 
+/* a merged inline copy (unit ?) stands where the first object of the link that held one put it: right after a function of
+   that object's unit. Copies in the objects of other units were dropped, and can differ (they call what the kept one expands) */
+static int DroppedCopy( const Func *fn, const char *objUnit )
+{
+    const Func *before = NULL;
+    int i;
+    if ( !objUnit || strcmp( fn->unit, "?" ) ) return 0;
+    for ( i = 0; i < g_nfn; i++ )
+        if ( g_fn[i].ovl == fn->ovl && g_fn[i].addr < fn->addr && strcmp( g_fn[i].unit, "?" ) && ( !before || g_fn[i].addr > before->addr ) )
+            before = &g_fn[i];
+    return before && strcmp( HostOf( before->unit ), HostOf( objUnit ) );
+}
+
 static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
 {
     const uint8_t *s = Sym( ob, symIdx );
@@ -779,6 +792,11 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
             memcpy( g_ovl[fn->ovl].patch + ( fn->addr - g_ovl[fn->ovl].base ), built, fn->size );
             memset( g_ovl[fn->ovl].mask + ( fn->addr - g_ovl[fn->ovl].base ), 1, fn->size );
         }
+    }
+    else if ( DroppedCopy( fn, objUnit ) )
+    {
+        g_nskip++;
+        if ( !g_quiet ) printf( "%s%sSKIP  %s (another unit's copy was kept, and this one differs)\n", g_tag, g_tag[0] ? "\t" : "", name );
     }
     else
     {

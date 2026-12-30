@@ -135,6 +135,28 @@ inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, i
     return adrs;
 }
 
+// in the header: retail's merged copy (0x108160) has no records and isn't scheduled (engine.pch)
+inline void ccDrawPacketCtrl::AddPacketBack( _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    _sceDmaTag *tag;
+
+    tag = useGrp->dtag1;
+    if ( tag )
+    {
+        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+        {
+            tag += tag->qwc + 1;
+        }
+        tag->next = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+    else
+    {
+        useGrp->dtag0 = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+}
+
 inline void ccDrawPacketCtrl::AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag )
 {
     _sceDmaTag *tag;

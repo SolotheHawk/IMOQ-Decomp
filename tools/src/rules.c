@@ -25,10 +25,6 @@
 
 static int g_matchFindings;
 
-/* AGENTS.md, "PROVISIONAL-PRAGMA ruling": 1 counts a marked `#pragma schedule off` over an inline copy (listed
-   as advisory); set to 0 to revoke the ruling, which makes every such function MATCH-PENDING */
-#define PROVISIONAL_PRAGMA 1
-
 /* AGENTS.md, "PROVISIONAL-VOLATILE ruling": 1 counts the functions a PROVISIONAL-VOLATILE marker names, over a function
    of a .cpp with a local `volatile short` (one advisory for each name); set to 0 to revoke the ruling, which makes
    every one of them MATCH-PENDING */
@@ -46,8 +42,8 @@ enum { P_STATEMENT, P_NOINLINE, P_GOTO, P_CAST, P_KINDS };
 static const struct { const char *name; int on; const char *functions[24]; } g_prov[P_KINDS] = {
     { "PROVISIONAL-STATEMENT", PROVISIONAL_STATEMENT,
       { "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream",
-        "ccBoss03::_GetLeafIndex", "ccBoss06::ccBoss06", "ccBossEffRockTower::Draw", "ccFallElement::ccFallElement", "eventSub",
-        "ccEventFlagSet", "ccSelectTarget", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::MakeHill",
+        "ccBoss03::_GetLeafIndex", "ccBoss06::ccBoss06", "ccFallElement::ccFallElement", "eventSub",
+        "ccEventFlagSet", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::MakeHill",
         "WORLD::DrawMiniMap", "BOOK::Disp04" } },
     { "PROVISIONAL-NOINLINE", PROVISIONAL_NOINLINE, { "ccDLSortNode::StoreDLNode" } },
     { "PROVISIONAL-GOTO", PROVISIONAL_GOTO, { "Func_str9000" } },
@@ -394,7 +390,7 @@ static void CheckFile( const char *path )
     int recentBanner = 0;
     int volLine = -100;                                   /* the last PROVISIONAL-VOLATILE marker, and its names */
     char volNames[1024] = "";
-    int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
+    int schedOff = 0;                                     /* inside a `#pragma schedule off` region */
     int r18Line = -100, alignLine = -100, provLine[P_KINDS] = { -100, -100, -100, -100 }, noInline = 0;
     /* an empty block over several lines: the starts of the two code lines before this one, the nearer first, and the
        line of an empty `if` that waits for its else */
@@ -420,7 +416,6 @@ static void CheckFile( const char *path )
             /* or the comment above an inline helper, which covers the helpers it introduces */
             if ( b == raw && !strncmp( b, "// invented name", 16 ) ) bannerSeen = 1;
         }
-        if ( strstr( raw, "RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA" ) ) markLine = ln;
         {
             const char *mark = "RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE:", *m = strstr( raw, mark );
             if ( m ) { volLine = ln; snprintf( volNames, sizeof volNames, "%s", m + strlen( mark ) ); }
@@ -461,13 +456,11 @@ static void CheckFile( const char *path )
             if ( !strncmp( s, "#else", 5 ) && parked && ifdepth - 1 == parkDepth ) parked = 0; /* the #else of a parking block is live */
             inMacro = s[strlen( s ) - 1] == '\\';
             if ( !strncmp( s, "#define", 7 ) ) continue;
-            /* R17: scheduling switched off steers the compiler; only the marked, ruled use may count */
+            /* R17: scheduling switched off steers the compiler */
             if ( strstr( s, "pragma" ) && strstr( s, "schedule" ) && !parked && !if0 )
             {
                 schedOff = strstr( s, "off" ) != NULL;
-                if ( schedOff ) schedMarked = ln - markLine <= 6;
-                if ( schedOff && !isSource && !schedMarked )
-                    Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header, without the PROVISIONAL-PRAGMA marker" );
+                if ( schedOff && !isSource ) Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header" );
             }
             if ( !parked && !if0 && SteeringPragma( s, hit, sizeof hit ) )
             {
@@ -709,12 +702,7 @@ static void CheckFile( const char *path )
             /* the marked region holds one function */
             if ( noInline && ++noInline > 2 ) Finding( path, ln, fn, "match", "R17", "inlining switched off for more than the marked function" );
             if ( !recentBanner && isSource ) Finding( path, ln, fn, "advisory", "R33", "no header comment" );
-            if ( schedOff && schedMarked && PROVISIONAL_PRAGMA )
-                Finding( path, ln, fn, "advisory", "R17", "provisional: counted under the PROVISIONAL-PRAGMA ruling" );
-            else if ( schedOff )
-                Finding( path, ln, fn, "match", "R17",
-                         schedMarked ? "#pragma schedule off (the PROVISIONAL-PRAGMA ruling is revoked)"
-                                     : "#pragma schedule off without the PROVISIONAL-PRAGMA marker" );
+            if ( schedOff ) Finding( path, ln, fn, "match", "R17", "#pragma schedule off" );
         }
         depth += opens - closes;
         if ( bodyOf >= 0 && closes && depth <= bodyDepth ) bodyOf = -1;

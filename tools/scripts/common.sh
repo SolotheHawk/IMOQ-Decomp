@@ -32,8 +32,11 @@ parked_units() { (cd "$ROOT/src" && grep -rl '^#ifdef NON_MATCHING // ' --includ
 source_files() { find include src -name '*.h' -o -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | sort; }
 # SYMBOL's row of config/functions.tsv as UNIT can produce it: its own, or a merged inline copy's or a header's
 func_row() { awk -F'\t' -v u="$1" -v s="$2" '$7 == s && ($4 == u || $4 == "?" || $4 ~ /\.h$/) { print; exit }' "$FT"; }
-# the command that compiles UNIT into OBJECT, as the Makefile runs it, without its "-o OBJECT"
-compile_cmd() { local c; c=$(make -n -W "src/$1" "$2" 2>/dev/null | grep -m1 '^tools/bin/wibo '); echo "${c% -o *}"; }
+# the engine headers' precompiled header (Makefile, PCH), and the command that makes it
+PCH=build/mwcc/engine.mch
+pch_cmd() { make -n -W include/system/engine.pch $PCH 2>/dev/null | grep -m1 -F -- "-precompile $PCH"; }
+# the command that compiles UNIT into OBJECT, as the Makefile runs it, without its "-o OBJECT"; the header it needs is made first
+compile_cmd() { local c; make -s $PCH >&2; c=$(make -n -W "src/$1" "$2" 2>/dev/null | grep -m1 -E "^tools/bin/wibo .* -o $2\$"); echo "${c% -o *}"; }
 # half the CPUs, for work side by side: lanes build beside this checkout
 HALF=$(( ($(nproc) + 1) / 2 ))
 # the longest a search runs on a lane-* branch: a worker's prompt cache lasts 5 minutes, so a longer wait makes it pay for
@@ -100,7 +103,8 @@ compiled_text() { # [-p] OBJ SYMBOL
 # 2.4 (001213) and 3.0. Our source compiled by 2.4 gives its code, but for how ra is saved, wherever the two games' source is
 # the same (tools/scripts/sister -c, variants -j).
 OLDCC=compilers/mwcps2-2.4-001213/mwccps2.exe
-old_cmd() { sed -E "s,[^ ]*/mwccps2[^ ]*\.exe,$OLDCC," <<< "$1"; }
+# (it can't read our compiler's precompiled header: the unit's own includes give it the same text)
+old_cmd() { sed -E "s,[^ ]*/mwccps2[^ ]*\.exe,$OLDCC,; s, -include [^ ]*engine\.mch,," <<< "$1"; }
 # Vol. 1's code beside an object's: `align`'s rows (-c N), or the words that differ alone; nothing if Vol. 1 lacks the function
 vol1_align() { # [-c N] OBJ SYMBOL
   local n= w row; [ "$1" = -c ] && { n=$2; shift 2; }

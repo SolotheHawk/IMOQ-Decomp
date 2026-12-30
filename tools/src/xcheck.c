@@ -572,7 +572,9 @@ static int CheckOne( const Elf *o, int fi, int ri )
 
 int main( int argc, char **argv )
 {
-    int a = 1, i, total = 0, ok = 0, bad = 0, unv = 0, gone = 0;
+    int a = 1, i, total = 0, ok = 0, bad = 0, unv = 0, gone = 0, dropped = 0, nweak = 0, nkept = 0, j;
+    // weak copies (binding 13) that differ, and the names that agree somewhere: the linker keeps one copy of an inline function
+    static char weak[4096][256], kept[16384][256];
     const char *slash;
 
     if ( a < argc && !strcmp( argv[a], "-v" ) )
@@ -677,10 +679,18 @@ int main( int argc, char **argv )
             else if ( best == OK )
             {
                 ok++;
+                if ( ELF32_ST_BIND( s->st_info ) == 13 && nkept < 16384 )
+                {
+                    snprintf( kept[nkept++], sizeof kept[0], "%s", Name( &o, i ) );
+                }
                 if ( verbose )
                 {
                     printf( "OK %s\n", Name( &o, i ) );
                 }
+            }
+            else if ( best == BAD && ELF32_ST_BIND( s->st_info ) == 13 && nweak < 4096 )
+            {
+                snprintf( weak[nweak++], sizeof weak[0], "%s", Name( &o, i ) );
             }
             else
             {
@@ -690,7 +700,22 @@ int main( int argc, char **argv )
             }
         }
     }
-    printf( "xcheck: %d functions: %d agree with retail, %d BAD, %d unverified, %d not in retail\n", total, ok, bad, unv,
-            gone );
+    for ( i = 0; i < nweak; i++ )
+    {
+        for ( j = 0; j < nkept && strcmp( weak[i], kept[j] ); j++ )
+        {
+        }
+        if ( j < nkept )
+        {
+            dropped++;
+        }
+        else
+        {
+            bad++;
+            printf( "BAD %s: no object holds a copy that agrees\n", weak[i] );
+        }
+    }
+    printf( "xcheck: %d functions: %d agree with retail, %d BAD, %d unverified, %d not in retail, %d copies the linker dropped\n", total, ok,
+            bad, unv, gone, dropped );
     return bad ? 1 : 0;
 }

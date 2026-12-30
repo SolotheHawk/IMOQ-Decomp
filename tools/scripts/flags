@@ -32,11 +32,12 @@ else
   done
 fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-cmd=$(compile_cmd "$u" "$o")
-[[ $cmd == *" $cur "* ]] || { echo "flags: can't find '$cur' in the build's command"; exit 2; }
 # every function of the object: the other files of a group too; "UNIT<tab>MATCH symbol ..." without the unit
 counts() { tools/build/fcheck -U "$1" | cut -f2; }
 counts "$o" | awk '$1 == "MATCH" { print $2 }' | sort > "$W/base"
+# after the count: any make deletes the parked object of a unit that parks nothing
+cmd=$(compile_cmd "$u" "$o")
+[[ $cmd == *" $cur "* ]] || { echo "flags: can't find '$cur' in the build's command"; exit 2; }
 host=$(host_of "$u")
 printf '%s\n' "${sets[@]}" | awk '!s[$0]++' > "$W/sets"
 export W host cmd cur; export -f counts distance

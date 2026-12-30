@@ -211,7 +211,7 @@ void Desktop_control::ChooseMode()
     case 0:
         game->SetEnableReset( 0 );
         ccSeOn( 8 );
-        exitFlg = scFadeDef->EntryFade( 20, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 384.0f );
+        exitFlg = scFadeDef->EntryFade( 20, 0, 0x80000000 );
         ccSoundFadeOut();
         while ( scFadeDef->CheckFade( exitFlg ) )
         {

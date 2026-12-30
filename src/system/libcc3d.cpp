@@ -43,34 +43,6 @@
 // invented name: the chunk flag bits DelBltData drops
 #define CC_BLT_FLAGS        0x03
 
-/*
-================
-ccBltData::ccBltData
-================
-*/
-// ccBltData's inline constructor and destructor (retail's merged copies of both sit in this unit). sysblt.cpp
-// defines the destructor a second time; both belong in sysblt.h. Retail never schedules the merged
-// out-of-line copy of an inline function, so scheduling is off over their definitions
-// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccBltData::ccBltData and ccBltData::~ccBltData (AGENTS.md; may be revoked)
-#pragma schedule off
-inline ccBltData::ccBltData()
-{
-}
-
-/*
-================
-ccBltData::~ccBltData
-================
-*/
-inline ccBltData::~ccBltData()
-{
-    if ( dupFlag )
-    {
-        ccFree( dataAdrs );
-    }
-}
-#pragma schedule reset
-
 // pi, as the engine writes it (invented name)
 #define CC_PI   3.14159265f
 
@@ -211,19 +183,6 @@ inline void ccModel::ChangeTex( ccTexChunk *texChunk, ccMaterialChunk *check )
         }
     }
 }
-
-/*
-================
-ccMmat::ccMmat
-================
-*/
-// ccMmat's inline constructor (retail has only the merged out-of-line copy, which it never schedules)
-// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccMmat::ccMmat (AGENTS.md; may be revoked)
-#pragma schedule off
-inline ccMmat::ccMmat()
-{
-}
-#pragma schedule reset
 
 /*
 ================
@@ -1611,76 +1570,6 @@ ccLight::~ccLight()
     {
         grpRoot->DelGrp( this );
     }
-}
-
-/*
-================
-ccLight::CheckRange
-================
-*/
-// The empty inline members whose merged copies retail keeps in this group, unscheduled (ccMorpher's destructor,
-// below, is the one it schedules)
-// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccLight::CheckRange, ccModifier::~ccModifier, ccOmniLight::~ccOmniLight,
-// ccSpotLight::~ccSpotLight, ccDirectLight::~ccDirectLight, ccDistantLight::~ccDistantLight (AGENTS.md; may be revoked)
-#pragma schedule off
-inline int ccLight::CheckRange( ccLightSetInfo *, float * )
-{
-    return 0;
-}
-
-/*
-================
-ccModifier::~ccModifier
-================
-*/
-inline ccModifier::~ccModifier()
-{
-}
-
-/*
-================
-ccOmniLight::~ccOmniLight
-================
-*/
-inline ccOmniLight::~ccOmniLight()
-{
-}
-
-/*
-================
-ccSpotLight::~ccSpotLight
-================
-*/
-inline ccSpotLight::~ccSpotLight()
-{
-}
-
-/*
-================
-ccDirectLight::~ccDirectLight
-================
-*/
-inline ccDirectLight::~ccDirectLight()
-{
-}
-
-/*
-================
-ccDistantLight::~ccDistantLight
-================
-*/
-inline ccDistantLight::~ccDistantLight()
-{
-}
-#pragma schedule reset
-
-/*
-================
-ccMorpher::~ccMorpher
-================
-*/
-inline ccMorpher::~ccMorpher()
-{
 }
 
 /*

@@ -828,7 +828,8 @@ ccDLSortNode::StoreDLNode
 ================
 */
 // RULE-EXCEPTION: R17, PROVISIONAL-NOINLINE: ccDLSortNode::StoreDLNode (AGENTS.md; to be revisited)
-// no disc expands the recursion, here or in AddAll, and the compiler does unless inlining is off for this function
+// No disc expands the recursion, here or in AddAll, nor the call of AddPacketBack, though its body is in a precompiled
+// header (retail's merged copy has no records). Only dont_inline does both: with auto_inline off AddPacketBack is expanded
 #pragma dont_inline on
 void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
 {
@@ -908,36 +909,6 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
         return;
     }
 }
-
-/*
-================
-ccDrawPacketCtrl::AddPacketBack
-================
-*/
-// the merged copy retail keeps here, unscheduled; StoreDLNode, defined above it, calls it. AddPacketFront's mirror
-// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccDrawPacketCtrl::AddPacketBack (AGENTS.md; may be revoked)
-#pragma schedule off
-inline void ccDrawPacketCtrl::AddPacketBack( _sceDmaTag *headTag, _sceDmaTag *tailTag )
-{
-    _sceDmaTag *tag;
-
-    tag = useGrp->dtag1;
-    if ( tag )
-    {
-        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
-        {
-            tag += tag->qwc + 1;
-        }
-        tag->next = headTag;
-        useGrp->dtag1 = tailTag;
-    }
-    else
-    {
-        useGrp->dtag0 = headTag;
-        useGrp->dtag1 = tailTag;
-    }
-}
-#pragma schedule reset
 
 /*
 ================

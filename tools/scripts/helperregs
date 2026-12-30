@@ -42,7 +42,7 @@ one() { # UNIT: "unit symbol without with" for each function
   done
   join -t $'\t' "$W/$n.mwccps2" "$W/$n.mwccps2-a0a1" | tr '|' '\t'
 }
-export -f one group_of host_of obj_of parked_obj_of compile_cmd; export ROOT
+export -f one group_of host_of obj_of parked_obj_of compile_cmd; export ROOT PCH
 if [ -n "$show" ]; then
   one "$units" > /dev/null || exit 1
   DIFF_OBJ=$W/mwccps2-a0a1/obj/${units%.*}.o tools/scripts/diff -n "${dopts[@]}" "$du" "$show"; exit

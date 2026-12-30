@@ -238,7 +238,7 @@ public:
     // inline constructors: retail has no out-of-line copy
     ccCam() {}
     ccCam( ccCamChunk *chunk ) { Init( chunk ); }
-    ~ccCam();
+    ~ccCam() {}
     void SetMatrix_PosRotXYZ( float *pos, float *rot );
 
     ccChunkIndex *index;                         // 0x00
@@ -247,15 +247,6 @@ public:
     float viewRange;                             // 0x0c
     float matrix[4][4];                          // 0x10
 };
-
-// ccCam's inline destructor: retail expands it in ~ccStream and ccThCameraDelete, so the header defines it, and keeps
-// one merged copy, unscheduled
-// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccCam::~ccCam (AGENTS.md; may be revoked)
-#pragma schedule off
-inline ccCam::~ccCam()
-{
-}
-#pragma schedule reset
 
 // a one-byte enum in the debug info (ccModel::SetRenderState narrows it); the upper bytes of the values the
 // debug info lists are not part of them
@@ -364,7 +355,7 @@ public:
     ccModifier *back;                            // 0x04
     unsigned short type;                         // 0x08
 
-    virtual ~ccModifier();
+    virtual ~ccModifier() {}
     virtual void Modify( ccDrawModelParam * ) {}
 };
 
@@ -391,7 +382,7 @@ public:
     ccLightGrp *grpRoot;                         // 0xa0
 
     virtual ~ccLight();
-    virtual int CheckRange( ccLightSetInfo *, float * );
+    virtual int CheckRange( ccLightSetInfo *, float * ) { return 0; }
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
 class ccClutChunk : public ccChunkBasis
@@ -471,7 +462,7 @@ public:
 class ccMmat
 {   // size 0x40
 public:
-    ccMmat();
+    ccMmat() {}
     void Duplicate( unsigned int dup, unsigned short type );
     // invented name: gives the mmat a material of its own (retail inlines it in Duplicate)
     void DuplicateMaterial();
@@ -516,7 +507,7 @@ public:
     // inline constructors (retail has no out-of-line copy: defaultDistantLight's initializer, ccCreateLight)
     ccDistantLight() : ccLight( CC_LIGHT_DISTANT, 0 ) { Init( 0 ); }
     ccDistantLight( ccLightChunk *chunk ) : ccLight( chunk, -1 ) { Init( chunk ); }
-    virtual ~ccDistantLight();
+    virtual ~ccDistantLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float * );
     void Init( ccLightChunk * );
     // invented name: brings dirc up to date with a stale lwMatrix (retail inlines it in CheckRange and
@@ -948,8 +939,7 @@ public:
         type = 1;
         targetNum = 0;
     }
-    // inline here too: that leaves Modify to place the vtable, which retail has in libcc3d.cpp with both destructors
-    virtual inline ~ccMorpher();
+    // no destructor: the compiler makes it, as the scheduled merged copy in retail shows (engine.pch)
     virtual void Modify( ccDrawModelParam *param );
     void SetTargetNum( int num );
     void SetTarget( ccModel *model, float rate, int num );
@@ -1202,7 +1192,7 @@ public:
         farDownEnd2 = end * end;
     }
     void SetColor( unsigned int col, float rate );
-    virtual ~ccOmniLight();
+    virtual ~ccOmniLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
 
@@ -1308,7 +1298,7 @@ public:
     // constructor compiles
     void UpdateInvertMatrix();
     float (*GetInvertMatrix())[4];
-    virtual ~ccDirectLight();
+    virtual ~ccDirectLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
 
@@ -1435,7 +1425,7 @@ public:
     // constructor compiles
     void UpdateInvertMatrix();
     float (*GetInvertMatrix())[4];
-    virtual ~ccSpotLight();
+    virtual ~ccSpotLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
 

@@ -23,20 +23,6 @@ enum
 
 /*
 ================
-ccBltData::~ccBltData
-================
-*/
-// no out-of-line copy survives: the destructor is inline
-inline ccBltData::~ccBltData()
-{
-    if ( dupFlag )
-    {
-        ccFree( dataAdrs );
-    }
-}
-
-/*
-================
 ccGetBltBufW
 ================
 */
