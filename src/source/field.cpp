@@ -167,7 +167,8 @@ inline void FIELD::SetVertexHeight( ccModelDmaVertex *v, float h, float scale, f
     {
         z[0] = h;
     }
-    h = 4096.0f * ( h / scale ); v->z = h;
+    h = 4096.0f * ( h / scale );
+    v->z = h;
 }
 
 inline void FIELD::SetVertexColor( ccModelDmaColor *c, int x, int y )

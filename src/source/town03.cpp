@@ -630,10 +630,11 @@ static inline float ccIconMapY( int i )
     return y + RT03ICONPOS[i].y;
 }
 
-// invented name: an icon set lower by ofs (the fourth icon of this map)
-static inline float ccIconDrop( float ofs, float y )
+// invented name: a flipped icon sits a little lower. Only the register pair
+// of this sum shows that it is a helper's
+static inline float ccFlipIconY( float y )
 {
-    return ofs + y;
+    return y + 6.0f;
 }
 
 /*
@@ -641,7 +642,6 @@ static inline float ccIconDrop( float ofs, float y )
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 54 of 1004 words, register: a2 where this build uses a0, nothing else: the body is exact with town03.cpp in config/helper-regs.tsv (helperregs -d), which the orchestrator owns
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
@@ -763,7 +763,7 @@ void ROOTTOWN03::DrawMap()
                 {
                     if ( i == 3 )
                     {
-                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconDrop( 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f ) );
+                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccFlipIconY( ccIconMapY( i ) - cy - addy - 59.0f + 14.0f ) );
                     }
                     else
                     {
@@ -851,7 +851,6 @@ void ROOTTOWN03::DrawMap()
         map[1]->SendPacketS();
     }
 }
-#endif
 
 /*
 ================

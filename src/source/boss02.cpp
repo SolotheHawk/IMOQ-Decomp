@@ -396,7 +396,6 @@ static inline void ccSetSlaveCam( ccBoss02Slave *s, ccBossCam *c ) { s->bcamera 
 ccBoss02::Action
 ================
 */
-#ifdef NON_MATCHING // 0047fad0 Action__8ccBoss02Fv OPEN: 16 of 964 words, register/schedule: exact with two rows of tables, and only with both: source/boss02.cpp in config/helper-regs.tsv (the orchestrator's) and uninit set 5,13,15,22 for this function in config/uninit/source/boss02.tsv (helperregs -d)
 void ccBoss02::Action()
 {
     unsigned char check;
@@ -548,7 +547,8 @@ void ccBoss02::Action()
                 ccVu0ClearVector( tempPos );
                 sceVu0UnitMatrix( CamMat );
                 bossCam->SetMode( 5, 0.0f, 0, 0 );
-                sceVu0RotMatrixZ( CamMat, CamMat, ccGetDirc( targetPos, pos ) );
+                Z = ccGetDirc( targetPos, pos );
+                sceVu0RotMatrixZ( CamMat, CamMat, Z );
                 ZoomVec[1] += 1500.0f;
                 ZoomVec[2] += 350.0f;
                 sceVu0ApplyMatrix( tempPos, CamMat, ZoomVec );
@@ -711,7 +711,6 @@ void ccBoss02::Action()
         break;
     }
 }
-#endif
 
 /*
 ================

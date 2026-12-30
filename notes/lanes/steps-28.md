@@ -73,3 +73,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## ccAISystem::SendMessage: unchanged (MATCH-PENDING, R17)
 - The line table puts the sender's load on the line that clears `result`, eight lines above the time test: the original read
   it in that statement and kept it without a recorded local. No construct with evidence found; nothing tried this lane.
+
+## Review at merge (orchestrator)
+- ccBoss02::Action: Z holds the angle of the camera (`Z = ccGetDirc( targetPos, pos );`, retail lines 784 and 785); census clean.
+- ROOTTOWN03::DrawMap: ccIconDrop became `ccFlipIconY( y )` (y + 6). `return ofs + y` and a helper from `- 59.0f` on match too; the plain sum stays at 4 words, 936 uninit moves included.
+- ccTreeSummonsElement::Main: allEnd = 1 is proven: s0 already holds 1 from the test for case 1 where the needle loop is reached, and retail has free lines before it.
+- Both helper-regs rows: no earlier function of either unit calls a double or 64-bit helper (xref).

@@ -3123,7 +3123,7 @@ static inline bool ccIsStrikeCount( short count, int rise )
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 24 of 528 words, register: the same instructions, TC3 in s4 (retail s6) and s1 and gp in s6 (retail s4). regs asks for TC3 cost 9 to 8 or neighbours 100 to 104, or s1 cost 8 to 9, or gp 7 to 9. Ruled out: declaration orders (variants -d). Its helpers rest on unfolded constants (daddiu 4 comes only from a bool in probes); TC3 declared last is the order that matches best, against the debug info's listing
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 24 of 528 words, register: the same instructions, TC3 in s4 (retail s6) and s1 and gp in s6 (retail s4). regs asks for TC3 cost 9 to 8 or neighbours 100 to 104, or s1 cost 8 to 9, or gp 7 to 9. Ruled out: declaration orders (variants -d). ccEmitTime and ccIsStrikeCount are stand-ins (R17 to judge even if exact): they rest on unfolded constants (daddiu 4 comes only from a bool in probes); TC3 declared last is the order that matches best, against the debug info's listing
 void ccSkill::UpheavalSystem()
 {
     int START;
