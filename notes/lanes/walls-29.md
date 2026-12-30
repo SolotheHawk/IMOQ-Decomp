@@ -32,3 +32,12 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - What gave it away: `regs -n i` shows the machine's a0 as a neighbour of i (the later float-to-int calls); retail's a3 means a1 is taken too.
 - The unit's functions before it call fptodp, dptofp, fptosi, sqrt only (disasm): none sets a1.
 - Row: `source/fobject.cpp	SetPosition2__8FOBJECT2FiiiiP5FIELDP8ccStreamPcPc`
+
+## ccBoss08::OnThinkWave: MATCH (was 6 of 331)
+- An address formed as `lui v0; ori v0; addu` is a *kept* expression at its first use; later uses, and an address used once, go through
+  `at`. Shown by matched code: ccBossKyvia03::ThunderDmg's first DiscPos of each block is in v0, the next ones in at.
+- So the jump's setup uses &m_jumpData several times: a function of the ccJumpData *, like its sister `_calcJumpPos( float *, ccJumpData * )`,
+  not a member of ccBoss08. `_setJumpData( pos, &m_jumpData, d )` (invented name) replaces the invented member `_SetJump`; every record
+  agrees, rules and census clean.
+- The three parameter orders tried are equally exact; `_calcJumpPos`'s order was taken. As a method of a struct derived from ccJumpData 24 unpaired,
+  with a reference copied to a pointer 98.

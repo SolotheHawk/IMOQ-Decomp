@@ -69,29 +69,6 @@ inline void ccBoss08::_SetEntrySeedNum( int num )
 
 /*
 ================
-ccBoss08::_SetJump
-================
-*/
-// invented name: starts a hop of 1000 along d from where the boss stands
-inline void ccBoss08::_SetJump( float d )
-{
-    float p[4];
-
-    sceVu0CopyVector( m_jumpData.sp, pos );
-    ccTransPosW2P( p, pos );
-    p[0] += 1000.0f * cosf( d );
-    p[1] += 1000.0f * sinf( d );
-    ccTransPosP2W( m_jumpData.ep, p );
-    ccTransPosW2P( p, pos );
-    p[0] += 500.0f * cosf( d );
-    p[1] += 500.0f * sinf( d );
-    ccTransPosP2W( m_jumpData.cp, p );
-    m_jumpData.cp[2] += 1000.0f;
-    m_jumpData.time = 0;
-}
-
-/*
-================
 ccBoss08::_ShotSeed
 ================
 */
@@ -835,6 +812,30 @@ static void _calcJumpPos( float *pos, ccJumpData *d )
 
 /*
 ================
+_setJumpData
+================
+*/
+// invented name: the curve of a hop of 1000 along dirc from pos, as _calcJumpPos walks it. Retail works the address of
+// the jump data out as a value it keeps, which a pointer parameter gives and a member function doesn't
+static inline void _setJumpData( float *pos, ccJumpData *d, float dirc )
+{
+    float p[4];
+
+    sceVu0CopyVector( d->sp, pos );
+    ccTransPosW2P( p, pos );
+    p[0] += 1000.0f * cosf( dirc );
+    p[1] += 1000.0f * sinf( dirc );
+    ccTransPosP2W( d->ep, p );
+    ccTransPosW2P( p, pos );
+    p[0] += 500.0f * cosf( dirc );
+    p[1] += 500.0f * sinf( dirc );
+    ccTransPosP2W( d->cp, p );
+    d->cp[2] += 1000.0f;
+    d->time = 0;
+}
+
+/*
+================
 ccBoss08::WaveFuncCB
 ================
 */
@@ -863,7 +864,6 @@ void ccBoss08::WaveFuncCB( ccAnm *anm, float *pos )
 ccBoss08::OnThinkWave
 ================
 */
-#ifdef NON_MATCHING // 004a8050 OnThinkWave__8ccBoss08Fv OPEN: 6 of 331 words, register/schedule: retail forms &m_jumpData.sp in v0, not at (the copy as a helper of the struct, the struct pointer or the array, a float[4] field, direct first-element access and the unit's other inline settings do not move it); `lines` shows the same statements
 void ccBoss08::OnThinkWave()
 {
     dirc[2] = moveDirc;
@@ -887,7 +887,7 @@ void ccBoss08::OnThinkWave()
                 d -= PI * 2;
             }
             moveDirc = d;
-            _SetJump( d );
+            _setJumpData( pos, &m_jumpData, d );
             actProccess++;
         }
         break;
@@ -905,7 +905,7 @@ void ccBoss08::OnThinkWave()
                 d -= PI * 2;
             }
             moveDirc = d;
-            _SetJump( d );
+            _setJumpData( pos, &m_jumpData, d );
             ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             ccBossEffWaveCreate( pos, WaveFuncCB );
             actProccess++;
@@ -918,7 +918,6 @@ void ccBoss08::OnThinkWave()
         break;
     }
 }
-#endif
 
 /*
 ================
