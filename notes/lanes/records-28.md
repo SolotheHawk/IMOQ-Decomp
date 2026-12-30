@@ -1,3 +1,14 @@
 # lane records-28: findings
 
 One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
+
+## BOOK::Disp04 / Disp03: all recorded locals agree, open (35 and 29 words, register)
+- x and y are set from inline helpers (line x, title y): ccBookLineX, ccBookY (invented). In Disp04 num and id come from the enemy's item and skill getters.
+- Disp03's num comes from `ccStrRight( x, s, ofs = 0 )` (invented): only a helper that adds an offset argument gives retail's `addu v0; move v1,v0`, and with the move the short-loop nop of ccGetFriendTotal appears by itself. A plain sum in a helper, a short, long or unsigned return don't.
+- Left in both: the msg pointer, x, y take s1, s2, s3 in retail, ours y, x, pointer. Ruled out (variants): accessor or helper for msg[i], title x through a helper (4 words longer), y += 20 in the loop body, cursor helper; permuter 200 s on Disp04: nothing.
+- Stall lead used on Disp04 (lines table: kill count in two statements).
+
+## ccSelectTarget: 83 to 61, ccEntryCmnd source corrected
+- `GetType()` (existing) in the six pick tests and in ccEntryCmnd (matched, its record v0 now agrees).
+- With the sort-list getters cmnd's record agrees; cia, fn, cset, ci1 still differ; f has too high a priority.
+
