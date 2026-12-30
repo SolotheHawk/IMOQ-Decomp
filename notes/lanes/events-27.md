@@ -48,3 +48,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   retail does. Each leaves an extra test or `li`, so the original has a form that folds away later; not found.
 - Ruled out (variants or probe): nested ifs, continue, switch, empty else, unread local, base in a local, both tests in one predicate, a
   bool or ternary predicate, GetID, raw members, the loop's step in the for header.
+
+## eventSub, ccEventFlagSet: exact, still MATCH-PENDING
+- In ccEventFlagSet's `*eot == -1` block `ev = 62`, `ev = -1`, `tbl = 0` and `grp = -1` are each exact (variants, one batch), with the `for` as it is or with
+  `ev = 0;` on its own line. Nothing in the bytes, the records or the line table chooses one: the line table only shows that a line lies
+  between the `if` and the `break`, and that `ev = 0` has its own line. A chosen one would be a guess, so the hook stays.
+- `ev++` lies on the closing brace's line in retail, as a `for`'s step does: `ev = 0; for ( ; ev < 62; ev++ )` fits, a `while` with its own `ev++;` line doesn't.
+- No matched loop of src/ was found that sets its counter before a `break` in the same way (one grep over src/source and src/system).
