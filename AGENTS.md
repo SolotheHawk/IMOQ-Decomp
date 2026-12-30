@@ -172,6 +172,12 @@ every tracked function.
   - **A cast to the type a value already has changes evaluation order** (that operand loads first, or a stack array is read
     through one pointer). It shows where the original had a conversion or a typed helper; by itself it is a steering cast:
     `MATCH-PENDING` (`mwBload`, `DrawCur`).
+  - **How deep an accessor is counts.** A local set through a second inline level (`GetLayer()` reading `ccLayer::GetActive()`) ranks
+    lower for the saved registers than one set through a single level: that alone closed `MakePacketStr` (481 words to 0) once its
+    records agreed. Where the records agree and only saved registers rotate, try the accessor's own read through a second one.
+  - **`do` and `for` align the heads of the loops inside them**, with a `nop` before each; an outer loop by `goto` doesn't
+    (`HeuristicType1`). Only where retail lacks the `nop`s and its line table leaves room for a label.
+  - **`addu v0; move v1,v0` for a plain sum** is a helper that adds an offset argument, 0 here (`ccStrRight( x, s, ofs )`, `book.cpp`).
   - **An enum-typed local of an inline function isn't folded** as an `int` or a literal is (`li` stays, `addu` for `addiu`).
   - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
