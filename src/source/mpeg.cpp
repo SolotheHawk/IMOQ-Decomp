@@ -542,13 +542,8 @@ void endDisplay()
     isCountVblank = 0;
 }
 
-// invented names: retail records videoCallback's rb, ps0 and s0 as set from inline functions: the callback's buffer, a packet's
-// data, and the bytes from it to the end of the buffer
-static inline ReadBuf *ccCbBuf( void *d )
-{
-    return (ReadBuf *)d;
-}
-
+// invented names: retail records the callbacks' ps0 and s0 as set from inline functions: a packet's data, and the bytes
+// from it to the end of the buffer
 static inline unsigned char *ccCbData( sceMpegCbDataStr *s )
 {
     return s->data;
@@ -564,23 +559,22 @@ static inline int ccCbRest( ReadBuf *b, unsigned char *p )
 videoCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 4 of 75 words, register/schedule: s1 and ps1 trade s0 and s1. Retail records rb, ps0 and s0 in v0, as set from inline calls, and all three now agree; ps1 it records in s0, so ps1 isn't set from rb, which would give it rb's v0. Ruled out: ps1 from data, late, or as &rb->data[0], minimum helpers, declaration orders
 int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
-    int s0;                                  // v0
-    int len;                                 // s0
-    unsigned char *pd0;                      // sp+96
-    unsigned char *pd1;                      // sp+100
-    int d0;                                  // sp+104
-    int d1;                                  // sp+108
-    unsigned char *pd0Unc;                   // v0
-    unsigned char *pd1Unc;                   // v0
-    int s1;                                  // s1
-    unsigned char *ps1;                      // s0
-    unsigned char *ps0;                      // v0
-    ReadBuf *rb;                             // v0
+    ReadBuf *rb;
+    unsigned char *ps0;
+    unsigned char *ps1;
+    int s0;
+    int s1;
+    unsigned char *pd0;
+    unsigned char *pd1;
+    unsigned char *pd0Unc;
+    unsigned char *pd1Unc;
+    int d0;
+    int d1;
+    int len;
 
-    rb = ccCbBuf( data );
+    rb = (ReadBuf *)data;
     ps1 = rb->data;
     ps0 = ccCbData( str );
     s0 = ccCbRest( rb, ps0 );
@@ -604,7 +598,16 @@ int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
     }
     return 0;
 }
-#endif
+
+// invented name: a place in the ring buffer, taken round its end (retail records pcmCallback's ps0 as set from an inline)
+static inline unsigned char *ccCbWrap( ReadBuf *b, unsigned char *p )
+{
+    if ( p >= b->data + b->size )
+    {
+        p -= b->size;
+    }
+    return p;
+}
 
 /*
 ================
@@ -614,8 +617,8 @@ pcmCallback
 int pcmCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
     ReadBuf *rb;
-    unsigned char *ps1;
     unsigned char *ps0;
+    unsigned char *ps1;
     int s0;
     int s1;
     unsigned char *pd0;
@@ -626,14 +629,10 @@ int pcmCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
     int ret;
     rb = (ReadBuf *)data;
     ps1 = rb->data;
-    ps0 = str->data;
-    ps0 += 4;
-    if ( ps0 >= rb->data + rb->size )
-    {
-        ps0 -= rb->size;
-    }
+    ps0 = ccCbData( str );
+    ps0 = ccCbWrap( rb, ps0 + 4 );
     len = str->len - 4;
-    s0 = rb->data + rb->size - ps0;
+    s0 = ccCbRest( rb, ps0 );
     if ( len < s0 )
     {
         s0 = len;

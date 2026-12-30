@@ -18,3 +18,11 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Ruled out (variants, two rounds): inline waits for the stream / its state / the thread's end, state readers of int and bool,
   GetParam, `!( ... )` loop conditions. ccEventStream (evmng.cpp, matched) records tsmStrm v0 where ours is s0: the same helper
   belongs there (not the lane's unit; a header for it would be stream.h).
+
+## videoCallback: MATCH (was 4 of 75); pcmCallback's records all agree
+- The declaration order is the debug listing's reverse (rb first) and `rb = (ReadBuf *)data` (no getter). With the source's old order
+  (rb last) rb was numbered below ps1 and the merged variable lost ps1's number. Earlier "declaration orders" had not been tried with
+  the getter gone at the same time. **Check elsewhere:** a unit whose scaffold declarations are in the listing's own order.
+- pcmCallback: same order; `ps0 = ccCbData( str ); ps0 = ccCbWrap( rb, ps0 + 4 )` (ccCbWrap invented), `s0 = ccCbRest( rb, ps0 )`.
+  All 11 records agree (they did not before), bytes unchanged.
+- Left in mpeg.cpp records: readMpeg (writerest, ctrlmask), viBufAddDMA (index/consume): not connected to an open function.
