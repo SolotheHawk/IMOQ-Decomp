@@ -570,7 +570,6 @@ int ccAnimateObject::AnimatePos()
 ccFallElement::ccFallElement
 ================
 */
-#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii MATCH-PENDING: R17, exact with drad = 2.0f * PI / m_elmNum in case 3. Retail records drad and keeps one load of this, on a line of its own before rad = 0, so an unread value read through a member was assigned there; any read of m_elmNum gives the same bytes, and the expression is taken from the spiral case of this function
 ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
 {
     float tpos[4];
@@ -702,6 +701,9 @@ ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
         int i;
         float d;
 
+        // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccFallElement::ccFallElement (AGENTS.md; to be revisited)
+        // retail records drad and loads this on a line of its own here, so it was set from a member; the expression is
+        // taken from the spiral case above and nothing reads it
         drad = 2.0f * PI / m_elmNum;
         rad = 0.0f;
         m_hitCheck = 1;
@@ -752,7 +754,6 @@ ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
     }
     }
 }
-#endif
 
 /*
 ================

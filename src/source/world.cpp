@@ -2340,7 +2340,6 @@ void WORLD::Draw()
 WORLD::SetCenter
 ================
 */
-#ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff MATCH-PENDING: R17, byte-exact only with field->mx and field->my used again after both are stored. Retail records addx and addy, dead floats, and has one free line for them, between the store of my and the loop; field->mx itself, field->mx * 600.0f and x - field->mx * 600.0f (the place inside the cell) are all exact, so nothing says what they held
 void WORLD::SetCenter( float x, float y )
 {
     int i;
@@ -2352,7 +2351,9 @@ void WORLD::SetCenter( float x, float y )
     ofs_y = y;
     field->mx = (int)( x / 600.0f );
     field->my = (int)( y / 600.0f );
-    // what the two locals held isn't known; retail's address form shows a second use of field->mx and my
+    // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::SetCenter (AGENTS.md; to be revisited)
+    // retail records both locals and has a line for them here, and its address form shows a second use of field->mx
+    // and my; what they held isn't known
     addx = field->mx;
     addy = field->my;
     for ( i = 0; i < 40; i++ )
@@ -2363,7 +2364,6 @@ void WORLD::SetCenter( float x, float y )
         }
     }
 }
-#endif
 
 /*
 ================

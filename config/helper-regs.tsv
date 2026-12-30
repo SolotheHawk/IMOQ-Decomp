@@ -40,6 +40,7 @@ source/world.cpp	DrawMesh__5WORLDFv
 source/world.cpp	DrawSubObjectOnMiniMap__5WORLDFiiPiPif
 source/world.cpp	Generate__5WORLDFv
 source/world.cpp	GetHeight__5WORLDFff
+source/world.cpp	SetCenter__5WORLDFff
 source/world.cpp	SetMagicCircle__5WORLDFv
 system/sprite.cpp	MakePacketS__6ccMaskFii
 system/sprite.cpp	MakePacketStr__8ccSpriteFPci

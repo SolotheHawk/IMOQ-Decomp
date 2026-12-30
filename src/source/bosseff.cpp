@@ -4840,7 +4840,6 @@ ccBossEffRockTower::~ccBossEffRockTower()
 ccBossEffRockTower::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ea20 Draw__18ccBossEffRockTowerFv MATCH-PENDING: R17, exact with a guessed statement: retail tests tblNum & 1 on a line of its own after effRadiateSomething2 and has a nop from the block it opened (lines 6932 to 6935), so the block set a local nobody reads; cnt and reserveSE1 are recorded and fit, what the block did isn't (an unplayed sound's flag here)
 void ccBossEffRockTower::Draw()
 {
     TOWER_T *tbl;
@@ -4886,6 +4885,7 @@ void ccBossEffRockTower::Draw()
                 r[0] = DEG2RAD( -0x4000 );
                 r[2] = ccRandF( PI );
                 effRadiateSomething2( tbl->pos, r, v, 4, 4 );
+                // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccBossEffRockTower::Draw (AGENTS.md; to be revisited)
                 // the flag of a sound that is never played: nothing reads reserveSE1.
                 // The test's `andi` is still in retail, on a line of its own, and
                 // the debug info records both locals (reserveSE1 with the register
@@ -4921,7 +4921,6 @@ void ccBossEffRockTower::Draw()
         m_bEnabled = 0;
     }
 }
-#endif
 
 /*
 ================

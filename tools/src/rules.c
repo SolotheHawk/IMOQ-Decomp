@@ -34,6 +34,15 @@ static int g_matchFindings;
    every one of them MATCH-PENDING */
 #define PROVISIONAL_VOLATILE 1
 
+/* AGENTS.md, "PROVISIONAL-STATEMENT ruling": 1 counts the functions below, each with a PROVISIONAL-STATEMENT marker at a
+   statement retail proves but doesn't spell; set to 0 to revoke the ruling, which makes them MATCH-PENDING. A marker
+   that names any other function is a [match] finding: only the user adds one */
+#define PROVISIONAL_STATEMENT 1
+static const char *const g_provStatement[] = {
+    "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "ccBoss03::_GetLeafIndex",
+    "ccBossEffRockTower::Draw", "ccFallElement::ccFallElement", "eventSub", "ccEventFlagSet", "ccSelectTarget",
+    "ccSaveSys::NextProccess", "WORLD::SetCenter" };
+
 
 /* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
    body) from a unit-private one (S: one name, a different layout in each unit) */
@@ -57,6 +66,21 @@ static void VolatileFindings( const char *path, int ln, const char *names )
         Finding( path, ln, n, PROVISIONAL_VOLATILE ? "advisory" : "match", "R17",
                  PROVISIONAL_VOLATILE ? "provisional: counted under the PROVISIONAL-VOLATILE ruling"
                                       : "volatile short (the PROVISIONAL-VOLATILE ruling is revoked)" );
+}
+
+/* one finding for the function a PROVISIONAL-STATEMENT marker names */
+static void StatementFinding( const char *path, int ln, const char *text )
+{
+    char name[128] = "";
+    size_t i, listed = 0;
+    sscanf( text, " %127[A-Za-z0-9_:~]", name );
+    for ( i = 0; i < sizeof g_provStatement / sizeof *g_provStatement; i++ )
+        if ( !strcmp( name, g_provStatement[i] ) ) listed = 1;
+    if ( listed && PROVISIONAL_STATEMENT )
+        Finding( path, ln, name, "advisory", "R17", "provisional: counted under the PROVISIONAL-STATEMENT ruling" );
+    else
+        Finding( path, ln, name, "match", "R17", listed ? "guessed statement (the PROVISIONAL-STATEMENT ruling is revoked)"
+                                                        : "guessed statement, not on the PROVISIONAL-STATEMENT ruling's list" );
 }
 
 /* the text after a control statement's parenthesized head (`for ( a; b; c )`), or s if it has none */
@@ -380,6 +404,11 @@ static void CheckFile( const char *path )
         {
             const char *mark = "RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE:", *m = strstr( raw, mark );
             if ( m ) { volLine = ln; snprintf( volNames, sizeof volNames, "%s", m + strlen( mark ) ); }
+        }
+        if ( !parked )
+        {
+            const char *mark = "RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT:", *m = strstr( raw, mark );
+            if ( m ) StatementFinding( path, ln, m + strlen( mark ) );
         }
         if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;
         {

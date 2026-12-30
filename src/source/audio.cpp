@@ -23,15 +23,6 @@ static void BgmRead( void *data );
 Audio_control::MainAudio_control
 ================
 */
-#ifdef NON_MATCHING // 00405700 MainAudio_control__13Audio_controlFv MATCH-PENDING: R17, exact with a stand-in in case 3 (ccNoCodeHook); float constant 3 flagged in config/uninit. Exact as well: a test whose only effect is another break, as in if ( Accesmode == 3 ) break; Web_control::MainWebNews has such a mode test in the same place; nothing says which it was here
-// stand-in, invented name: an inlined call that compiles to nothing but has a
-// local, such as a debug hook compiled out; without one the compiler threads
-// the jumps of the block that holds it
-static inline void ccNoCodeHook()
-{
-    int n = 0;
-}
-
 int Audio_control::MainAudio_control()
 {
     int TempAccesmode;
@@ -119,7 +110,13 @@ int Audio_control::MainAudio_control()
         }
         Wavelist();
     case 3:
-        ccNoCodeHook();
+        // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: Audio_control::MainAudio_control (AGENTS.md; to be revisited)
+        // retail keeps this case's jump, so the block held a statement without code; which one isn't known. A test of the
+        // mode, as Web_control::MainWebNews has here, is one that fits
+        if ( Accesmode == 3 )
+        {
+            break;
+        }
         break;
     case 6:
         if ( KillFlg == 0 )
@@ -136,7 +133,6 @@ int Audio_control::MainAudio_control()
     }
     return Accesmode;
 }
-#endif
 
 /*
 ================

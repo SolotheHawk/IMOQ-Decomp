@@ -7835,17 +7835,6 @@ void ccThEvent( ccTscb *tscb )
 eventSub
 ================
 */
-#ifdef NON_MATCHING
-// stand-in, invented name: an inlined call that compiles to nothing but has a
-// local, such as a debug hook compiled out; without one the compiler inverts
-// the branch over the block that holds it
-static inline void ccEvNoCodeHook()
-{
-    int n = 0;
-}
-#endif
-
-#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block has one more statement (retail's line table has a line for it before the break), which leaves no code but gives a value to a local nobody reads afterwards. ev = 62, ev = -1, tbl = 0 and grp = -1 are all exact, so the bytes don't tell which it was; ccEvNoCodeHook stands for it. Retail sets ev = 0 on a line of its own before the loop
 static void eventSub( int grp )
 {
     ccEvTbl *tbl;
@@ -7875,7 +7864,10 @@ static void eventSub( int grp )
     {
         if ( *eot == -1 )
         {
-            ccEvNoCodeHook();
+            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: eventSub (AGENTS.md; to be revisited)
+            // retail's line table has a statement here that leaves no code, a value for a local nobody reads after it; which
+            // one isn't known. The loop's end value fits
+            ev = 62;
             break;
         }
         while ( *eot == -2 )
@@ -7900,14 +7892,12 @@ static void eventSub( int grp )
         }
     }
 }
-#endif
 
 /*
 ================
 ccEventFlagSet
 ================
 */
-#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi MATCH-PENDING: R17, exact with a stand-in: the end-of-script block has one more statement (retail's line table has a line for it before the break), which leaves no code but gives a value to a local nobody reads afterwards. ev = 62, ev = -1, tbl = 0 and grp = -1 are all exact, so the bytes don't tell which it was; ccEvNoCodeHook stands for it. Retail sets ev = 0 on a line of its own before the loop
 void ccEventFlagSet( int grp )
 {
     ccEvTbl *tbl;
@@ -7933,7 +7923,10 @@ void ccEventFlagSet( int grp )
     {
         if ( *eot == -1 )
         {
-            ccEvNoCodeHook();
+            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccEventFlagSet (AGENTS.md; to be revisited)
+            // retail's line table has a statement here that leaves no code, a value for a local nobody reads after it; which
+            // one isn't known. The loop's end value fits
+            ev = 62;
             break;
         }
         while ( *eot == -2 )
@@ -7944,7 +7937,6 @@ void ccEventFlagSet( int grp )
         eventMng->Execute( eot, grp, ev, 1 );
     }
 }
-#endif
 
 // invented name: closes the doors of a dungeon room; retail loads the floor and
 // block before the dungeon (ccEntryEventMng)

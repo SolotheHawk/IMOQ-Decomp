@@ -20,15 +20,6 @@
 Acces_control::MainAcces_control
 ================
 */
-#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv MATCH-PENDING: R17, exact with a stand-in in case 2 (ccNoCodeHook). Exact as well, each without a local as retail records none: a test whose only effect is another break, as in if ( Accesmode == 2 ) break; or an inline getter called through a pointer, its value dropped. Web_control::MainWebNews has such a mode test in the same place; nothing says which it was here. Ruled out: a second break after WallList, the test before the case 2 label, wallList.size()
-// stand-in, invented name: an inlined call that compiles to nothing but has a
-// local, such as a debug hook compiled out; without one the compiler threads
-// the jumps of the block that holds it
-static inline void ccNoCodeHook()
-{
-    int n = 0;
-}
-
 int Acces_control::MainAcces_control()
 {
     switch ( Accesmode )
@@ -48,7 +39,13 @@ int Acces_control::MainAcces_control()
     case 1:
         WallList();
     case 2:
-        ccNoCodeHook();
+        // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: Acces_control::MainAcces_control (AGENTS.md; to be revisited)
+        // retail keeps this case's jump, so the block held a statement without code; which one isn't known. A test of the
+        // mode, as Web_control::MainWebNews has here, is one that fits
+        if ( Accesmode == 2 )
+        {
+            break;
+        }
         break;
     case 3:
         if ( KillFlg == 0 )
@@ -65,7 +62,6 @@ int Acces_control::MainAcces_control()
     }
     return Accesmode;
 }
-#endif
 
 /*
 ================

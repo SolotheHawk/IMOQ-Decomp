@@ -1067,15 +1067,6 @@ void ccBoss03::SetupLeafObjPtr()
 ccBoss03::_GetLeafIndex
 ================
 */
-#ifdef NON_MATCHING // 0048abf0 _GetLeafIndex__8ccBoss03FP16ccSubstSearchTbl MATCH-PENDING: R17, exact with a stand-in: the 0xb00 arm (a hit model, which has no index) holds one statement that leaves no code (ccBoss03NoHook). Exact as well: a value given to name or len, which the code after the switch replaces, or a test whose only effect is another break; nothing says which. Ruled out: index = index, a read of a member
-// stand-in, invented name: an inlined call that compiles to nothing but has a
-// local, such as a debug hook compiled out; without one the compiler cleans up
-// the jumps of the block that holds it
-static inline void ccBoss03NoHook()
-{
-    int n = 0;
-}
-
 int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
 {
     char *name;
@@ -1098,7 +1089,10 @@ int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
         index = ( (ccMaterial *)tbl->adrs )->chunk->index;
         break;
     case 0xb00:
-        ccBoss03NoHook();
+        // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccBoss03::_GetLeafIndex (AGENTS.md; to be revisited)
+        // retail keeps this case's jump, so the block (a hit model has no index) held a statement without code; which
+        // one isn't known. A value given to name, replaced below, fits
+        name = 0;
         break;
     case 0xe00:
         index = ( (ccEffObj *)tbl->adrs )->index;
@@ -1167,7 +1161,6 @@ int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
     }
     return -1;
 }
-#endif
 
 /*
 ================

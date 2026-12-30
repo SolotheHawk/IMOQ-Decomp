@@ -682,7 +682,6 @@ static inline ccChar *ccGetSortRoot()
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi MATCH-PENDING: R17, the dead `fn = game->GetField()` in the empty 0xe0 arm is inferred (retail keeps the arm's jump and records fn as set from an inline). cset = 1, cia = 0 or cn = 0 there are exact too, but leave fn's record off. Left in the records: cia (retail v1, ours a0; v0 when the tests read GetType())
 static ccChar *ccSelectTarget( int f )
 {
     ccCondition *con;
@@ -746,10 +745,9 @@ static ccChar *ccSelectTarget( int f )
                         }
                         else if ( cia & 0xe0 )
                         {
-                            // retail keeps a jump for this arm, and its line table has two source
-                            // lines here with no code. The debug info records fn as set from an
-                            // inline, which only a read of the field here gives; still a guess at
-                            // the statement (a stand-in)
+                            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccSelectTarget (AGENTS.md; to be revisited)
+                            // retail keeps a jump for this arm, and its line table has two source lines here with no code.
+                            // Which statement it was isn't known; only a read of the field gives fn's record, set from an inline
                             fn = game->GetField();
                         }
                         else if ( cia )
@@ -865,7 +863,6 @@ static ccChar *ccSelectTarget( int f )
     }
     return 0;
 }
-#endif
 
 /*
 ================
