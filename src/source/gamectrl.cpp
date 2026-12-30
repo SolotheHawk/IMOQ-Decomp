@@ -62,6 +62,18 @@ static int Int2StrFF( char *str, int r, int k );
 // invented name: saves an area kind's map mode (retail reads the world manager's int as a word and stores its
 // low byte)
 
+// invented name: a registered party character by slot (evmng.cpp has the same)
+static inline ccSpcChar *ccGetSpcChar( int n )
+{
+    return ccSpcManager.registry[n].charPtr;
+}
+
+// invented name: starts the game over thread (retail records the thread as set from an inline function)
+static inline ccTscb *ccStartGameOverThread()
+{
+    return ccStartThread( (void (*)( void * ))ccThGameOver, 33, 2048 );
+}
+
 static inline int ccGetMapMode( ccSaveData *save, int n )
 {
     return save->mapMode[n];
@@ -142,7 +154,7 @@ void ccThGameCtrl( ccTscb *tsm )
             ccMsg->Close();
             for ( int i = 0; i < 5; i++ )
             {
-                ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+                ccSpcChar *ch = ccGetSpcChar( i );
 
                 if ( ch )
                 {
@@ -162,14 +174,14 @@ void ccThGameCtrl( ccTscb *tsm )
             ccChangeCmndTarget( 0 );
             ccSndGameOver();
             int i;
-            ccTscb *tscbG = ccStartThread( (void (*)( void * ))ccThGameOver, 33, 2048 );
+            ccTscb *tscbG = ccStartGameOverThread();
             tscbG->SetParam( 0, 0 );
             game->SetStatus( 6 );
             while ( tscbG->GetParam( 0 ) <= 0 )
             {
                 for ( i = 0; i < 5; i++ )
                 {
-                    ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+                    ccSpcChar *ch = ccGetSpcChar( i );
 
                     if ( ch && ccCheckTarget( ch ) )
                     {
@@ -348,7 +360,7 @@ void ccThGameCtrl( ccTscb *tsm )
                 ccMenu->OpenRequest( 12, 0 );
                 break;
             }
-            con = &pl->condition;
+            con = ccGetCondition( pl );
             if ( pl->condition.sleep | pl->condition.paralysis | pl->condition.confusion | pl->condition.charm )
             {
                 if ( ccMenu->plAttack )
@@ -370,7 +382,7 @@ void ccThGameCtrl( ccTscb *tsm )
                     i = 0;
                     break;
                 case 1:
-                    fn = game->field;
+                    fn = game->GetField();
                     if ( ( fn > 0 && fn <= 12 ) || fn == 67
                         || ( fn == 13 && !eventMng->CheckOperate( 14, 0 ) ) )
                     {
@@ -1216,7 +1228,7 @@ ccChar *ccCheckTargetTypeId( int type, int id )
     {
         for ( cmnd = cmndPcRoot; cmnd; cmnd = cmnd->cmndLink )
         {
-            ccCharBaseParam *base = cmnd->base;
+            ccCharBaseParam *base = cmnd->GetBaseParam();
             if ( ( type & base->type ) && base->id == id )
             {
                 return cmnd;
@@ -1227,7 +1239,7 @@ ccChar *ccCheckTargetTypeId( int type, int id )
     {
         for ( cmnd = cmndEneRoot; cmnd; cmnd = cmnd->cmndLink )
         {
-            ccCharBaseParam *base = cmnd->base;
+            ccCharBaseParam *base = cmnd->GetBaseParam();
             if ( ( type & base->type ) && base->id == id )
             {
                 return cmnd;
@@ -1238,7 +1250,7 @@ ccChar *ccCheckTargetTypeId( int type, int id )
     {
         for ( cmnd = cmndObjRoot; cmnd; cmnd = cmnd->cmndLink )
         {
-            ccCharBaseParam *base = cmnd->base;
+            ccCharBaseParam *base = cmnd->GetBaseParam();
             if ( ( type & base->type ) && base->id == id )
             {
                 return cmnd;
@@ -1380,7 +1392,7 @@ ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim )
     }
     if ( !ret )
     {
-        con = &ch->condition;
+        con = ccGetCondition( ch );
         if ( con->charm || con->confusion )
         {
             ret = ch;
