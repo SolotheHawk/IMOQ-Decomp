@@ -1,3 +1,7 @@
+| GOTO Func_str9000 | Unproven | Vol. 3 is identical and Vol. 1 lacks the block; 27 more forms without a label leave 5 words or more |
+| R18 ccASSERT | **Confirmed** | Vol. 1 needs its nop too: sharing ends at it there (MakeFloor 206 words with, 640 without) |
+| R18 ccVu0ZeroVector, ZeroMatrix | Confirmed for our compiler; Vol. 1 differs | only a volatile asm fits here; on Vol. 1 it doesn't end sharing, and neither does sqc2, which must be asm |
+| R18 the other VU0, MMI, gp, sync/ei helpers | **Confirmed** | instructions with no C spelling; the sign extension inside FtoI12Int and FtoI0Int tested |
 | STATEMENT ccFallElement ctor | Unproven, well supported | drad (delta rad) = 2 PI / m_elmNum is the sister case's own step; other values depending on m_elmNum fit too |
 | STATEMENT BOOK::Disp04 (SP test) | Unproven | the test stands on all discs with an empty arm; the sister HP test fills hp there |
 | UNIT-DECLARATION hdSynPortVol | **Confirmed** | all three discs record `unsigned int hdSynPortVol[]` for NameEntry.cpp |
@@ -150,3 +154,23 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## LOCAL-ALIGNMENT
 - A scan of every recorded local of the American disc: of all arrays of 16 bytes or more on the stack only `ccsName` of initEntryCCS (sp+232) isn't at a multiple of 16.
 - Probes: char[30] as typedef, struct, union, signed char, with an initializer, in an inner block, volatile, [2][30]: all at multiples of 16. So an alignment was written; where (name, typedef) no disc tells.
+
+## R18: the asm helpers, read against Vol. 1
+Method: every unit compiled by the older compiler (2.4-001213) with a helper as it is and with a C form of it; each function that changes, against Vol. 1's code.
+- **ccASSERT** (its nop dropped): 63 functions change, only 5 come nearer, by up to 6 words; MakeFloor 206 to 640, SetAnm 329 to 604, MakeRoom 369 to 595, SetObjectPosition2 0 to 13. So the asm is on Vol. 1 as well.
+- **ccVu0ZeroVector as `*(u_long128 *)v = 0`**: 40 of 43 functions come nearer, eight to 0 (effCure, effSanity, effResurrect, effAbilityUp, effMagicAttackSign, effOpenTrapBox, ccHitMarkDisp,
+  CheckBeaconPos). **ccVu0ClearVector as the same store**: 62 of 104 nearer, though its instruction is then the wrong one (IceAttack 78 to 16, Pattern07 121 to 47, ccDog::effect 25 to 1).
+- `sqc2 $vf0` exists only as asm. So on Vol. 1 an asm helper with an operand did *not* end the sharing of expressions, and in the American build the same helper does. ZeroVector changed between the two
+  in exactly the same way, so it is the same kind of helper. In our compiler only a `volatile` asm behaves like that (a plain one, or any C store, volatile included, leaves 5 words in CheckBeaconPos, 43
+  in ccParticleNoDamage, 114 in SetLightMatrix).
+- Most plausible, not proven: `__volatile__` was added, or the compiler of Vol. 1 is a build between ours that lets a plain asm pass. With 2.4-001213 every form of asm with an operand ends sharing (operands
+  by name, `asm { }`, inline functions, a precompiled header; an `asm` function doesn't, but takes a0). Also open: that ZeroVector was a C store in Vol. 1.
+- **For the tools:** a `Vol. 1: N` count of a function that uses ccVu0ZeroVector or ccVu0ClearVector is too high. Take the C store for that comparison.
+- **What this does to MakeHill and DrawMiniMap:** `ccASSERT` ends sharing on Vol. 1, so an assertion there stays refuted. An asm with an operand is not refuted by Vol. 1.
+- The sign extension in ccVu0FtoI12Int and ccVu0FtoI0Int written as a C cast of a long or a quadword instead: MoveTexture 4 words (Vol. 1: 7 for 3), TOBJ::Move 4 (116 for 112), SetNoize 2 and more. It belongs in the asm.
+- The helpers of libcc3d.h, shadow.h, sysview.h: all read. Each holds COP2 or MMI instructions, which the compiler emits only from assembly; whether one asm held several of these operations isn't recorded.
+
+## GOTO Func_str9000
+- Vol. 3 is the same to the word, Vol. 1 is another version without BossSkillName: no second witness.
+- 27 forms without a label into the block (`&&`, `||`, nested, early returns, a loop, `?:`, a flag, a switch, a predicate inline in four forms, a getter): 5 unpaired at best. A label behind both
+  tests doesn't fit either (5), so what is needed is the block first and two jumps back to it. The `goto` is a form that has this property; nothing shows that it was the original's.
