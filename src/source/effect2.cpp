@@ -2362,7 +2362,7 @@ void ccIceUpheavalMngrElement::_Level4()
             gp->SetPos( m_pos );
             gp->pTexMod = 115;
             startParticleGenerator( gp );
-            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff );
             m_proccess++;
             m_count = 0;
         }

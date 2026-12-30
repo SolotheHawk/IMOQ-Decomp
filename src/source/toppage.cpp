@@ -170,7 +170,7 @@ void ccThToppageCtrl::_ChangeMode( int mode )
         {
             ccSoundFadeOut();
         }
-        scFadeDef->EntryFlash2( 30, 1, 0x80000000, 0.0f, 0.0f, 512.0f, 384.0f );
+        scFadeDef->EntryFlash2( 30, 1, 0x80000000 );
     }
 }
 
@@ -254,7 +254,7 @@ void ccThToppageCtrl::_Enter()
     }
     else if ( anmEnd != 0 || ( ccSys->pad[0].push & saveData->assignPADcancel ) )
     {
-        scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+        scFadeDef->EntryFlash( 30, 0x80e0ffff );
         _ChangeMode( 1 );
     }
 }
@@ -369,7 +369,7 @@ void ccThToppageCtrl::_BBS()
         {
             Init();
             _ChangeMode( 1 );
-            scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 30, 0x80e0ffff );
         }
     }
 }

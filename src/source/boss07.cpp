@@ -1562,7 +1562,7 @@ void ccBoss07::OnThinkEpitaphWave()
             if ( actCount == 30 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
             }
             else if ( actCount == 45 )
             {

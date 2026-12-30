@@ -260,7 +260,7 @@ void ccThBoss08( ccTscb *tscb )
     } while ( !bs->CheckExit() );
     ccMenu->SetForbid( 0 );
     ccMenu->SetForbidChatExcept( 0 );
-    scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+    scFadeDef->EntryFlash( 30, 0x80e0ffff );
     delete bs;
     ccThBoss08b_Main( tscb );
     ccMenu->SetForbid( 0 );
@@ -1089,7 +1089,7 @@ void ccBoss08::OnThinkFlash()
             UnlockPlayer();
             EndStageEffect( m_stageEff, 0x64000000, 15 );
             ccBossEffFinalPhotonFlashCreate( pos );
-            ccEntryScreenFlash3( 30, 15, 15, 0x80e0ffff );
+            scFadeDef->EntryFlash3( 30, 15, 15, 0x80e0ffff );
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccGetPartyChar( i );
@@ -1245,7 +1245,7 @@ void ccBoss08::OnThinkDie()
         }
         if ( count == 150 )
         {
-            m_stageEff = ccEntryScreenFlash3( 90, 3000, 1, 0x80ffffff );
+            m_stageEff = scFadeDef->EntryFlash3( 90, 3000, 1, 0x80ffffff );
         }
         if ( m_bossEff && !m_bossEff->m_bEnabled )
         {

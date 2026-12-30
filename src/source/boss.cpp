@@ -1674,7 +1674,7 @@ int ccBoss::BeginStageEffect( int rgba, int t0, int t1, int t2 )
     if ( useStageEff )
     {
         bStageEffFlag = 1;
-        return scStageFade->EntryFlash3( t0, t1, t2, rgba, 0.0f, 0.0f, 512.0f, 384.0f );
+        return scStageFade->EntryFlash3( t0, t1, t2, rgba );
     }
     return -1;
 }
@@ -1708,7 +1708,7 @@ void ccBoss::EndStageEffect( int &id, int rgba, int t )
             if ( t > 0 )
             {
                 bStageEffFlag = 0;
-                scStageFade->EntryFlash( t, rgba, 0.0f, 0.0f, 512.0f, 384.0f );
+                scStageFade->EntryFlash( t, rgba );
             }
             id = -1;
         }

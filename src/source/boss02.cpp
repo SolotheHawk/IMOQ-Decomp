@@ -2468,7 +2468,7 @@ void ccBoss02::AllAttack()
         }
         if ( actCount == 3 )
         {
-            scFadeDef->EntryFlash( 30, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 30, 0x80ffffff );
             ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             EnyFlg = 0;
         }

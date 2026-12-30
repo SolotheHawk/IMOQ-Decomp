@@ -320,7 +320,7 @@ void ccGameOverNoise::StretchTV_Y()
     if ( FlashSW && 0.5 > as )
     {
         SF1->SetLayer( &sysLayer );
-        SF1->EntryFlash( 6, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+        SF1->EntryFlash( 6, 0x80ffffff );
         FlashSW = 0;
     }
     SF1->SendPacket();

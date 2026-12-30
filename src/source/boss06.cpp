@@ -1201,7 +1201,7 @@ void ccBoss06::OnThinkWave()
             if ( anm->frameNow == 40 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0xe0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0xe0ffff );
             }
             else if ( actCount++ == 15 )
             {
@@ -1481,7 +1481,7 @@ void ccBoss06::OnThinkEpitaphWave()
             if ( actCount++ == 0 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 2.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, 512.0f, 384.0f );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
             }
             else if ( actCount == 15 )
             {

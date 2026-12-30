@@ -813,7 +813,7 @@ void ccBoss08_c::OnThinkWave()
         {
             if ( anm->frameNow == 70 )
             {
-                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             }
             else if ( anm->frameNow == 85 )
@@ -1415,7 +1415,7 @@ void ccBoss08_c::OnThinkLaser()
             ccBossBlur *blur = 0;
 
             m_genEnergy->ParticleKill();
-            ccEntryScreenFlash( 10, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x80e0ffff );
             OffDraw();
             actProccess++;
         }

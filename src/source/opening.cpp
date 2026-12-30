@@ -190,7 +190,7 @@ void ccOpening_Control::MOVEcount()
     if ( m_DemoCount == 2380 )
     {
         m_MainAct = 14;
-        ccEntryScreenFlash3( 20, 1, 1, 0x80000000 );
+        scFadeDef->EntryFlash3( 20, 1, 1, 0x80000000 );
     }
     if ( m_DemoCount == 2400 )
     {
@@ -1033,7 +1033,7 @@ void ccOpening_Control::PlayOpeningStream()
     {
         if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && FlashFlg == 1 )
         {
-            ccEntryScreenFlash( 50, 0x80ffffff, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 50, 0x80ffffff );
             FlashFlg = 0;
         }
         if ( tsmStrm->GetParam( 0 ) == -1 )
@@ -1043,7 +1043,7 @@ void ccOpening_Control::PlayOpeningStream()
         fn = ccGetStreamFrame();
         if ( fn == MaxFlame - 20 && FlashFlg == 1 )
         {
-            ccEntryScreenFlash3( 20, 20, 5, 0x80ffffff );
+            scFadeDef->EntryFlash3( 20, 20, 5, 0x80ffffff );
             FlashFlg = 0;
         }
         ccBreathThread( 1 );
@@ -1200,7 +1200,7 @@ void ccOpening_Control::PlayDataLoad()
             {
                 m_DatAct = 2;
                 m_FlashCount = 0;
-                ccEntryScreenFlash3( 20, 1, 1, 0x80000000 );
+                scFadeDef->EntryFlash3( 20, 1, 1, 0x80000000 );
             }
         }
         break;
@@ -1313,7 +1313,7 @@ void ccOpening_Control::PlayNextData()
                 m_NextAct = 2;
                 m_LoadSW = 1;
                 m_FlashCount = 0;
-                ccEntryScreenFlash3( 20, 1, 1, 0x80000000 );
+                scFadeDef->EntryFlash3( 20, 1, 1, 0x80000000 );
             }
         }
         break;

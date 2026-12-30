@@ -409,7 +409,7 @@ unsigned char ccGimEtc::ctrlFountain()
             ccSeOn( 217 );
             break;
         case 10:
-            scFadeDef->EntryFlash2( 30, 30, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash2( 30, 30, 0x80ffffff );
             break;
         case 60:
             actNum++;
@@ -593,7 +593,7 @@ unsigned char ccGimEtc::ctrlFountain()
             ccSeOn( 215 );
             break;
         case 90:
-            scFadeDef->EntryFlash( 10, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 10, 0x80ffffff );
             actNum++;
             actCnt = 0;
             break;

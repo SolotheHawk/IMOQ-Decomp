@@ -513,7 +513,7 @@ void ccBoss03::CalcCamera()
                     vecView[2] = 10.0f;
                     cameraSetView( vecView, 3 );
                     m_camCount = 0;
-                    m_laserFlash = scFadeDef->EntryFlash3( 80, 80, 20, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+                    m_laserFlash = scFadeDef->EntryFlash3( 80, 80, 20, 0x80e0ffff );
                 }
                 r = ccRand();
                 if ( anm->frameNow >= 150 )
@@ -1573,7 +1573,7 @@ void ccBoss03::OnThinkEpitaphWave()
             if ( actCount == 36 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                scFadeDef->EntryFlash( 15, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
             }
             aws = m_anmw->AnimateForward();
             m_anmw->frameSpd = 512;
@@ -2003,7 +2003,7 @@ void ccBoss03::OnThinkWave()
             m_anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
             actCount = 0;
             actProccess++;
-            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff );
             ccBossEffWaveShockCreate( pos, dirc, 1.0f );
         }
         break;
@@ -2362,7 +2362,7 @@ void ccBoss03::OnThinkRise()
         actCount++;
         if ( actProccess == 2 && actCount >= 5 )
         {
-            scFadeDef->EntryFlash2( 60, 60, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash2( 60, 60, 0x80e0ffff );
             actProccess++;
         }
         if ( actCount == 5 )

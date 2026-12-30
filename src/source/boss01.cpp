@@ -660,7 +660,7 @@ void ccBoss01::OnThinkEpitaphWave()
         {
             if ( anm->frameNow == 29 )
             {
-                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             }
             aws = m_anmw->AnimateForward();
@@ -1165,7 +1165,7 @@ void ccBoss01::OnWaveAtk()
             m_anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
             actCount = 0;
             actProccess++;
-            ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff );
             ccBossEffWaveShockCreate( pos, dirc, 1.0f );
         }
         if ( anm->frameNow == 10 )

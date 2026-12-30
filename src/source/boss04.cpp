@@ -575,7 +575,7 @@ void ccBoss04::OnThinkWave()
             if ( anm->frameNow == 45 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
             }
             else if ( anm->frameNow == 59 )
             {
@@ -1203,7 +1203,7 @@ int ccBoss04::OnThunderStorm()
             actSubProccess++;
             actSubCount = 0;
             OffDraw();
-            ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff );
             sceVu0CopyVector( vp, targetPos );
             sceVu0CopyVector( d, dirc );
             ccVu0ClearVector( offset );
@@ -1788,7 +1788,7 @@ void ccBoss04::OnThinkEpitaphWave()
             if ( anm->frameNow == 40 )
             {
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
-                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
             }
             else if ( anm->frameNow == 55 )
             {

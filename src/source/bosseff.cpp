@@ -2594,7 +2594,7 @@ void ccBossEffMagicalBall::Draw()
                     ABGR = 0x60808080;
                     ccSetBossBlurColor( blur, ABGR );
                 }
-                scFadeDef->EntryFlash( 5, 0x50ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                scFadeDef->EntryFlash( 5, 0x50ffffff );
                 gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15], &MissileSmokeForceField[22], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
@@ -4144,7 +4144,7 @@ void ccBossEffIceBreak::Draw()
     switch ( m_proccess )
     {
     case 0:
-        scFadeDef->EntryFlash( 60, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+        scFadeDef->EntryFlash( 60, 0x80e0ffff );
         m_count = 0;
         m_proccess++;
         break;
@@ -4166,7 +4166,7 @@ void ccBossEffIceBreak::Draw()
             float r[4];
             sceVu0CopyVector( tpos, m_tPos );
             m_proccess++;
-            scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 30, 0x80e0ffff );
             tpos[2] += 100.0f;
             ccVu0ZeroVector( r );
             dirc[0] = 0.0f;
@@ -5034,7 +5034,7 @@ void ccBossEffTransform::Draw()
             }
             if ( count == 60 )
             {
-                scFadeDef->EntryFlash3( 120, 30, 30, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                scFadeDef->EntryFlash3( 120, 30, 30, 0x80ffffff );
             }
             else if ( count >= 150 )
             {
@@ -5892,7 +5892,7 @@ void ccBossEffStarDustFlash::_Birst()
 
     if ( m_actCount++ == 15 )
     {
-        ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        scFadeDef->EntryFlash( 15, 0x80e0ffff );
         m_actProccess++;
     }
     eff = &m_energy;
@@ -6990,7 +6990,7 @@ void ccBossEffTeraLaser::Draw()
             vp[0] += 70.0f;
             vp[1] -= 2000.0f;
             ccTransPosP2W( vp, vp );
-            scFadeDef->EntryFlash( 15, 0x80e0ffff, 0, 0, 512.0f, 384.0f );
+            scFadeDef->EntryFlash( 15, 0x80e0ffff );
             m_actCount = 0;
             m_actProccess++;
         }
@@ -7630,7 +7630,7 @@ void ccBossEffLaserRain::Draw()
         }
         if ( count == 60 )
         {
-            scFadeDef->EntryFlash2( 60, 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+            scFadeDef->EntryFlash2( 60, 30, 0x80e0ffff );
         }
     }
     else if ( laserAllHit )

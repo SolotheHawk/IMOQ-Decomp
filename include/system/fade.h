@@ -18,15 +18,18 @@ class ccScFade
 {   // size 0x98
 public:
     void ContinueFade( int en, int t, int c1 );
-    int EntryFlash2( int t0, int t1, int c0, float dx, float dy, float sx, float sy );
+    // the whole screen is the default area. The defaults leave no record; the evidence: every full-screen call of the
+    // three discs loads its floats in one order, which changes for all of them at once between the discs, while calls
+    // that pass their own area vary from site to site (the uninitialized byte, AGENTS.md: one per parsed expression)
+    int EntryFlash2( int t0, int t1, int c0, float dx = 0.0f, float dy = 0.0f, float sx = 512.0f, float sy = 384.0f );
     void SendPacket();
-    int EntryFlash3( int t0, int t1, int t2, int c0, float dx, float dy, float sx, float sy );
-    int EntryFade( int t, int c0, int c1, float dx, float dy, float sx, float sy );
+    int EntryFlash3( int t0, int t1, int t2, int c0, float dx = 0.0f, float dy = 0.0f, float sx = 512.0f, float sy = 384.0f );
+    int EntryFade( int t, int c0, int c1, float dx = 0.0f, float dy = 0.0f, float sx = 512.0f, float sy = 384.0f );
     void Init();
     ccScFade();
     void SetTag( ccScFadeTexDL *t );
     ~ccScFade();
-    int EntryFlash( int t, int c0, float dx, float dy, float sx, float sy );
+    int EntryFlash( int t, int c0, float dx = 0.0f, float dy = 0.0f, float sx = 512.0f, float sy = 384.0f );
     void DeleteFade( int pn );
     int CheckFade( int pn );
 
@@ -38,18 +41,6 @@ public:
     void SetLayer( ccLayer *l ) { layer = l; }
 };
 
-// invented names: the screen's size in the coordinates fades and views use.
-// Typed constants, not #defines: retail loads them ahead of the literals
-// beside them
-static const float SCREEN_WIDTH = 512.0f;
-static const float SCREEN_HEIGHT = 384.0f;
-
-// invented name: a flash over a w by h area from the screen's corner
-static inline void ccEntryScreenFlash( int t, int c0, float w, float h )
-{
-    scFadeDef->EntryFlash( t, c0, 0.0f, 0.0f, w, h );
-}
-
 // invented names: the screen fader's test and removal of a stage effect
 // (retail loads the effect's number before the fader)
 static inline int ccCheckFade( int pn )
@@ -60,12 +51,6 @@ static inline int ccCheckFade( int pn )
 static inline void ccDeleteFade( int pn )
 {
     scFadeDef->DeleteFade( pn );
-}
-
-// invented name: a three-stage flash over the whole screen
-static inline int ccEntryScreenFlash3( int t0, int t1, int t2, int c0 )
-{
-    return scFadeDef->EntryFlash3( t0, t1, t2, c0, 0, 0, 512.0f, 384.0f );
 }
 
 struct ccScFadeZbufDL

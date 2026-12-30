@@ -5434,7 +5434,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     }
                     case 1:
                     {
-                        scFadeDef->EntryFlash( 8, 0x602080ff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x602080ff );
                         ch->affectColorFix = 1;
                         ch->affectColor = 0x2080ff;
                         ch->affectColorRate = 65;
@@ -5452,7 +5452,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccSeOn( 74 );
                         sm += saveData->eventStatus[24];
                         DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
-                        scFadeDef->EntryFlash( 8, 0x608080ff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x608080ff );
                         ch->affectColorFix = 1;
                         ch->affectColor = 0x8080ff;
                         ch->affectColorRate = 65;
@@ -5470,7 +5470,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccSeOn( 74 );
                         sm += saveData->eventStatus[24];
                         DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
-                        scFadeDef->EntryFlash( 8, 0x6000ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x6000ffff );
                         ch->affectColorFix = 1;
                         ch->affectColor = 0x40c8ff;
                         ch->affectColorRate = 65;
@@ -5488,7 +5488,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccSeOn( 74 );
                         sm += saveData->eventStatus[24];
                         DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
-                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x60ffffff );
                         cnt = 1;
                         for ( int i = 0; i < 13; i++ )
                         {
@@ -5532,7 +5532,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                             ccSeOn( 74 );
                             sm += saveData->eventStatus[24];
                             DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
-                            scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                            scFadeDef->EntryFlash( 8, 0x60ffffff );
                             break;
                         case 1:
                             col = 0x2080ff;
@@ -5547,7 +5547,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                             col = 0xff;
                             break;
                         case 5:
-                            scFadeDef->EntryFlash( 20, 0x80ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                            scFadeDef->EntryFlash( 20, 0x80ffffff );
                             ch->affectColorFix = 0;
                             ch->affectColor = 0;
                             ch->affectColorRate = 0;
@@ -5555,7 +5555,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         }
                         if ( eos->code != 0 && eos->code != 5 )
                         {
-                            scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                            scFadeDef->EntryFlash( 8, 0x60ffffff );
                             for ( int j = 6; j >= 0; j-- )
                             {
                                 ch->affectColorFix = 1;
@@ -5582,7 +5582,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     }
                     case 11:
                     {
-                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x60ffffff );
                         cnt = 1;
                         for ( int i = 0; i < 13; i++ )
                         {
@@ -5615,7 +5615,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     }
                     case 12:
                     {
-                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x60ffffff );
                         cnt = 1;
                         for ( int i = 0; i < 13; i++ )
                         {
@@ -5648,7 +5648,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     }
                     case 13:
                     {
-                        scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
+                        scFadeDef->EntryFlash( 8, 0x60ffffff );
                         cnt = 1;
                         for ( int i = 0; i < 13; i++ )
                         {

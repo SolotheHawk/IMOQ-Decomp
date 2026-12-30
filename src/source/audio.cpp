@@ -87,7 +87,7 @@ int Audio_control::MainAudio_control()
             ccSndMoviePlayer( 1, NowNum );
             ccSys->SetFrameRate( 1 );
             tsmWake->mask &= ~2;
-            ccEntryScreenFlash( 30, 0x80000000, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 30, 0x80000000 );
         }
         Strlist();
         if ( --PreviewCount == -1 )
@@ -552,7 +552,7 @@ void Audio_control::StartStream()
         if ( StrNumList[listNO] <= ClearFlg )
         {
             PreviewCount = 0;
-            ccEntryScreenFlash3( 30, 1, 1, 0x80000000 );
+            scFadeDef->EntryFlash3( 30, 1, 1, 0x80000000 );
             game->enableReset = 0;
         }
     }

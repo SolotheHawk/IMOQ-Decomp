@@ -2029,7 +2029,7 @@ void ccBossKyvia03::ThunderDmg()
     case 0:
         if ( actCount == 10 )
         {
-            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x50ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2037,7 +2037,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 25 )
         {
-            ccEntryScreenFlash( 10, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x60ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2045,7 +2045,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 30 )
         {
-            ccEntryScreenFlash( 15, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 15, 0x30ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2053,7 +2053,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 50 )
         {
-            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x50ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2061,7 +2061,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 78 )
         {
-            ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 5, 0x60ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2069,7 +2069,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == ThunderTime )
         {
-            ccEntryScreenFlash( 10, 0x08ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x08ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3DNote( 35, DiscPos, 45 );
@@ -2078,7 +2078,7 @@ void ccBossKyvia03::ThunderDmg()
     case 1:
         if ( actCount == 5 )
         {
-            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x50ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2086,7 +2086,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 20 )
         {
-            ccEntryScreenFlash( 10, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x60ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2094,7 +2094,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 40 )
         {
-            ccEntryScreenFlash( 15, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 15, 0x30ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2102,7 +2102,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 55 )
         {
-            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x50ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2110,7 +2110,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 80 )
         {
-            ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 5, 0x60ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 48 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2118,7 +2118,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == ThunderTime )
         {
-            ccEntryScreenFlash( 10, 0x08ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x08ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 48 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3DNote( 35, DiscPos, 45 );
@@ -2127,7 +2127,7 @@ void ccBossKyvia03::ThunderDmg()
     case 2:
         if ( actCount == 25 )
         {
-            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x50ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2135,7 +2135,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 50 )
         {
-            ccEntryScreenFlash( 10, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x60ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 47 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2143,7 +2143,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 75 )
         {
-            ccEntryScreenFlash( 15, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 15, 0x30ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 48 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2151,7 +2151,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 80 )
         {
-            ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x50ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 48 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2159,7 +2159,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == 90 )
         {
-            ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 5, 0x60ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 48 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3D( 68, DiscPos );
@@ -2167,7 +2167,7 @@ void ccBossKyvia03::ThunderDmg()
         }
         if ( actCount == ThunderTime )
         {
-            ccEntryScreenFlash( 10, 0x08ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x08ffffff );
             ccBossSkillDamage( CORE_THIS, pos, 48 );
             ccSeOn3D( 68, DiscPos );
             ccSeOn3DNote( 35, DiscPos, 45 );
@@ -2186,24 +2186,24 @@ unsigned char ccBossKyvia03::ThunderSound()
     actCount++;
     if ( actCount == 10 )
     {
-        ccEntryScreenFlash( 10, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        scFadeDef->EntryFlash( 10, 0x50ffffff );
         ccSeOn( 41 );
     }
     if ( actCount == 25 )
     {
-        ccEntryScreenFlash( 2, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        scFadeDef->EntryFlash( 2, 0x60ffffff );
     }
     if ( actCount == 30 )
     {
-        ccEntryScreenFlash( 10, 0x30ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        scFadeDef->EntryFlash( 10, 0x30ffffff );
     }
     if ( actCount == 50 )
     {
-        ccEntryScreenFlash( 6, 0x50ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        scFadeDef->EntryFlash( 6, 0x50ffffff );
     }
     if ( actCount == 80 )
     {
-        ccEntryScreenFlash( 5, 0x60ffffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+        scFadeDef->EntryFlash( 5, 0x60ffffff );
         actCount = 0;
         return 1;
     }

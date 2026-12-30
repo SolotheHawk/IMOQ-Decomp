@@ -899,7 +899,7 @@ void ccBoss08_b::OnThinkWave()
 
             if ( anm->frameNow == 105 )
             {
-                ccEntryScreenFlash( 15, 0x80e0ffff, SCREEN_WIDTH, SCREEN_HEIGHT );
+                scFadeDef->EntryFlash( 15, 0x80e0ffff );
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
             }
             else if ( anm->frameNow == 110 )
@@ -1297,7 +1297,7 @@ void ccBoss08_b::OnThinkDie()
         offset[2] = 200.0f;
         sceVu0CopyVector( d, dirc );
         OnMagicCamera( p, d, offset, 2 );
-        m_stageEff = ccEntryScreenFlash3( 90, 0x7fff, 1, 0x80ffffff );
+        m_stageEff = scFadeDef->EntryFlash3( 90, 0x7fff, 1, 0x80ffffff );
         actProccess++;
         break;
     case 1:

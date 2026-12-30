@@ -524,7 +524,7 @@ restart:
                 game->StopFlip();
                 evTscb->mask &= ~2;
                 ccSleepThread( evTscb );
-                fn = game->fade->EntryFade( 1, 0, 0x58000000, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT );
+                fn = game->fade->EntryFade( 1, 0, 0x58000000 );
                 for ( ;; )
                 {
                     game->fade->SendPacket();
@@ -789,7 +789,7 @@ static void ccSetupGameCtrl()
     }
     game->enableReset = 0;
     ccStoreSpcCondition();
-    fn = game->fade->EntryFade( 10, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 384.0f );
+    fn = game->fade->EntryFade( 10, 0, 0x80000000 );
     while ( game->fade->CheckFade( fn ) )
     {
         game->fade->SendPacket();

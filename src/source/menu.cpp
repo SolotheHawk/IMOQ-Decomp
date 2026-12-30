@@ -9785,8 +9785,7 @@ void ccMenuCtrl::DataDrainMenu()
                                                  ml->index + 2 ) );
                 ccOpenHelp( ccKanjiStrSeparate( dataDrainWarn, 1 ), str );
                 ccSeOn( 79 );
-                menuFade->EntryFlash( 6, 0x8000ffff, 0.0f, 0.0f, 512.0f,
-                                      384.0f );
+                menuFade->EntryFlash( 6, 0x8000ffff );
             }
             else
             {

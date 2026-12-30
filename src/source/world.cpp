@@ -1853,7 +1853,7 @@ void WORLD::DrawRain()
         }
         if ( !tcnt2 )
         {
-            scFadeDef->EntryFlash( 10, 0x80ffffff, 0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT );
+            scFadeDef->EntryFlash( 10, 0x80ffffff );
             tcnt2 = fieldrand( 600 ) + 900;
             secnt = fieldrand( 20 ) + 30;
             seflag = 1;
