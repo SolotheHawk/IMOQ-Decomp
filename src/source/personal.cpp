@@ -6862,7 +6862,7 @@ retry:
 ccAISystem::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 before the test of the time; a local set from an accessor matches too, but our compiler records it, so it is not one either
+#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 on the source line of int result = 0;, after that store and before the test of the time. Our compiler files any later statement's load under that statement's own line and records any plain local, read or not; only a member of a small struct or array, or a dropped inline call, on that same line leaves no record, and nothing shows either. Vol. 1 of the Japanese discs lacks the load and 4 of the 8 lines before the test: it was added there
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
