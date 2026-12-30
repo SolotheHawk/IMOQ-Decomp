@@ -87,3 +87,17 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Found from the allocator: the entry pointer had exactly 25 neighbours, so it left in the second pass and got t3; it had to lose one.
 - Test: variant midset exact, all other functions kept. Same 26 words: did set instead, `++n`, `n += 1`, `[n++]`, an else, `64 == type`.
 - General lead: an exact function that others expand can still have the wrong statements. `lines` on it shows S rows.
+
+## ccSystem::SetScreenModeMain: MATCH (was 545 of 569); no goal function of system.cpp left
+- ccPageHeight (invented name) is a `switch` over the pixel format, `default` first, then 2, 10, 50, 58 (the GS 16-bit formats) with `break`s.
+  Ours had `psm != 58 && psm != 50 && ...`, which gives the same instructions. Retail tests 58, 50, 10, 2: a switch's labels, last to first.
+- Test: exact in the default build, census clean. Forms with a `return` per case: 44 unpaired. `default` last wasn't measured against
+  `default` first (variants printed only the winner); retail's block order (32 before 64) is the evidence for first.
+- Compiler, read in the disassembly and under gdb: the block-optimization pass (0x4b1600) loops until it changes nothing. A change threads a
+  branch to a jump, deletes a jump to the next block, or merges two blocks. After a change it clears the predecessor lists and builds them again; the
+  delay-slot filler (0x4b1ef0) moves a target's first instruction only if that block has one predecessor in the list, else copies it.
+  So the "missing last cleanup" (dead copies in ternaries, empty slots, no loop nop) is no pass switched off: something in the
+  function changed in that pass. Our old body changed nothing there (breakpoints at 0x4b14e0, 0x4b1540, 0x4b15e7 on a probe: none; with a final
+  `else { return; }`: one threaded branch, and the leftovers appear).
+- Weakest point: how the lists end up longer after the rebuild is inferred from the probe, not traced.
+- Open: retail files the second ccPageNum's product under a line of its own (1756); splitting `* 64` off doesn't change ours.
