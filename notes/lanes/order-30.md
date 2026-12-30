@@ -44,6 +44,8 @@ the statement in ebx, its expression at +0xa; node: +0 op, +1 cost, +4 result un
 - Also exact: the helper with a local (`int n = type - 134; return n;`).
 
 ## kyviaGomora::Move: MATCH, a structure assignment
+**Replaced at the review:** the plain array assignment `bodyHit.pos = hitVec;` is exact (`variants`), without a cast or a type: MW accepts it, as in
+the matched ccBoss02Slave::GetPosRot (`*Getpos = pos;`). The notes below are how the lane got there.
 - `*(ccVector4 *)bodyHit.pos = *(ccVector4 *)hitVec;` with `struct ccVector4 { float v[4]; };` (invented name, unit-private). The stand-in helper is gone.
 - Four `lwc1` from one base register, then four `swc1`, is how MW assigns a structure with a `float[4]` member. Proof in a function with recorded types:
   ccBossAfterImageEx::Init (boss.cpp), whose 30 words on source line 1295 are exactly `m_eai = *eai;` (`variants`: MATCH); it has the pattern twice.

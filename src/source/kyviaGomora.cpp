@@ -900,15 +900,6 @@ void kyviaGomora::Main()
 kyviaGomora::Move
 ================
 */
-// invented name: a vector that can be assigned whole. Retail copies hitVec as MW
-// assigns a structure with a float[4] member, four loads and then four stores
-// (as in ccBossAfterImageEx::Init's m_eai); a type that only a cast names
-// leaves no record in the debug info
-struct ccVector4
-{
-    float v[4];
-};
-
 void kyviaGomora::Move()
 {
     float spd;
@@ -925,7 +916,7 @@ void kyviaGomora::Move()
     ccTransPosP2W( pos, posP );
     sceVu0CopyVector( hitVec, pos );
     hitVec[2] -= 100.0f;
-    *(ccVector4 *)bodyHit.pos = *(ccVector4 *)hitVec;
+    bodyHit.pos = hitVec; // MW assigns whole arrays
     if ( bodyHit.CollisionDetection() )
     {
         sceVu0AddVector( pos, pos, bodyHit.offset );
