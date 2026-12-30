@@ -56,3 +56,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Setting and clearing the window's control bits is `SetSpriteCtrl( menuWindow, 0x20, 1 )` (sprite.h's helper): constants in a0/v1 and the window in a1 come from its parameters. 34 words.
 - sn is recorded v0 and the census lacked it: `sn = ccGetCamType( saveData )` before each switch, the getter beside ccSetCamType.
 - What was left was the cursor's 39.0f: uninit set 5. The former note "no uninit set makes it exact" was true only beside the two causes above.
+
+## GateMenu: exact, left MATCH-PENDING (census)
+- Uninit set 3,4,8 (row kept, as for the other exact pending bodies) and one local too many: any one of the three counts in a variable of its own (`n` here) makes the body exact. With the single recorded y, y takes v0 instead of a1 (56 words, 51 unpaired).
+- So retail's y has a lower register priority than one variable used in all three loops gets from us. What lowers it isn't known.
+- Ruled out with y alone (`variants`): the getters without parameters or one level deeper, a getter for the town, its flag or its bit, `continue` for the nested tests, `y += 1`, `++y`, `y = y + 1`, `!y`, `y <= 0`, unsigned, long and short y, y as a reference parameter, the init from the declaration, a helper for reverseHead, i of its own for the button, `int y[1]` (43).
+- A helper that counts is ruled out by the line table: each loop's lines are GateMenu's own.

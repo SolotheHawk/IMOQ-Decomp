@@ -23124,7 +23124,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
 ccMenuCtrl::GateMenu
 ================
 */
-#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: 334 of 387 words, register/schedule: EntryFlash's float order (uninit set 3,4,8 leaves 56 words, where the loop counter and the count swap registers; a counter per loop gives 32 but retail records one); lines: same statements
+#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv MATCH-PENDING: R17, one of the three counts needs a local of its own (n here), and retail records only y; the rest is exact
 void ccMenuCtrl::GateMenu()
 {
     char *str;
@@ -23147,15 +23147,15 @@ void ccMenuCtrl::GateMenu()
             }
         }
         ExtractChoices();
-        y = 0;
+        int n = 0;
         for ( i = 0; i < 64; i++ )
         {
             if ( ccGetGateOrderId( saveData, game->server, i ) >= 0 )
             {
-                y++;
+                n++;
             }
         }
-        if ( y == 0 )
+        if ( n == 0 )
         {
             reverseHead |= 4;
         }
