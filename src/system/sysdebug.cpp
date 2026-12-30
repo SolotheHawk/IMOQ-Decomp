@@ -141,9 +141,8 @@ ccSysMenu::ItemsFunc
 */
 // invented name: runs the items under the menu, one line below the other from
 // (ix, iy), the chosen one with the menu's events; neither MenuFunc records a
-// local, so their loop is an inline function's. mask (invented too): events the
-// item isn't told of
-inline int ccSysMenu::ItemsFunc( short ix, short iy, unsigned int mask )
+// local, so their loop is an inline function's
+inline int ccSysMenu::ItemsFunc( short ix, short iy )
 {
     int ret;
     int i;
@@ -157,7 +156,8 @@ inline int ccSysMenu::ItemsFunc( short ix, short iy, unsigned int mask )
         item->y = iy;
         if ( i == activeItem )
         {
-            item->event = event & ~mask;
+            // retail clears the upper half of event's register here (dsll32, dsrl32), which only a 64-bit mask does
+            item->event = event & 0xffffffffUL;
             item->status = 1;
         }
         else
@@ -177,14 +177,13 @@ inline int ccSysMenu::ItemsFunc( short ix, short iy, unsigned int mask )
 ccSysMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv MATCH-PENDING: R17, exact with ItemsFunc's third parameter, which both callers pass 0: retail zero-extends event (dsll32, dsrl32) on its way to the item, and of all spellings probed only an AND with the complement of a variable or parameter known to be 0 leaves that pair (a literal folds away). Nothing else shows what the mask is for
 int ccSysMenu::MenuFunc()
 {
     if ( event & 0x5000 )
     {
         event &= ~0x2020;
     }
-    if ( ItemsFunc( x, y, 0 ) == 0 && !( event & 0xa860 ) )
+    if ( ItemsFunc( x, y ) == 0 && !( event & 0xa860 ) )
     {
         if ( event & 0x1000 )
         {
@@ -205,14 +204,12 @@ int ccSysMenu::MenuFunc()
     }
     return 0;
 }
-#endif
 
 /*
 ================
 ccSysSubMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv MATCH-PENDING: R17, exact with ItemsFunc's third parameter, as ccSysMenu::MenuFunc
 int ccSysSubMenu::MenuFunc()
 {
     switch ( status )
@@ -243,7 +240,7 @@ int ccSysSubMenu::MenuFunc()
         }
         return 0;
     }
-    if ( ItemsFunc( x + 80, y, 0 ) == 0 )
+    if ( ItemsFunc( x + 80, y ) == 0 )
     {
         if ( event & 0x800 )
         {
@@ -275,5 +272,4 @@ cancel:
     }
     return 1;
 }
-#endif
 

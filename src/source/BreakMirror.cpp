@@ -171,14 +171,6 @@ void BreakMirror::SetData()
     f = 1;
 }
 
-#ifdef NON_MATCHING // 005163d0 Mbreak__11BreakMirrorFv MATCH-PENDING: R17, byte-exact only with ccState, a helper that passes check through an int back to a byte (retail masks it with andi 0xff before testing it at i == 59); no test of the byte against zero makes the mask. Also exact: !( check & 0xff ), a mask that does nothing either
-// invented name, a stand-in: passes the flag through an int and back to the byte,
-// which is the mask retail makes before the test
-static inline unsigned char ccState( int c )
-{
-    return c;
-}
-
 /*
 ================
 BreakMirror::Mbreak
@@ -272,7 +264,8 @@ void BreakMirror::Mbreak()
         switch ( check )
         {
         case 0:
-            if ( i == 59 && !ccState( check ) )
+            // retail masks the byte once more before this test (andi 0xff)
+            if ( i == 59 && !( check & 0xff ) )
             {
                 f = 2;
             }
@@ -281,7 +274,6 @@ void BreakMirror::Mbreak()
         break;
     }
 }
-#endif
 
 /*
 ================

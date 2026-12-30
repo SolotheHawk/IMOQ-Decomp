@@ -1438,7 +1438,7 @@ void ccEntryObj::routine()
     case 0:
         break;
     case 1:
-        ltr = setTransparency;
+        ltr = GetSetTransparency();
         ltr += 1.0f / fadeCnt;
         if ( ltr > 1.0f )
         {
@@ -1449,7 +1449,7 @@ void ccEntryObj::routine()
         setTransparency = ltr;
         break;
     case 2:
-        ltr = setTransparency;
+        ltr = GetSetTransparency();
         ltr -= 1.0f / fadeCnt;
         if ( ltr < 0.0f )
         {

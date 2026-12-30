@@ -132,6 +132,11 @@ every tracked function.
     `S` rows.
   - **Recorded locals can be right in every register and have each other's meaning** (`SummonsSystem`'s `s` and `sp`): check each
     local's scope and first line in `lines` against what the source uses it for.
+  - **An operation retail's code performs belongs in the source, even one that changes nothing:** `dsll32`/`dsrl32` on an
+    `unsigned int` is a 64-bit mask, `event & 0xffffffffUL` (an `unsigned int` literal folds away: `ccSysMenu::ItemsFunc`); an `andi 0xff`
+    on a byte is `check & 0xff` (`BreakMirror::Mbreak`). Write the mask plainly, with the instruction in a comment; an extra
+    parameter or a pass-through helper for it is a stand-in. This holds only where the instruction is there: a cast or a mask that merely moves
+    a load or a register stays `MATCH-PENDING`.
   - **Zero tests differ by spelling.** On a float, `if ( x )` and `!x` compare `x` with zero (`c.eq.s x,zero`), `x != 0.0f` and
     `x == 0.0f` zero with `x`. On an integer the code is the same but the registers can differ: `eos->code == 0 && ret == 0`, not
     `!eos->code && !ret`, closed `ccEvent::CheckOpen`. An if/return inline and a ternary one can differ the same way.

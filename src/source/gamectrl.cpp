@@ -1049,7 +1049,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, link getters of one and two levels, testing the root itself. Also the listing's declaration order, goto loops, and ccNextCmnd at single sites; regs asks for cmndt unmerged or with 26 neighbours
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0. Retail records cmndt as a variable of its own; ours is merged with the kept reads of the three roots (regs), and what keeps them apart isn't known. No change in the count: while and for forms, an else on the advance, assignment in the if, either operand order, declaration orders, first values, casts, root getters, link setters, ccNextCmnd at every combination of the four reads. Worse: cmndt set along with the root (42), the root's assignment and test as two statements (size differs)
 void ccDeleteCmnd( ccChar *cmnd )
 {
     ccChar *cmndt;

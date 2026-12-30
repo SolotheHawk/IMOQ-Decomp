@@ -62,6 +62,7 @@ public:
     void ClearConditionEffect();
     // invented name: the opacity it draws with
     float GetTransparency() { return transparency; }
+    float GetSetTransparency() { return setTransparency; } // invented name
     int CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h );
     void ClearCondition();
     void DispConditionEffect();
