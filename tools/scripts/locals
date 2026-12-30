@@ -10,7 +10,25 @@
 #                        set straight from an inline call, a ?:, a kept expression or a parameter and ours didn't, `-` one ours
 #                        did and retail didn't. An accessor too few or too many: the source isn't the original's yet. Also a
 #                        key to a parked sister function that uses the same locals. Every unit: about a minute
+# locals -o [UNIT...]    the parked functions whose locals our debug info lists in another order than retail's: declare them
+#                        in the reverse of retail's list, which is what is printed (`?`: a local only one side has)
 source "$(dirname "$0")/common.sh"
+if [ "$1" = -o ]; then
+  shift; us=("$@"); [ $# -gt 0 ] || mapfile -t us < <(parked_units)
+  list=$(for u in "${us[@]}"; do [ -f "src/$u" ] && sed -nE "s,^#ifdef NON_MATCHING // [0-9a-f]+ ([A-Za-z0-9_]+).*,$u \\1,p" "src/$u"; done)
+  [ -n "$list" ] || { echo "locals: no parked functions there"; exit 0; }
+  make -s -j"$HALF" tools $(cut -d' ' -f1 <<< "$list" | sort -u | while read -r u; do parked_obj_of "$u"; done) > /dev/null || exit 2
+  # the declared names, last listed first
+  order() { tools/build/dwarf1 func "$1" "$2" 2> /dev/null | sed -nE 's/^ +([^/]*[^ /]);? *; *\/\/ .*$/\1/p; s/^ +([^/;]*); +\/\/ .*$/\1/p' |
+    sed -E 's/\[[^]]*\]//g; s/.*[ *&]//' | tac | tr '\n' ' '; }
+  n=0; while read -r u s; do
+    r=$(order iso/SLUS_202.67 "$s"); c=$(order "$(parked_obj_of "$u")" "$s"); [ "$r" != "$c" ] || continue
+    n=$((n + 1)); q=; [ "$(tr ' ' '\n' <<< "$r" | sort)" = "$(tr ' ' '\n' <<< "$c" | sort)" ] || q=' ?'
+    printf '%s %s%s\n  retail: %s\n  ours:   %s\n' "$u" "$s" "$q" "$r" "$c"
+  done <<< "$list"
+  echo "locals: $n of $(wc -l <<< "$list") parked functions declare their locals in another order than retail's"
+  exit 0
+fi
 if [ "$1" = -m ]; then
   shift; us=("$@"); [ $# -gt 0 ] || mapfile -t us < <(cut -f4 "$FT" | sort -u)
   os=(); for u in "${us[@]}"; do [ -f "src/$u" ] && os+=("$(obj_of "$u")"); done
