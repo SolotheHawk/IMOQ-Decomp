@@ -490,8 +490,9 @@ int main( int argc, char **argv )
         char *nl = strchr( p, '\n' );
         int end = !*p;
 
-        arrow = strstr( p, " ==> " );
-        if ( arrow && nl && arrow > nl )
+        /* the arrow of this line, with or without a text after it (none: the old text goes) */
+        arrow = strstr( p, " ==>" );
+        if ( arrow && ( ( nl && arrow > nl ) || ( arrow[4] && !strchr( " \r\n", arrow[4] ) ) ) )
         {
             arrow = NULL;
         }
@@ -575,7 +576,8 @@ int main( int argc, char **argv )
             {
                 all = 0;
                 old = strndup( p, arrow - p );
-                new = strndup( arrow + 5, strcspn( arrow + 5, "\r\n" ) );
+                arrow += arrow[4] == ' ' ? 5 : 4;
+                new = strndup( arrow, strcspn( arrow, "\r\n" ) );
                 p = nl ? nl + 1 : p + strlen( p );
             }
             else
@@ -673,6 +675,11 @@ int main( int argc, char **argv )
             strcat( out, till );
             *buf = out;
             continue;
+        }
+        else if ( text && strspn( p, " \t\r" ) != strcspn( p, "\n" ) )
+        {
+            /* skipped, it would leave the source as it was, and the variant would seem to match */
+            Die( name, "neither a replacement nor a variant's name: ", strndup( p, strcspn( p, "\n" ) ) );
         }
         p = nl ? nl + 1 : p + strlen( p );
     }

@@ -43,12 +43,22 @@ typedef struct
 static Unit *g_u;
 static int   g_nu;
 
+static uint32_t g_base; /* where the overlays load: the ELF's gcmn.prg section says (0x400800 on the American disc) */
+
+/* the path below the program's directory: \prog\ on the American disc, \progv1\ and \progv3\ on the Japanese ones */
+static const char *BelowProg( const char *path )
+{
+    const char *p = strstr( path, "\\prog" );
+
+    return p && ( p = strchr( p + 1, '\\' ) ) ? p + 1 : NULL;
+}
+
 static void ShortUnit( const char *path, char *out, size_t cap )
 {
     const char *p;
-    if ( ( p = strstr( path, "\\prog\\" ) ) )
+    if ( ( p = BelowProg( path ) ) )
     {
-        snprintf( out, cap, "%s", p + 6 );
+        snprintf( out, cap, "%s", p );
         for ( char *c = out; *c; c++ ) if ( *c == '\\' ) *c = '/';
         if ( strstr( out, ".s" ) && out[strlen( out ) - 1] == 's' && out[strlen( out ) - 2] == '.' )
         {
@@ -89,7 +99,7 @@ static void LoadUnits( const char *path )
         u = &g_u[g_nu++];
         u->addr = (uint32_t)strtoul( fld[1], NULL, 16 );
         u->size = (uint32_t)strtoul( fld[2], NULL, 10 );
-        /* link order: main first, then each overlay restarting at 0x400800 */
+        /* link order: main first, then each overlay restarting at its load address */
         if ( seg < 0 ) seg = 0;
         if ( !strcmp( fld[0], "-" ) )
         {
@@ -100,7 +110,7 @@ static void LoadUnits( const char *path )
             u->size = 0;
             continue;
         }
-        if ( u->addr >= 0x400800 && ( seg == 0 || u->addr + 0x1000 < prevEnd ) ) seg++;
+        if ( u->addr >= g_base && ( seg == 0 || u->addr + 0x1000 < prevEnd ) ) seg++;
         prevEnd = u->addr + u->size;
         snprintf( u->ovl, sizeof u->ovl, "%s", g_ovl[seg < 5 ? seg : 4] );
         ShortUnit( fld[3], u->unit, sizeof u->unit );
@@ -154,7 +164,6 @@ int main( int argc, char **argv )
     g_elf = malloc( size );
     if ( fread( g_elf, 1, size, f ) != (size_t)size ) die( "short read" );
     fclose( f );
-    LoadUnits( argv[2] );
 
     shoff = rd32( g_elf + 0x20 ); shnum = rd16( g_elf + 0x30 );
     shstr = g_elf + rd32( g_elf + shoff + rd16( g_elf + 0x32 ) * 40 + 16 );
@@ -164,7 +173,7 @@ int main( int argc, char **argv )
         const char *n = (const char *)shstr + rd32( sh );
         secOvl[i] = -1;
         if ( !strcmp( n, "main" ) ) secOvl[i] = 0;
-        else if ( !strcmp( n, "gcmn.prg" ) ) secOvl[i] = 1;
+        else if ( !strcmp( n, "gcmn.prg" ) ) { secOvl[i] = 1; g_base = rd32( sh + 12 ); }
         else if ( !strcmp( n, "demo.prg" ) ) secOvl[i] = 2;
         else if ( !strcmp( n, "desktop.prg" ) ) secOvl[i] = 3;
         else if ( !strcmp( n, "toppage.prg" ) ) secOvl[i] = 4;
@@ -172,6 +181,8 @@ int main( int argc, char **argv )
         if ( !strcmp( n, ".strtab" ) ) strOff = rd32( sh + 16 );
     }
     if ( !symOff ) die( "no .symtab" );
+    if ( !g_base ) die( "no gcmn.prg section" );
+    LoadUnits( argv[2] );
 
     printf( "#overlay\taddr\tsize\tunit\tkind\tname\tsymbol\n" );
     for ( i = 0; i < symSize / 16; i++ )
@@ -195,7 +206,7 @@ int main( int argc, char **argv )
         if ( ovl < 0 )
         {
             if ( u ) { for ( ovl = 0; ovl < 5 && strcmp( g_ovl[ovl], u->ovl ); ovl++ ) ; }
-            else if ( addr < 0x400800 ) ovl = 0;
+            else if ( addr < g_base ) ovl = 0;
             else { fprintf( stderr, "warning: cannot place %s @%08x\n", sym, addr ); continue; }
         }
         if ( !u && !strncmp( sym, "__sinit_", 8 ) )

@@ -3,6 +3,19 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 OD=$ROOT/tools/binutils/mips-ps2-decompals-objdump
 FT=$ROOT/config/functions.tsv
 cd "$ROOT"
+# the disc the retail side is read from: the American one, or with DISC=jp1 or jp3 a Japanese one (tools/scripts/sister),
+# whose ELF is in iso/$DISC, and whose function table is made here from its own debug info
+ELF=iso/SLUS_202.67 PRGS=iso/DATA XREF=build/xref.tsv BASE=$((0x400800))
+if [ -n "$DISC" ]; then
+  ELF=$(ls "iso/$DISC"/SLPS_* 2>/dev/null | head -1) PRGS=iso/$DISC/DATA XREF=build/$DISC/xref.tsv FT=$ROOT/build/$DISC/functions.tsv
+  [ -n "$ELF" ] || { echo "no program in iso/$DISC" >&2; exit 2; }
+  if [ ! -s "$FT" ] || [ "$FT" -ot "$ELF" ] || [ "$FT" -ot tools/build/functable ]; then
+    mkdir -p "build/$DISC"
+    tools/build/dwarf1 units "$ELF" > "build/$DISC/units.tsv" && tools/build/functable "$ELF" "build/$DISC/units.tsv" /dev/null > "$FT.tmp" 2>/dev/null
+    [ -s "$FT.tmp" ] && mv "$FT.tmp" "$FT" || { echo "no function table for $DISC" >&2; exit 2; }
+  fi
+  BASE=$((16#$("$ROOT/tools/binutils/mips-ps2-decompals-readelf" -S -W "$ELF" | sed -nE "s/.* gcmn\.prg +[A-Z]+ +([0-9a-f]+) .*/\1/p")))
+fi
 # the file a unit is compiled in: itself, or the one that includes it (config/groups.tsv)
 host_of() { awk -F'\t' -v u="$1" '$1 == u { h = $2 } END { print h ? h : u }' "$ROOT/config/groups.tsv"; }
 # every file of a unit's group, the including one first; the unit alone if it has no group
@@ -38,10 +51,10 @@ sym_table() { "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -s -W "$1" | sed
 # retail relocations as "overlay<tab>address<tab>type<tab>symbol[+addend]" rows (build/xref.tsv, made once
 # from the ELF's .rel<section> tables; overlay names as in config/functions.tsv)
 xref_table() {
-  local x=build/xref.tsv
-  if [ ! -s "$x" ] || [ "$x" -ot iso/SLUS_202.67 ]; then
-    mkdir -p build
-    "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -r -W iso/SLUS_202.67 | awk '
+  local x=$XREF
+  if [ ! -s "$x" ] || [ "$x" -ot "$ELF" ]; then
+    mkdir -p "${x%/*}"
+    "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -r -W "$ELF" | awk '
       /^Relocation section/ { s = $3; gsub(/\x27/, "", s); sub(/^\.rel/, "", s); sub(/\.prg$/, "", s); next }
       s != "" && $1 ~ /^[0-9a-f]+$/ && $3 ~ /^R_MIPS_/ { n = $5; if ($6 != "") n = n $6 $7; print s "\t" $1 "\t" $3 "\t" n }' > "$x.tmp" &&
       mv "$x.tmp" "$x"
@@ -82,4 +95,21 @@ compiled_text() { # [-p] OBJ SYMBOL
       if (t !~ /^0 </ || off != "+0x0") $0 = substr(m, 1, i - 1) off substr(m, i + length(t)) }
     print}' |
     if [ -n "$plain" ]; then cat; else paste -d'\0' - <("$OD" -dr -z --disassemble="$2" "$1" | awk '/^\t+[0-9a-f]+: R_MIPS_/ { r[n] = r[n] "  <- " $2 " " $3; next } /^ +[0-9a-f]+:\t/ { n++ } END { for (i = 1; i <= n; i++) print r[i] }'); fi
+}
+# the second witness: Vol. 1 on the Japanese disc (iso/jp1) was built by an older CodeWarrior than ours, a build between the pinned
+# 2.4 (001213) and 3.0. Our source compiled by 2.4 gives its code, but for how ra is saved, wherever the two games' source is
+# the same (tools/scripts/sister -c, variants -j).
+OLDCC=compilers/mwcps2-2.4-001213/mwccps2.exe
+old_cmd() { sed -E "s,[^ ]*/mwccps2[^ ]*\.exe,$OLDCC," <<< "$1"; }
+# Vol. 1's code beside an object's: `align`'s rows (-c N), or the words that differ alone; nothing if Vol. 1 lacks the function
+vol1_align() { # [-c N] OBJ SYMBOL
+  local n= w row; [ "$1" = -c ] && { n=$2; shift 2; }
+  row=$(DISC=jp1; source "$ROOT/tools/scripts/common.sh"; awk -F'\t' -v s="$2" '$7 == s { print $1, $2; exit }' "$FT")
+  [ -n "$row" ] || return 1
+  w=$(mktemp -d)
+  ( export DISC=jp1; retail_text "$2" $row ) > "$w/r"
+  compiled_text "$1" "$2" | sed -E 's/^([ls])q([ \t]+)ra,/\1d\2ra,/' > "$w/c"
+  if [ -n "$n" ]; then tools/build/align -c "$n" "$w/r" "$w/c"
+  else tools/build/align -c 0 "$w/r" "$w/c" | sed -nE 's/^aligned.*: ([0-9]+) words changed, ([0-9]+) only in retail, ([0-9]+) only compiled, ([0-9]+) branch.*/\1 \2 \3 \4/p' | awk '{ print $1 + $2 + $3 + $4 }'; fi
+  rm -r "$w"
 }

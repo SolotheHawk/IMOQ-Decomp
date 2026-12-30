@@ -9,7 +9,7 @@
  *     (a switch table's cases: offsets into the function);
  *   - else a NUL-terminated run of printable or Shift-JIS bytes prints as a C string (escapes for the rest);
  *   - else 4 bytes print as a float, 8 as a double, anything longer as words.
- * Main's bytes come from the ELF; an overlay's from iso/DATA/<OVERLAY>.PRG (the whole file loads at 0x400800).
+ * Main's bytes come from the ELF; an overlay's from DATA/<OVERLAY>.PRG beside it (the whole file loads at its section's address).
  * XREF is build/xref.tsv (overlay, address, type, symbol), as tools/scripts/common.sh writes it.
  */
 #include <stdint.h>
@@ -38,13 +38,15 @@ static uint8_t *Load( const char *path, long *size )
     return b;
 }
 
+static uint32_t g_base; /* where the overlays load: the section's own address */
+
 /* the image bytes at ADDR, N of them, or NULL */
 static const uint8_t *At( uint32_t addr, uint32_t n )
 {
     if ( g_prg )
     {
-        if ( addr < 0x400800 || addr - 0x400800 + n > (uint32_t)g_prgSize ) return NULL;
-        return g_prg + ( addr - 0x400800 );
+        if ( addr < g_base || addr - g_base + n > (uint32_t)g_prgSize ) return NULL;
+        return g_prg + ( addr - g_base );
     }
     if ( addr < g_mainAddr || addr + n > g_mainAddr + g_mainSize ) return NULL;
     return g_elf + g_mainOff + ( addr - g_mainAddr );
@@ -221,16 +223,20 @@ int main( int argc, char **argv )
         if ( !strcmp( n, "main" ) ) { g_mainOff = rd32( sh + 16 ); g_mainAddr = rd32( sh + 12 ); g_mainSize = rd32( sh + 20 ); }
         secName = strcmp( argv[3], "main" ) ? NULL : "main";
         if ( !strcmp( argv[3], "main" ) ? !strcmp( n, "main" ) : ( !strncmp( n, argv[3], strlen( argv[3] ) ) && !strcmp( n + strlen( argv[3] ), ".prg" ) ) )
+        {
             g_shndx = i;
+            g_base = rd32( sh + 12 );
+        }
     }
     (void)secName;
     if ( g_shndx < 0 ) { fprintf( stderr, "lit: no section for overlay %s\n", argv[3] ); return 2; }
     if ( strcmp( argv[3], "main" ) )
     {
         char up[32];
+        const char *slash = strrchr( argv[1], '/' );
         for ( i = 0; argv[3][i] && i < sizeof up - 1; i++ ) up[i] = toupper( (unsigned char)argv[3][i] );
         up[i] = 0;
-        snprintf( prg, sizeof prg, "iso/DATA/%s.PRG", up );
+        snprintf( prg, sizeof prg, "%.*sDATA/%s.PRG", slash ? (int)( slash - argv[1] ) + 1 : 0, argv[1], up );
         if ( !( g_prg = Load( prg, &g_prgSize ) ) ) { fprintf( stderr, "lit: cannot read %s\n", prg ); return 2; }
     }
     LoadRels( argv[2], argv[3] );

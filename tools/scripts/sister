@@ -1,0 +1,57 @@
+#!/bin/bash
+# sister [-d] DISC SYMBOL     one function on the American disc beside a Japanese one: DISC is jp1 (Vol. 1, SLPS_251.21, an
+#                             earlier version, another CodeWarrior build) or jp3 (Vol. 3, SLPS_251.58, a later one, a compiler like ours).
+#                             Every instruction with the source line each disc's debug info gives it; -d: only the rows that differ
+# sister -l DISC SYMBOL       the Japanese one's locals and lines: source line, words, first instruction
+# sister -s DISC [SYMBOL...]  one row per function (all parked and provisional ones without a name): both sizes, both line spans, words that differ
+# sister -c [-a] UNIT SYMBOL  our source (a parked body too) compiled by the older compiler, beside Vol. 1's code (left): the second witness
+# A second build of the same source: a spelling has to fit both, and a statement that left no code on one disc may have left
+# some on the other. The versions differ, so first see whether the function is the same one. Evidence about the original, never a match.
+# Needs the disc's program files in iso/DISC (SLPS_*, DATA/*.PRG); the tables go to build/DISC.
+source "$(dirname "$0")/common.sh"
+usage="usage: sister -c [-a] UNIT SYMBOL | sister [-d | -l]| -l] jp1|jp3 SYMBOL | sister -s jp1|jp3 [SYMBOL...]"
+if [ "$1" = -c ]; then
+  shift; n=2; [ "$1" = -a ] && { n=-1; shift; }
+  u=${1:?$usage} s=${2:?$usage}; [ -f "src/$u" ] && [ -d iso/jp1 ] || { echo "sister: no src/$u or no iso/jp1"; exit 2; }
+  if is_parked "$u" "$s"; then o=$(parked_obj_of "$u"); else o=$(obj_of "$u"); fi
+  make -s tools "$o" || exit 2
+  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+  MWCIncludes=include eval "$(old_cmd "$(compile_cmd "$u" "$o")") -o $t/o.o" < /dev/null > "$t/log" 2>&1 || { grep -i -A3 error "$t/log" | head; exit 2; }
+  vol1_align -c $n "$t/o.o" "$s" || echo "sister: $s isn't on jp1"
+  exit
+fi
+mode=; case $1 in -d | -l | -s) mode=$1; shift ;; esac
+disc=${1:?$usage}; shift
+[ -d "iso/$disc" ] || { echo "no iso/$disc"; exit 2; }
+make -s tools || exit 2
+L=$ROOT/tools/build/lines
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+# one side of the comparison: $W/NAME.t the instructions, $W/NAME.l the line table, $W/NAME.r the function's row
+side() { # NAME SYMBOL (DISC in the environment)
+  ( source "$ROOT/tools/scripts/common.sh"
+    row=$(awk -F'\t' -v s="$2" '$7 == s { print; exit }' "$FT"); [ -n "$row" ] || exit 1
+    IFS=$'\t' read -r ovl addr _ <<< "$row"
+    echo "$row" > "$W/$1.r"; retail_text "$2" "$ovl" "$addr" > "$W/$1.t"; "$L" retail "$ELF" "$FT" "$ovl:$addr" > "$W/$1.l" 2>/dev/null ) }
+load() { rm -f "$W"/*.*; DISC= side us "$1" || { echo "$1 isn't on the American disc"; return 1; }
+  DISC=$disc side jp "$1" || { echo "$1 isn't on $disc"; return 1; }; }
+span() { sort -t$'\t' -k2,2n "$1" | awk '$2 { if (!a) a = $2; b = $2 } END { print a "-" b }'; }
+if [ "$mode" = -s ]; then
+  [ $# -gt 0 ] || set -- $(grep -rhoE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z_0-9]+' src | awk '{ print $5 }' | sort)
+  printf '%7s%7s%8s  %-12s%-12s%s\n' US "$disc" differ "US lines" "$disc lines" function
+  for s; do
+    load "$s" > "$W/msg" || { echo "    -      -       -  $(cat "$W/msg" 2>/dev/null || echo "$s: not on both discs")"; continue; }
+    n=$(tools/build/align -c -1 "$W/us.t" "$W/jp.t" | grep -v '^aligned' | grep -cE '^ *[0-9a-f]* +[*<>~]')
+    printf '%7d%7d%8d  %-12s%-12s%s\n' "$(wc -l < "$W/us.t")" "$(wc -l < "$W/jp.t")" "$n" "$(span "$W/us.l")" "$(span "$W/jp.l")" "$s"
+  done
+  exit
+fi
+s=${1:?$usage}
+load "$s" || exit 2
+if [ "$mode" = -l ]; then
+  tools/build/dwarf1 func "$(ls iso/"$disc"/SLPS_* | head -1)" "$s"
+  # a row per line of the source: where its code starts, and what that is
+  awk -F'\t' 'FNR == NR { at[strtonum("0x" $1)] = $2; next } { o = (FNR - 1) * 4; if (o in at && at[o] != cur) { cur = at[o]; printf "%6d  +%-5x %s\n", cur, o, $0 } }' "$W/jp.l" "$W/jp.t"
+  exit
+fi
+echo "# $s   left: American disc, right: $disc"
+tools/build/align -c "$([ "$mode" = -d ] && echo 3 || echo -1)" -L "$W/us.l" "$W/jp.l" "$W/us.t" "$W/jp.t"

@@ -17,7 +17,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define OVERLAY_BASE 0x400800u
 #define MAX_TABLES 8192
 
 typedef struct
@@ -121,9 +120,16 @@ static uint32_t ReadTable( const uint8_t *p, uint32_t size, table_t *t )
 static void ReadRetail( const char *path )
 {
     int i, overlay = 0;
-    uint32_t prev = 0;
+    uint32_t prev = 0, base = 0; /* base: where the overlays load */
 
     Load( path );
+    for ( i = 0; i < (int)U16( elf + 48 ); i++ )
+    {
+        if ( !strcmp( SectionName( i ), "gcmn.prg" ) )
+        {
+            base = U32( Section( i ) + 12 );
+        }
+    }
     for ( i = 0; i < (int)U16( elf + 48 ); i++ )
     {
         const uint8_t *p = elf + U32( Section( i ) + 16 );
@@ -143,7 +149,7 @@ static void ReadRetail( const char *path )
                 Die( "too many tables", NULL );
             }
             len = ReadTable( p, size, t );
-            if ( t->addr >= OVERLAY_BASE && ( overlay == 0 || t->addr < prev ) )
+            if ( t->addr >= base && ( overlay == 0 || t->addr < prev ) )
             {
                 overlay++;
             }
