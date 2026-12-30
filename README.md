@@ -13,9 +13,9 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,452 of 4,462 (99.78%)**, 99.32% of the code bytes |
-| byte-exact, but held back by the code rules | 9 |
-| written, not matching yet | 1 |
+| **matched** | **4,458 of 4,462 (99.91%)**, 99.90% of the code bytes |
+| byte-exact, but held back by the code rules | 4 |
+| written, not matching yet | 0 |
 
 With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays
 are identical to retail's. So are all 2,320 data objects defined so far.
@@ -41,7 +41,7 @@ Two things about the count are worth knowing:
   a plain one that fits. All are marked in the source and will be looked at again.
 
 <!-- figures:begin rest -->
-Today 180 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 31 are provisional.
+Today 180 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 36 are provisional.
 <!-- figures:end rest -->
 
 ## Setup
