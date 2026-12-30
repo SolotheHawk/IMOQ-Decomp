@@ -42,3 +42,11 @@ the statement in ebx, its expression at +0xa; node: +0 op, +1 cost, +4 result un
   subscript at neither (`variants`). The old note's "index helpers (folded)" doesn't hold for a helper that returns the index.
 - For the orchestrator: ccBossEffEnergyGrow now has `type -= 134; cltStr = c[type];`, exact too; the helper should replace it (tested: MATCH).
 - Also exact: the helper with a local (`int n = type - 134; return n;`).
+
+## kyviaGomora::Move: MATCH, a structure assignment
+- `*(ccVector4 *)bodyHit.pos = *(ccVector4 *)hitVec;` with `struct ccVector4 { float v[4]; };` (invented name, unit-private). The stand-in helper is gone.
+- Four `lwc1` from one base register, then four `swc1`, is how MW assigns a structure with a `float[4]` member. Proof in a function with recorded types:
+  ccBossAfterImageEx::Init (boss.cpp), whose 30 words on source line 1295 are exactly `m_eai = *eai;` (`variants`: MATCH); it has the pattern twice.
+- The earlier trial used `{ float x, y, z, w; }`, which stores after each load (6 unpaired), and dropped the idea because no such type is recorded. MW
+  records only the types of variables and members, not one that only a cast names (probe: `VEC4` in a cast is missing, `USED u;` is there).
+- For the orchestrator: boss.cpp's `ccCopyVector4` and the nine member copies in ccBossAfterImageEx::Init should become `m_eai = *eai;`, and the helper go.

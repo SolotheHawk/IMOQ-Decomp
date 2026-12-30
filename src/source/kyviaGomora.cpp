@@ -900,20 +900,14 @@ void kyviaGomora::Main()
 kyviaGomora::Move
 ================
 */
-#ifdef NON_MATCHING // 004e5920 Move__11kyviaGomoraFv MATCH-PENDING: R17, exact, but only with a cast of hitVec that changes nothing at the copy; a helper reading through a struct pointer of four floats is exact too, which would make the cast real, but no such type is recorded. Without a cast (pointer, reference or array parameters) 11 of 83 words; a struct copy gives the pointer but stores after each load; &hitVec[0] and a pointer local in the helper are 11 words too. Also exact: the helper taking const void *; nothing says which
-// invented name: copies four floats through registers, as boss.cpp's helper of this name does
-static inline void ccCopyVector4( float *d, const float *s )
+// invented name: a vector that can be assigned whole. Retail copies hitVec as MW
+// assigns a structure with a float[4] member, four loads and then four stores
+// (as in ccBossAfterImageEx::Init's m_eai); a type that only a cast names
+// leaves no record in the debug info
+struct ccVector4
 {
-    float x = s[0];
-    float y = s[1];
-    float z = s[2];
-    float w = s[3];
-
-    d[0] = x;
-    d[1] = y;
-    d[2] = z;
-    d[3] = w;
-}
+    float v[4];
+};
 
 void kyviaGomora::Move()
 {
@@ -931,7 +925,7 @@ void kyviaGomora::Move()
     ccTransPosP2W( pos, posP );
     sceVu0CopyVector( hitVec, pos );
     hitVec[2] -= 100.0f;
-    ccCopyVector4( bodyHit.pos, (const float *)hitVec );
+    *(ccVector4 *)bodyHit.pos = *(ccVector4 *)hitVec;
     if ( bodyHit.CollisionDetection() )
     {
         sceVu0AddVector( pos, pos, bodyHit.offset );
@@ -939,7 +933,6 @@ void kyviaGomora::Move()
         sceVu0CopyVector( bodyHit.pos, pos );
     }
 }
-#endif
 
 /*
 ================
