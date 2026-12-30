@@ -35,21 +35,24 @@ static int g_matchFindings;
 #define PROVISIONAL_VOLATILE 1
 
 /* AGENTS.md, the rulings that count a named function by a marker at its code: PROVISIONAL-STATEMENT (statements retail proves
-   but doesn't spell), PROVISIONAL-NOINLINE (inlining switched off around one function) and PROVISIONAL-GOTO (a jump back
-   to a shared block). Set a kind's switch to 0 to revoke its ruling, which makes its functions MATCH-PENDING. A marker that
+   but doesn't spell), PROVISIONAL-NOINLINE (inlining switched off around one function) PROVISIONAL-GOTO (a jump back
+   to a shared block) and PROVISIONAL-CAST (a cast to the type a value already has). Set a kind's switch to 0 to revoke its ruling, which makes its functions MATCH-PENDING. A marker that
    names a function its list lacks is a [match] finding: only the user adds one */
 #define PROVISIONAL_STATEMENT 1
 #define PROVISIONAL_NOINLINE 1
 #define PROVISIONAL_GOTO 1
-enum { P_STATEMENT, P_NOINLINE, P_GOTO, P_KINDS };
+#define PROVISIONAL_CAST 1
+enum { P_STATEMENT, P_NOINLINE, P_GOTO, P_CAST, P_KINDS };
 static const struct { const char *name; int on; const char *functions[24]; } g_prov[P_KINDS] = {
     { "PROVISIONAL-STATEMENT", PROVISIONAL_STATEMENT,
       { "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream",
         "ccBoss03::_GetLeafIndex", "ccBoss06::ccBoss06", "ccBossEffRockTower::Draw", "ccFallElement::ccFallElement", "eventSub",
         "ccEventFlagSet", "ccSelectTarget", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::MakeHill",
-        "WORLD::DrawMiniMap" } },
+        "WORLD::DrawMiniMap", "BOOK::Disp04" } },
     { "PROVISIONAL-NOINLINE", PROVISIONAL_NOINLINE, { "ccDLSortNode::StoreDLNode" } },
-    { "PROVISIONAL-GOTO", PROVISIONAL_GOTO, { "Func_str9000" } } };
+    { "PROVISIONAL-GOTO", PROVISIONAL_GOTO, { "Func_str9000" } },
+    { "PROVISIONAL-CAST", PROVISIONAL_CAST,
+      { "cameraMain", "ccEnemy::animEnemy", "SaveData_control::DrawCur", "BOOK::Disp03", "BOOK::Disp04" } } };
 
 
 /* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
@@ -392,7 +395,7 @@ static void CheckFile( const char *path )
     int volLine = -100;                                   /* the last PROVISIONAL-VOLATILE marker, and its names */
     char volNames[1024] = "";
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
-    int r18Line = -100, alignLine = -100, provLine[P_KINDS] = { -100, -100, -100 }, noInline = 0;
+    int r18Line = -100, alignLine = -100, provLine[P_KINDS] = { -100, -100, -100, -100 }, noInline = 0;
     /* an empty block over several lines: the starts of the two code lines before this one, the nearer first, and the
        line of an empty `if` that waits for its else */
     char before[2][16] = { "", "" }, endsStmt = 0;

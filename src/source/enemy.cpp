@@ -848,7 +848,6 @@ void ccEnemy::moveEnemy()
 ccEnemy::animEnemy
 ================
 */
-#ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv MATCH-PENDING: R17, byte-exact only with a conversion on strcpy's destination, which forces its address out before the source is worked out (a plain array argument is loaded last); townSetup's strcpy into a local array breaks with that cast, so it is no habit. Ruled out, 6 words: &anmName1[0], anmName1 + 0, copy helpers in either order, getters for the name and anmNum
 void ccEnemy::animEnemy()
 {
     char anmName1[30];
@@ -860,6 +859,8 @@ void ccEnemy::animEnemy()
 
     if ( anmNumOld != anmNum )
     {
+        // RULE-EXCEPTION: R17, PROVISIONAL-CAST: ccEnemy::animEnemy (AGENTS.md; to be revisited)
+        // all three discs form the destination's address before the source, which only the cast gives
         strcpy( (char *)anmName1, anmTbl[anmNum] );
         anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmName1 ), 0 );
         if ( ccs2Flag )
@@ -923,7 +924,6 @@ void ccEnemy::animEnemy()
         anm2->Animate();
     }
 }
-#endif
 
 /*
 ================

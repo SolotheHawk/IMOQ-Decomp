@@ -2766,7 +2766,6 @@ static inline int ccStrRight( int x, char *s, int ofs = 0 )
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv MATCH-PENDING: R17, the casts (int)x, (int)y at the two SetPosInt calls of the first loop. Exact with them, 29 of 1359 words without: the msg pointer, x and y take s1, s2, s3 only when x and y are repeated through a conversion that leaves no code, which gives their variables the newest temporaries (lowest numbers). A helper with unsigned int parameters for the two calls does the same; nothing shows which the original had. Ruled out: SetPos, SetPosInt's own shape (it breaks the other pages), helpers with int parameters, a sum with 0, an accessor for msg[i]
 void BOOK::Disp03()
 {
     int i;
@@ -2800,6 +2799,9 @@ void BOOK::Disp03()
         }
         for ( i = 0; i < scrollInfo.pageIndexNum; i++ )
         {
+            // RULE-EXCEPTION: R17, PROVISIONAL-CAST: BOOK::Disp03 (AGENTS.md; to be revisited)
+            // retail gives x and y the registers of a conversion that is repeated, here and at the second SetPosInt below; which
+            // conversion isn't known (an unsigned int parameter does it as well)
             msg[i]->SetPosInt( (int)x, (int)y );
             SetSpriteColor( msg[i], 7 );
             if ( charData[i + scrollInfo.pageTop].isFriend == -1 )
@@ -3017,7 +3019,6 @@ void BOOK::Disp03()
         button->DispButton( 0 );
     }
 }
-#endif
 
 /*
 ================
@@ -3076,7 +3077,6 @@ static inline int ccGetEnemyMag1( int n )
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv MATCH-PENDING: R17, the casts (int)x, (int)y at the two SetPosInt calls of the first loop (see Disp03; 35 of 1656 words without them), and the guessed body of the SP test: hp = 9999. Retail's debug info, on all three discs, puts the test and the two itoa calls on three lines in a row, so the original's body stood on the line of the if and left no code: a value given to a variable nobody reads after. hp is read last above, in the same page's HP block, so a clamp copied from it with the name left unchanged fits; sp = 9999 would leave code
 void BOOK::Disp04()
 {
     int i;
@@ -3110,6 +3110,9 @@ void BOOK::Disp04()
         y += 40;
         for ( i = 1; i < scrollInfo.pageIndexNum + 1; i++ )
         {
+            // RULE-EXCEPTION: R17, PROVISIONAL-CAST: BOOK::Disp04 (AGENTS.md; to be revisited)
+            // retail gives x and y the registers of a conversion that is repeated, here and at the second SetPosInt below; which
+            // conversion isn't known (an unsigned int parameter does it as well)
             msg[i]->SetPosInt( (int)x, (int)y );
             SetSpriteColor( msg[i], 7 );
             if ( !enemyData[i + scrollInfo.pageTop - 1].killCnt )
@@ -3256,6 +3259,8 @@ void BOOK::Disp04()
         sp = enemyTbl[now].param.maxSP;
         if ( sp > 9999 )
         {
+            // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: BOOK::Disp04 (AGENTS.md; to be revisited)
+            // all three discs keep the test, with its body on the line of the if and without code; the wording isn't known
             hp = 9999;
         }
         itoa( s0, sp );
@@ -3350,7 +3355,6 @@ void BOOK::Disp04()
         button->DispButton( 0 );
     }
 }
-#endif
 
 /*
 ================

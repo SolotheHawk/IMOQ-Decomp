@@ -214,7 +214,6 @@ int checkCameraType()
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv MATCH-PENDING: R17, byte-exact only with a cast that does nothing in the ease of the distance: tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f. The right operand goes first only if it costs more than the left plus 2; the difference costs 2, the cast adds 1 (evmng.cpp's CamCtrl needs none: its dist is a member, cost 4). Ruled out: folded, typed and local constants, -= and swapped forms (12 words), a local for the difference and easing helpers (6 words), / 4.0f (2 words, retail multiplies)
 void cameraMain()
 {
     float t[4];
@@ -311,6 +310,8 @@ reset:
         {
             tcam.dist = 970.0f;
         }
+        // RULE-EXCEPTION: R17, PROVISIONAL-CAST: cameraMain (AGENTS.md; to be revisited)
+        // retail works the difference out before it loads tcam.dist, which only the cast gives; the two casts to short above are proven
         tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f;
         if ( tcam.deg[0] == memDircZ && tcam.deg[1] == 0x5e8 && tcam.dist == 970.0f )
         {
@@ -319,7 +320,6 @@ reset:
     }
     cameraShockAbsorber();
 }
-#endif
 
 /*
 ================
@@ -561,7 +561,6 @@ static inline void ccCamDegMin( short &deg, float min )
     }
 }
 
-#ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA OPEN: 16 of 489 words, register: exact once cameraMain, earlier in the unit, is compiled (it sets the helpers' register record)
 void cameraPosCalc( float *target, CAMERA *cam )
 {
     float dist[4];
@@ -720,7 +719,6 @@ void cameraPosCalc( float *target, CAMERA *cam )
 set:
     sceVu0CopyVector( cam->view, target );
 }
-#endif
 
 /*
 ================

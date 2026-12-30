@@ -417,17 +417,17 @@ void SaveData_control::DiaWindow()
 SaveData_control::DrawCur
 ================
 */
-#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv MATCH-PENDING: R17, exact, but only with a cast of laysize.y, a float already, to float, which makes it load before listNO. Without the cast 5 of 37 words; closest 2, a row helper ( top, n, h ) plus MoveY, or getters for laysize.y and listNO
 void SaveData_control::DrawCur()
 {
     float X;
     float Y;
 
     X = laysize.x;
+    // RULE-EXCEPTION: R17, PROVISIONAL-CAST: SaveData_control::DrawCur (AGENTS.md; to be revisited)
+    // retail loads laysize.y before listNO, which only the cast gives
     Y = (float)laysize.y + MoveY * listNO + MoveY + 3.0f;
     TimeAlphaCurDraw( X, Y, 0 );
 }
-#endif
 
 /*
 ================
