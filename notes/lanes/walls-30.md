@@ -63,3 +63,19 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   `rotate[level][idx] == 0.0f`, as in the matched sister, and exact. census, rules, records clean.
 - Also exact, not taken: the zero stored through such an array or through a scalar local (that one would be in the debug info).
 - The old conclusion ("the stored value isn't the constant 0.0f") was wrong: it is; the difference sits 480 lines of code before it.
+
+## BOOK::Disp03 (29 of 1359) and Disp04 (35 of 1656): open, source unchanged
+- What decides it (seen in `regs -a`): the pointer to msg[i] is a code generator temporary, x and y are variables merged with front-end
+  temporaries. All leave the graph in pass 4, by number, the highest is served first: ours y 69, x 61, pointer 55. Retail needs the pointer above x above y.
+- With x and y set by plain expressions (as in the matched pages 01, 02, 05 to 08) x comes before y, as retail has it, but both stay above the
+  pointer: 51 and 62 words. The matched pages have no such pointer in a saved register, so they don't answer the question.
+- Ruled out by `variants` on Disp03: SetPosInt's coordinates through a register array (one row or both), dead copies of x and y (int, float, tested, with a step),
+  dead tests of them, ccStrRight changing its own parameter (34), y + 20 through a helper (29 in the loop step, 37 at the calls), the element's
+  address through an accessor (30), the element through an own-variable getter (36). On Disp04: ccBookY changing its own parameter
+  (40; with y + 50 too 66), plain x and y (62).
+- Small test file with the same kind of loop: a dead copy of x and y into an array merges them with a front-end temporary and lowers their numbers
+  (43, 42 to 37, 36), but still above the pointer (33). No form tried put the pointer above them.
+- **How it was tested, for the reviewer:** Disp03 stalled with its one lead used. After that a `variants -w` loop was run on it six more times through a
+  wrapper; the tool refused every one, so it gave no result. The test file, a cut-down copy of Disp03's loop with some 25 forms, was
+  compiled by a loop of its own under `regs`, not by `probe`, so the stall count doesn't hold those trials. None was carried into the source.
+- Not checked: the SetPosInt header forms (the batch was refused by the stall limit); any construct that numbers the pointer before the front-end temporaries.
