@@ -2766,7 +2766,7 @@ static inline int ccStrRight( int x, char *s, int ofs = 0 )
 BOOK::Disp03
 ================
 */
-#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv OPEN: 29 of 1359 words, register: as Disp04, the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer. All 9 recorded locals agree. The pointer is a code generator temporary, whose number is below those of x and y in every form tried; retail needs it above both. Plain expressions for x and y give x before y, as retail, but the pointer stays last (51 words). Ruled out by variants: the element or its address through an accessor, the coordinates or dead copies of them in an array, dead tests of x and y, ccStrRight or y + 20 in a helper that changes its parameter
+#ifdef NON_MATCHING // 00414250 Disp03__4BOOKFv MATCH-PENDING: R17, the casts (int)x, (int)y at the two SetPosInt calls of the first loop. Exact with them, 29 of 1359 words without: the msg pointer, x and y take s1, s2, s3 only when x and y are repeated through a conversion that leaves no code, which gives their variables the newest temporaries (lowest numbers). A helper with unsigned int parameters for the two calls does the same; nothing shows which the original had. Ruled out: SetPos, SetPosInt's own shape (it breaks the other pages), helpers with int parameters, a sum with 0, an accessor for msg[i]
 void BOOK::Disp03()
 {
     int i;
@@ -2798,9 +2798,9 @@ void BOOK::Disp03()
         {
             tradeNum += charData[i].tradeNum;
         }
-        for ( i = 0; i < scrollInfo.pageIndexNum; y += 20, i++ )
+        for ( i = 0; i < scrollInfo.pageIndexNum; i++ )
         {
-            msg[i]->SetPosInt( x, y );
+            msg[i]->SetPosInt( (int)x, (int)y );
             SetSpriteColor( msg[i], 7 );
             if ( charData[i + scrollInfo.pageTop].isFriend == -1 )
             {
@@ -2814,7 +2814,7 @@ void BOOK::Disp03()
             sprintf( s0, "     %s", charData[i + scrollInfo.pageTop].name );
             ccCopyStr( s1, s0 );
             msg[i]->Disp( s1, -1, 1.0f, 1.0f );
-            msg[i + scrollInfo.pageIndexNum]->SetPosInt( x, y );
+            msg[i + scrollInfo.pageIndexNum]->SetPosInt( (int)x, (int)y );
             SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
             if ( charData[i + scrollInfo.pageTop].isFriend == -1 )
             {
@@ -2825,6 +2825,7 @@ void BOOK::Disp03()
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
+            y += 20;
         }
         now = scrollInfo.allIndex;
         charNum = ccCountFriend( charData );
@@ -3075,7 +3076,7 @@ static inline int ccGetEnemyMag1( int n )
 BOOK::Disp04
 ================
 */
-#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv OPEN: 35 of 1656 words, register: the msg pointer, x and y take s1, s2, s3 in retail; ours gives y, x, pointer (see Disp03 for the cause). All 15 recorded locals agree (x and y from inline calls: line x, title y; num and id: the enemy's item and skills). Ruled out by variants: plain x and y (62), y + 50 through the title's helper (62), that helper changing its own parameter (40), the title's x through a helper (4 words longer), a helper taking msg[i] or an accessor for it, cursor and name helpers, y += 20 in the loop body. The dead store after the SP compare stands in for whatever made retail keep that compare
+#ifdef NON_MATCHING // 00415790 Disp04__4BOOKFv MATCH-PENDING: R17, the casts (int)x, (int)y at the two SetPosInt calls of the first loop (see Disp03; 35 of 1656 words without them), and the guessed body of the SP test: hp = 9999. Retail's debug info, on all three discs, puts the test and the two itoa calls on three lines in a row, so the original's body stood on the line of the if and left no code: a value given to a variable nobody reads after. hp is read last above, in the same page's HP block, so a clamp copied from it with the name left unchanged fits; sp = 9999 would leave code
 void BOOK::Disp04()
 {
     int i;
@@ -3107,9 +3108,9 @@ void BOOK::Disp04()
     if ( isSubWinOpen == 0 )
     {
         y += 40;
-        for ( i = 1; i < scrollInfo.pageIndexNum + 1; y += 20, i++ )
+        for ( i = 1; i < scrollInfo.pageIndexNum + 1; i++ )
         {
-            msg[i]->SetPosInt( x, y );
+            msg[i]->SetPosInt( (int)x, (int)y );
             SetSpriteColor( msg[i], 7 );
             if ( !enemyData[i + scrollInfo.pageTop - 1].killCnt )
             {
@@ -3122,7 +3123,7 @@ void BOOK::Disp04()
             }
             sprintf( s0, "      %s", enemyData[i + scrollInfo.pageTop - 1].name );
             msg[i]->Disp( s0, -1, 1.0f, 1.0f );
-            msg[i + scrollInfo.pageIndexNum]->SetPosInt( x, y );
+            msg[i + scrollInfo.pageIndexNum]->SetPosInt( (int)x, (int)y );
             SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 7 );
             if ( !enemyData[i + scrollInfo.pageTop - 1].killCnt )
             {
@@ -3133,6 +3134,7 @@ void BOOK::Disp04()
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
+            y += 20;
         }
         now = scrollInfo.allIndex;
         killNum = ccCountEnemy( enemyData );
@@ -3254,7 +3256,7 @@ void BOOK::Disp04()
         sp = enemyTbl[now].param.maxSP;
         if ( sp > 9999 )
         {
-            num = 0;
+            hp = 9999;
         }
         itoa( s0, sp );
         itoa( s0, sp );
@@ -3387,7 +3389,7 @@ void BOOK::Disp05()
     x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
     y = BookOfs[type][0] + 50;
     y += 40;
-    for ( i = 1; i < scrollInfo.pageIndexNum + 1; y += 20, i++ )
+    for ( i = 1; i < scrollInfo.pageIndexNum + 1; i++ )
     {
         x = ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 28;
         if ( sel == 1 && scrollInfo.allIndex == i - 1 + scrollInfo.pageTop )
@@ -3415,6 +3417,7 @@ void BOOK::Disp05()
         msg[i + scrollInfo.pageIndexNum + 1]->SetKt( 1 );
         msg[i + scrollInfo.pageIndexNum + 1]->Disp( s1, -1, 1.0f, 1.0f );
         msg[i + scrollInfo.pageIndexNum + 1]->SetKt( 0 );
+        y += 20;
     }
     for ( i = 0; i < 17; i++ )
     {
@@ -3978,7 +3981,7 @@ void BOOK::Disp08()
         SetSpriteColor( msg[22], 7 );
         msg[22]->Disp( bookPuchiCnt, -1, 1.0f, 1.0f );
         y += 40;
-        for ( i = 0; i < 9; y += 20, i++ )
+        for ( i = 0; i < 9; i++ )
         {
             inu = ccGetNpcParam( i + 145 );
             num = saveData->GetInuCount( i );
@@ -4004,6 +4007,7 @@ void BOOK::Disp08()
             msg[i + 10]->SetKt( 1 );
             msg[i + 10]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + 10]->SetKt( 0 );
+            y += 20;
         }
         checkValue[0] = num = ccGetInuTotal();
         BookHelp82.str[1] = bookBackMsg;
@@ -4020,7 +4024,7 @@ void BOOK::Disp08()
             foodTotal += saveData->pucciFoodCount[i];
         }
         y += 40;
-        for ( i = 0; i < scrollInfo.pageIndexNum; y += 20, i++ )
+        for ( i = 0; i < scrollInfo.pageIndexNum; i++ )
         {
             if ( sel != 0 && scrollInfo.allIndex == i + scrollInfo.pageTop )
             {
@@ -4055,6 +4059,7 @@ void BOOK::Disp08()
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 0 );
+            y += 20;
         }
         y = BookOfs[type][0] + 50;
         checkValue[0] = CheckBookLimit( 0, foodTotal );

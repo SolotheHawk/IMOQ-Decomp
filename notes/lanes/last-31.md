@@ -37,3 +37,21 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - cameraMain: the statements just before are `tcam.deg[0] += (short)( dv >> 2 );` and `tcam.deg[1] += (short)( ( 0x5e8 - tcam.deg[1] ) >> 2 );`, whose casts retail's
   code proves (dsll32/dsra32). `tcam.dist += (float)( 970.0f - tcam.dist ) * 0.25f;` is the third line of that pattern. The twin in CamCtrl (evmng.cpp) is exact with
   the same cast too (`variants`), so both can hold one pasted line.
+
+## Disp03, Disp04: the mechanism behind x and y (found with gdb on the compiler: every temporary's creation, by pass)
+- The optimizer's repeated expressions get their temporaries last of all (`0x4c0030`), in the order in which the *second* occurrence of each is met; a newer temporary
+  has a lower number. The old note's "numbered below in every form tried" is this: x and y must be merged with repeated expressions newer than the msg pointer's.
+- An expression that is only x or y in another integer type, `(unsigned int)x`, leaves no code, and when it is repeated its temporary is merged with x. With such a
+  conversion inside SetPosInt (trial member in sprite.h, not kept) Disp03 gets ptr s1, x s2, y s3 with both records in v0, as retail. So the original converts x and y somewhere
+  to a type of the same size, in these two pages and not in the other six (there the same change breaks the match, and retail records x and y in registers).
+- **Both pages are exact with `SetPosInt( (int)x, (int)y )` at the two calls of the first loop** (`msg[i]` and `msg[i + pageIndexNum]`, the same place), and only with both arguments of both calls:
+  one call, x alone or y alone leaves 29 to 59 words. A helper for those two calls with `unsigned int` parameters is exact too (an implicit conversion); one with `int` parameters is not.
+  These loops are the only ones in the unit that place two texts at the same x and y, so the repeated conversion shows only here. Vol. 1 (older compiler) doesn't separate the forms.
+  Rule status: a conversion that only moves registers is R17, so both are parked MATCH-PENDING. Nothing shows which conversion the original had.
+- Ruled out by `variants`: `SetPos( (float)x, .. )`, `x + 0`, value helpers returning int or unsigned int, reference parameters, direct member stores, casts at curX/curY without the loop's, casts inside
+  SetPosInt for the whole project (six other pages break).
+- **Disp04's SP test: `if ( sp > 9999 ) { hp = 9999; }` instead of `num = 0`** (exact). All three discs give the test and the two `itoa( s0, sp )` calls three consecutive lines, so its body stood on the
+  line of the `if` and leaves no code. `if ( x );`, `sp;`, a clamp after the calls, `if` around the first call: 2 to 3 words left. `hp %= 10000` is exact as well, so the wording isn't proven.
+  A candidate for PROVISIONAL-STATEMENT, the user's to decide, but the page would still need the casts.
+- Disp03, 04, 05, 08: retail's line table has `y += 20` as the last statement of the loop bodies, not in the `for` header; changed there, every match kept. The item loops of Disp03 (8) and Disp04 (3) do have it in the header.
+- Not checked: the same conversion in units outside this lane.
