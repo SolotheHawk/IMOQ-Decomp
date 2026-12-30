@@ -407,10 +407,10 @@ int ccConditionIconNum( ccChar *cmnd )
     int i;
 
     n0 = 0;
-    con = &cmnd->condition;
+    con = ccGetCondition( cmnd );
     bta = 0;
     atr = 0;
-    n1 = cmnd->base->type;
+    n1 = cmnd->GetType();
     if ( n1 & 7 )
     {
         sprm = (ccSpcParam *)cmnd->personality;
