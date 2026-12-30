@@ -79,6 +79,13 @@ public:
         windowStatus = 0;
         windowAlpha = 0;
     }
+    // invented names: the window's place, and the cursor it shows (retail loads ccMsg once, before the values)
+    void SetPos( float x, float y )
+    {
+        dx = x;
+        dy = y;
+    }
+    void SetCursol( int n ) { cursol = n; }
     void DispInfo( char *m0, char *m1, char *m2, char *m3 );
     void SetMsg( ccEvMsgData *m, char *n );
 

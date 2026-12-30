@@ -356,24 +356,6 @@ static inline int ccCheckNpcEntry( int id )
 
 /*
 ================
-ccGetSpcTradeList, ccGetNpcTradeList
-
-The items a character has given in trade (invented names; retail loads the
-save data before the index).
-================
-*/
-static inline ccItemList *ccGetSpcTradeList( ccSaveData *save, int n )
-{
-    return save->spcTradeList[n];
-}
-
-static inline ccItemList *ccGetNpcTradeList( ccSaveData *save, int n )
-{
-    return save->npcTradeList[n];
-}
-
-/*
-================
 BOOK::ItemEffect
 
 The screen flashes twice for a new item (invented name).
@@ -393,19 +375,6 @@ inline void BOOK::ItemEffect()
             ccBreathThread( 1 );
         }
     }
-}
-
-/*
-================
-ccSetMsgPos
-
-Places the message window (invented name; retail loads ccMsg once).
-================
-*/
-static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
-{
-    msg->dx = x;
-    msg->dy = y;
 }
 
 /*
@@ -430,7 +399,7 @@ Places the message window and keeps the book drawn until it is closed
 */
 inline void BOOK::HoldMsg()
 {
-    ccSetMsgPos( ccMsg, 39.0f, 430.0f );
+    ccMsg->SetPos( 39.0f, 430.0f );
     msgDispFlag = 1;
     while ( !ccMsg->Check( 0 ) )
     {
@@ -504,7 +473,7 @@ static void SetCharInfo( CHARINFO *charinfo )
             charinfo->isFriend = -1;
             strcpy( charinfo->name, hiddenName );
         }
-        list = ccGetSpcTradeList( saveData, i - 1 );
+        list = saveData->GetSpcTradeList( i - 1 );
         int iln = 0;
         for ( j = 0; j < 16; j++ )
         {
@@ -542,7 +511,7 @@ static void SetCharInfo( CHARINFO *charinfo )
         {
             charinfo->tradeNum = 9999;
         }
-        list = ccGetNpcTradeList( saveData, i );
+        list = saveData->GetNpcTradeList( i );
         int iln = 0;
         for ( j = 0; j < 16; j++ )
         {

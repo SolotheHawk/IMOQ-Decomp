@@ -1558,7 +1558,7 @@ void ccPGuso::evoActPon1()
         font->SetType( 0 );
         SetFontColor( font, 7 );
         SetFontCell( font, 4.0f, 13.0f );
-        font->MakePacketStr( (char *)"DEG  :", 0 );
+        ccMakeFontStr( "DEG  :" );
         font->MakeNum( 4, 4, (short)( deg - 512 ) );
         evocnt++;
         if ( evocnt > 128 )

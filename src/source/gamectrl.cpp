@@ -1758,7 +1758,7 @@ void ccCtrlFlyFont( int t )
                     }
                     else
                     {
-                        font->MakePacketStr( (char *)ff->str, 0 );
+                        ccMakeFontStr( ff->str );
                     }
                 }
             }

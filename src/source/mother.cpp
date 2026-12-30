@@ -534,12 +534,12 @@ restart:
                     SetFontAlpha( font, 128 );
                     SetFontCell( font, 16.0f, 10.0f );
                     SetFontColor( font, 20 );
-                    font->MakePacketStr( (char *)"P A U S E", 0 );
+                    ccMakeFontStr( "P A U S E" );
                     font->SetType( 0 );
                     if ( PadOn( &ccSys->pad[0] ) )
                     {
                         SetFontCell( font, 18.0f, 16.0f );
-                        font->MakePacketStr( (char *)"START button: Retun to game", 0 );
+                        ccMakeFontStr( "START button: Retun to game" );
                         SetFontColor( font, 7 );
                         if ( ccSys->pad[0].push & 0x800 )
                         {

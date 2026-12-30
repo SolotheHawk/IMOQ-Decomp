@@ -159,6 +159,12 @@ inline ccView::~ccView()
     }
 }
 
+// invented name: sets the active layer's view from a camera (retail evaluates the camera before reading ccLayer::active)
+static inline void SetActiveView( ccCam const &cam )
+{
+    ccLayer::active->view->SetView( cam, 0 );
+}
+
 inline void ccLayer::SetViewFrame( float x, float y, float w, float h )
 {
     view->SetFrame( x, y, w, h, w / 2.0f, h / 2.0f, 1.0f, 1.0f );

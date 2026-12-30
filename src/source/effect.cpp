@@ -170,7 +170,7 @@ ccSetQuaternion
 */
 void ccSetQuaternion( float *q, float *v, float w )
 {
-    float t[4];                              // sp+64
+    float t[4];
 
     sceVu0ScaleVector( t, v, sin( 0.5f * w ) );
     t[3] = cos( 0.5f * w );

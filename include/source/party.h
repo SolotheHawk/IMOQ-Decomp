@@ -38,6 +38,18 @@ static inline void ccSetPartyChar( int n, ccChar *ch )
     ccPartyManager.memberChar[n] = ch;
 }
 
+// invented names: the party's size and a member's id by slot (menu.cpp, ccEvent::CheckOpen); retail records a local
+// set from the id as an inline function's result
+static inline int ccGetPartyNum()
+{
+    return ccPartyManager.num;
+}
+
+static inline int ccGetPartyMemberID( int n )
+{
+    return ccPartyManager.memberID[n];
+}
+
 int checkPartyMenberNum( int n );
 int getPartyMenberID( int n );
 int getPartyMenberNum();

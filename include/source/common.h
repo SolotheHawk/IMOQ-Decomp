@@ -163,6 +163,18 @@ static inline ccCondition *ccGetCondition( ccChar *ch )
     return &ch->condition;
 }
 
+// invented names: a character's working parameters by its kind, as ccGetBossParam( ccChar * ) in boss.h is. Retail records
+// the locals set from them in v0, as it does for a local set from an inline call
+static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
+{
+    return (ccSpcParam *)ch->personality;
+}
+
+static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
+{
+    return (ccEnemyParam *)ch->personality;
+}
+
 struct ccStoreCondition
 {   // size 0x70
     ccCondition condition;                       // 0x00

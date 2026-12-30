@@ -1511,11 +1511,11 @@ void ccFacePanel::Draw( float x, float y, int a )
     font->SetColor( 22 );
     font->SetAlpha( a );
     font->SetPos( 16.0f + ( 6.0f + hsx ) - 10.0f, 38.0f + y );
-    font->MakePacketStr( (char *)"---/---", 0 );
+    ccMakeFontStr( "---/---" );
     font->SetColor( 22 );
     font->SetAlpha( a );
     font->SetPos( 16.0f + ( 6.0f + hsx ) - 10.0f, 66.0f + y );
-    font->MakePacketStr( (char *)"---/---", 0 );
+    ccMakeFontStr( "---/---" );
     SetSpriteColor( face, 7 );
     face->SetAlpha( a );
     face->SetPos( x, y );

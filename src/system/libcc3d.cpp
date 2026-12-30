@@ -4480,12 +4480,12 @@ static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
         float m2[4][4];
     };
 
-    ccModel_MatrixPacket *pk;                // s1
-    S *s;                                    // v0
-    ccView *view;                            // s2
-    ccDrawEnv *env;                          // s3
-    unsigned int fogCol;                     // sp+120
-    float fog;                               // sp+124
+    ccModel_MatrixPacket *pk;
+    S *s;
+    ccView *view;
+    ccDrawEnv *env;
+    unsigned int fogCol;
+    float fog;
 
     pk = (ccModel_MatrixPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_MatrixPacket ) );
     if ( pk )

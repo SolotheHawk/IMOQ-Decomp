@@ -194,6 +194,13 @@ char *dec2sjis( int num, char *sj, int clm, int ctrl );
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern ccLayer *fontLayer;
 extern ccFont *font;
+
+// invented name: a string in the font. Retail loads the string before the font at every call, a literal or an array
+// alike, which is how MW evaluates an inline function's converted argument
+static inline void ccMakeFontStr( const char *str )
+{
+    font->MakePacketStr( (char *)str, 0 );
+}
 extern ccFont *fontDef;
 extern ccFont *fontSys;
 extern ccSprite *fontTex;

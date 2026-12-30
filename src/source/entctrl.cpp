@@ -2714,16 +2714,6 @@ ccThDrainEnemy
 ================
 */
 #ifdef NON_MATCHING // 00432000 ccThDrainEnemy__FPv MATCH-PENDING: ruling needed. Exact with cname aligned to 8 by attribute (retail has it after the inlined helpers' 16-aligned buffers, as in initEntryCCS; 5 words without) and with (ccTscb *)data for tsm in the second half (39 with tsm), which retail's registers show but no record explains
-// invented name: whether a layer is not waiting for its flip (menu.cpp has the same test)
-static inline int ccLayerShown( ccLayer *l )
-{
-    if ( l->flipFlag > 0 )
-    {
-        return 0;
-    }
-    return 1;
-}
-
 void ccThDrainEnemy( void *data )
 {
     ccEntry *ent1;                           // s0
@@ -2805,7 +2795,7 @@ void ccThDrainEnemy( void *data )
         }
         if ( strmccs->defaultLayer )
         {
-            if ( !ccLayerShown( strmccs->defaultLayer ) )
+            if ( !strmccs->defaultLayer->IsShown() )
             {
                 continue;
             }

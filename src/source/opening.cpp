@@ -1483,13 +1483,6 @@ void ccOpening_Control::EndDataLoad()
     m_StartMode = 3;
 }
 
-// invented name: sets the active layer's view from a camera (retail reads the
-// camera before ccLayer::active)
-static inline void SetActiveView( ccCam const &cam )
-{
-    ccLayer::active->view->SetView( cam, 0 );
-}
-
 /*
 ================
 ccOpening_Control::SetStream

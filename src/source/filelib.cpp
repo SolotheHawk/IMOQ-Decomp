@@ -921,7 +921,7 @@ FILEDATA *searchFname( FILELIST *list )
             font->SetType( 0 );
             font->SetColor( 7 );
             SetFontCell( font, 8.0f, 12.0f );
-            font->MakePacketStr( (char *)"FILE NONE", 0 );
+            ccMakeFontStr( "FILE NONE" );
         }
     }
     return fdata;

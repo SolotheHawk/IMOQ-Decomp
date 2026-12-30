@@ -148,13 +148,6 @@ static inline void SetSpritePosXF( ccSprite *s, int x, float y )
     s->dy = y;
 }
 
-// invented name: a string in the font. Retail loads the string before the font at every call, a literal or an array
-// alike, which is how MW evaluates an inline function's converted argument
-static inline void ccMakeFontStr( const char *str )
-{
-    font->MakePacketStr( (char *)str, 0 );
-}
-
 // invented name: an item as one number, the category above the id
 static inline int ccGetItemCode( ccItemList *il )
 {
@@ -227,12 +220,6 @@ static inline ccEvMsgData *ccGetEvTable( int n )
         return evMsgTblM1p[n];
     }
     return evMsgTblM1[n];
-}
-
-// invented name: a party character's saved parameters
-static inline ccSpcParam *ccGetSpcData( ccSaveData *save, int id )
-{
-    return &save->spcParam[id];
 }
 
 // invented name: the confirm or cancel button, with its sound, if one was
@@ -488,13 +475,6 @@ static inline void ccSetItemHelp( ccMsgData *m, int ca, int id )
         m->str[2] = 0;
         m->str[3] = 0;
     }
-}
-
-// invented names: the help window's position, and the saved camera type
-static inline void ccSetMsgPos( ccMessage *msg, float x, float y )
-{
-    msg->dx = x;
-    msg->dy = y;
 }
 
 // invented name: sets the saved camera type
@@ -867,18 +847,6 @@ void ccMenuCtrl::InitMenuList()
         menuList[i].x = *menuList[i].data++;
         menuList[i].y = *menuList[i].data++;
     }
-}
-
-// invented names: the character's parameters by kind, as in common.cpp (ccGetBossParam is boss.h's). Retail records
-// the locals set from them in v0, as it does for a local set from an inline call
-static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
-{
-    return (ccSpcParam *)ch->personality;
-}
-
-static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
-{
-    return (ccEnemyParam *)ch->personality;
 }
 
 // invented name: the length of a gauge w wide at val of max
@@ -1427,7 +1395,7 @@ void ccMenuCtrl::Disp()
     }
     if ( !game->area )
     {
-        ccKanjiStrcat( nameStr, ccGetSpcData( saveData, faceNum )->base.name, 16 );
+        ccKanjiStrcat( nameStr, saveData->GetSpcParam( faceNum )->base.name, 16 );
     }
     else
     {
@@ -2981,7 +2949,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuWindow->SetAlpha( a );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80808080 );
     menuWindowPr->SetAlpha( a );
-    n0 = ccKanjiStrlen( ccGetSpcData( saveData, id )->base.name );
+    n0 = ccKanjiStrlen( saveData->GetSpcParam( id )->base.name );
     SetSpriteColor( nameKanjiPr, 7 );
     nameKanjiPr->SetAlpha( a );
     nameKanjiPr->SetPos( x + 50.0f, y + 6.0f );
@@ -5347,12 +5315,6 @@ static int btInChatAct[12] = { 0, 16, 17, 18, 15, 13, 14, 19, 7, 8, 9, 10 };
 static inline void ccSetTactics( ccSaveData *save, int n )
 {
     save->tactics = n;
-}
-
-// invented name: the party's size (retail keeps the whole word)
-static inline int ccGetPartyNum()
-{
-    return ccPartyManager.num;
 }
 
 // invented name: a party character's saved parameters, from its personality
@@ -10828,7 +10790,7 @@ void ccMenuCtrl::EquipmentMenu()
     elv = 0;
     ln = ccSpcManager.CheckSpc( equipSpcNum );
     spc = ccSpcManager.registry[ln].charPtr;
-    b = ccGetSpcData( saveData, equipSpcNum );
+    b = saveData->GetSpcParam( equipSpcNum );
     switch ( b->job )
     {
     case 0:
@@ -11412,7 +11374,7 @@ void ccMenuCtrl::EquipmentMenuDisp()
     il = saveData->GetItemList( equipSpcNum );
     elv = 0;
     spc = ccSpcManager.registry[ccSpcManager.CheckSpc( equipSpcNum )].charPtr;
-    b = ccGetSpcData( saveData, equipSpcNum );
+    b = saveData->GetSpcParam( equipSpcNum );
     switch ( b->job )
     {
     case 0:
@@ -11638,7 +11600,7 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
     short *sl;
     ccSpcParam *b;
 
-    b = ccGetSpcData( saveData, sn );
+    b = saveData->GetSpcParam( sn );
     ccEquipment eq = b->equipment;
     sl = ccGetSkillTable( saveData, sn );
     for ( int i = 0; i < 20; i++ )
@@ -12369,7 +12331,7 @@ void ccMenuCtrl::PartyInMenu()
         ml->select = 0;
         ExtractKanji( dialogDefault );
         strcpy( str, ccKanjiStrSeparate( partyInMenuInfo[0], 0 ) );
-        strcat( str, ccGetSpcData( saveData, faceNum )->base.name );
+        strcat( str, saveData->GetSpcParam( faceNum )->base.name );
         strcat( str, ccKanjiStrSeparate( partyInMenuInfo[0], 1 ) );
         ccOpenHelp( str, 0 );
         menuWindow->InitCursol( 1 );
@@ -12594,7 +12556,7 @@ void ccMenuCtrl::PartyInMenuDisp()
                 {
                     break;
                 }
-                ccKanjiStrcat( str, ccGetSpcData( saveData, i )->base.name, 16 );
+                ccKanjiStrcat( str, saveData->GetSpcParam( i )->base.name, 16 );
             }
             y++;
         }
@@ -13134,7 +13096,7 @@ void ccMenuCtrl::ControllerMenu()
         str = ctrlMenuHelp[ml->index];
         ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                       ccKanjiStrSeparate( str, 1 ) );
-        ccSetMsgPos( ccMsg, 39.0f, 444.0f );
+        ccMsg->SetPos( 39.0f, 444.0f );
         proccess++;
         break;
     case 2:
@@ -13154,7 +13116,7 @@ void ccMenuCtrl::ControllerMenu()
             char *str = ctrlMenuHelp[ml->index];
             ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                           ccKanjiStrSeparate( str, 1 ) );
-            ccSetMsgPos( ccMsg, 39.0f, 444.0f );
+            ccMsg->SetPos( 39.0f, 444.0f );
         }
         break;
     case 3:
@@ -18514,17 +18476,6 @@ void ccMenuCtrl::TalkMenu()
     }
 }
 
-// invented names, as in book.cpp: the items a character has to trade
-static inline ccItemList *ccGetSpcTradeList( ccSaveData *save, int n )
-{
-    return save->spcTradeList[n];
-}
-
-static inline ccItemList *ccGetNpcTradeList( ccSaveData *save, int n )
-{
-    return save->npcTradeList[n];
-}
-
 
 /*
 ================
@@ -18571,7 +18522,7 @@ void ccMenuCtrl::TradeMenu()
         base = cmndTargetPrev->GetBaseParam();
         if ( base->type & 4 )
         {
-            tsil = ccGetSpcTradeList( saveData, base->id - 1 );
+            tsil = saveData->GetSpcTradeList( base->id - 1 );
         }
         else if ( base->type & 0x02000018 )
         {
@@ -18590,7 +18541,7 @@ void ccMenuCtrl::TradeMenu()
                 {
                     id = base->id - 30;
                 }
-                tsil = ccGetNpcTradeList( saveData, id );
+                tsil = saveData->GetNpcTradeList( id );
             }
         }
         if ( !tf )
@@ -18876,7 +18827,7 @@ void ccMenuCtrl::TradeSubMenu()
 
         if ( base->type & 4 )
         {
-            tsil = ccGetSpcTradeList( saveData, base->id - 1 );
+            tsil = saveData->GetSpcTradeList( base->id - 1 );
         }
         else if ( base->type & 0x02000018 )
         {
@@ -18897,7 +18848,7 @@ void ccMenuCtrl::TradeSubMenu()
                 {
                     id = base->id - 30;
                 }
-                tsil = ccGetNpcTradeList( saveData, id );
+                tsil = saveData->GetNpcTradeList( id );
             }
         }
         if ( !tf )
@@ -19749,7 +19700,7 @@ void ccMenuCtrl::TradeMenuDisp()
 
         if ( base->type & 4 )
         {
-            tsil = ccGetSpcTradeList( saveData, base->id - 1 );
+            tsil = saveData->GetSpcTradeList( base->id - 1 );
         }
         else if ( base->type & 0x02000018 )
         {
@@ -19770,7 +19721,7 @@ void ccMenuCtrl::TradeMenuDisp()
                 {
                     id = base->id - 30;
                 }
-                tsil = ccGetNpcTradeList( saveData, id );
+                tsil = saveData->GetNpcTradeList( id );
             }
         }
         if ( !tf )
@@ -21745,12 +21696,6 @@ static inline int ccGetResultBits( int pn, int mask )
     return pn & mask;
 }
 
-// invented name: the cursor the message window shows (retail loads ccMsg before the number)
-static inline void ccSetMsgCursol( ccMessage *msg, int n )
-{
-    msg->cursol = n;
-}
-
 
 /*
 ================
@@ -21965,7 +21910,7 @@ void ccMenuCtrl::RecordMenu()
                 {
                     saveSys->NextProccess( 0 );
                     waitCount = 10;
-                    ccSetMsgCursol( ccMsg, 0 );
+                    ccMsg->SetCursol( 0 );
                 }
             }
         }
@@ -22033,11 +21978,11 @@ void ccMenuCtrl::RecordMenu()
                     ccMsg->DispInfo( str0, str1, str2, str3 );
                     if ( pns )
                     {
-                        ccSetMsgCursol( ccMsg, 1 );
+                        ccMsg->SetCursol( 1 );
                     }
                     else if ( !( pn & 0x8000 ) )
                     {
-                        ccSetMsgCursol( ccMsg, 3 );
+                        ccMsg->SetCursol( 3 );
                     }
                 }
                 else if ( menuStatus )
@@ -23523,7 +23468,7 @@ void ccMenuCtrl::GtNewMenu()
         strI = gtNewInfo[0];
         ccChangeHelp( ccKanjiStrSeparate( strI, 0 ),
                       ccKanjiStrSeparate( strI, 1 ) );
-        ccSetMsgPos( ccMsg, 39.0f, 444.0f );
+        ccMsg->SetPos( 39.0f, 444.0f );
         menuStatus = 1;
         exceptionDisp = 1;
         kanjiAlpha = -24;
@@ -23588,7 +23533,7 @@ void ccMenuCtrl::GtNewMenu()
         strI = gtNewInfo[1];
         ccChangeHelp( ccKanjiStrSeparate( strI, 0 ),
                       ccKanjiStrSeparate( strI, 1 ) );
-        ccSetMsgPos( ccMsg, 39.0f, 444.0f );
+        ccMsg->SetPos( 39.0f, 444.0f );
         menuStatus = 1;
         exceptionDisp = 2;
         kanjiAlpha = -24;
@@ -23652,7 +23597,7 @@ void ccMenuCtrl::GtNewMenu()
         strI = gtNewInfo[2];
         ccChangeHelp( ccKanjiStrSeparate( strI, 0 ),
                       ccKanjiStrSeparate( strI, 1 ) );
-        ccSetMsgPos( ccMsg, 39.0f, 444.0f );
+        ccMsg->SetPos( 39.0f, 444.0f );
         menuStatus = 1;
         exceptionDisp = 3;
         kanjiAlpha = -24;
@@ -23725,7 +23670,7 @@ void ccMenuCtrl::GtNewMenu()
         wp = worldman->GetWordParamPtr( temp[2] );
         ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
         ccChangeHelp( gtMenuInfo, str );
-        ccSetMsgPos( ccMsg, 39.0f, 444.0f );
+        ccMsg->SetPos( 39.0f, 444.0f );
         menuStatus = 1;
         exceptionDisp = 4;
         ml->y = 2;
@@ -25429,8 +25374,8 @@ ccHackMenu::ccHackMenu( ccStream *c )
     hackMask->SetDrawSize( 56.0f, 50.0f );
 }
 
-// invented names: the crystals gate row n asks for, a layer made the active one, an animation's camera and the
-// active layer seen through a camera (SetActiveView as in opening.cpp and desktopMode.cpp)
+// invented names: the crystals gate row n asks for, a layer made the active one and an
+// animation's camera
 static inline int ccGetProtectNum( EVENTAREA_INFO *info, int n )
 {
     return info->protect[n * 2 + 1];
@@ -25444,11 +25389,6 @@ static inline void ccSetActiveLayer( ccLayer *l )
 static inline ccCam &ccGetAnmCam( ccAnm *anm )
 {
     return *anm->cam;
-}
-
-static inline void SetActiveView( ccCam const &cam )
-{
-    ccLayer::active->view->SetView( cam, 0 );
 }
 
 /*
@@ -26241,7 +26181,7 @@ void ccMenuCtrl::PartyInMenuT()
         reverseHead = 2;
         ExtractKanji( dialogDefault );
         strcpy( str, ccKanjiStrSeparate( partyInMenuInfo[0], 0 ) );
-        strcat( str, ccGetSpcData( saveData, faceNum )->base.name );
+        strcat( str, saveData->GetSpcParam( faceNum )->base.name );
         strcat( str, ccKanjiStrSeparate( partyInMenuInfo[0], 1 ) );
         ccOpenHelp( str, 0 );
         menuWindow->InitCursol( 1 );
@@ -27429,16 +27369,6 @@ static void ccThStrPartyDelete( void *t )
     delete wk;
 }
 
-// invented name: whether a layer is not waiting for its flip
-static inline int ccLayerShown( ccLayer *l )
-{
-    if ( l->flipFlag > 0 )
-    {
-        return 0;
-    }
-    return 1;
-}
-
 /*
 ================
 ccThStrParty
@@ -27507,7 +27437,7 @@ static void ccThStrParty( ccTscb *tscb )
         }
         if ( strmccs->defaultLayer )
         {
-            if ( !ccLayerShown( strmccs->defaultLayer ) )
+            if ( !strmccs->defaultLayer->IsShown() )
             {
                 continue;
             }

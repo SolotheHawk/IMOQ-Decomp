@@ -677,12 +677,12 @@ ccStream::GetSubstAdrsF
 */
 void *ccStream::GetSubstAdrsF( char const *name, int f )
 {
-    unsigned int l_chunkIndexNum;            // s0
-    ccChunkIndex *l_chunkIndex;              // s1
-    ccAnmIndex *l_anmIndex;                  // s6
-    unsigned int i;                          // s2
-    ccChunkIndex *index;                     // v0
-    ccSearchChunkName tmp;                   // sp+128
+    unsigned int l_chunkIndexNum;
+    ccChunkIndex *l_chunkIndex;
+    ccAnmIndex *l_anmIndex;
+    unsigned int i;
+    ccChunkIndex *index;
+    ccSearchChunkName tmp;
 
     l_chunkIndexNum = chunkIndexNum;
     l_chunkIndex = chunkIndex;
@@ -2173,8 +2173,8 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
     drawLayerList = layerList;
     if ( cptr == 0 )
     {
-        float pos[ 4 ] = { 0.0f, 0.0f, -100.0f, 1.0f };    // sp+288
-        float rot[ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };       // sp+304
+        float pos[ 4 ] = { 0.0f, 0.0f, -100.0f, 1.0f };
+        float rot[ 4 ] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
         cptr = new ccCam( (ccCamChunk *)0 );
         cptr->SetMatrix_PosRotXYZ( pos, rot );

@@ -211,6 +211,11 @@ class ccSaveData
 public:
     // invented name: a character's item list
     ccItemList *GetItemList( int pid ) { return itemList[pid]; }
+    // invented names: the items a character has given in trade (retail loads the save data before the index)
+    ccItemList *GetSpcTradeList( int n ) { return spcTradeList[n]; }
+    ccItemList *GetNpcTradeList( int n ) { return npcTradeList[n]; }
+    // invented name: a character's saved parameters
+    ccSpcParam *GetSpcParam( int id ) { return &spcParam[id]; }
     // invented name: a gate list mark (retail loads saveData before computing the index)
     int GetGateListMark( int t, int n ) { return gateListMark[t][n]; }
     void DelPlItem( int ca, int iid, int n );

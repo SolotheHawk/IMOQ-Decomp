@@ -444,24 +444,6 @@ int ccEvent::CheckCurrentOpen( int grp )
     return ret;
 }
 
-// invented names: the party's size and a member's id by slot; retail records the id as an inline
-// function's result (CheckOpen)
-static inline int ccGetPartyNum()
-{
-    return ccPartyManager.num;
-}
-
-static inline int ccGetPartyMemberID( int n )
-{
-    return ccPartyManager.memberID[n];
-}
-
-// invented name: a character's parameters in the save data, as in menu.cpp
-static inline ccSpcParam *ccGetSpcData( ccSaveData *save, int id )
-{
-    return &save->spcParam[id];
-}
-
 /*
 ================
 ccEvent::CheckOpen
@@ -1449,7 +1431,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    int num = ccGetSpcData( saveData, eos->code )->friendship;
+                    int num = saveData->GetSpcParam( eos->code )->friendship;
                     switch ( eos->comp )
                     {
                     case 0:

@@ -1040,7 +1040,7 @@ void ccSaveSys::MainProccess()
                     break;
                 case SAVESYS_MKDIR:
                 {
-                    int mkdirres;                            // v0
+                    int mkdirres;
 
                     proccess = SAVESYS_WAIT;
                     mkdirres = ccMc->MakeDir( port, 0 );
@@ -2042,13 +2042,13 @@ void ccSaveData::SetSpcItemTown()
     {
         if ( CheckPartyMember( i ) && ( partyMemberCall & ( 1 << i ) ) )
         {
-            int j;                           // s3
-            ccItemList *il;                  // s1
-            ccItemList *il0;                 // sp+160
-            ccItemList *il1;                 // s2
-            ccSpcParam *spc;                 // v0
-            int mn;                          // s7
-            int pr;                          // v0
+            int j;
+            ccItemList *il;
+            ccItemList *il0;
+            ccItemList *il1;
+            ccSpcParam *spc;
+            int mn;
+            int pr;
 
             il0 = GetItemList( i );
             il1 = spcDefaultItemList[i];
@@ -2067,8 +2067,8 @@ void ccSaveData::SetSpcItemTown()
             {
                 for ( int dn = 0; mn - 20 > dn; dn++ )
                 {
-                    int vp;                  // v0
-                    int vpn;                 // s5
+                    int vp;
+                    int vpn;
 
                     vp = 9999999;
                     vpn = -1;
@@ -2124,8 +2124,8 @@ void ccSaveData::SetSpcItemTown()
             {
                 if ( il1->category >= 0 )
                 {
-                    int pr;                  // s1
-                    int n;                   // s4
+                    int pr;
+                    int n;
 
                     pr = 0;
                     n = GetItemNum( i, il1->category, il1->id );
@@ -2245,11 +2245,11 @@ void ccSaveData::SetTradeItemTown()
         // equipment, unless the list already has it
         if ( rand() & 1 )
         {
-            int ca;                          // s7
-            int id;                          // v1
-            int im;                          // s1
-            short *fe;                       // s2
-            short *fe0;                      // a0
+            int ca;
+            int id;
+            int im;
+            short *fe;
+            short *fe0;
 
             ca = rand() % 10;
             id = 0;
@@ -2316,7 +2316,7 @@ void ccSaveData::SetTradeItemTown()
             }
             if ( im )
             {
-                int j;                       // s3
+                int j;
 
                 for ( j = 0; j < im; j++ )
                 {
@@ -2338,7 +2338,7 @@ void ccSaveData::SetTradeItemTown()
                 }
                 if ( !im )
                 {
-                    ccItemList *ilt;         // v0
+                    ccItemList *ilt;
 
                     im = 0;
                     ilt = npcTradeList[i];
@@ -2729,8 +2729,8 @@ void ccSaveData::AddItem( int pid, int ca, int iid, int n )
     }
     else
     {
-        ccItemList *il0;                     // t1
-        ccItemList *il1;                     // t2
+        ccItemList *il0;
+        ccItemList *il1;
         ccItemList ils[40];                  // sp
 
         il0 = GetItemList( pid );
@@ -2815,8 +2815,8 @@ int ccSaveData::GetItemNum( int pid, int ca, int iid )
     }
     else
     {
-        ccItemList *il;                      // a0
-        int i;                               // a1
+        ccItemList *il;
+        int i;
 
         il = itemList[pid];
         for ( i = 0; i < 40; i++ )
@@ -2889,7 +2889,7 @@ void ccSaveData::DelItem( int pid, int ca, int iid, int n )
 {
     if ( pid == 0 && ca == ITEM_CATEGORY_IMPORTANT )
     {
-        int n0;                              // v1
+        int n0;
 
         n0 = impItemList[iid] - n;
         if ( n0 < 0 )
@@ -2900,8 +2900,8 @@ void ccSaveData::DelItem( int pid, int ca, int iid, int n )
     }
     else
     {
-        ccItemList *il;                      // a0
-        int i;                               // a1
+        ccItemList *il;
+        int i;
 
         il = itemList[pid];
         for ( i = 0; i < 40; i++ )

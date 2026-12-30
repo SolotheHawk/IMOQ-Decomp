@@ -1241,17 +1241,6 @@ int ccChar::CalcBattleDamage( ccChar *t, int s, float mag, int h )
     return CalcBattleDamage( t, ccGetSkillParam( s ), mag, h );
 }
 
-// invented names: a character's working parameters by its kind, as ccGetBossParam( ccChar * ) in boss.h is
-static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
-{
-    return (ccSpcParam *)ch->personality;
-}
-
-static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
-{
-    return (ccEnemyParam *)ch->personality;
-}
-
 /*
 ================
 ccChar::CalcBattleDamage

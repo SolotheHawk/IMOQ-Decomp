@@ -83,6 +83,15 @@ public:
         *(unsigned long *)adrs = (unsigned int)( ( ( size + 15 ) >> 4 ) - 1 + 0x20000000 );
         AddPacketFront( (_sceDmaTag *)adrs, (_sceDmaTag *)adrs );
     }
+    // invented name: whether the layer isn't waiting for its flip
+    int IsShown()
+    {
+        if ( flipFlag > 0 )
+        {
+            return 0;
+        }
+        return 1;
+    }
     static ccLayer *root;
 
     ccLayer *next;                               // 0x00

@@ -26,12 +26,6 @@
 #include "system/libcc3d.h"
 #include "system/libccs2.h"
 
-// invented name: the camera of the active layer's view, as toppage.cpp's and opening.cpp's
-static inline void SetActiveView( ccCam const &cam )
-{
-    ccLayer::active->view->SetView( cam, 0 );
-}
-
 // invented name: 1 when a count of new items isn't empty (retail inlines it)
 static inline int HasNew( int num )
 {
