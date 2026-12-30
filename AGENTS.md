@@ -202,6 +202,17 @@ every tracked function.
   - **A cast to the type a value already has changes evaluation order** (that operand loads first, or a stack array is read
     through one pointer). It shows where the original had a conversion or a typed helper; by itself it is a steering cast:
     `MATCH-PENDING` (`mwBload`, `DrawCur`).
+  - **MW assigns whole arrays:** `bodyHit.pos = hitVec;` between two `float[4]`, or `*Getpos = pos;` through a pointer to one. The code is that
+    of a structure assignment, four loads and then four stores from one base. Where retail has it, try the plain assignment of the array, or of the
+    structure that holds it (`m_eai = *eai;`), before any copy helper (`kyviaGomora::Move`, `ccBossAfterImageEx::Init`).
+  - **What a cast to the type a value already has does** (read in the compiler at `0x4ef8a0`, `0x4a0660`, and seen in its expression trees):
+    it keeps a node of its own, which adds 1 to the cost and puts its operand into a register at once, where a plain member or array waits until
+    it is used. A float operation takes its right operand first only when that costs more than the left's plus 2: an object 0, a load 1, a
+    constant 1, `+`/`-` the sum plus 1, `*`/`/` the sum plus 2, a call 10. So a global's member (1) is cheaper than one reached through `this`
+    or a pointer: count both sides before trying spellings.
+  - **A constant subtracted in a subscript is folded into the table's address,** `c[type - 134]`; retail keeping the difference as a value
+    points to an index helper (`ccEnergyClutNo( type )`: `ccEnergyGrowElement`).
+  - **A retail line that holds only the load of `this`** is what a member assigned to itself leaves (`ccBoss06`'s constructor).
   - **How saved registers are given out** (read from the compiler at `0x4a72e0`, `0x4aed10`, `0x4af040`, checked under gdb on two
     functions). Graph coloring: the variables are gone through by ascending internal number, each taken out once it has fewer than
     25 neighbours left, pass after pass; the last one taken out gets `s0`. Use counts matter only when none can be taken out. The

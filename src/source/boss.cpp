@@ -105,26 +105,6 @@ ccTscb *ccBossEntryStart( int bn )
 
 /*
 ================
-ccCopyVector4
-================
-*/
-// invented name: copies four floats through registers (retail inlines it where a
-// vector is copied member by member)
-static inline void ccCopyVector4( float *d, float *s )
-{
-    float x = s[0];
-    float y = s[1];
-    float z = s[2];
-    float w = s[3];
-
-    d[0] = x;
-    d[1] = y;
-    d[2] = z;
-    d[3] = w;
-}
-
-/*
-================
 ccBossAfterImageManager::ccBossAfterImageManager
 ================
 */
@@ -265,15 +245,7 @@ void ccBossAfterImageEx::Init( ccAnm *l_anm, float *p, float *d, ENTRYAFTERIMAGE
         anm->SetBlendType( m_mngr->blendType );
     }
     m_preDrawCB = m_mngr->m_setPreDrawCB;
-    m_eai.color = eai->color;
-    m_eai.colorAlpha = eai->colorAlpha;
-    m_eai.colorSpd = eai->colorSpd;
-    m_eai.maxFrame = eai->maxFrame;
-    m_eai.transparency = eai->transparency;
-    m_eai.transSpd = eai->transSpd;
-    ccCopyVector4( m_eai.ss, eai->ss );
-    ccCopyVector4( m_eai.es, eai->es );
-    m_eai.scaleTime = eai->scaleTime;
+    m_eai = *eai;
     sceVu0CopyVector( m_pos, p );
     sceVu0CopyVector( m_dirc, d );
     sceVu0CopyVector( m_scale, m_eai.ss );

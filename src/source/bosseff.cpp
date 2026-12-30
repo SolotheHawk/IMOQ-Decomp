@@ -6210,8 +6210,7 @@ ccBossEffEnergyGrow::ccBossEffEnergyGrow( float *pos, float *gp, float *vp, floa
     {
         char *c[7] = { "CLT_x005", "CLT_x005c1", "CLT_x005c2", "CLT_x005c3", "CLT_x005c4", "CLT_x005c5", "CLT_x005c6" };
 
-        type -= 134;
-        cltStr = c[type];
+        cltStr = c[ccEnergyClutNo( type )];
     }
     if ( cltStr )
     {
