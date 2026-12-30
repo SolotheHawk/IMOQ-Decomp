@@ -72,3 +72,7 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - locals -m left: audio SetLength (Len/T), book BookAddItem and ccThBook, ccnavi RouteSearchByMap, enesub interpolateCell,
   mpeg readMpeg and viBufAddDMA, stfroll ccThStaffRoll and Except, uprollstr ccConditionIconNum, CtrlAll, DrawAll. None hangs on
   an open function.
+
+## Review at merge (orchestrator)
+- SetRouteMainLineLink's goto accepted: plain C, HeuristicType1's shape, and regs asked for a cost without the loop's weight before it was tried. Only registers show it.
+- ccSelectTarget stays MATCH-PENDING: the dead statement is inferred and cia's record (v1, ours a0) still differs.

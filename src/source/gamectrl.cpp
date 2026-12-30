@@ -59,9 +59,6 @@ static int ccCheckTargetRange( ccChar *cmnd );
 static int ccCheckInAreaCmnd( ccChar *ch, int type, int dcon, float lim );
 static int Int2StrFF( char *str, int r, int k );
 
-// invented name: saves an area kind's map mode (retail reads the world manager's int as a word and stores its
-// low byte)
-
 // invented name: a registered party character by slot (evmng.cpp has the same)
 static inline ccSpcChar *ccGetSpcChar( int n )
 {
@@ -74,6 +71,8 @@ static inline ccTscb *ccStartGameOverThread()
     return ccStartThread( (void (*)( void * ))ccThGameOver, 33, 2048 );
 }
 
+// invented name: saves an area kind's map mode (retail reads the world manager's int as a word and stores its
+// low byte)
 static inline int ccGetMapMode( ccSaveData *save, int n )
 {
     return save->mapMode[n];
