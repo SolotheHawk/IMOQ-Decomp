@@ -60,3 +60,21 @@ Read in the compiler, then checked by building:
 - Why: retail records tsm in v0, so it is merged into the parameter `data` (number 32 for the register allocator, not 122). The compiler replaces
   tsm by data only when the copy is the function's first statement; any later use of data undid that, which is all the casts did.
 - Can occur elsewhere: a local copied from a parameter, recorded in v0, with s0 and its neighbours rotated: try the copy further down.
+
+## MakeHill and DrawMiniMap: an asm in a branch that is never taken really stood there; no helper is needed. Needs a ruling
+- Both are exact from plain expressions (`x / 2 * 2`, `subx * 2`) and code-less statements written `ccASSERT( 1 )`: one in MakeHill, three in
+  DrawMiniMap. The invented helpers SetHillHeight and MapDots, with their made-up `unit` parameter, are gone.
+- Read in the compiler: an expression is shared only where it is available on every way in (0x4c54c0). The pass that removes unreachable blocks
+  (0x4c1130) keeps one only if its byte +0x43 is set, which only an asm statement does (0x4c1050 to 0x4c109b). What such a block rejoins loses
+  every shared expression. Probe: a dead return, call, store to 0, endless loop, goto, constant switch or loop all leave the sums shared; ccASSERT doesn't.
+- With the sharing pass switched off by a pragma (diagnosis only), plain source is 3 words from MakeHill, so nothing else is missing.
+- Place: in MakeHill one anywhere in the loop, or before it, is exact. Lines 2079 (American) and 2063 (Vol. 1), between SetHeight and
+  the mnt store, hold no code. In DrawMiniMap there is a free line before the first call and after the first and the second, on both discs.
+- Ruled out (variants): helpers that step their own parameter (12 to 36 words left; `regs`: they merge x and y, while retail records
+  x, y, i and j as variables of their own); x and y through pointers or references, null-tested ones included; an assertion on a constant
+  argument in the sprite helpers (dropped at once, or it ends the sharing only at its own place); CheckHill's cells written out or in a struct.
+- Not known: what was asserted. ccASSERT is the only macro known here with an asm in a branch; a debug macro switched off for release would
+  look the same.
+- Open on Vol. 1: the older compiler leaves our `cell[2]` on the stack, the disc has it in s7 and s8. A struct is 8 words off on the American disc.
+- Can occur elsewhere: a function that works sums out again after a call while its locals keep retail's registers: try `ccASSERT( 1 )` as a
+  test for such a statement.

@@ -430,20 +430,12 @@ void WORLD::DrawHeightOnMiniMap( int subx, int suby, int *xpos, int *ypos, float
 
 static char *mapmsg[2] = { "Overall Map", "Default Map" };
 
-// invented name: a length in map cells as dots of the mini map. The assertion, always true here, is a
-// stand-in: it only makes the compiler compute the length again at every call, as retail does
-static inline int MapDots( int n, int unit )
-{
-    ccASSERT( unit );
-    return n * unit;
-}
-
 /*
 ================
 WORLD::DrawMiniMap
 ================
 */
-#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper MapDots; retail works subx * 2 and ( suby - 80 ) * 2 out again at every call. Of everything tried, only an asm in a branch that folds away after inlining does that with subx and suby in retail's registers, and ccASSERT is the one macro found that holds one; what it checked is not recorded. Ruled out: other statements in such a branch, unit switches and clamps, and helpers that change their own parameters (FIELD_MESH::SetHeight): right code, but subx, suby and alpha rotate and the debug info loses subx's register
+#ifdef NON_MATCHING // 005a3940 DrawMiniMap__5WORLDFv MATCH-PENDING: ruling needed. Exact from plain source and three code-less statements whose wording isn't known, written ccASSERT( 1 ), at lines both discs leave free. Retail works subx * 2 and ( suby - 80 ) * 2 out again at every call: the same cause and evidence as in MakeHill
 void WORLD::DrawMiniMap()
 {
     static float r = 0.0f;
@@ -508,11 +500,16 @@ void WORLD::DrawMiniMap()
     {
         ypos[0] = 240;
     }
-    DrawHeightOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos, alpharate );
+    // statements stood here and after the next two calls that left no code, each with an asm in a branch that is never
+    // taken: only that makes retail work subx * 2 out again. Their wording isn't known
+    ccASSERT( 1 );
+    DrawHeightOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+    ccASSERT( 1 );
     if ( worldman->fieldMapMode == 0 )
     {
-        DrawKeyObjectOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos, alpharate );
-        DrawSubObjectOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos, alpharate );
+        DrawKeyObjectOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
+        ccASSERT( 1 );
+        DrawSubObjectOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
     }
     switch ( worldman->eventAreaNumber )
     {
@@ -538,16 +535,16 @@ void WORLD::DrawMiniMap()
     case 113:
         break;
     default:
-        DrawDungeonOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos );
+        DrawDungeonOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
         break;
     }
     if ( ccCheckFountain() == 1 )
     {
-        DrawLakeOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos );
+        DrawLakeOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
     }
     if ( mapFlag )
     {
-        DrawCircleOnMiniMap( MapDots( subx, 2 ), MapDots( suby - 80, 2 ), xpos, ypos );
+        DrawCircleOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos );
     }
     minimap2->SetTexel( 0, 80 );
     minimap2->SetSrcSize( 16, 16 );
@@ -1187,20 +1184,12 @@ inline int WORLD::CheckHill( int x, int y, int size, int *cell )
     return field->CheckMount( cell[0], cell[1], cell[0] + half, cell[1] + half );
 }
 
-// invented name: a height of a hill whose corner is put on the field's grid of unit. The assertion, always true here,
-// is a stand-in: it only makes the compiler compute the corner again at every call, as retail does
-inline void WORLD::SetHillHeight( int i, int j, int x, int y, float z, int unit )
-{
-    ccASSERT( unit );
-    field->SetHeight( i + x / unit * unit, j + y / unit * unit, z );
-}
-
 /*
 ================
 WORLD::MakeHill
 ================
 */
-#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi MATCH-PENDING: R17, byte-exact only with an always-true ccASSERT in the helper SetHillHeight; retail works the corner out again at every call. Of everything tried, only an asm in a branch that folds away after inlining does that with x and y in retail's registers (see DrawMiniMap); what was checked is not recorded. Closest without it: a helper Snap( n ) with n /= 2; n *= 2; is right but for x, y and the counters, which trade registers (33 of 165 words)
+#ifdef NON_MATCHING // 005a6b00 MakeHill__5WORLDFi MATCH-PENDING: ruling needed. Exact from plain source and one code-less statement whose wording isn't known, written ccASSERT( 1 ). Retail works x / 2 * 2 out again in the loop; the compiler (0x4c1050, 0x4c1130) gives that up only at an unreachable block it can't remove, and it keeps one only for an asm in it. American disc and Vol. 1 both have a free line there. Ruled out: helpers that step their parameter (retail records x, y, i and j as variables of their own), other dead branches, x or y through a pointer
 int WORLD::MakeHill( int size )
 {
     int x;
@@ -1230,7 +1219,10 @@ retry:
     {
         for ( j = 0; j < size; j++ )
         {
-            SetHillHeight( i, j, x, y, fractal->getHeight( i, j ), 2 );
+            field->SetHeight( i + x / 2 * 2, j + y / 2 * 2, fractal->getHeight( i, j ) );
+            // a statement stood here that left no code, with an asm in a branch that is never taken (the free line
+            // 2079): only that makes retail work x / 2 * 2 out again. Its wording isn't known
+            ccASSERT( 1 );
             field->mnt[i / 2 + cell[0]][j / 2 + cell[1]] = 1;
         }
     }
