@@ -15,3 +15,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `eos->code == 0 && ret == 0`, not `!eos->code && !ret`: this alone settles the registers of the item case (22 words). Spelling
   of a zero test changes the coloring: worth trying wherever only registers of a long case differ.
 - As members of ccParty (GetNum, GetMemberID) they match too: candidates for party.h, tested, not written (the orchestrator's header).
+
+## ccEvent::Execute: the 26 records (1778 to 570 unpaired in one step)
+- `i` = `eventMng->GetEnablePhase()`, then `game->GetStatus()`; `ep` = `GetEvPos( i )`; `p` = `GetEvPoint( i )`; `id`, `code` =
+  `ccGetPartyMemberID( n )`; `ch` = `ccGetSpcChar( n )` (new, unit-local: registry[n].charPtr) or `ccGetPartyChar( n )`.
+  With them this and eot take s2/s1 as in retail. What remains is the frame (32 bytes), int p of cases 58/59, int j of 60/65/66 and more below.
