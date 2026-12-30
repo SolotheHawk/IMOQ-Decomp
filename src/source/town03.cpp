@@ -635,12 +635,11 @@ static inline float ccIconMapY( int i )
 ROOTTOWN03::DrawMap
 ================
 */
-#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 152 of 1004 words, register: a2 where this build uses a0 (town03.cpp also needs a row in config/helper-regs.tsv); i takes s1 and pushes addy, cy, alpha and the icon pointers one register on, where retail has it last, in s7: with one i == 3 test less every local sits right, so one use of i counts for less in the original; 6.0f and y trade $f2 and $f3 in the SetPos of icon 3
+#ifdef NON_MATCHING // 004288f0 DrawMap__10ROOTTOWN03Fv OPEN: 113 of 1004 words, register: a2 where this build uses a0 (town03.cpp also needs a row in config/helper-regs.tsv; 63 words with it); then only i (retail s7, ours s3, which moves three pointers) and 6.0f and y, which trade $f2 and $f3 in the SetPos of icon 3. With the second i == 3 test written as a comparison of element addresses every register sits right and 8 words stay unpaired: one use of i counts for less in the original. Ruled out: a switch, a predicate helper, 20.0f for the last two constants, ccIconMapX in that SetPos
 void ROOTTOWN03::DrawMap()
 {
     float direc[4];
     float pos[4];
-    int i;
     int addy = 0;
     int cy = ( maph - 160 ) / 2;
     float x;
@@ -648,6 +647,7 @@ void ROOTTOWN03::DrawMap()
     int alpha;
     int coveralpha;
     static float r = 0.0f;
+    int i;
 
     if ( worldman->townMapMode != 1 )
     {

@@ -3,7 +3,7 @@
 # stand-in in tools/scripts/permuter-shim, e.g. permuter -j6 build/permute/SYMBOL
 source "$(dirname "$0")/common.sh"
 P=$ROOT/tools/permuter
-# In a lane the search stops after 200 seconds (LANE_SECS, common.sh); run it again for another random start.
+# In a lane the search stops after 200 seconds (LANE_SECS, common.sh); run it again for another random start. The last line says what it saved.
 # in a lane a function past the stall limit isn't searched either (AGENTS.md, "The stall limit")
 limit=
 case $(git rev-parse --abbrev-ref HEAD) in lane-*)
@@ -11,7 +11,16 @@ case $(git rev-parse --abbrev-ref HEAD) in lane-*)
   limit="timeout --kill-after=10 -s INT $LANE_SECS";;
 esac
 [ -f "$P/permuter.py" ] || { echo "no $P: git clone https://github.com/simonlindholm/decomp-permuter $P"; exit 2; }
-exec $limit python3 -I -c 'import sys, runpy
+dirs=(); for a in "$@"; do [ -f "$a/base.c" ] && dirs+=("${a%/}"); done
+start=$SECONDS; mark=$(mktemp); trap 'rm -f "$mark"' EXIT; trap : INT
+$limit python3 -I -c 'import sys, runpy
 sys.path[:0] = [sys.argv[1], sys.argv[2]]
 sys.argv = ["permuter.py"] + sys.argv[3:]
 runpy.run_path(sys.argv and sys.path[1] + "/permuter.py", run_name="__main__")' "$ROOT/tools/scripts/permuter-shim" "$P" "$@"
+st=$?
+# say what the search left, also when the time limit ended it: its own output stops without a result then
+for d in "${dirs[@]}"; do
+  new=$(find "$d" -maxdepth 1 -name 'output-*' -newer "$mark" -printf '%f\n' | sort -t- -k2,2n)
+  echo; echo "permuter: ${d##*/}: $((SECONDS - start)) s$([ -n "$limit" ] && [ $((SECONDS - start)) -ge "$LANE_SECS" ] && echo ' (the lane limit)'), $(grep -c . <<< "$new") saved$([ -n "$new" ] && echo ", best first: $(head -5 <<< "$new" | xargs)" || echo ': no state better than the base')"
+done
+exit $st
