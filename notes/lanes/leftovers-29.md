@@ -46,3 +46,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   ccThGameCtrl's own `fn` has it. Still an inferred dead statement: the orchestrator should judge it (R17). cia records v1, ours a0
   (cia from GetType() records v0).
 - Ruled out: fn = game->GetField() before the field test (124), dead `if ( fn ... ) cset = 1` (longer), no arm body (225).
+
+## ccNavi::SetRouteMainLineLink: MATCH (was 6 of 78)
+- The inner loop is a label and `if ( j != 0 ) goto next;` (plain C, HeuristicType1's shape in the same file). As a `do` or
+  `for ( ;; )` the loop weights line's cost to 80 and it takes s2 for s7 (regs: cost 80 to 24). Ruled out: for/while (19, longer),
+  `continue` form, line initialised. Retail's alignment nop before the head is there with the goto too (the assert's).
+- The declarations are now in the listing's reverse (line before start); with the goto both orders match.
+- **For the reviewer:** only the saved registers show the goto. Check other register walls with a do loop.

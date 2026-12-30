@@ -748,15 +748,14 @@ unsigned int ccNavi::CheckCommonMainLine( int jct1, int jct2 )
 ccNavi::SetRouteMainLineLink
 ================
 */
-#ifdef NON_MATCHING // 00514630 SetRouteMainLineLink__6ccNaviFPUcPUc OPEN: 6 of 78 words, register/schedule: rt and line take each other's saved register. `lines`: only the ccASSERT spans two lines; declaration orders do not move it. Ruled out too: inlined no-ops, accessors, assignment inside the expressions, a wrapper for the SetRouteMainLine call
 unsigned char *ccNavi::SetRouteMainLineLink( unsigned char *rt, unsigned char *link )
 {
     int i;
     int k;
+    int line;
     int start;
     int goal;
     unsigned int j;
-    int line;
     float d;
     float dd;
 
@@ -767,22 +766,25 @@ unsigned char *ccNavi::SetRouteMainLineLink( unsigned char *rt, unsigned char *l
         goal = link[i - 1];
         j = CheckCommonMainLine( start, goal );
         ccASSERT( j != 0 );
-        do
+        // a loop by goto, as HeuristicType1's outer one: a `do` gives line, k and j a loop's weight, and line then
+        // takes another saved register
+    next:
+        k = j & 0xff;
+        j >>= 8;
+        dd = CheckDistMainLine( k, start, goal );
+        if ( d >= dd )
         {
-            k = j & 0xff;
-            j >>= 8;
-            dd = CheckDistMainLine( k, start, goal );
-            if ( d >= dd )
-            {
-                d = dd;
-                line = k;
-            }
-        } while ( j != 0 );
+            d = dd;
+            line = k;
+        }
+        if ( j != 0 )
+        {
+            goto next;
+        }
         rt = SetRouteMainLine( rt, line, start, goal );
     }
     return rt;
 }
-#endif
 
 /*
 ================
