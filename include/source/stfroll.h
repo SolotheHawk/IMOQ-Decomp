@@ -77,6 +77,8 @@ public:
     int m_y;                                     // 0xfc
     // invented name: the first line (retail records DrawBackShadow's link as an inline function's result)
     LINKELEMENT_T *GetLinkRoot() { return m_linkRoot; }
+    // invented name: the layer the line's kanji are set to (SetLink's registers show the getter)
+    ccLayer *GetSetLayer() { return m_setLayer; }
     // invented names: the line's buffers (retail records each local set from one as an inline function's result)
     char *GetViewBuffer() { return m_viewBuffer; }
     char *GetBuildBuffer() { return m_strBuild; }

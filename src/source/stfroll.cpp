@@ -795,7 +795,6 @@ void ccThStaffRollLine::Init()
 ccThStaffRollLine::SetLink
 ================
 */
-#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData OPEN: 5 of 68 words, register/schedule: retail holds the kanji type 3 in v1 and reuses it, loading the second layer into a0, ours the reverse; both recorded locals agree. Ruled out: setters (ccKanji::SetLayer/SetKt), set-up helpers (also with the type in a local of theirs), a typed static const for the type, a getter for the layer, chained assignments, declaration orders; the permuter gets it only through a temporary for the second m_setLayer
 void ccThStaffRollLine::SetLink( ccSRData *data )
 {
     LINKELEMENT_T *last;
@@ -804,10 +803,10 @@ void ccThStaffRollLine::SetLink( ccSRData *data )
     newElm = new LINKELEMENT_T;
     newElm->data = data;
     newElm->next = 0;
-    newElm->kanji.layer = m_setLayer;
-    newElm->kanji.kt = 3;
-    newElm->kanjiBack.layer = m_setLayer;
-    newElm->kanjiBack.kt = 3;
+    newElm->kanji.SetLayer( GetSetLayer() );
+    newElm->kanji.SetKt( 3 );
+    newElm->kanjiBack.SetLayer( GetSetLayer() );
+    newElm->kanjiBack.SetKt( 3 );
     last = m_linkRoot;
     while ( last && last->next )
     {
@@ -822,7 +821,6 @@ void ccThStaffRollLine::SetLink( ccSRData *data )
         m_linkRoot = newElm;
     }
 }
-#endif
 
 /*
 ================
