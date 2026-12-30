@@ -68,6 +68,12 @@ struct S
 ccSprite::GetLayer
 ================
 */
+// invented name (as effect.cpp's): the layer packets go to now
+static inline ccLayer *GetActiveLayer()
+{
+    return ccLayer::active;
+}
+
 inline ccLayer *ccSprite::GetLayer()
 {
     ccLayer *l;
@@ -75,7 +81,7 @@ inline ccLayer *ccSprite::GetLayer()
     l = layer;
     if ( l == 0 )
     {
-        l = ccLayer::active;
+        l = GetActiveLayer();
     }
     return l;
 }
@@ -90,11 +96,7 @@ inline ccDma *ccSprite::GetPacket()
     ccDma *p;
     ccLayer *l;
 
-    l = layer;
-    if ( l == 0 )
-    {
-        l = ccLayer::active;
-    }
+    l = GetLayer();
     if ( packet == 0 )
     {
         packet = (ccDma *)l->packetCtrl.GetWork( packetSize * 16 + 144 );
@@ -311,7 +313,6 @@ void ccSprite::MakePacket( int code, int t )
 ccSprite::MakePacketStr
 ================
 */
-#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci OPEN: 70 of 1145 words, register: l and p take s1 and s3 the other way round. The debug info has l and s in v0, as results of inline functions: with l = GetLayer() and s = (S *)ccSpadAlloc( sizeof( S ) ) every recorded local agrees, in either declaration order, but the saved registers rotate (481 words)
 void ccSprite::MakePacketStr( char *str, int t )
 {
     int i;
@@ -329,18 +330,13 @@ void ccSprite::MakePacketStr( char *str, int t )
     {
         return;
     }
-    l = layer;
-    if ( l == 0 )
-    {
-        l = ccLayer::active;
-    }
+    l = GetLayer();
     p = GetPacket();
     if ( p == 0 )
     {
         return;
     }
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
 
     if ( ctrl & 1 )
     {
@@ -774,7 +770,6 @@ advance:
 end:
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
@@ -828,11 +823,7 @@ void ccSprite::Trans()
 {
     ccLayer *l;
 
-    l = layer;
-    if ( l == 0 )
-    {
-        l = ccLayer::active;
-    }
+    l = GetLayer();
     if ( texChunk )
     {
         if ( texChunk->bltData )
