@@ -2692,12 +2692,23 @@ void ccMenuCtrl::ExceptionDisp()
     }
 }
 
+// invented names: the character's parameters by kind, as in common.cpp (ccGetBossParam is boss.h's). Retail records
+// the locals set from them in v0, as it does for a local set from an inline call
+static inline ccSpcParam *ccGetSpcParam( ccChar *ch )
+{
+    return (ccSpcParam *)ch->personality;
+}
+
+static inline ccEnemyParam *ccGetEnemyParam( ccChar *ch )
+{
+    return (ccEnemyParam *)ch->personality;
+}
+
 /*
 ================
 ccMenuCtrl::ConditionIconDisp
 ================
 */
-#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 14 of 357 words, register/schedule: this and con swap s0/s5 (instructions, constants and f0/f1 all agree after n0 = cmnd->base->type, first-n0 declaration order and fSpeedNormal)
 // invented name, as in uprollstr.cpp: a typed constant, which retail loads before the member it is
 // compared with
 static const float fSpeedNormal = 1.0f;
@@ -2720,25 +2731,25 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
     SetSpriteColor( conIcon, 7 );
     conIcon->SetAlpha( a );
     n1 = 0;
-    con = &cmnd->condition;
+    con = ccGetCondition( cmnd );
     bta = 0;
     atr = 0;
-    n0 = cmnd->base->type;
+    n0 = ccGetCharType( cmnd );
     if ( n0 & 7 )
     {
-        sprm = (ccSpcParam *)cmnd->personality;
+        sprm = ccGetSpcParam( cmnd );
         bta = &sprm->temp.battleAbility;
         atr = &sprm->temp.attribute;
     }
     else if ( n0 & 0x60 )
     {
-        eprm = (ccEnemyParam *)cmnd->personality;
+        eprm = ccGetEnemyParam( cmnd );
         bta = &eprm->temp.battleAbility;
         atr = &eprm->temp.attribute;
     }
     else if ( n0 & 0x80 )
     {
-        bprm = (ccBossParam *)cmnd->personality;
+        bprm = ccGetBossParam( cmnd );
         bta = &bprm->temp.battleAbility;
         atr = &bprm->temp.attribute;
     }
@@ -2937,7 +2948,6 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
         }
     }
 }
-#endif
 
 /*
 ================
