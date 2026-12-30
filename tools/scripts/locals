@@ -6,7 +6,29 @@
 # The parked build is read for a parked function, else the default one.
 # locals -v [UNIT...]    every parked function (of those units) with a local retail records in v0 and ours doesn't: retail set
 #                        it straight from an inline call that the source lacks (AGENTS.md, Toolchain)
+# locals -m [UNIT...]    the matched functions whose records differ from retail's though the code is exact: `+` a local retail
+#                        set straight from an inline call, a ?:, a kept expression or a parameter and ours didn't, `-` one ours
+#                        did and retail didn't. An accessor too few or too many: the source isn't the original's yet. Also a
+#                        key to a parked sister function that uses the same locals. Every unit: about a minute
 source "$(dirname "$0")/common.sh"
+if [ "$1" = -m ]; then
+  shift; us=("$@"); [ $# -gt 0 ] || mapfile -t us < <(cut -f4 "$FT" | sort -u)
+  os=(); for u in "${us[@]}"; do [ -f "src/$u" ] && os+=("$(obj_of "$u")"); done
+  [ ${#os[@]} -gt 0 ] || { echo "locals: no such unit"; exit 2; }
+  make -s -j"$HALF" tools "${os[@]}" > /dev/null || exit 2
+  T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+  list=$(for u in "${us[@]}"; do [ -f "src/$u" ] || continue
+    awk -F'\t' -v u="$u" '$4 == u && $5 == "game" { print u, $7 }' "$FT" | sort -u | while read -r x s; do is_parked "$u" "$s" || echo "$x $s"; done; done)
+  xargs -P "$HALF" -L1 bash -c '
+    o=$(LOCALS_BUILT=1 "$1" "$2" "$3" 2> /dev/null | awk "/^\\*/ && !/\\[/ { r = \$(NF-1); c = \$NF; \$NF = \$(NF-1) = \$1 = \"\"
+        gsub(/^ +| +\$/, \"\")
+        if (c != \"-\" && r != \"-\" && (r == \"v0\" || r ~ /^sp/ && c ~ /^[\$]f/)) printf \"  + %s (%s)\n\", \$0, c
+        if (c != \"-\" && r != \"-\" && (c == \"v0\" || c ~ /^sp/ && r ~ /^[\$]f/)) printf \"  - %s (%s)\n\", \$0, r }")
+    [ -z "$o" ] || printf "%s %s\n%s\n" "$2" "$3" "$o" > "$0/${2//\//.} $3"' "$T" "$ROOT/tools/scripts/locals" <<< "$list"
+  find "$T" -type f | sort | while IFS= read -r x; do cat "$x"; done
+  echo "locals: $(find "$T" -type f | wc -l) of $(wc -l <<< "$list") matched functions have a local set another way than retail's"
+  exit 0
+fi
 if [ "$1" = -v ]; then
   shift; us=("$@"); [ $# -gt 0 ] || mapfile -t us < <(cut -f4 "$FT" | sort -u)
   fs=(); for u in "${us[@]}"; do [ -f "src/$u" ] && fs+=("$u"); done
@@ -25,7 +47,7 @@ fi
 u=${1:?usage: locals UNIT SYMBOL}; s=${2:?usage: locals UNIT SYMBOL}
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 if is_parked "$u" "$s"; then o=$(parked_obj_of "$u"); else o=$(obj_of "$u"); fi
-make -s tools "$o" || exit 2
+[ -n "$LOCALS_BUILT" ] || make -s tools "$o" || exit 2
 list() { tools/build/dwarf1 func "$1" "$s" | sed -nE 's/^ +([^/]*[^ /]);? *; *\/\/ (.*)$/\1\t\2/p; s/^ +([^/;]*); +\/\/ (.*)$/\1\t\2/p'; }
 R=$(list iso/SLUS_202.67); C=$(list "$o")
 [ -n "$R$C" ] || { echo "locals: no locals recorded for $s"; exit 0; }

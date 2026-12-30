@@ -73,6 +73,8 @@ start)
   echo "statements: $S/build/lane-lines.txt ($(tail -1 "$S/build/lane-lines.txt"))"
   (cd "$S" && tools/scripts/locals -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-locals.txt"
   echo "missing inline calls: $S/build/lane-locals.txt ($(tail -1 "$S/build/lane-locals.txt"))"
+  (cd "$S" && tools/scripts/locals -m $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-records.txt"
+  echo "accessors in matched sisters: $S/build/lane-records.txt ($(tail -1 "$S/build/lane-records.txt"))"
   (cd "$S" && tools/scripts/regs -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-regs.txt"
   echo "register order: $S/build/lane-regs.txt ($(tail -1 "$S/build/lane-regs.txt"))"
   echo "findings: notes/lanes/$name.md"
@@ -80,7 +82,8 @@ start)
   ;;
 merge)
   [ $# -ge 1 ] || die "usage: lane merge SLOT [--tools-reviewed] [--accept SYMBOL...]"
-  S=$(slot_dir "$1"); shift; accept= reviewed=
+  accept= reviewed=; if [ "$1" = --tools-reviewed ]; then reviewed=1; shift; fi
+  S=$(slot_dir "$1") || exit 1; shift
   if [ "$1" = --tools-reviewed ]; then reviewed=1; shift; fi
   if [ "$1" = --accept ]; then shift; accept=" $* "; fi
   br=$(git -C "$S" rev-parse --abbrev-ref HEAD); case $br in lane-*) ;; *) die "slot is on '$br', not a lane branch";; esac

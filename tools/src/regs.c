@@ -2,8 +2,8 @@
 // How the compiler gives out one function's registers, beside retail's: run by tools/scripts/regs.
 //
 // The compile runs under ptrace with hardware breakpoints at the entry and the end of the coloring routine of
-// mwccps2.exe 3.0.1 (020123), and where merged copies are applied. There the tool reads the interference graph: a node for each variable, with its number,
-// neighbours, cost and register. The compiler orders the nodes (0x4aed10) and colors them (0x4af040) so:
+// mwccps2.exe 3.0.1 (020123), and where merged copies are applied. There the tool reads the interference graph: a node for
+// each variable, with its number, neighbours, cost and register. The compiler orders the nodes (0x4aed10) and colors them (0x4af040) so:
 //   - it goes over the nodes by ascending number and takes out each that has fewer than K neighbours left, pass after
 //     pass, until a pass takes out none; then it takes out the one with the lowest cost / neighbours left, and goes on;
 //   - the node taken out last is colored first. Each gets the lowest free register of those in use so far; when none is
@@ -906,8 +906,10 @@ static void Hints( Graph *g, int cls )
 }
 
 // what is alive beside a variable (its name, or #N): the first set at which line, and its register
-static void Neighbours( Graph *g, int cls, const char *who )
+static int Neighbours( Graph *g, int cls, const char *who )
 {
+    int found = 0;
+
     for ( int i = 0; i < g->seqNum; i++ )
     {
         Node *d = &g->node[g->seq[i]];
@@ -921,6 +923,7 @@ static void Neighbours( Graph *g, int cls, const char *who )
         {
             continue;
         }
+        found = 1;
         printf( "neighbours of %s: %d (the register names are the machine's own)\n", Label( g, d->num ), d->degree );
         for ( int j = 0; j < d->adjNum; j++ )
         {
@@ -936,6 +939,7 @@ static void Neighbours( Graph *g, int cls, const char *who )
             }
         }
     }
+    return found;
 }
 
 static void Report( int cls, int all, const char *who )
@@ -1001,7 +1005,10 @@ static void Report( int cls, int all, const char *who )
     }
     if ( who )
     {
-        Neighbours( g, cls, who );
+        if ( !Neighbours( g, cls, who ) )
+        {
+            printf( "no %s variable %s\n", cls == INT ? "integer" : "float", who );
+        }
         return;
     }
     Hints( g, cls );

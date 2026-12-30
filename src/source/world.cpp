@@ -2340,7 +2340,7 @@ void WORLD::Draw()
 WORLD::SetCenter
 ================
 */
-#ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff MATCH-PENDING: R17, byte-exact only with field->mx and field->my used again after both are stored; retail records addx and addy, dead floats that such a use explains, but not what they held
+#ifdef NON_MATCHING // 005aa2b0 SetCenter__5WORLDFff MATCH-PENDING: R17, byte-exact only with field->mx and field->my used again after both are stored. Retail records addx and addy, dead floats, and has one free line for them, between the store of my and the loop; field->mx itself, field->mx * 600.0f and x - field->mx * 600.0f (the place inside the cell) are all exact, so nothing says what they held
 void WORLD::SetCenter( float x, float y )
 {
     int i;
