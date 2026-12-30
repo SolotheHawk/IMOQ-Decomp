@@ -151,6 +151,12 @@ every tracked function.
   - **Where local arrays go** (probes, so a lead): one of 16 bytes or more is aligned to 16 and placed first, the caller's before the
     inlined helpers'; smaller objects come after all of them. Retail has three `char[30]` name buffers of `entctrl` after the helpers',
     one at sp+232, not a multiple of 16. `aligned( 8 )` gives that, but nothing shows the original had it: `MATCH-PENDING`.
+  - **Why a local array sits at a multiple of 8** (read at `0x434960`, `0x459000`): a local of 16 bytes or more gets 16 unless its declaration or its
+    typedef carries an `aligned` attribute; `#pragma align` moves globals only.
+  - **A local copied from a parameter is merged into it only when the copy is the function's first statement.** Recorded in `v0`, with the saved
+    registers rotated: move the copy below the first statements (`tsm = (ccTscb *)data;` in `ccThDrainEnemy`, which took five casts out).
+  - **A constant that fills a register too early or late can have gone into a loop counter as well:** `m_StratProc = n = 1;`
+    (`Data_Control::Init`; Vol. 1 agrees).
   - **In a function with a `volatile` asm, a load is shared only along blocks that fall through** (probe): a load retail repeats
     after a test means that another branch reaches it, or that one of the two reads is through a `const` access (`ccGetCharType( const ccChar &ch )`: `CamCtrl`).
   - **Two causes can hide each other.** Judge an `uninit -t` set by the words unpaired, not the words differing, and with the missing
@@ -172,7 +178,7 @@ every tracked function.
     symbol or address identity.
   - **Retail works a value out again where ours keeps it (or the reverse).** Found with small probes of this compiler,
     so leads, not proof: a `volatile` asm anywhere in a function ends common subexpressions for the whole function; a
-    `ccASSERT` ends them at its place; a value's register priority grows with the inline depth of its uses. Look for
+    `ccASSERT` ends them at its place (the block pass at `0x4c1130` keeps an unreachable block only for an asm in it, and what such a block rejoins loses every shared expression: `ccASSERT( 1 )`, a trial for `MakeHill`'s kind of wall); a value's register priority grows with the inline depth of its uses. Look for
     the genuine helper that explains it (an asm helper the function should use, an accessor at each use, a plain
     member read an existing accessor covers: `game->GetDungeon()`). An assertion or a dead read invented for this is
     a stand-in: `MATCH-PENDING`.
@@ -200,7 +206,7 @@ every tracked function.
     The town maps' `ccIconMapY` closed on this.
   - **What keeps a block that has no code:** a value given to a local nobody reads, a test whose two ways end in the same place
     (`if ( mode == 2 ) break;` before a `break`), a getter called through a pointer with its result dropped. An empty statement,
-    a plain read, a self-assignment and `ccASSERT( 1 )` leave nothing. In `if ( c & 1 ) { d = 1; }` with `d` unread the branch
+    a plain read, a self-assignment and `ccASSERT( 1 )` leave no code (the last still ends the sharing of repeated sums). In `if ( c & 1 ) { d = 1; }` with `d` unread the branch
     goes and the `andi` stays. When the statement can't be told from the evidence (a clamp of the only local tested can:
     `OnThinkCountDown`), it is a stand-in.
   - **A chain of `!=`/`==` tests against scattered constants is a `switch`:** its labels are tested from the last to the first
