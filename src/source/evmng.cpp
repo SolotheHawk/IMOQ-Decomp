@@ -1700,13 +1700,13 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else if ( eos->num >= 0 )
                 {
-                    saveData->eventFlag[grp] |= (long)1 << eos->num;
+                    saveData->SetEventFlag( grp, eos->num );
                 }
                 else
                 {
                     for ( i = 0; i < ev; i++ )
                     {
-                        saveData->eventFlag[grp] |= (long)1 << i;
+                        saveData->SetEventFlag( grp, i );
                     }
                 }
             }
@@ -2119,7 +2119,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             eot = (short *)( eos + 1 );
             if ( lv > 1 )
             {
-                if ( game->status == 5 && game->areaPrev == game->area )
+                if ( game->GetStatus() == 5 && game->GetArea() == game->GetAreaPrev() )
                 {
                     switch ( game->area )
                     {
@@ -2138,7 +2138,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     ccFileExistCheck( 0 );
                 }
                 ccEventStream( eos->num, 1 );
-                if ( game->status == 5 && game->areaPrev == game->area )
+                if ( game->GetStatus() == 5 && game->GetArea() == game->GetAreaPrev() )
                 {
                     switch ( game->area )
                     {
@@ -2195,7 +2195,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 {
                     for ( i = 0; i < 3; i++ )
                     {
-                        if ( ccPartyManager.memberID[i] == eos->code )
+                        if ( eos->code == ccGetPartyMemberID( i ) )
                         {
                             ccPartyManager.DelMember( i );
                             break;
@@ -2416,7 +2416,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 if ( saveData->GetMailState( eos->msg ) == 0 )
                 {
                     int vol = grp / 50 / 2;
-                    if ( vol >= saveData->clearFlag )
+                    if ( saveData->clearFlag <= vol )
                     {
                         saveData->NewMail( eos->msg );
                     }
@@ -2425,7 +2425,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             else if ( lv > 0 )
             {
                 int vol = grp / 50 / 2;
-                if ( vol >= saveData->clearFlag )
+                if ( saveData->clearFlag <= vol )
                 {
                     saveData->ReadNewMail( eos->msg );
                 }
@@ -2953,7 +2953,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 int i = 0;
                 while ( i < 150 )
                 {
-                    if ( camCtrlType == 0 )
+                    if ( camCtrlType )
                     {
                         if ( ccSys->pad[0].direct & 0xc )
                         {
@@ -3007,7 +3007,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 int i = 0;
                 while ( i < 150 )
                 {
-                    if ( camCtrlType == 0 )
+                    if ( camCtrlType )
                     {
                         if ( ccSys->pad[0].powR >= 32 )
                         {
@@ -3303,6 +3303,10 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ch = ccCheckTargetTypeId( t, eos->code );
                     }
                 }
+                else
+                {
+                    ch = 0;
+                }
                 ccEntryParam param;
                 ccEntryParamClear( &param );
                 param.pos[0] = 10.0f * (float)eos->px;
@@ -3365,7 +3369,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 param.block = eos->block;
                 param.entRoot = 0;
                 param.areaNum = game->dungeon;
-                g_entCtrl->entryObject( &param );
+                g_entCtrl->entryObject( &param, 1 );
                 found:;
             }
             break;
@@ -3588,11 +3592,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 ch = 0;
                 if ( eos->code >= 0 )
                 {
-                    for ( j = 0; j < 5; j++ )
+                    for ( i = 0; i < 5; i++ )
                     {
-                        if ( eos->code == ccSpcManager.GetID( j ) )
+                        if ( eos->code == ccSpcManager.GetID( i ) )
                         {
-                            ch = ccGetSpcChar( j );
+                            ch = ccGetSpcChar( i );
                             break;
                         }
                     }
@@ -3657,16 +3661,16 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else if ( eos->code == -3 )
                 {
-                    for ( i = 0; i < 3; i++ )
+                    for ( j = 0; j < 3; j++ )
                     {
-                        int code = ccGetPartyMemberID( i );
+                        int code = ccGetPartyMemberID( j );
                         if ( code >= 0 )
                         {
-                            for ( j = 0; j < 5; j++ )
+                            for ( i = 0; i < 5; i++ )
                             {
-                                if ( code == ccSpcManager.GetID( j ) )
+                                if ( code == ccSpcManager.GetID( i ) )
                                 {
-                                    ch = ccGetSpcChar( j );
+                                    ch = ccGetSpcChar( i );
                                     if ( ch )
                                     {
                                         switch ( eos->param )
@@ -3728,11 +3732,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     int code = ccGetPartyMemberID( -eos->code );
                     if ( code >= 0 )
                     {
-                        for ( j = 0; j < 5; j++ )
+                        for ( i = 0; i < 5; i++ )
                         {
-                            if ( code == ccSpcManager.GetID( j ) )
+                            if ( code == ccSpcManager.GetID( i ) )
                             {
-                                ch = ccGetSpcChar( j );
+                                ch = ccGetSpcChar( i );
                                 if ( ch )
                                 {
                                     switch ( eos->param )
@@ -3984,27 +3988,27 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             {
                 if ( eos->code >= 0 )
                 {
-                    for ( j = 0; j < 5; j++ )
+                    for ( i = 0; i < 5; i++ )
                     {
-                        if ( eos->code == ccSpcManager.GetID( j ) )
+                        if ( eos->code == ccSpcManager.GetID( i ) )
                         {
-                            ccSpcManager.registry[j].bootParam = eos->param;
+                            ccSpcManager.registry[i].bootParam = eos->param;
                             break;
                         }
                     }
                 }
                 else if ( eos->code == -3 )
                 {
-                    for ( i = 0; i < 3; i++ )
+                    for ( j = 0; j < 3; j++ )
                     {
-                        int code = ccGetPartyMemberID( i );
+                        int code = ccGetPartyMemberID( j );
                         if ( code >= 0 )
                         {
-                            for ( j = 0; j < 5; j++ )
+                            for ( i = 0; i < 5; i++ )
                             {
-                                if ( code == ccSpcManager.GetID( j ) )
+                                if ( code == ccSpcManager.GetID( i ) )
                                 {
-                                    ccSpcManager.registry[j].bootParam = eos->param;
+                                    ccSpcManager.registry[i].bootParam = eos->param;
                                     break;
                                 }
                             }
@@ -4016,11 +4020,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     int code = ccGetPartyMemberID( -eos->code );
                     if ( code >= 0 )
                     {
-                        for ( j = 0; j < 5; j++ )
+                        for ( i = 0; i < 5; i++ )
                         {
-                            if ( code == ccSpcManager.GetID( j ) )
+                            if ( code == ccSpcManager.GetID( i ) )
                             {
-                                ccSpcManager.registry[j].bootParam = eos->param;
+                                ccSpcManager.registry[i].bootParam = eos->param;
                                 break;
                             }
                         }
@@ -4039,20 +4043,20 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             {
                 if ( eos->code >= 0 )
                 {
-                    for ( j = 0; j < 5; j++ )
+                    for ( i = 0; i < 5; i++ )
                     {
-                        if ( eos->code == ccSpcManager.GetID( j ) )
+                        if ( eos->code == ccSpcManager.GetID( i ) )
                         {
-                            ch = ccGetSpcChar( j );
+                            ch = ccGetSpcChar( i );
                             if ( ch )
                             {
-                                if ( eos->param == 0 )
+                                if ( eos->param )
                                 {
-                                    ccDeleteCmnd( ch );
+                                    ccEntryCmnd( ch );
                                 }
                                 else
                                 {
-                                    ccEntryCmnd( ch );
+                                    ccDeleteCmnd( ch );
                                 }
                             }
                             break;
@@ -4061,26 +4065,26 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 }
                 else if ( eos->code == -3 )
                 {
-                    for ( i = 0; i < 3; i++ )
+                    for ( j = 0; j < 3; j++ )
                     {
-                        int code = ccGetPartyMemberID( i );
+                        int code = ccGetPartyMemberID( j );
                         ccSpcChar *ch;
                         if ( code >= 0 )
                         {
-                            for ( j = 0; j < 5; j++ )
+                            for ( i = 0; i < 5; i++ )
                             {
-                                if ( code == ccSpcManager.GetID( j ) )
+                                if ( code == ccSpcManager.GetID( i ) )
                                 {
-                                    ch = ccGetSpcChar( j );
+                                    ch = ccGetSpcChar( i );
                                     if ( ch )
                                     {
-                                        if ( eos->param == 0 )
+                                        if ( eos->param )
                                         {
-                                            ccDeleteCmnd( ch );
+                                            ccEntryCmnd( ch );
                                         }
                                         else
                                         {
-                                            ccEntryCmnd( ch );
+                                            ccDeleteCmnd( ch );
                                         }
                                     }
                                     break;
@@ -4095,20 +4099,20 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     ccSpcChar *ch;
                     if ( code >= 0 )
                     {
-                        for ( j = 0; j < 5; j++ )
+                        for ( i = 0; i < 5; i++ )
                         {
-                            if ( code == ccSpcManager.GetID( j ) )
+                            if ( code == ccSpcManager.GetID( i ) )
                             {
-                                ch = ccGetSpcChar( j );
+                                ch = ccGetSpcChar( i );
                                 if ( ch )
                                 {
-                                    if ( eos->param == 0 )
+                                    if ( eos->param )
                                     {
-                                        ccDeleteCmnd( ch );
+                                        ccEntryCmnd( ch );
                                     }
                                     else
                                     {
-                                        ccEntryCmnd( ch );
+                                        ccDeleteCmnd( ch );
                                     }
                                 }
                                 break;
@@ -4741,11 +4745,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             {
                 if ( !( saveData->partyMemberCall & 0x80000000 ) )
                 {
-                    saveData->partyMemberCall |= 1 << eos->code;
+                    saveData->SetMemberCall( eos->code );
                 }
                 else
                 {
-                    saveData->partyMemberCallStore |= 1 << eos->code;
+                    saveData->SetMemberCallStore( eos->code );
                 }
             }
             break;
@@ -4916,7 +4920,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             {
                 if ( lv > 1 )
                 {
-                    ccMenu->itemNum = ( eos->category << 16 ) | eos->id;
+                    ccMenu->itemNum = ( eos->category << 16 ) | ( eos->id & 0xffff );
                     ccMenu->OpenRequest( 29, 0 );
                     ccBreathThread( 1 );
                     while ( ccMenu->CheckMenuType() != -1 )
@@ -5532,7 +5536,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                         case 0:
                             ccSeOn( 74 );
-                            DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                            sm += saveData->eventStatus[24];
+                            DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
                             scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
                             break;
                         case 1:
@@ -5701,8 +5706,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             eot = (short *)( eos + 1 );
             if ( lv > 0 )
             {
-                int num = eos->index;
-                saveData->eventStatus[num] = saveData->eventStatus[num] + eos->num;
+                int num = saveData->GetEventStatus( eos->index );
+                saveData->SetEventStatus( eos->index, num + eos->num );
             }
             break;
         }
@@ -5712,8 +5717,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             eot = (short *)( eos + 1 );
             if ( lv > 0 )
             {
-                int num = eos->index;
-                saveData->eventStatus[num] = saveData->eventStatus[num] - eos->num;
+                int num = saveData->GetEventStatus( eos->index );
+                saveData->SetEventStatus( eos->index, num - eos->num );
             }
             break;
         }
@@ -5811,7 +5816,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             if ( lv > 1 )
             {
                 game->SetPauseFlag( 1 );
-                dtMenu->forbid = 1;
+                dtMenu->SetForbid( 1 );
                 ccSleepAllThread();
                 ccTscb *tscb = ccStartThread( (void ( * )( void * ))ccThStaffRoll, 33, 2048 );
                 tscb->param[0] = 0;
@@ -5835,7 +5840,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 ccSndBgmCtrl();
                 ccBreathThread( 1 );
                 ccWakeAllThread();
-                dtMenu->forbid = 0;
+                dtMenu->SetForbid( 0 );
             }
             break;
         }

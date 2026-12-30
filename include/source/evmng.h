@@ -497,6 +497,8 @@ struct ccDtMenu
     void SetExternFlag( int f ) { externFlag = f; }
     // invented name: retail loads the menu before the constant
     void SetOpenReqNum( int n ) { openReqNum = n; }
+    // invented name: retail loads the menu before the constant (ccEvent::Execute)
+    void SetForbid( int f ) { forbid = f; }
     short menu;                                  // 0x00
     short menuNext;                              // 0x02
     short menuStatus;                            // 0x04
