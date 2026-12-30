@@ -20,3 +20,12 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## ccNavi::HeuristicType1: MATCH (was 148 of 167)
 - The outer loop is a `goto`: inside `do`, `for` or `for ( ;; )` this compiler puts an alignment nop before each inner loop's head, which retail doesn't have (the two extra nops of the old note). For the reviewer: a goto is plain C and this unit's own shape isn't otherwise explained, but no other spelling was found (do-while: 2 unpaired).
 - `buf` is indexed by the neighbour's own expression (`x * 256 + y - 1`, `( x + 1 ) * 256 + y`), `bp` by `n`/`m`: retail's addresses are `buf-1`, `buf+256`. With it n is recorded v0 as in retail; no helper is involved.
+## ccSprite::MakePacketStr: MATCH (was 70 of 1145)
+- `l = GetLayer()`, `s = (S *)ccSpadAlloc( sizeof( S ) )` as the records say, and GetLayer's read of `ccLayer::active` through a
+  static inline of its own (`GetActiveLayer`, the helper effect.cpp has). Without that level the saved registers rotate (481 words):
+  a variable set from a deeper inline chain ranks lower. Trans and GetPacket call GetLayer too (still exact; Trans's record now agrees).
+- For the orchestrator: `GetActiveLayer` now stands in effect.cpp and sprite.cpp; syslayer.h is its place. Worth trying at
+  other rotations: a second inline level under an accessor moves the priority of the variable set from it.
+## ccDeleteCmnd, ccSelectTarget, videoCallback, makePacketCell, SetLink, SetRouteMainLineLink
+- See the park notes. SetRouteMainLineLink: permuter 200 s, nothing.
+
