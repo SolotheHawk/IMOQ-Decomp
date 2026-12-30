@@ -54,3 +54,4 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   variables' getters in SetRouteMainLineLink.
 - makePacketCell: permuter 200 s saved states only by moving the second colour call inside the `calcFlag` branch, which changes
   behaviour and retail's line table doesn't show: rejected.
+- ccDeleteCmnd: permuter 200 s saved states that only add a store changing what becomes the list's last entry: rejected.
