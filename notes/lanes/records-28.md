@@ -47,3 +47,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 ## videoCallback, makePacketCell, SetRouteMainLineLink
 - videoCallback: permuter 200 s, nothing. makePacketCell: our build reuses the colour helper's destination address as
   makePacket's fourth argument. SetRouteMainLineLink: permuter 200 s and `variants -d`, nothing.
+
+## Second inline levels on the other walls (after MakePacketStr)
+- One `variants` batch each: videoCallback (rb, data and str getters two deep: 4), SetLink (layer, type, setter: 5 or 16),
+  SetRouteMainLineLink (mask and start distance: 6 or 20), ccDeleteCmnd (link getter: 33). None moved it. Not tried: other
+  variables' getters in SetRouteMainLineLink.
+- makePacketCell: permuter 200 s saved states only by moving the second colour call inside the `calcFlag` branch, which changes
+  behaviour and retail's line table doesn't show: rejected.
