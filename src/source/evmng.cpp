@@ -1618,6 +1618,20 @@ static inline ccSpcChar *ccGetSpcChar( int n )
 }
 
 
+// invented name: a thread's start value; retail loads the value before the thread
+static inline void ccEvSetParam( ccTscb *t, int n, int v )
+{
+    t->param[n] = v;
+}
+
+
+// invented name: a turn's speed
+static inline int ccEvRotSpeed( short chg )
+{
+    return chg == 1 ? 64 : chg;
+}
+
+
 /*
 ================
 ccEvent::Execute
@@ -1893,21 +1907,21 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             {
                 ccEvMsgData *sm = ( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50];
                 sm += eos->msg;
-                char *str[3];
-                str[0] = ccKanjiStrSeparate( sm->str, 0 );
-                if ( *str[0] == 0 )
+                ccMsgData m;
+                m.str[1] = ccKanjiStrSeparate( sm->str, 0 );
+                if ( *m.str[1] == 0 )
                 {
-                    str[0] = 0;
+                    m.str[1] = 0;
                 }
-                str[1] = ccKanjiStrSeparate( sm->str, 1 );
-                if ( *str[1] == 0 )
+                m.str[2] = ccKanjiStrSeparate( sm->str, 1 );
+                if ( *m.str[2] == 0 )
                 {
-                    str[1] = 0;
+                    m.str[2] = 0;
                 }
-                str[2] = ccKanjiStrSeparate( sm->str, 2 );
-                if ( *str[2] == 0 )
+                m.str[3] = ccKanjiStrSeparate( sm->str, 2 );
+                if ( *m.str[3] == 0 )
                 {
-                    str[2] = 0;
+                    m.str[3] = 0;
                 }
                 ccLayer *msgLayer;
                 i = eventMng->GetEnablePhase();
@@ -1924,7 +1938,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                             dtMenu->openReqNum = 7;
                         }
-                        ccMsg->ChangeInfo( str[0], str[1], str[2], 0, grp, eos->msg );
+                        ccMsg->ChangeInfo( m.str[1], m.str[2], m.str[3], 0, grp, eos->msg );
                         ccBreathThread( 5 );
                         while ( ccMsg->Check( 0 ) == 0 )
                         {
@@ -1942,7 +1956,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                             ccBreathThread( 1 );
                         }
-                        ccMsg->ChangeInfo( str[0], str[1], str[2], 0, grp, eos->msg );
+                        ccMsg->ChangeInfo( m.str[1], m.str[2], m.str[3], 0, grp, eos->msg );
                         ccBreathThread( 5 );
                         while ( ccMsg->Check( 0 ) == 0 )
                         {
@@ -1962,7 +1976,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccMsg = new ccMessage;
                         ccMsg->layer = msgLayer;
                     }
-                    ccMsg->ChangeInfo( str[0], str[1], str[2], 0, grp, eos->msg );
+                    ccMsg->ChangeInfo( m.str[1], m.str[2], m.str[3], 0, grp, eos->msg );
                     for ( i = 0; i < 10; i++ )
                     {
                         ccBreathThread( 1 );
@@ -2007,21 +2021,21 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             {
                 ccEvMsgData *sm = ( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50];
                 sm += eos->msg;
-                char *str[3];
-                str[0] = ccKanjiStrSeparate( sm->str, 0 );
-                if ( *str[0] == 0 )
+                ccMsgData m;
+                m.str[1] = ccKanjiStrSeparate( sm->str, 0 );
+                if ( *m.str[1] == 0 )
                 {
-                    str[0] = 0;
+                    m.str[1] = 0;
                 }
-                str[1] = ccKanjiStrSeparate( sm->str, 1 );
-                if ( *str[1] == 0 )
+                m.str[2] = ccKanjiStrSeparate( sm->str, 1 );
+                if ( *m.str[2] == 0 )
                 {
-                    str[1] = 0;
+                    m.str[2] = 0;
                 }
-                str[2] = ccKanjiStrSeparate( sm->str, 2 );
-                if ( *str[2] == 0 )
+                m.str[3] = ccKanjiStrSeparate( sm->str, 2 );
+                if ( *m.str[3] == 0 )
                 {
-                    str[2] = 0;
+                    m.str[3] = 0;
                 }
                 ccLayer *msgLayer;
                 i = eventMng->GetEnablePhase();
@@ -2038,7 +2052,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                             dtMenu->openReqNum = 7;
                         }
-                        ccMsg->ChangeInfoHidden( str[0], str[1], str[2], 0, grp, eos->msg );
+                        ccMsg->ChangeInfoHidden( m.str[1], m.str[2], m.str[3], 0, grp, eos->msg );
                         ccBreathThread( 10 );
                         while ( ccMsg->Check( 0 ) == 0 )
                         {
@@ -2056,7 +2070,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         {
                             ccBreathThread( 1 );
                         }
-                        ccMsg->ChangeInfoHidden( str[0], str[1], str[2], 0, grp, eos->msg );
+                        ccMsg->ChangeInfoHidden( m.str[1], m.str[2], m.str[3], 0, grp, eos->msg );
                         ccBreathThread( 10 );
                         while ( ccMsg->Check( 0 ) == 0 )
                         {
@@ -2076,7 +2090,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccMsg = new ccMessage;
                         ccMsg->layer = msgLayer;
                     }
-                    ccMsg->ChangeInfoHidden( str[0], str[1], str[2], 0, grp, eos->msg );
+                    ccMsg->ChangeInfoHidden( m.str[1], m.str[2], m.str[3], 0, grp, eos->msg );
                     for ( i = 0; i < 10; i++ )
                     {
                         ccBreathThread( 1 );
@@ -4200,14 +4214,9 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     rot[1] = 0.0f;
                     rot[2] = DEG2RAD( eos->dirc );
                     rot[3] = 1.0f;
-                    int p = eos->chg;
-                    if ( p != 0 )
+                    if ( eos->chg != 0 )
                     {
-                        p = (short)p;   // the bytes narrow it here; how the original did is not known
-                        if ( p == 1 )
-                        {
-                            p = 64;
-                        }
+                        int p = ccEvRotSpeed( eos->chg );
                         lo->grotDeg = eos->dirc;
                         lo->grotSpd = p;
                     }
@@ -4254,14 +4263,9 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         rot[1] = 0.0f;
                         rot[2] = ccGetDirc( pos, post );
                         rot[3] = 1.0f;
-                        int p = eos->chg;
-                        if ( p != 0 )
+                        if ( eos->chg != 0 )
                         {
-                            p = (short)p;   // the bytes narrow it here; how the original did is not known
-                            if ( p == 1 )
-                            {
-                                p = 64;
-                            }
+                            int p = ccEvRotSpeed( eos->chg );
                             lo->grotDeg = RAD2DEG( rot[2] );
                             lo->grotSpd = p;
                         }
@@ -5350,8 +5354,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     holdTscb = ccStartThread( (void ( * )( void * ))ccThEvHold, 33, 2048 );
                     if ( holdTscb )
                     {
-                        holdTscb->param[0] = eos->type;
-                        holdTscb->param[1] = eos->code;
+                        ccEvSetParam( holdTscb, 0, eos->type );
+                        ccEvSetParam( holdTscb, 1, eos->code );
                     }
                 }
             }
@@ -5459,7 +5463,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     case 3:
                     {
                         ccSeOn( 74 );
-                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        sm += saveData->eventStatus[24];
+                        DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
                         scFadeDef->EntryFlash( 8, 0x608080ff, 0.0f, 0.0f, 512.0f, 384.0f );
                         ch->affectColorFix = 1;
                         ch->affectColor = 0x8080ff;
@@ -5476,7 +5481,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     case 5:
                     {
                         ccSeOn( 74 );
-                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        sm += saveData->eventStatus[24];
+                        DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
                         scFadeDef->EntryFlash( 8, 0x6000ffff, 0.0f, 0.0f, 512.0f, 384.0f );
                         ch->affectColorFix = 1;
                         ch->affectColor = 0x40c8ff;
@@ -5493,7 +5499,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     case 7:
                     {
                         ccSeOn( 74 );
-                        DispInfo( ccKanjiStrSeparate( sm[saveData->eventStatus[24]].str, 0 ), 0, 0 );
+                        sm += saveData->eventStatus[24];
+                        DispInfo( ccKanjiStrSeparate( sm->str, 0 ), 0, 0 );
                         scFadeDef->EntryFlash( 8, 0x60ffffff, 0.0f, 0.0f, 512.0f, 384.0f );
                         cnt = 1;
                         for ( int i = 0; i < 13; i++ )
