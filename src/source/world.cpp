@@ -501,7 +501,7 @@ void WORLD::DrawMiniMap()
     }
     // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::DrawMiniMap (AGENTS.md; to be revisited)
     // statements stood here and after the next two calls that left no code: retail works subx * 2 out again behind each.
-    // The assertions are stand-ins (Vol. 1 has no asm here); all three are needed
+    // The assertions are stand-ins (Vol. 1 shares expressions here that an assertion keeps apart); all three are needed
     ccASSERT( 1 );
     DrawHeightOnMiniMap( subx * 2, ( suby - 80 ) * 2, xpos, ypos, alpharate );
     ccASSERT( 1 );
@@ -1220,7 +1220,7 @@ retry:
             field->SetHeight( i + x / 2 * 2, j + y / 2 * 2, fractal->getHeight( i, j ) );
             // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: WORLD::MakeHill (AGENTS.md; to be revisited)
             // a statement stood here that left no code (the free line 2079): retail works x / 2 * 2 out again behind it. The
-            // assertion is a stand-in: Vol. 1 has no asm here, and a change of x and y that cancels out fits both
+            // assertion is a stand-in: Vol. 1 has none here, and a change of x and y that cancels out fits both
             ccASSERT( 1 );
             field->mnt[i / 2 + cell[0]][j / 2 + cell[1]] = 1;
         }
