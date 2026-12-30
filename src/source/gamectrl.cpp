@@ -677,7 +677,7 @@ static inline ccChar *ccGetNextCmnd( ccChar *c )
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 61 of 351 words, register/schedule: f takes s0 for retail's s3, so ci1, ci2 and cmnd move up. With ccGetCondition, the sort-list getters (cmnd) and GetType() in the pick loops 15 of 19 records agree (all the i's); cia, fn, cset and ci1 differ. Ruled out: declaration orders, a helper for the uncontrolled conditions, for pushing to ct1/ct2, for the in-battle test, for the pick test (longer). The empty arm's cset = 1 is a stand-in
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 61 of 351 words, register/schedule: f takes s0 for retail's s3, so ci1, ci2 and cmnd move up. With ccGetCondition, the sort-list getters (cmnd) and GetType() in the pick loops 15 of 19 records agree (all the i's); cia (retail v1) and cset (a1) trade, fn (v0) and ci1 (s0) differ. Ruled out: declaration orders, a helper for the uncontrolled conditions, for pushing to ct1/ct2, for the in-battle test, for the pick test (longer), cia from GetType() (it records v0), fn or cn set from a helper, a two-level sort getter. The empty arm's cset = 1 is a stand-in
 static ccChar *ccSelectTarget( int f )
 {
     int cn;
@@ -1043,7 +1043,7 @@ void ccEntryCmnd( ccChar *cmnd )
 ccDeleteCmnd
 ================
 */
-#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, testing the root itself
+#ifdef NON_MATCHING // 00519700 ccDeleteCmnd__FP6ccChar OPEN: 33 of 111 words, register/schedule: cmndt takes a0 for retail's v1 and the link read takes v1 for a0; both recorded locals agree. Ruled out: while form, assignment in the if, declaration orders, root getters, link setter and reference helpers, link getters of one and two levels, testing the root itself
 void ccDeleteCmnd( ccChar *cmnd )
 {
     int ct;
