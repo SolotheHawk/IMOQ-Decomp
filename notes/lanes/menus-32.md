@@ -176,3 +176,13 @@ One look each (retail's lines, Vol. 1's register and code), nothing found: `coun
 constructor), `fn` (`ChooseMode`), `n` (`NextVertex`), `damymail`, `n`, `point`, `remitpos` (mailer), `na` (`ResWindow`), `errCode`, `i` (mcard), `MenuFlg`, `AffName` (NameEntry), `j` (`CheckHealHpSkill`,
 `CheckHealParty`), `i` (`UseItem`, `getAttributeStr`, `ccStrRangeCopy`), `waitCnt` (`sewordCmd2`), `x`, `y` (`DispSquareTag`), `bp` of `ccSeSetParamPC` and `ccSeSetParamInu`. Vol. 1
 records each of them in v0 (or as a folded float) as well, so its compiler dropped them too.
+- `CheckHealHpSkill`, `CheckHealParty`, `UseItem`, `NormalMoveCur` and the parked `SendMessage`: the tests stand on lines of their own in retail, two or more lines apart: nested `if`s (a `&&` chain broken over
+  lines would record the same; the free lines between fit the braces).
+
+### The four parked functions
+
+One look each at the notes and `lines`; nothing found in this lane bears on them, so no new trial beyond the nested tests above and no stall round used. All four stay byte-exact and parked.
+
+- `SendMessage`: the sender's id, loaded on the line of `int result = 0;`, still has no form without an unrecorded local.
+- `ccDecodeMpeg`, `mwBload`: one retail line for the store to `argp[0]`, 17 lines of 17 agreeing in `mwBload`. No ordinary form without the conversion.
+- `MakePacket`: `S` 0, `O` 0, 48 lines against 49 (one joined `if`); nothing beside the assignment differs.

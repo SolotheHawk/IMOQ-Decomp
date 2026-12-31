@@ -4858,26 +4858,32 @@ int ccAI::CheckHealHpSkill()
     for ( i = 0; i < 20; i++ )
     {
         sid = SkillInList( sl, i );
-        if ( sid != -1 && ( sid == 150 || sid == 151 || sid == 152 || sid == 153 || sid == 154 || sid == 155 ) && ccSkillCostCheck( bodyPtr, sid ) )
+        if ( sid != -1 )
         {
-            switch ( sid )
+            if ( sid == 150 || sid == 151 || sid == 152 || sid == 153 || sid == 154 || sid == 155 )
             {
-            case 150:
-            case 153:
-                chp = 150;
-                break;
-            case 151:
-            case 154:
-                chp = 400;
-                break;
-            case 152:
-            case 155:
-                chp = 9999;
-                break;
-            }
-            if ( result < chp )
-            {
-                result = chp;
+                if ( ccSkillCostCheck( bodyPtr, sid ) )
+                {
+                    switch ( sid )
+                    {
+                    case 150:
+                    case 153:
+                        chp = 150;
+                        break;
+                    case 151:
+                    case 154:
+                        chp = 400;
+                        break;
+                    case 152:
+                    case 155:
+                        chp = 9999;
+                        break;
+                    }
+                    if ( result < chp )
+                    {
+                        result = chp;
+                    }
+                }
             }
         }
     }
@@ -4989,28 +4995,31 @@ int ccAI::CheckHealParty( int flag )
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
     {
-        if ( CheckUsableItem( il[i].category << 16 ) && il[i].id != -1 )
+        if ( CheckUsableItem( il[i].category << 16 ) )
         {
-            n = ( il[i].category << 16 ) | il[i].id;
-            if ( ccGetItemParam( n )->skillID == 180 )
+            if ( il[i].id != -1 )
             {
-                m &= ~1;
-            }
-            if ( il[i].category == 0 && ( il[i].id == 21 || il[i].id == 22 ) )
-            {
-                m &= ~2;
-            }
-            if ( ccGetSkillParam( ccGetItemParam( n )->skillID )->type & 0x40000 )
-            {
-                m &= ~2;
-            }
-            if ( ccGetItemParam( n )->skillID == 178 )
-            {
-                m &= ~4;
-            }
-            if ( ccGetItemParam( n )->skillID == 179 )
-            {
-                m &= ~8;
+                n = ( il[i].category << 16 ) | il[i].id;
+                if ( ccGetItemParam( n )->skillID == 180 )
+                {
+                    m &= ~1;
+                }
+                if ( il[i].category == 0 && ( il[i].id == 21 || il[i].id == 22 ) )
+                {
+                    m &= ~2;
+                }
+                if ( ccGetSkillParam( ccGetItemParam( n )->skillID )->type & 0x40000 )
+                {
+                    m &= ~2;
+                }
+                if ( ccGetItemParam( n )->skillID == 178 )
+                {
+                    m &= ~4;
+                }
+                if ( ccGetItemParam( n )->skillID == 179 )
+                {
+                    m &= ~8;
+                }
             }
         }
     }
@@ -5588,44 +5597,52 @@ int ccAI::UseItem( int iid, ccChar *target )
     if ( !cp->sleep && !cp->hold && !cp->paralysis && !cp->charm && !cp->confusion )
     {
         c = iid >> 16;
-        if ( IsUsableItemCode( iid ) && CheckItemList( iid ) && ccCheckTarget( target ) &&
-             ( target->condition.dead <= 1 || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) ) )
+        if ( IsUsableItemCode( iid ) )
         {
-            ccUseItemRequest( bodyPtr, target, iid, 0 );
-            ConsumeItemList( iid );
-            if ( chatCmd == 99 )
+            if ( CheckItemList( iid ) )
             {
-                chatCmd = -1;
-                chatCmdFlag = 0;
-            }
-            switch ( c )
-            {
-            case 10:
-                switch ( iid & 0xffff )
+                if ( ccCheckTarget( target ) )
                 {
-                case 18:
-                case 19:
-                case 20:
-                case 21:
-                case 22:
-                    break;
-                default:
-                    result = 1;
-                    break;
+                    if ( target->condition.dead <= 1 || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) )
+                    {
+                        ccUseItemRequest( bodyPtr, target, iid, 0 );
+                        ConsumeItemList( iid );
+                        if ( chatCmd == 99 )
+                        {
+                            chatCmd = -1;
+                            chatCmdFlag = 0;
+                        }
+                        switch ( c )
+                        {
+                        case 10:
+                            switch ( iid & 0xffff )
+                            {
+                            case 18:
+                            case 19:
+                            case 20:
+                            case 21:
+                            case 22:
+                                break;
+                            default:
+                                result = 1;
+                                break;
+                            }
+                            break;
+                        case 11:
+                            result = 1;
+                            break;
+                        case 13:
+                        case 14:
+                        case 15:
+                            break;
+                        default:
+                            result = 1;
+                            break;
+                        }
+                        goto done;
+                    }
                 }
-                break;
-            case 11:
-                result = 1;
-                break;
-            case 13:
-            case 14:
-            case 15:
-                break;
-            default:
-                result = 1;
-                break;
             }
-            goto done;
         }
     }
     if ( chatCmd != -1 )
@@ -6905,9 +6922,12 @@ int ccAISystem::SendMessage( ccAISysMsg *m )
         {
             for ( i = 0; i < 5; i++ )
             {
-                if ( entry[i] && ccAISysMsgReceiveTop( entry[i], m ) )
+                if ( entry[i] )
                 {
-                    result = 1;
+                    if ( ccAISysMsgReceiveTop( entry[i], m ) )
+                    {
+                        result = 1;
+                    }
                 }
             }
         }
@@ -6925,9 +6945,12 @@ int ccAISystem::SendMessage( ccAISysMsg *m )
         {
             for ( i = 0; i < 5; i++ )
             {
-                if ( entry[i] && ccAISysMsgReceiveTail( entry[i], m ) )
+                if ( entry[i] )
                 {
-                    result = 1;
+                    if ( ccAISysMsgReceiveTail( entry[i], m ) )
+                    {
+                        result = 1;
+                    }
                 }
             }
         }

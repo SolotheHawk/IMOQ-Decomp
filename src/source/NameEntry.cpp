@@ -230,39 +230,45 @@ void NameEntry_Control::NormalMoveCur()
             ccSeOn( 6 );
         }
     }
-    if ( m_CurPos.Y > m_Max.Y && !m_KanjiFlg )
+    if ( m_CurPos.Y > m_Max.Y )
     {
-        if ( ( m_Max.X + 1 ) / 3 > m_CurPos.X )
+        if ( !m_KanjiFlg )
         {
-            m_CurAct = 1;
+            if ( ( m_Max.X + 1 ) / 3 > m_CurPos.X )
+            {
+                m_CurAct = 1;
+            }
+            else if ( ( m_Max.X + 1 ) / 3 * 2 > m_CurPos.X )
+            {
+                m_CurAct = 2;
+            }
+            else
+            {
+                m_CurAct = 3;
+            }
+            m_TmpCurAct = m_CurAct;
+            m_TmpX = m_CurPos.X;
         }
-        else if ( ( m_Max.X + 1 ) / 3 * 2 > m_CurPos.X )
-        {
-            m_CurAct = 2;
-        }
-        else
-        {
-            m_CurAct = 3;
-        }
-        m_TmpCurAct = m_CurAct;
-        m_TmpX = m_CurPos.X;
     }
-    if ( m_CurPos.Y < m_Min.Y && !m_KanjiFlg )
+    if ( m_CurPos.Y < m_Min.Y )
     {
-        if ( ( m_Max.X + 1 ) / 3 > m_CurPos.X )
+        if ( !m_KanjiFlg )
         {
-            m_CurAct = 1;
+            if ( ( m_Max.X + 1 ) / 3 > m_CurPos.X )
+            {
+                m_CurAct = 1;
+            }
+            else if ( ( m_Max.X + 1 ) / 3 * 2 > m_CurPos.X )
+            {
+                m_CurAct = 2;
+            }
+            else
+            {
+                m_CurAct = 3;
+            }
+            m_TmpCurAct = m_CurAct;
+            m_TmpX = m_CurPos.X;
         }
-        else if ( ( m_Max.X + 1 ) / 3 * 2 > m_CurPos.X )
-        {
-            m_CurAct = 2;
-        }
-        else
-        {
-            m_CurAct = 3;
-        }
-        m_TmpCurAct = m_CurAct;
-        m_TmpX = m_CurPos.X;
     }
     if ( m_CurPos.X > m_Max.X )
     {
