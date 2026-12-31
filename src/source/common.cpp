@@ -382,7 +382,7 @@ void ccChar::CalcReal( int flag )
     {
         ccSpcParam *b;
 
-        b = (ccSpcParam *)personality;
+        b = ccGetSpcParam( this );
         // the debug info records elm and real as locals; nothing else reads them
         elm = &b->elm;
         real = &b->real;
@@ -414,7 +414,7 @@ void ccChar::CalcReal( int flag )
         ccEnemyParam *b;
 
         dt = ccGetEnemyParam( base->id );
-        b = (ccEnemyParam *)personality;
+        b = ccGetEnemyParam( this );
         b->real = dt->elm;
         maxHP = dt->maxHP;
         maxSP = dt->maxSP;
@@ -439,7 +439,7 @@ void ccChar::CalcReal( int flag )
     else if ( GetType() & 0x80 )
     {
         dt = ccGetBossParam( base->id );
-        b = (ccBossParam *)personality;
+        b = ccGetBossParam( this );
         b->real = dt->elm;
         if ( flag == 0 )
         {
@@ -497,7 +497,7 @@ void ccChar::ConditionTimeCount()
     {
         ccSpcParam *b;
 
-        b = (ccSpcParam *)personality;
+        b = ccGetSpcParam( this );
         temp = &b->temp;
         time = &b->time;
     }
@@ -505,13 +505,13 @@ void ccChar::ConditionTimeCount()
     {
         ccEnemyParam *b;
 
-        b = (ccEnemyParam *)personality;
+        b = ccGetEnemyParam( this );
         temp = &b->temp;
         time = &b->time;
     }
     else if ( GetType() & 0x80 )
     {
-        b = (ccBossParam *)personality;
+        b = ccGetBossParam( this );
         temp = &b->temp;
         time = &b->time;
     }
@@ -1019,7 +1019,7 @@ void ccStoreSpcConditionOne( ccChar *ch )
     ccStoreCondition *con;
 
     con = storeCondition;
-    param = (ccSpcParam *)ch->personality;
+    param = ccGetSpcParam( ch );
     i = ch->base->id;
     con[i].condition = ch->condition;
     storeCondition[i].temp = param->temp;
@@ -1047,7 +1047,7 @@ void ccRestoreSpcCondition( ccChar *ch )
     {
         con = storeCondition;
         i = ch->base->id;
-        param = (ccSpcParam *)ch->personality;
+        param = ccGetSpcParam( ch );
         ch->condition = con[i].condition;
         param->temp = storeCondition[i].temp;
         param->time = storeCondition[i].time;
@@ -1361,7 +1361,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     {
         npd = 1;
     }
-    charType = t->base->type;
+    charType = t->GetType();
     tbtElm = 0;
     tatElm = 0;
     adef = 0;
@@ -1665,7 +1665,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                         ccEnemyParam *ep;
                         ccEnemyParamData *epd;
 
-                        ep = (ccEnemyParam *)t->personality;
+                        ep = ccGetEnemyParam( t );
                         epd = ccGetEnemyParam( t->base->id );
                         if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
                         {
@@ -1720,7 +1720,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     ccBossParam *ep;
                     ccBossParamData *epd;
 
-                    ep = (ccBossParam *)t->personality;
+                    ep = ccGetBossParam( t );
                     epd = ccGetBossParam( t->base->id );
                     if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
                     {
@@ -1773,7 +1773,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
             }
             if ( h < 0 && sk->cost == 0 && ( adef & 0xfd ) == 0 )
             {
-                con = &condition;
+                con = ccGetCondition( this );
                 if ( condition.critical != 0 )
                 {
                     if ( rand() % 100 <= con->critical )
@@ -2097,7 +2097,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                         ccEnemyParam *ep;
                         ccEnemyParamData *epd;
 
-                        ep = (ccEnemyParam *)t->personality;
+                        ep = ccGetEnemyParam( t );
                         epd = ccGetEnemyParam( t->base->id );
                         if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
                         {
@@ -2152,7 +2152,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                     ccBossParam *ep;
                     ccBossParamData *epd;
 
-                    ep = (ccBossParam *)t->personality;
+                    ep = ccGetBossParam( t );
                     epd = ccGetBossParam( t->base->id );
                     if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
                     {
@@ -2322,7 +2322,7 @@ void ccChar::DispConditionEffect()
     }
     if ( GetType() & 0x7 )
     {
-        spcP = (ccSpcParam *)personality;
+        spcP = ccGetSpcParam( this );
         temp = &spcP->temp;
         time = &spcP->time;
     }
@@ -2330,13 +2330,13 @@ void ccChar::DispConditionEffect()
     {
         ccEnemyParam *enemyP;
 
-        enemyP = (ccEnemyParam *)personality;
+        enemyP = ccGetEnemyParam( this );
         temp = &enemyP->temp;
         time = &enemyP->time;
     }
     else if ( GetType() & 0x80 )
     {
-        enemyP = (ccBossParam *)personality;
+        enemyP = ccGetBossParam( this );
         temp = &enemyP->temp;
         time = &enemyP->time;
     }
@@ -3639,7 +3639,7 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
         return 0;
     }
     ret = 1;
-    charType = t->base->type;
+    charType = t->GetType();
     if ( charType & 0x7 )
     {
         tot = &( (ccSpcParam *)t->personality )->real.tolerance;
