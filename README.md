@@ -17,7 +17,7 @@ This repository holds no game data. To build or check anything you need your own
 | game | functions matching | of the code bytes |
 |---|---|---|
 | **Infection** (Vol. 1) | 4,462 of 4,462 | 100% |
-| **Mutation** (Vol. 2) | 3,974 of 4,615 | 66% |
+| **Mutation** (Vol. 2) | 4,000 of 4,615 | 67% |
 | **Outbreak** (Vol. 3) | 3,187 of 4,688 | 42% |
 | **Quarantine** (Vol. 4) | 3,120 of 4,736 | 40% |
 <!-- figures:end series -->
@@ -47,6 +47,8 @@ identical to retail's. So are all 2,322 data objects defined so far.
   degree the totals, are deductions.
 - **What a match means here:** every instruction agrees, and every use of a name leads to the same address in the whole game.
   Data isn't compared yet, and the code rules below are only applied to Infection.
+- **Compiler state:** 125 of Mutation's matches have a row in the float tables and 41 in the helper-register table, Infection's and
+  its own (`config/mutation/`), as described under Infection.
 - **Compilers:** Mutation was built with Infection's compiler, the other two with a later one. One engine file doesn't
   compile with that one yet and counts as open.
 
