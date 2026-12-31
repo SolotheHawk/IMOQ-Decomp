@@ -389,6 +389,16 @@ struct ccStrMsgLine
 #if GAME >= 2
     ccStrMsgLine();
     ~ccStrMsgLine();
+    // invented names; a text drawn at a place in ints
+    static void DispAt( ccKanji *k, char *str, int x, int y )
+    {
+        k->SetPosInt( x, y );
+        k->Disp( str, -1, 1.0f, 1.0f );
+    }
+    void Disp()
+    {
+        DispAt( kanji, mes, xpos, ypos );
+    }
 #endif
     ccKanji *kanji;                              // 0x00
     int state;                                   // 0x04
@@ -404,6 +414,93 @@ struct ccStrMsg
     void Ctrl();
     void SetMes( const char *mes );
     void SetMes( const char *mes, int lnum );
+    // the methods below are inline (retail has no copy of them); their names
+    // are invented
+    ccStrMsg()
+    {
+        int i;
+
+        for ( i = 0; i < 10; i++ )
+        {
+            ml[i].mes[0] = 0;
+        }
+        lineNum = 0;
+        alpha = 1.0f;
+        alphaAdd = 0.0f;
+        alphaEnd = 0.0f;
+        SetAlpha( 1.0f );
+        for ( i = 0; i < 10; i++ )
+        {
+            ml[i].kanji->SetKt( 2 );
+        }
+        fontDx = 20;
+        fontDy = 24;
+    }
+    void SetLayer( ccLayer *layer )
+    {
+        int i;
+
+        for ( i = 0; i < 10; i++ )
+        {
+            ml[i].kanji->SetLayer( layer );
+        }
+    }
+    void SetAlpha( float a )
+    {
+        int i;
+
+        for ( i = 0; i < 10; i++ )
+        {
+            ml[i].kanji->SetAlpha( (int)( 128.0f * a ) );
+        }
+        alpha = a;
+    }
+    void SetColor( int idx )
+    {
+        int i;
+
+        for ( i = 0; i < 10; i++ )
+        {
+            SetSpriteColor( ml[i].kanji, idx );
+        }
+    }
+    // centres the lines on a point
+    void SetPos( int x, int y )
+    {
+        for ( int i = 0; i < lineNum; i++ )
+        {
+            ml[i].xpos = x - fontDx * ml[i].mesNum / 2 / 2;
+        }
+        int h = lineNum * fontDy / 2 / 2;
+        for ( int i = 0; i < lineNum; i++ )
+        {
+            ml[i].ypos = y + i * fontDy - h;
+        }
+    }
+    void FadeIn()
+    {
+        alpha = 0.0f;
+        alphaAdd = 0.05f;
+        alphaEnd = 1.0f;
+    }
+    void FadeOut()
+    {
+        alpha = 1.0f;
+        alphaAdd = -0.05f;
+        alphaEnd = 0.0f;
+    }
+    void Disp()
+    {
+        int i;
+
+        if ( alpha != 0.0f )
+        {
+            for ( i = 0; i < lineNum; i++ )
+            {
+                ml[i].Disp();
+            }
+        }
+    }
 #endif
     ccStrMsgLine ml[10];                         // 0x00
     float alpha;                                 // 0x280

@@ -24,3 +24,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   Same with dead accessor lines removed, initialised declarations, StartFadeOut( 40 ) helper. uninit cannot fix (best flag 7: 24 words).
 - MATCH (first write): 0880, 0821, 0820, 1041, 1050, 1070, 1090. ccBufferShade_sc::Start takes (alpha, z, rate, size, num): str1070 uses
   sizes 7 and 8, counts 1 and 2. ccStrPartGrp::Clear() holds what the destructor did. The sister values of param1070_* equal Mutation's image.
+- OPEN Func_str0710 (stalled): 26 of 1933 words (39 unpaired), size equal. ccStrMsg has an inline constructor and SetLayer, SetAlpha,
+  SetColor, SetPos, FadeIn, FadeOut, Disp (names invented); Mutation's messages have kt 2 (Vol. 3: 1) and English texts; str0710mes00p and
+  mes01p stay Japanese. Left: (a) in SetPos the game keeps the half height h in a0 and the second loop's i in a1, ours the reverse, both
+  places (ruled out by variants: one i or two, h declared first/at top/in a for, h as a parameter, an accessor); (b) in Disp the game reads
+  the kanji into v0 for the position and again into a0 for Disp, and forms mes before loading 1.0 (ruled out: line method, pointer forms,
+  str parameter, a local). Without the DispAt helper the size is 16 bytes over.

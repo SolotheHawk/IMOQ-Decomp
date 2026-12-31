@@ -2,6 +2,7 @@
 // scenes, one thread function a demo, driven by the scenes' notes
 
 #include "source/strdemo.h"
+#include "source/sdmng.h"
 #include "source/calc.h"
 #include "source/effect.h"
 #include "source/sndlib.h"
@@ -39,6 +40,7 @@ static void Func_str0581( ccTscb *tscb );
 static void Func_str0610( ccTscb *tscb );
 #if GAME >= 2
 static void Func_str9003( ccTscb *tscb );
+static void Func_str0710( ccTscb *tscb );
 static void Func_str0770( ccTscb *tscb );
 static void Func_str0780( ccTscb *tscb );
 static void Func_str0820( ccTscb *tscb );
@@ -81,6 +83,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str9104", Func_str9000 },
     { "str9102", Func_str8000 },
 #if GAME >= 2
+    { "str0710", Func_str0710 },
     { "str0770", Func_str0770 },
     { "str0780", Func_str0780 },
     { "str0820", Func_str0820 },
@@ -278,6 +281,26 @@ static ccEventObjTbl eventObjTbl_0581[6] = {
     { 607, "OBJ_marker01", 0, &p0580_4 },
     { 100000, 0, 0, 0 }
 };
+
+#if GAME >= 2
+// the notes and objects str0710 throws str0580's effects from
+static ccEventObjTbl eventObjTbl_0710[6] = {
+    { 0, "EXT_t0", 2, &p0580_0 },
+    { 602, "EXT_t0", 0, &p0580_1 },
+    { 603, "EXT_t0", 0, &p0580_1 },
+    { 604, "EXT_t0", 0, &p0580_1 },
+    { 607, "OBJ_marker01", 0, &p0580_4 },
+    { 100000, 0, 0, 0 }
+};
+static char str0710mes00[] = "We had come so far,\nbut we knew so little...";
+static char str0710mes00p[] = "\x82\xa8\x82\xea\x82\xbd\x82\xbf\x82\xcd\x81"
+    "A\x89\xbd\x82\xe0\x82\xed\x82\xa9\x82\xc1\x82\xbf\x82\xe1\x82\xa2"
+    "\x82\xc8\x82\xa9\x82\xc1\x82\xbd\x81" "B";
+static char str0710mes01[] = "And now, the true battle is\nabout to begin...";
+// retail addresses it outside small data, so its declared size is over 8 bytes
+// (the size is invented)
+static char str0710mes01p[16] = "\x82\xc6\x81" "c\x81" "c";
+#endif
 static float str0581Fog[2] = { 30000.0f, 50000.0f };
 
 // the scales of the three rocks of str0580
@@ -2638,6 +2661,193 @@ static void Func_str0610( ccTscb *tscb )
     ccDeleteThread( tscb );
 }
 
+
+#if GAME >= 2
+/*
+================
+Func_str0710
+================
+*/
+static void Func_str0710( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStream *ccse;
+    ccEffChunk *smeff;
+    ccEventObj *evobj;
+    ccStrPartGrp *part;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccStrMsg *msg1;
+    ccStrMsg *msg2;
+    ccLayer *msgLayer;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    ccs->defaultLayer->view->divZ = 3000.0f;
+    ccse = ccGetStreamCcs( "str0710e" );
+    smeff = (ccEffChunk *)ccse->GetChunk( "EFF_x001" );
+    evobj = new ccEventObj( ccs, eventObjTbl_0710 );
+    part = new ccStrPartGrp;
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    msg1 = new ccStrMsg;
+    msg2 = new ccStrMsg;
+    msgLayer = new ccLayer( 1000, sysLayer.view );
+    msg1->SetLayer( msgLayer );
+    msg1->SetAlpha( 0.0f );
+    msg1->SetColor( 2 );
+    msg2->SetLayer( msgLayer );
+    msg2->SetAlpha( 0.0f );
+    msg2->SetColor( 2 );
+    fd->Fade( 1, 0x80000000, 0x80000000 );
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 1050:
+            bs->Reflex( 1.005f, 0x58808080 );
+            break;
+        case 1155:
+            bs->Stop();
+        case 465:
+            sd->Stop();
+            break;
+        }
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            if ( eventExNoteParam >= 602 && eventExNoteParam <= 610 )
+            {
+                if ( evobj->SetObj( eventExNoteParam ) )
+                {
+                    switch ( evobj->Tbl()->type )
+                    {
+                    case 0:
+                        ccEffPart0580::Create(
+                            part, smeff, evobj->Coord(),
+                            (ccEffPartParam0580 *)evobj->Param() );
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                switch ( eventExNoteParam )
+                {
+                case 55:
+                    sd->Start( 64, 250.0f, 1.0f, 7, 2 );
+                    bs->Reflex( 1.01f, 0x50808080 );
+                    bs->z = 1000.0f;
+                    break;
+                case 56:
+                    sd->Stop();
+                    bs->Stop();
+                    break;
+                case 65:
+                    bs->Reflex( 1.005f, 0x40808080 );
+                    bs->SetFadeOut( 15 );
+                    break;
+                case 800:
+                    fd->Fade( 30, 0x80000000, 0 );
+                    break;
+                case 999:
+                    fd->Fade( 1, 0x80000000, 0x80000000 );
+                    break;
+                case 900:
+                    fd->Fade( 16, 0x80ffffff, 0xffffff );
+                    break;
+                case 901:
+                case 902:
+                case 903:
+                case 904:
+                    fd->Fade( 10, 0x80ffffff, 0xffffff );
+                    break;
+                case 600:
+                    fd->Fade( 20, 0, 0x40000000 );
+                    break;
+                case 601:
+                    fd->Fade( 20, 0x40000000, 0x80000000 );
+                    break;
+                case 700:
+                    msg1->SetMes( saveData->parodyFlag == 0 ? str0710mes00
+                                                        : str0710mes00p );
+                    msg1->SetPos( 256, 175 );
+                    msg1->FadeIn();
+                    break;
+                case 709:
+                    msg1->FadeOut();
+                    break;
+                case 710:
+                    msg2->SetMes( saveData->parodyFlag == 0 ? str0710mes01
+                                                        : str0710mes01p );
+                    msg2->SetPos( 256, 175 );
+                    msg2->FadeIn();
+                    break;
+                case 719:
+                    msg2->FadeOut();
+                    break;
+                default:
+                    switch ( eventExNoteParam % 10 )
+                    {
+                    case 1:
+                        rn->Start();
+                        break;
+                    case 2:
+                        rn->Stop();
+                        break;
+                    case 3:
+                        br->Start();
+                        break;
+                    case 4:
+                        br->Stop();
+                        break;
+                    case 5:
+                        bs->Reflex( 1.02f, 0x40808080 );
+                        break;
+                    case 6:
+                        bs->StartFadeOut();
+                        break;
+                    case 7:
+                        fd->Fade( 1, 0xffffff, 0x80ffffff );
+                        break;
+                    case 8:
+                        fd->Fade( 1, 0x80ffffff, 0xffffff );
+                        break;
+                    case 0:
+                        break;
+                    }
+                    break;
+                }
+            }
+        }
+        ccLayer::active = ccs->defaultLayer;
+        part->Ctrl();
+        msg1->Ctrl();
+        msg1->Disp();
+        msg2->Ctrl();
+        msg2->Disp();
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    bs->Stop();
+    tscb->Breath( 1 );
+    delete msg1;
+    delete msg2;
+    delete msgLayer;
+    delete part;
+    delete evobj;
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 #if GAME >= 2
 /*
 ================
