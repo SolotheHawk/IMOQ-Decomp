@@ -71,6 +71,9 @@ public:
     }
     // invented name: one scale for the three axes (retail inlines it, loading the object once)
     void SetScale( float s ) { m_scale[0] = m_scale[1] = m_scale[2] = s; }
+    // invented names: the transparency and the speed along x (retail's records show locals set from inlines)
+    float GetTransparency() { return m_transparency; }
+    float GetSpeed() { return m_speed[0]; }
     void SetScaleAnm( float *ss, float *es, float time );
     int AnimatePos();
     int AnimateScale();

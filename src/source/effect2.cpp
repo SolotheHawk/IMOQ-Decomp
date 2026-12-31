@@ -23,6 +23,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+// invented name: a skill's element, the upper six bits of its type (retail's record
+// of attr)
+static inline int ccSkillAttr( ccSkill *sp )
+{
+    return sp->param->type & 0xfc;
+}
+
 // invented name: the speed after a bounce, back at half the rate
 static inline float ccBounceSpeed( float speed )
 {
@@ -1947,7 +1954,6 @@ void ccSummonsSystemElement::Main()
         }
     }
 }
-
 /*
 ================
 ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement
@@ -1965,7 +1971,7 @@ ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement( ccSkill *skillPtr, int lev
     m_skillPtr = skillPtr;
     m_level = level;
     m_target = skillPtr->target;
-    attr = skillPtr->param->type & 0xfc;
+    attr = ccSkillAttr( skillPtr );
     m_attr = attr;
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
     sceVu0CopyVector( tpos, skillPtr->tPos );
@@ -2706,7 +2712,7 @@ void ccTreeUpheavalMngrElement::_Level4()
     sceVu0CopyVector( pos, animate->m_pos );
     sceVu0CopyVector( dirc, animate->m_dirc );
     sceVu0CopyVector( scale, animate->m_scale );
-    t = animate->m_transparency;
+    t = animate->GetTransparency();
     bigTree->SetMatrix_PosRotZYXScale( pos, dirc, scale );
     bigTree->SetTransparency( t );
     bigTree->Draw();
@@ -3941,7 +3947,7 @@ ccDarkSummonsElement::Main
 void ccDarkSummonsElement::Main()
 {
     ELEMENT_T *elements;
-    ccEffectElement *elm = 0;    // the debug info records it and nothing reads it
+    ccEffectElement *elm;
     int allEnd;
 
     elements = m_elements;
@@ -3963,18 +3969,19 @@ void ccDarkSummonsElement::Main()
 
         for ( i = 0; i < 32; i++ )
         {
+            elm = &elements->elm;
             if ( elements->status == 1 )
             {
-                elements->elm.Main();
+                elm->Main();
                 ccBezierPointP( nposP, elements->spP, elements->cpP[0], elements->cpP[1], elements->epP,
                                 elements->splineTime );
                 ccTransPosP2W( npos, nposP );
-                ccTransPosW2P( posP, elements->elm.m_pos );
+                ccTransPosW2P( posP, elm->m_pos );
                 sceVu0CopyVector( epP, elements->epP );
                 if ( elements->splineTime >= 1.0f )
                 {
                     elements->status = 2;
-                    effSummonRingElement( elements->elm.m_pos, elements->elm.m_dirc, 194 );
+                    effSummonRingElement( elm->m_pos, elm->m_dirc, 194 );
                     if ( !m_batShockSE )
                     {
                         ccSeOn3DNote( 187, m_tPos, 72 );
@@ -3990,8 +3997,8 @@ void ccDarkSummonsElement::Main()
                 ccVu0ClearVector( dirc );
                 dirc[1] = atan2f( posP[2] - nposP[2], ccGetDist( posP, nposP ) );
                 dirc[2] = ccGetDirc( posP, nposP );
-                sceVu0CopyVector( elements->elm.m_dirc, dirc );
-                sceVu0CopyVector( elements->elm.m_pos, npos );
+                sceVu0CopyVector( elm->m_dirc, dirc );
+                sceVu0CopyVector( elm->m_pos, npos );
                 allEnd = 0;
             }
             elements++;
@@ -4373,7 +4380,7 @@ void ccSoilSummonsElement::Main()
                 ccTransPosW2P( epP, elm->m_ep );
                 radY = atan2f( posP[2] - epP[2], ccGetDist( posP, epP ) );
                 radZ = ccGetDirc( posP, epP );
-                speed = elm->m_speed[0];
+                speed = elm->GetSpeed();
                 ccVu0ClearVector( offset );
                 offset[0] = speed;
                 sceVu0UnitMatrix( mat );
@@ -5265,7 +5272,7 @@ void ccMagicCircleElement::Draw()
     }
     if ( m_fadeSpd != 0.0f )
     {
-        t = m_transparency;
+        t = GetTransparency();
         t += m_fadeSpd;
         if ( m_fadeSpd > 0.0f )
         {
@@ -7847,7 +7854,7 @@ ccEffectElement *effResistantShield( ccChar *ch, int type, int size )
     float scale[4];
 
     eff = 0;
-    charType = ch->base->type;
+    charType = ch->GetType();
     ccVu0ClearVector( scale );
     if ( charType & 0x60 )
     {
@@ -7950,7 +7957,7 @@ ccEffectElement *effResistantShield( ccChar *ch, int type, float *scale )
     {
         return 0;
     }
-    tch = ch->affectPerson;
+    tch = ch->GetAffectPerson();
     if ( ccCheckTarget( tch ) && !( tch->condition.dead == 0 || tch->condition.dead == 1 ) )
     {
         return 0;
