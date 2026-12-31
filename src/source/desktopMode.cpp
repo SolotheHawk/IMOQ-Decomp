@@ -269,7 +269,7 @@ void Desktop_control::ChooseMode()
         }
         break;
     case 3:
-        No = saveData->dtWallpaper;
+        No = saveData->GetWallpaper();
         tempWall = &WallTbl[No];
         acces->ControlDataSet( kanjilayer, ScrBack, tempWall );
         ccSeOn( 4 );
@@ -352,7 +352,7 @@ void Desktop_control::SetWall()
     ccStream *Backccsc;
 
     ScrBack = new ccAnm;
-    No = saveData->dtWallpaper;
+    No = saveData->GetWallpaper();
     tempWall = &WallTbl[No];
     Backccsc = ccStream::GetCCSAdrs( WallTbl[No].name );
     ScrBack->SetAnm( Backccsc, WallTbl[No].AnmName, 0 );
@@ -542,8 +542,8 @@ void Desktop_control::NewIconDraw()
     float IconRot[4];
     float IconMat[4][4];
     unsigned int color;
-    int tp0;
-    int tp1;
+    int tp0 = 0;    // tp0 and tp1: recorded in the debug info; nothing reads them
+    int tp1 = 0;
     int tp2;
     int Tmpcolor;
     int tc0;
@@ -589,15 +589,13 @@ void Desktop_control::NewIconDraw()
     }
     else
     {
-        tp0 = TmpCou * 2;
-        Tmpcolor = tc1 - tp0;
+        Tmpcolor = tc1 - TmpCou * 2;
         if ( Tmpcolor >= tc0 )
         {
-            Tmpcolor = tp0;
+            Tmpcolor = TmpCou * 2;
         }
     }
-    tp1 = 255 - Tmpcolor;
-    color = ( tp1 << 8 ) | 0xff0000 | tp1;
+    color = ( ( 255 - Tmpcolor ) << 8 ) | 0xff0000 | ( 255 - Tmpcolor );
     ccDrawEnv::active->SetFogBlend( 90.0f, color );
     if ( HasNew( Mailer->NewMailNum ) )
     {

@@ -174,10 +174,9 @@ ccMcard::Format
 */
 int ccMcard::Format( int portNum, int slot )
 {
-    // the debug info records these two; nothing reads them
-    int errCode = 0;
-    int i = 0;
     int result;
+    int i = 0;      // i and errCode: recorded in the debug info; nothing reads them
+    int errCode = 0;
 
     sceMcFormat( portNum, slot );
     while ( !sceMcSync( 1, 0, &result ) )
@@ -699,6 +698,34 @@ int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
 
 /*
 ================
+ccMcGetSaveDir
+================
+*/
+// invented name: reads the directories of this series into dirTbl and returns their number, or an error
+static inline int ccMcGetSaveDir( int portNum, int slot )
+{
+    int ret;
+
+    while ( 1 )
+    {
+        if ( !sceMcGetDir( portNum, slot, "/BASLUS-?????DOTHACK", 0, 8, dirTbl ) )
+        {
+            while ( !sceMcSync( 1, 0, &ret ) )
+            {
+                ccBreathThread( 1 );
+            }
+            break;
+        }
+        while ( !sceMcSync( 1, 0, &ret ) )
+        {
+            ccBreathThread( 1 );
+        }
+    }
+    return ret;
+}
+
+/*
+================
 ccMcard::CheckPort
 ================
 */
@@ -739,22 +766,7 @@ int ccMcard::CheckPort( int portNum, int slot )
     case 1:
         break;
     }
-    while ( 1 )
-    {
-        if ( !sceMcGetDir( portNum, slot, "/BASLUS-?????DOTHACK", 0, 8, dirTbl ) )
-        {
-            while ( !sceMcSync( 1, 0, &ret ) )
-            {
-                ccBreathThread( 1 );
-            }
-            break;
-        }
-        while ( !sceMcSync( 1, 0, &ret ) )
-        {
-            ccBreathThread( 1 );
-        }
-    }
-    dirNum = ret;
+    dirNum = ccMcGetSaveDir( portNum, slot );
     if ( dirNum > 0 )
     {
         entryName = mcDirName[volumeNum - 1];
@@ -766,7 +778,8 @@ int ccMcard::CheckPort( int portNum, int slot )
                 strcpy( openname, mcDirName[volumeNum - 1] );
                 while ( 1 )
                 {
-                    if ( !sceMcChdir( portNum, slot, openname, 0 ) )
+                    ret = sceMcChdir( portNum, slot, openname, 0 );
+                    if ( !ret )
                     {
                         while ( !sceMcSync( 1, 0, &result ) )
                         {
@@ -788,7 +801,8 @@ int ccMcard::CheckPort( int portNum, int slot )
                         }
                         while ( 1 )
                         {
-                            if ( !sceMcGetDir( portNum, slot, "*", 0, 24, dirTbl ) )
+                            ret = sceMcGetDir( portNum, slot, "*", 0, 24, dirTbl );
+                            if ( !ret )
                             {
                                 while ( !sceMcSync( 1, 0, &result ) )
                                 {

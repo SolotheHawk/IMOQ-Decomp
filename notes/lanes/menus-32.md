@@ -87,3 +87,25 @@ By function:
 - `CheckBossEntry` stays open: retail's `targetType` has a0 of its own, ours (`?:`) shares a temporary. An `if`/`else` becomes `movn` (6
   unpaired); also tried: `switch` with and without `case 1`, a value first and then the test, `unsigned` and `long` constants,
   an assignment in each arm of a `?:` (exact, same record), an initializer.
+
+### acces, audio, mailer, webnews, savedata, DataControl, book, desktop, desktopMode, mcard, useitem
+
+- `SetLength` (six functions of four classes): `h` is the whole height, `T` the ratio (`T = (float)( Numremit << 4 ) / h;`), `moveY` the number of steps and
+  `Len` the length of one; the free height is written out twice. Evidence: the registers of all seven locals, a line of its own for the ratio.
+  Open: `h` is recorded in v0 in Acces, MailList and Web, and in f1 in Audio, where the number is a parameter. Only an inline function that returns the
+  height as `float` gives v0 (tried: a getter for the number, `* 16`, `<<` with and without a cast, the height written twice); an `int` one doesn't.
+  In Audio such a function would be wrong. Not applied: it would exist for the record alone. `SetWebLength`'s `h`: same.
+- `pn` of the save windows (13 functions): `saveSys->GetResult()`, with `GetPort()` and `GetFileNum()` new in ccSaveSys (invented; menu.cpp's three free functions removed).
+- `ccMenuCtrl::RecordMenu`: `pns = pn & 0x3000; if ( pn & 0x3000 )`: the repeated expression records `pns` in v0; helper `ccGetResultBits` removed. With `if ( pns )` 154
+  words differ; without the second assignment `pns` is recorded in s1.
+- `SaveData_control::InfoWindow`: `lw` needs a plain getter for `ccSprite::layer` (tried in savedata.cpp: record right). sprite.h isn't the lane's. Open.
+- `vector::at` returns `T *&` in MSL. With that in `include/system/mslvector.h` the records of `NewWall` (`ChangeWall`), `tempmail` (`SetPhot`) and `tempHtml` (`WebList`)
+  are right and every match of the project stays (`report -d`: 0 lost). Not the lane's header: taken back, to be applied by the orchestrator.
+- `Web_control::LoadHtml`: `tsm` has a register of its own in retail; only a cast (`tsm = (ccTscb *)tscb;`, as the thread functions with a `void *` parameter have) gives
+  it. A same-type cast: left open. Tried: an initializer, a statement before it (1 unpaired).
+- `AddMailList`: `saveData->GetMailOrder( no )` (invented getter): record. `BookAddItem`: `AddWallpaperList`, `AddBgmList`, `AddStrList` (they were
+  there): one retail line; `num` and `flag` are then unread. `ccAddRequestFileListDesktop`: `GetWallpaper()`. `ccUseItemRequest`: `ccGetSpcParam( tp )`.
+- `NewIconDraw`: the sums are written out (one retail line each); `tp0`, `tp1` are declared before `tp2 = 40` and unexplained (perhaps folded constants).
+- `CheckPort`: reading the directory is an inline function (one retail line, 43 words, and its result at sp+252, beside `ret` in v0): `ccMcGetSaveDir` (invented). `ret`
+  takes the results of `sceMcChdir` and the second `sceMcGetDir` (two retail lines each).
+- `Audio_control`'s constructor, `ccMcard::Format`: order of the unread locals.

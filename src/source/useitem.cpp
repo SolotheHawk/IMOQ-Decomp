@@ -302,7 +302,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
                 ccBreathThread( 1 );
             }
         }
-        ccSpcParam *spc = (ccSpcParam *)tp->personality;
+        ccSpcParam *spc = ccGetSpcParam( tp );
         ccBattleAbility *bta = &spc->elm.battleAbility;
         ccAttribute *atr = &spc->elm.attribute;
         int sn = 0;

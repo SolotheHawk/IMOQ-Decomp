@@ -1020,10 +1020,10 @@ BOOK::BookAddItem
 */
 int BOOK::BookAddItem( BOOKITEM * )
 {
+    int num = 0;    // num and flag: recorded in the debug info; nothing reads them
+    int flag = 0;
     char tmp[128];
     char str[128];
-    int flag;
-    int num;
 
     ccSeOn( 74 );
     memset( str, 0, sizeof( str ) );
@@ -1035,27 +1035,21 @@ int BOOK::BookAddItem( BOOKITEM * )
         ccCopyStr( str, tmp );
         ccOpenInfo( str, bookItemAddMsg );
         HoldMsg();
-        num = bookItemList[saveData->hyItem].item - 1;
-        flag = 1 << num % 32;
-        saveData->dtWallpaperList[num / 32] |= flag;
+        saveData->AddWallpaperList( bookItemList[saveData->hyItem].item - 1 );
         break;
     case 1:
         sprintf( tmp, "%s%.2d", bookBgmAdd, bookItemList[saveData->hyItem].item );
         ccCopyStr( str, tmp );
         ccOpenInfo( str, bookItemAddMsg );
         HoldMsg();
-        num = bookItemList[saveData->hyItem].item - 1;
-        flag = 1 << num % 32;
-        saveData->dtBgmList[num / 32] |= flag;
+        saveData->AddBgmList( bookItemList[saveData->hyItem].item - 1 );
         break;
     case 4:
         sprintf( tmp, "%s%.2d", bookMovieAdd, bookItemList[saveData->hyItem].item );
         ccCopyStr( str, tmp );
         ccOpenInfo( str, bookItemAddMsg, bookMovieNotice );
         HoldMsg();
-        num = bookItemList[saveData->hyItem].item - 1;
-        flag = 1 << num % 32;
-        saveData->dtStrList[num / 32] |= flag;
+        saveData->AddStrList( bookItemList[saveData->hyItem].item - 1 );
         break;
     }
     saveData->hyItem++;

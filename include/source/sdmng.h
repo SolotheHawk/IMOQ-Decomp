@@ -323,6 +323,7 @@ public:
     // invented names: a mail's state (1 new, 2 seen, 4 read, 5 and 6 answered)
     char GetMailState( int n ) { return mailList[n]; }
     void SetMailState( int n, int state ) { mailList[n] = state; }
+    int GetMailOrder( int n ) { return mailOrderList[n]; }       // invented name
     char mailList[512];                          // 0x2264
     short mailOrderList[512];                    // 0x2464
     char webnewsList[128];                       // 0x2864
@@ -404,6 +405,7 @@ public:
     // invented names: wallpaper and event-status accessors (acces.cpp; retail loads the index or value before saveData)
     int CheckWallpaper( int n ) { return dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
     void SetWallpaper( int n ) { dtWallpaper = n; }
+    int GetWallpaper() { return dtWallpaper; }
     char GetEventStatus( int n ) { return eventStatus[n]; }
     // invented names: accessors and setters of the event script's flags and
     // lists (retail loads saveData before the constant or the index)
@@ -429,9 +431,9 @@ public:
     char GetWebnewsList( int n ) { return webnewsList[n]; }
     short GetFriendship( int n ) { return spcParam[n].friendship; }
     void SetBbsState( int t, int m, int state ) { bbsList[t][m] = state; }
-    // invented name: a rank's name (0) or time (1); retail loads saveData before the rank's offset
     int GetTalkNum( int n ) { return talkNum[n]; }   // invented name
     int GetTimeIdolRank() { return timeIdolRank; }   // invented name
+    // invented name: a rank's name (0) or time (1); retail loads saveData before the rank's offset
     char *GetTimeIdolRankStr( int rank, int no ) { return timeIdolRankStr[rank][no]; }
     void SetWord( int n ) { wordList[n / 32] |= 1 << ( n % 32 ); }
     void SetGateListMark( int t, int n )

@@ -141,9 +141,9 @@ Audio_control::Audio_control
 */
 Audio_control::Audio_control()
 {
-    char *Null = 0;                          // the debug info records these three; nothing reads them
+    int checkListNo = 0;                     // the debug info records these three; nothing reads them
     int flg = 0;
-    int checkListNo = 0;
+    char *Null = 0;
 
     NowNum = saveData->dtBgm;
     Strkanji = 0;

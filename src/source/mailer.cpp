@@ -477,17 +477,17 @@ MailList_control::AddMailList
 */
 int MailList_control::AddMailList()
 {
+    int Flg;
     int NewFlg;
+    int mn;
     int parodyFlag;
     int no;
-    int Flg;
-    int mn;
 
     NewFlg = 0;
     parodyFlag = saveData->parodyFlag;
     for ( no = 0; no < 326; no++ )
     {
-        mn = saveData->mailOrderList[no];
+        mn = saveData->GetMailOrder( no );
         if ( mn < 0 )
         {
             break;
