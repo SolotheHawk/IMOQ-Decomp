@@ -3140,10 +3140,11 @@ ccMenuCtrl::ParameterDisp
 */
 void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too )
 {
-    char str[177];
-    float yb;
-    float xb;
     int i;
+    float xb;
+    float yb;
+    char str[177];
+
     if ( bto == 0 )
     {
         bto = btr;
@@ -3156,8 +3157,9 @@ void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattle
     {
         too = tor;
     }
-    x = 10.0f + x;
+    xb = x + 10.0f;
     yb = y + 18.0f;
+    x = xb;
     strcpy( str, statusMenuStr[1] );
     settingKanji[1]->Extract( str );
     SetSpriteColor( settingKanji[1], 17 );
@@ -7085,15 +7087,15 @@ ccMenuCtrl::ItemMenu
 */
 void ccMenuCtrl::ItemMenu()
 {
-    char *strT;
-    int in;
-    int useful;
-    int i;
-    ccItemList *il;
-    int x;
-    ccItemList itlist[40];
-    ccMsgData m;
     ccMenuList *ml;
+    ccItemList itlist[40];
+    int x;
+    ccItemList *il;
+    int i;
+    int useful;
+    int in;
+    ccMsgData m;
+    char *strT;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -7198,8 +7200,8 @@ void ccMenuCtrl::ItemMenu()
                                 saveData->DelItem( 0, il->category, il->id,
                                                    1 );
                             }
-                            ccUseItemRequest( plw.pw, plw.pw,
-                                              ccGetItemCode( il ), 0 );
+                            in = ccGetItemCode( il );
+                            ccUseItemRequest( plw.pw, plw.pw, in, 0 );
                             if ( !( il->category == 13 && il->id == 1 ) )
                             {
                                 CloseMenu();
@@ -9181,8 +9183,10 @@ void ccMenuCtrl::DataDrainMenu()
         Disp();
         ccBreathThread( 1 );
     case 1:
-    {
-        int ero = ccGetErosion( saveData ) / 2;
+        int r;
+        int ero;
+
+        ero = ccGetErosion( saveData ) / 2;
 
         if ( rand() % 100 > ero )
         {
@@ -9193,7 +9197,6 @@ void ccMenuCtrl::DataDrainMenu()
             proccess = 10;
         }
         break;
-    }
     case 2:
         waitCount++;
         if ( waitCount > 45 )
@@ -9211,8 +9214,7 @@ void ccMenuCtrl::DataDrainMenu()
         }
         else if ( waitCount % 8 == 0 )
         {
-            int r = rand() % 4 + 3;
-
+            r = rand() % 4 + 3;
             menuNoiz->SetNoizRn( r );
             menuNoiz->SetNoizBs( r );
         }
@@ -12201,11 +12203,11 @@ ccMenuCtrl::PartyMenu
 */
 void ccMenuCtrl::PartyMenu()
 {
-    ccMsgData m;
-    char *strh;
-    int i;
-    int pn;
     ccMenuList *ml;
+    int pn;
+    int i;
+    char *strh;
+    ccMsgData m;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -12218,12 +12220,13 @@ void ccMenuCtrl::PartyMenu()
             proccess = 10;
             break;
         }
-        if ( ccPartyManager.num < 2 )
+        pn = ccGetPartyNum();
+        if ( pn < 2 )
         {
             reverseHead &= ~1;
             reverseHead |= 6;
         }
-        else if ( ccPartyManager.num == 3 )
+        else if ( pn == 3 )
         {
             reverseHead |= 1;
             reverseHead &= ~6;
@@ -12607,7 +12610,7 @@ void ccMenuCtrl::PartyInMenuDisp()
     ccMenuList *ml;
     char str[177];
     int i;
-    int cnum;
+    int cnum = 0;   // recorded in the debug info; nothing reads it
     int x;
     int y;
     char **strT;
@@ -15065,7 +15068,7 @@ void ccMenuCtrl::GetItemMenu()
 {
     ccMenuList *ml;
     ccMenuList *mlPrev;
-    ccItemList *il;
+    ccItemList *il = 0;     // recorded in the debug info; nothing reads it
     char str[2][51];
     char *imp;
     int num;
@@ -17082,11 +17085,11 @@ void ccMenuCtrl::FountainMenuDisp2()
     char str[177];
     int i;
     ccItemList *il;
-    int my;
     ccItemList *il0;
+    int my;
     int dy;
-    int x;
-    int y;
+    int x = 0;      // x and y: recorded in the debug info; nothing reads them
+    int y = 0;
 
     ml = &menuList[menu];
     menuWindow->SetPos( 39.0f, 96.0f );
@@ -17583,12 +17586,13 @@ ccMenuCtrl::InuMenuDisp
 */
 void ccMenuCtrl::InuMenuDisp()
 {
-    GROWTH_PARAM *g;
-    int y;
-    int x;
-    int i;
     ccMenuList *ml;
+    int i;
+    int x = 0;      // x and y: recorded in the debug info; nothing reads them
+    int y = 0;
+    GROWTH_PARAM *g;
 
+    ml = &menuList[menu];
     menuWindow->SetPos( 336.0f, 36.0f );
     menuWindow->DispSquare( 9, 6, "STATUS" );
     SetSpriteColor( settingKanji[0], 7 );
@@ -25611,7 +25615,8 @@ int ccHackMenu::Select()
         else if ( ccSys->pad[0].repeat & PAD_UP )
         {
             num0 = saveData->GetItemNum( 0, 15, info->protect[select * 2] );
-            if ( num0 - setNum[select] > 0 )
+            num1 = num0 - setNum[select];
+            if ( num1 > 0 )
             {
                 setNum[select]++;
                 if ( setNum[select] > info->protect[select * 2 + 1] )
@@ -25689,11 +25694,7 @@ void ccMenuCtrl::GtHackMenu()
 {
     int i;
     EVENTAREA_INFO *info;
-    int bgcol;
-    ccStream *ccs;
-    ccHackMenu *hm;
-    int d;
-    int r;
+
     switch ( proccess )
     {
     case 0:
@@ -25727,6 +25728,8 @@ void ccMenuCtrl::GtHackMenu()
         break;
     case 2:
         info = worldman->GetEventAreaInfo();
+        int r;
+
         tscb = ccStartThread( (void (*)( void * ))ccThGtHackMenu, 34, 2048 );
         ccStartHackView( tscb );
         fade = -1;
@@ -25735,7 +25738,8 @@ void ccMenuCtrl::GtHackMenu()
         {
             if ( waitCount > 25 && waitCount < 60 && waitCount % 6 == 0 )
             {
-                r = rand() % 4 + 3;
+                int r = rand() % 4 + 3;
+
                 menuNoiz->SetNoiz( r, r, r );
             }
             if ( waitCount == 45 )
@@ -25754,7 +25758,7 @@ void ccMenuCtrl::GtHackMenu()
         ccChat->CloseChat();
         menuNoiz->SetNoiz( 0, 0, 0 );
         StillOff();
-        bgcol = ccSys->bgColor;
+        int bgcol = ccSys->bgColor;
         ccSetBGColor( ccSys, 0 );
         ccBreathThread( 2 );
         menuFade->DeleteFade( fade );
@@ -25768,8 +25772,10 @@ void ccMenuCtrl::GtHackMenu()
             ccBreathThread( 1 );
         }
         menuFade->EntryFlash( 10, 0x50e0c000, 0.0f, 0.0f, 512.0f, 448.0f );
-        ccs = ccStream::GetCCSAdrs( "xdhhack" );
-        hm = new ccHackMenu( ccs );
+
+        ccStream *ccs = ccStream::GetCCSAdrs( "xdhhack" );
+        ccHackMenu *hm = new ccHackMenu( ccs );
+
         for ( i = 0; i < 55; i++ )
         {
             hm->Draw();
@@ -25789,6 +25795,9 @@ void ccMenuCtrl::GtHackMenu()
         hm->fontStatus = 1;
         menuStatus = 1;
         exceptionDisp = 1;
+
+        int d;
+
         while ( 1 )
         {
             d = hm->Select();
@@ -25844,7 +25853,8 @@ void ccMenuCtrl::GtHackMenu()
             {
                 if ( waitCount % 6 == 0 )
                 {
-                    r = rand() % 4 + 3;
+                    int r = rand() % 4 + 3;
+
                     menuNoiz->SetNoiz( r, r, r );
                 }
                 if ( waitCount >= 40 )
@@ -25901,8 +25911,8 @@ ccMenuCtrl::GtHackMenuDisp
 */
 void ccMenuCtrl::GtHackMenuDisp()
 {
-    float y;
-    float x;
+    float x = 0.0f;     // x and y: recorded in the debug info; nothing reads them
+    float y = 0.0f;
 
     menuKanji->kt = 0;
     menuKanji->Extract( gtHackStr );
@@ -26893,14 +26903,15 @@ ccMenuCtrl::TargetMenuT
 void ccMenuCtrl::TargetMenuT()
 {
     ccMenuList *ml;
+    ccMenuList *mlPrev;
+    char str[177];
+    ccChar *cmnd;
+    ccChar *cmndList[8];
     ccEvMsgData *em;
     int i;
-    char str[177];
-    ccChar *cmndList[8];
-    ccChar *cmnd;
-    ccMenuList *mlPrev;
 
     ml = &menuList[menu];
+    mlPrev = &menuList[ml->prev];
     str[0] = 0;
     if ( saveData->parodyFlag )
     {
