@@ -917,8 +917,12 @@ ccBoss04::OnThinkExecPrediction
 void ccBoss04::OnThinkExecPrediction()
 {
     int count;
+#if GAME >= 2
+    int skillID;
+#else
     float vp[4];
     float cp[4];
+#endif
     int cnt;
     int bEnd;
     float t;
@@ -939,6 +943,93 @@ void ccBoss04::OnThinkExecPrediction()
                 CalcTargetInfo();
                 _EraseCmndTarget();
                 LockPlayer( 1 );
+#if GAME >= 2
+                switch ( m_predId )
+                {
+                case 0:
+                    skillID = 14;
+                    break;
+                case 1:
+                    skillID = 15;
+                    break;
+                case 2:
+                    skillID = 17;
+                    break;
+                case 3:
+                    skillID = 16;
+                    break;
+                }
+                if ( _g_bossEffManager )
+                {
+                    _g_bossEffManager->OnCinemaMode( skillID );
+                }
+                {
+                    float vp[4];
+                    float cp[4];
+
+                    sceVu0CopyVector( vp, pos );
+                    vp[2] += 300.0f;
+                    ccCalcOffsetPos( cp, pos, centerDirc, 1800.0f, 50.0f );
+                    if ( m_predId != 3 )
+                    {
+                        changeCamera( 3 );
+                        cameraSetPos( cp, camID );
+                        cameraSetView( vp, camID );
+                    }
+                    else
+                    {
+                        bossCam->SetMode( 5, 0.0f, 0, 0 );
+                        bossCam->SetFreeCamPosView( cp, vp );
+                    }
+                }
+                dirc[2] = centerDirc;
+#else
+                sceVu0CopyVector( vp, targetChar->pos );
+                vp[2] += 200.0f;
+                ccCalcOffsetPos( cp, targetPos, targetDirc, 2000.0f, 50.0f );
+                if ( m_predId != 3 )
+                {
+                    changeCamera( 3 );
+                    cameraSetPos( cp, camID );
+                    cameraSetView( vp, camID );
+                }
+                else
+                {
+                    bossCam->SetMode( 5, 0.0f, 0, 0 );
+                    bossCam->SetFreeCamPosView( cp, vp );
+                }
+#endif
+            }
+        }
+        else if ( count == 30 )
+        {
+            anm->SetAnm( ccsc, "ANM_ex41act1", 0 );
+            actSubCount = 0;
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( anmStatus != 0 )
+        {
+#if GAME >= 2
+            dirc[2] = targetDirc;
+#endif
+            actProccess++;
+            if ( m_predId != 1 )
+            {
+                ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+                m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 32767 );
+            }
+            actSubProccess = 0;
+            actSubCount = 0;
+            m_predInfo.Clear();
+            m_predInfo.transparency = 1.0f;
+#if GAME >= 2
+            {
+                float vp[4];
+                float cp[4];
+
                 sceVu0CopyVector( vp, targetChar->pos );
                 vp[2] += 200.0f;
                 ccCalcOffsetPos( cp, targetPos, targetDirc, 2000.0f, 50.0f );
@@ -954,28 +1045,7 @@ void ccBoss04::OnThinkExecPrediction()
                     bossCam->SetFreeCamPosView( cp, vp );
                 }
             }
-        }
-        else if ( count == 30 )
-        {
-            anm->SetAnm( ccsc, "ANM_ex41act1", 0 );
-            actSubCount = 0;
-            actCount = 0;
-            actProccess++;
-        }
-        break;
-    case 1:
-        if ( anmStatus != 0 )
-        {
-            actProccess++;
-            if ( m_predId != 1 )
-            {
-                ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
-                m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 32767 );
-            }
-            actSubProccess = 0;
-            actSubCount = 0;
-            m_predInfo.Clear();
-            m_predInfo.transparency = 1.0f;
+#endif
         }
         else
         {
@@ -1014,7 +1084,11 @@ void ccBoss04::OnThinkExecPrediction()
         if ( bEnd )
         {
             actProccess++;
+#if GAME >= 2
+            if ( m_predId != 1 && m_stageEffId >= 0 )
+#else
             if ( m_stageEffId >= 0 )
+#endif
             {
                 EndStageEffect( m_stageEffId, 0x64000000, 15 );
             }
@@ -1035,9 +1109,18 @@ void ccBoss04::OnThinkExecPrediction()
             {
                 bossCam->SetMode( 6, 0.0f, 0, 0 );
             }
+#if GAME >= 2
+            if ( m_predId != 1 )
+#endif
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             UnlockPlayer();
             _EntryCmndTarget();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeNextPattern();
         }
         transparency = t;
