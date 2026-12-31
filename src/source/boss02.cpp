@@ -658,6 +658,65 @@ void ccBoss02::Main()
         ccTransPosW2P( centerPosP, centerPos );
         centerDist = ccGetDist( posP, centerPosP );
         centerDirc = ccGetDirc( posP, centerPosP );
+#if GAME >= 2
+        if ( stop )
+        {
+            stopCount++;
+            if ( stopCount > 60 )
+            {
+                stopCount = 0;
+                stop = 0;
+            }
+            moveSpd = 0;
+        }
+        else
+        {
+            stopCount = 0;
+        }
+        Think();
+        Action();
+        Move();
+        if ( lockPlayer )
+        {
+            for ( i = 0; i < 3; i++ )
+            {
+                ch = ccGetPartyChar( i );
+                if ( ccCheckTarget( ch ) )
+                {
+                    ch->EntryAffect( this, 5, 32767, 0, 0 );
+                }
+            }
+            if ( _IsReserveForbidMenu( 1 ) )
+            {
+                if ( ccMenu->forbid == 0 )
+                {
+                    if ( ccMenu->CheckMenuType() == -1 )
+                    {
+                        ccMenu->Forbid();
+                        if ( bReserveForbidChatExcept )
+                        {
+                            ccMenu->SetForbidChatExcept( 1 );
+                        }
+                        bReserveForbidMenu = 0;
+                        bReserveForbidChatExcept = 0;
+                    }
+                }
+            }
+        }
+        else
+       {
+            if ( _IsReserveForbidMenu( -1 ) )
+            {
+                if ( ccMenu->CheckMenuType() == -1 )
+                {
+                    ccMenu->SetForbid( 0 );
+                    ccMenu->SetForbidChatExcept( 0 );
+                    bReserveForbidMenu = 0;
+                    bReserveForbidChatExcept = 0;
+                }
+            }
+        }
+#else
         if ( lockPlayer )
         {
             for ( i = 0; i < 3; i++ )
@@ -715,6 +774,7 @@ void ccBoss02::Main()
         Think();
         Action();
         Move();
+#endif
         if ( bossCam )
         {
             if ( bossCamSW )
