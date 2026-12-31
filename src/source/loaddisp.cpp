@@ -16,17 +16,31 @@ static ccLoadDisp *ld;
 
 // The loading screen's name tables (initialised in retail). The 2-byte entries are Shift-JIS tags, kept as raw bytes.
 // townNameTbl holds three entries per town (name, sub-name, tag): townSetup indexes it with towntype * 3.
+#if GAME >= 2
+static char *serverNameTbl[6] =
+#else
 static char *serverNameTbl[5] =
+#endif
 {
-    "\x83\xa2", "\x83\xa6", "\x83\xa9", "\x83\xb0", "\x83\xb6"
+    "\x83\xa2", "\x83\xa6", "\x83\xa9", "\x83\xb0", "\x83\xb6",
+#if GAME >= 2
+    "\x83\xb6"
+#endif
 };
+#if GAME >= 2
+static char *townNameTbl[18] =
+#else
 static char *townNameTbl[15] =
+#endif
 {
     "Aqua Capital", "Mac Anu", "\x83\xa2",
     "Highland City", "Dun Loireag", "\x83\xa6",
     "Cultural City", "Carmina Gadelica", "\x83\xa9",
     "Aerial City", "Fort Ouph", "\x83\xb0",
+    "Relic City", "Lia Fail", "\x83\xb6",
+#if GAME >= 2
     "Relic City", "Lia Fail", "\x83\xb6"
+#endif
 };
 
 /*

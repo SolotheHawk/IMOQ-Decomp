@@ -22,3 +22,4 @@ main	0017b050	ClearItemFlag__12ccSaveDataExFv
 main	0017b0b0	SetItemFlag__12ccSaveDataExFii
 main	0017b140	CheckItemFlag__12ccSaveDataExFii
 gcmn	004a5db0	OnThinkFire__12ccBoss03LeafFv
+main	001b7230	SetLightDirection__9WORLD_MANFPf

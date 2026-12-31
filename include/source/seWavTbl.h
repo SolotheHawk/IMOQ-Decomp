@@ -24,6 +24,12 @@ extern VOICE_DATA voiceRyoukoTbl[173];
 extern VOICE_DATA voiceBlackTbl[182];
 extern VOICE_DATA voiceMistTbl[146];
 extern VOICE_DATA voiceHerubaTbl[146];
+#if GAME >= 2
+// the overseas games' last three characters (invented names)
+extern VOICE_DATA voiceSpc18Tbl[2];
+extern VOICE_DATA voiceSpc19Tbl[2];
+extern VOICE_DATA voiceSpc20Tbl[2];
+#endif
 extern VOICE_DATA voiceKiteTblE[173];
 extern VOICE_DATA voiceMiaTblE[173];
 extern VOICE_DATA voiceOrkaTblE[173];

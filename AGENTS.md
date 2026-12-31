@@ -61,7 +61,7 @@ the volume. Their program files are in `iso/<game>/`.
 - They are stripped: `port -t GAME` names their functions by likeness, into `config/<game>/functions.tsv` (generated). A name is a deduction.
   Our names for functions no disc names are in `config/<game>/names.tsv`, by hand.
   A match means that every word agrees and every use of a name leads to one address in the whole game. **It says nothing about the tables the function reads:**
-  `port` lists the data objects that differ on `DATA` lines, and `lane merge` refuses a new one. An array the game made longer isn't noticed.
+  `port` lists the data objects that differ on `DATA` lines, and `lane merge` refuses a new one; a `LONGER` line is a lead that the game added elements.
 - **Evidence for a function of Mutation's:** Vol. 3's debug info: `sister -l jp3 SYMBOL` (locals, blocks, line spacing), `DISC=jp3 disasm SYMBOL`. Where Vol. 3 has the
   same size, its source is most likely the same too, texts apart. An open function stays in the default build, where Infection needs it; its measured note goes in the findings file, not in a park note.
 - Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a

@@ -1939,7 +1939,7 @@ main	001b71c0	28	source/world_man.cpp	game	GetDungeonType	GetDungeonType__9WORLD
 main	001b71e0	12	source/world_man.cpp	game	CheckEventArea	CheckEventArea__9WORLD_MANFv	same
 main	001b71f0	12	source/world_man.cpp	game	GetEventAreaNumber	GetEventAreaNumber__9WORLD_MANFv	same
 main	001b7200	48	source/world_man.cpp	game	SetLightDirection	SetLightDirection__9WORLD_MANFP14ccDistantLight	same
-main	001b7230	36	source/world_man.cpp	game	func_001b7230	func_001b7230	new
+main	001b7230	36	source/world_man.cpp	game	SetLightDirection	SetLightDirection__9WORLD_MANFPf	new
 main	001b7260	24	source/world_man.cpp	game	SleepDistantLight	SleepDistantLight__9WORLD_MANFv	same
 main	001b7280	20	source/world_man.cpp	game	AwakeDistantLight	AwakeDistantLight__9WORLD_MANFv	same
 main	001b72a0	64	source/world_man.cpp	game	Get2DPos	Get2DPos__9WORLD_MANFPfPf	same

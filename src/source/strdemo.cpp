@@ -142,10 +142,17 @@ static float hitRot0250[1][4] = { { 0.0f, 0.0f, 0.0f, 0.0f } };
 static float hitRot0301[1][4] = { { 0.0f, 30.0f, 180.0f, 0.0f } };
 
 // the names of the bosses' skills: the stream, its texture and the name's line
+#if GAME >= 2
+static BossSkillNameTbl bossSkillNameTbl[7] = {
+#else
 static BossSkillNameTbl bossSkillNameTbl[6] = {
+#endif
     { "xeffect", "TEX_detadrain", 0 }, { "x01", "TEX_kbi_skl", 2 },
     { "x02", "TEX_kbi_skl", 2 },       { "x03", "TEX_kbi_skl", 2 },
-    { "x04", "TEX_kbi_skl", 2 },       { "x51", "TEX_gol_skl", 1 }
+    { "x04", "TEX_kbi_skl", 2 },       { "x51", "TEX_gol_skl", 1 },
+#if GAME >= 2
+    { "x71", "TEX_tal_skl", 1 }
+#endif
 };
 
 // the parts str0580 and str0581 throw, and the notes and objects they are

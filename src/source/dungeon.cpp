@@ -5367,7 +5367,15 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
     return next;
 }
 
+#if GAME >= 2
+static char *levelstr[15] =
+{
+    "B 1", "B 2", "B 3", "B 4", "B 5", "B 6", "B 7", "B 8", "B 9", "B 10",
+    "B 11", "B 12", "B 13", "B 14", "B 15"
+};
+#else
 static char *levelstr[10] = { "B 1", "B 2", "B 3", "B 4", "B 5", "B 6", "B 7", "B 8", "B 9", "B 10" };
+#endif
 
 /*
 ================

@@ -40,7 +40,11 @@ static int voiceFile;
 // the sound of the loop tobjSeLoopStart began
 static int looptest;
 // each party member's skill calls: the table and the file they are in
+#if GAME >= 2
+static VOICE_DATA *voiceData[21] = {
+#else
 static VOICE_DATA *voiceData[18] = {
+#endif
     voiceKiteTbl,
     voiceMiaTbl,
     voiceOrkaTbl,
@@ -59,6 +63,11 @@ static VOICE_DATA *voiceData[18] = {
     voiceBlackTbl,
     voiceMistTbl,
     voiceHerubaTbl,
+#if GAME >= 2
+    voiceSpc18Tbl,    // voiceDataE has none for these three
+    voiceSpc19Tbl,
+    voiceSpc20Tbl,
+#endif
 };
 static VOICE_DATA *voiceDataE[18] = {
     voiceKiteTblE,
@@ -163,7 +172,11 @@ static char *evVoiceFile[20] = {
     "cdrom0:\\VOICE\\FOOD.BIN",
     "cdrom0:\\VOICE\\BOSSTALK.BIN",
 };
+#if GAME >= 2
+static char *evVoiceFileE[21] = {
+#else
 static char *evVoiceFileE[20] = {
+#endif
     "cdrom0:\\VOICE_E\\PGUSO_E.BIN",
     "cdrom0:\\VOICE_E\\FOUNT_E.BIN",
     "cdrom0:\\VOICE_E\\PARTY_E.BIN",
@@ -189,6 +202,9 @@ static char *evVoiceFileE[20] = {
     "cdrom0:\\VOICE_E\\EVVOL4P.BIN",
     "cdrom0:\\VOICE_E\\FOOD_E.BIN",
     "cdrom0:\\VOICE_E\\BOSSTALK.BIN",
+#if GAME >= 2
+    "cdrom0:\\VOICE_E\\MIAE.BIN",
+#endif
 };
 // the request the sound processor reads
 static VOICE_BANK vBank;

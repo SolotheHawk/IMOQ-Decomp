@@ -2,7 +2,7 @@
  * port.c -- the other games of the series, whose discs carry no symbols, debug info or relocations.
  *
  *   port table ELF PRGDIR DONOR...            find and name the game's functions; DONOR is ELF:PRGDIR:FUNCTIONS.TSV:XREF.TSV
- *   port check [-v] [-s SYMBOL] [-m FILE] [-N FILE] [-D FILE] ELF PRGDIR TABLE OBJ...
+ *   port check [-v] [-s SYMBOL] [-m FILE] [-N FILE] [-D FILE [-I ELF:PRGDIR:FILE]] ELF PRGDIR TABLE OBJ...
  *                                             compare compiled functions with the game's (-m: write the address of every name;
  *                                             -N: such a file from a whole run, for a run on one unit alone;
  *                                             -D: compare the data too, and write one line an object to FILE)
@@ -26,7 +26,9 @@
  *
  * data (-D). An initialized object that a matching function uses has an address; its bytes there must be the game's. A pointer in
  * it must lead to the named function or object, or to a literal of the same bytes; a named object without an address gets
- * it from such a pointer. FILE: SAME, DIFF or UNKNOWN (no matching function leads to it: unused, or its users are open), unit,
+ * it from such a pointer. With -I ELF:PRGDIR:FILE, Infection's own files and its -D list, what follows an object is compared
+ * with what follows it in Infection: where a zero or another object ended it there and more data goes on here, the game may have
+ * made the array longer (LONGER, a lead: a new neighbour looks the same). FILE: SAME, DIFF or UNKNOWN (no matching function leads to it: unused, or its users are open), unit,
  * overlay, address, size, name, the first difference. The pointers to names without an address are counted, not judged.
  */
 #include <elf.h>
@@ -1089,10 +1091,75 @@ static int SameBytes( const Game *g, Obj *ob, int sec, uint32_t at, uint32_t len
     return 1;
 }
 
-static void Data( const Game *g, const char *path )
+typedef struct { char unit[200], name[300]; int o; uint32_t addr, size; } Known;
+
+static const Known *KnownAt( const Known *k, int n, int o, uint32_t addr )
+{
+    int i;
+    for ( i = 0; i < n; i++ ) if ( k[i].addr == addr && ( k[i].o == o || !k[i].o ) ) return &k[i];
+    return NULL;
+}
+
+/* the objects that may be longer than Infection's: see -I above */
+static int Longer( const Game *g, char *infection, FILE *f )
+{
+    static Game d;
+    static char l[8192];
+    char *dir = strchr( infection, ':' ), *file = dir ? strchr( dir + 1, ':' ) : NULL, *c[8];
+    Known *k = calloc( 20000, sizeof( Known ) );
+    FILE *in;
+    int n = 0, i, j, found = 0;
+    if ( !file ) die( "usage", "-I ELF:PRGDIR:FILE" );
+    *dir++ = 0; *file++ = 0;
+    LoadImages( &d, infection, dir );
+    if ( !( in = fopen( file, "r" ) ) ) die( "can't read", file );
+    while ( n < 20000 && fgets( l, sizeof l, in ) )
+    {
+        int o;
+        if ( Split( l, c, 8 ) < 6 || ( o = Overlay( c[2] ) ) < 0 ) continue;
+        snprintf( k[n].unit, sizeof k[n].unit, "%s", c[1] ); snprintf( k[n].name, sizeof k[n].name, "%s", c[5] );
+        k[n].o = o; k[n].addr = strtoul( c[3], NULL, 16 ); k[n++].size = atoi( c[4] );
+    }
+    fclose( in );
+    for ( i = 0; i < g_nplace; i++ )
+    {
+        const Place *p = &g_place[i];
+        const char *nm = p->ob->str + p->s->st_name;
+        uint32_t end = p->addr + p->s->st_size, base;
+        const uint8_t *q = At( g, p->o, end, 4 ), *was;
+        const Known *next;
+        if ( !strncmp( nm, "__vt__", 6 ) || p->s->st_size < 8 || end & 3 || !q || !rd32( q ) ) continue;
+        for ( j = 0; j < n && ( strcmp( k[j].name, nm ) || strcmp( k[j].unit, p->ob->unit ) ); j++ ) ;
+        if ( j == n || !( was = At( &d, k[j].o, k[j].addr + k[j].size, 4 ) ) ) continue;
+        next = KnownAt( k, n, k[j].o, k[j].addr + k[j].size );
+        if ( !next && rd32( was ) ) continue;
+        /* another object of ours starts there */
+        for ( j = 0; j < g_nplace && ( g_place[j].addr != end || ( g_place[j].o != p->o && g_place[j].o ) ); j++ ) ;
+        if ( j < g_nplace || ( NameAt( g, p->o, end, &base )[0] != '@' && base == end ) ) continue;
+        /* the neighbour it had, if that has no address in the game, is most likely what stands there */
+        if ( next )
+        {
+            for ( j = 0; j < g_nplace && strcmp( g_place[j].ob->str + g_place[j].s->st_name, next->name ); j++ ) ;
+            if ( j == g_nplace ) continue;
+        }
+        {
+            uint32_t v = rd32( q );
+            const uint8_t *t = v >= g->img[0].base ? At( g, p->o, v, 24 ) : NULL;
+            char x[60];
+            found++;
+            fprintf( f, "LONGER\t%s\t%s\t%08x\t%u\t%s\tdata goes on at 0x%08x: 0x%x", p->ob->unit, g_ov[p->o], p->addr, p->s->st_size, nm, end, v );
+            if ( t && *t > ' ' ) fprintf( f, " \"%s\"", Shown( t, strnlen( (const char *)t, 24 ), x ) );
+            fputc( '\n', f );
+        }
+    }
+    free( k );
+    return found;
+}
+
+static void Data( const Game *g, const char *path, char *infection )
 {
     FILE *f = fopen( path, "w" );
-    int i, j, o, same = 0, differ = 0, unknown = 0;
+    int i, j, o, same = 0, differ = 0, unknown = 0, longer = infection ? 0 : -1;
     if ( !f ) die( "can't write", path );
     for ( i = 0; i < g_nobj; i++ )
     {
@@ -1127,8 +1194,11 @@ static void Data( const Game *g, const char *path )
         unknown++;
         fprintf( f, "UNKNOWN\t%s\t-\t-\t%u\t%s\t\n", g_obj[i].unit, s->st_size, nm );
     }
+    if ( infection ) longer = Longer( g, infection, f );
     fclose( f );
-    printf( "port: data: %d objects the same, %d differ, %d no matching function leads to; %d pointers not judged\n", same, differ, unknown, g_blind );
+    printf( "port: data: %d objects the same, %d differ, %d no matching function leads to; %d pointers not judged", same, differ, unknown, g_blind );
+    if ( longer >= 0 ) printf( "; %d may be longer than ours", longer );
+    puts( "" );
 }
 
 typedef struct { const char *name; uint32_t size; } Sized;
@@ -1139,6 +1209,7 @@ static int Check( int argc, char **argv )
     static Game g;
     int verbose = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
     const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL, *target = NULL, *data = NULL;
+    char *infection = NULL;
     Sized *sized = NULL;
     int nsized = 0, maxSized = 0;
     for ( ; a < argc && argv[a][0] == '-'; a++ )
@@ -1151,6 +1222,7 @@ static int Check( int argc, char **argv )
         else if ( !strcmp( argv[a], "-N" ) && a + 1 < argc ) LoadNames( argv[++a] );
         else if ( !strcmp( argv[a], "-m" ) && a + 1 < argc ) mapTo = argv[++a];
         else if ( !strcmp( argv[a], "-D" ) && a + 1 < argc ) data = argv[++a];
+        else if ( !strcmp( argv[a], "-I" ) && a + 1 < argc ) infection = argv[++a];
         else die( "unknown option", argv[a] );
     }
     if ( argc - a < ( refs ? 3 : 4 ) ) die( "usage", "port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ..." );
@@ -1264,7 +1336,7 @@ static int Check( int argc, char **argv )
         for ( i = 0; i < g_nname; i++ ) fprintf( f, "%s\t%08x\t%d\t%u\n", g_name[i].key, g_name[i].addr, g_name[i].fns, g_name[i].size );
         fclose( f );
     }
-    if ( data ) Data( &g, data );
+    if ( data ) Data( &g, data, infection );
     return 0;
 }
 
