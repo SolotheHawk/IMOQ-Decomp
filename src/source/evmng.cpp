@@ -7860,14 +7860,15 @@ static void eventSub( int grp )
         return;
     }
     eventMng->ClearCurrentOpen();
-    for ( ev = 0; ev < 62; ev++ )
+    ev = 0;
+    for ( ; ev < 62; ev++ )
     {
         if ( *eot == -1 )
         {
             // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: eventSub (AGENTS.md; to be revisited)
-            // retail's line table has a line here for a statement without code, and free lines behind the loop; Vol. 1 has neither,
-            // and leaves the loop by a plain break. It set ev, the one local that fits; the value isn't known. The loop's end
-            // value does
+            // retail's line table has a line here for a statement without code, and free lines behind the loop, as Vol. 2 has;
+            // Vol. 1 leaves the loop by a plain break. It set ev, the one local that fits; the value isn't known. The loop's end
+            // value does. A plain return is one nop short
             ev = 62;
             break;
         }
@@ -7920,14 +7921,15 @@ void ccEventFlagSet( int grp )
         return;
     }
     eventMng->CheckOpen( eot, grp, -1, 0 );
-    for ( ev = 0; ev < 62; ev++ )
+    ev = 0;
+    for ( ; ev < 62; ev++ )
     {
         if ( *eot == -1 )
         {
             // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccEventFlagSet (AGENTS.md; to be revisited)
-            // retail's line table has a line here for a statement without code, and free lines behind the loop; Vol. 1 has neither,
-            // and leaves the loop by a plain break. It set ev, the one local that fits; the value isn't known. The loop's end
-            // value does
+            // retail's line table has a line here for a statement without code, and free lines behind the loop, as Vol. 2 has;
+            // Vol. 1 leaves the loop by a plain break. It set ev, the one local that fits; the value isn't known. The loop's end
+            // value does. A plain return is one nop short
             ev = 62;
             break;
         }

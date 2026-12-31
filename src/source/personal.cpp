@@ -6906,7 +6906,7 @@ int ccAISystem::SendMessage( ccAISysMsg *m )
 
     // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccAISystem::SendMessage (AGENTS.md; to be revisited)
     // retail loads the sender before the test of the time, on no line of its own: a test of it stood here whose block left no
-    // code, in four lines that Vol. 1 of the Japanese discs lacks. What it tested besides, and did, isn't known
+    // code, in four lines that Vol. 1 and 2 of the Japanese discs lack. What it tested besides, and did, isn't known
     if ( m->sender == 0xffff && m->receiver == 0xffff )
     {
     }
