@@ -762,7 +762,7 @@ void ccBoss06::OnThinkSkill()
 
             m_skillID = 161;
             m_effStart = effSkillStart( this, m_skillID, 0, 0 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             LockPlayer( 1 );
             actProccess++;
         }
@@ -770,9 +770,9 @@ void ccBoss06::OnThinkSkill()
     case 1:
         if ( actCount++ >= 15 && m_effStart && m_effStart->endFlag )
         {
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ccItemSkillCompel( this, targetChar, m_skillID, 0 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             actCount = 0;
             actProccess++;
         }
@@ -789,7 +789,7 @@ void ccBoss06::OnThinkSkill()
         if ( actCount++ == 15 )
         {
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             changeCamera( 2 );
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             ChangeNextPattern();
@@ -881,7 +881,7 @@ void ccBoss06::OnThinkTransfer()
     switch ( actProccess )
     {
     case 0:
-        EraseCmndTarget();
+        _EraseCmndTarget();
         if ( bossBlur )
         {
             m_orgBlurParamFunc = bossBlur->m_func;
@@ -914,7 +914,7 @@ void ccBoss06::OnThinkTransfer()
             }
             else
             {
-                EntryCmndTarget();
+                _EntryCmndTarget();
                 ChangeAction( 0, 1, 0 );
             }
             actProccess++;
@@ -925,7 +925,7 @@ void ccBoss06::OnThinkTransfer()
     case 3:
         if ( bossBlur && bossBlur->m_exit )
         {
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeAction( 0, 1, 0 );
             ccSetBossBlurFunc( bossBlur, m_orgBlurParamFunc );
             ccStartBossBlur( bossBlur );
@@ -945,7 +945,7 @@ void ccBoss06::OnThinkBackDash()
 {
     if ( actCount++ == 0 )
     {
-        EraseCmndTarget();
+        _EraseCmndTarget();
         SpdUp( 150.0f, 150.0f );
         if ( !IsValidArea( posP ) )
         {
@@ -967,7 +967,7 @@ void ccBoss06::OnThinkBackDash()
     {
         if ( !IsValidArea( posP ) )
         {
-            EntryCmndTarget();
+            _EntryCmndTarget();
             moveSpd = 0;
             ccVu0ClearVector( moveVector );
             ChangeAction( 0, 1, 0 );
@@ -1003,7 +1003,7 @@ void ccBoss06::OnThinkBackDash()
         }
         if ( actCount > 30 )
         {
-            EntryCmndTarget();
+            _EntryCmndTarget();
             moveSpd = 0;
             ccVu0ClearVector( moveVector );
             ChangeAction( 0, 3, 0 );
@@ -1054,7 +1054,7 @@ void ccBoss06::OnThinkLightBall()
         m_light = light;
         m_lightRot = ccRandF( PI );
         LockPlayer( 1 );
-        EraseCmndTarget();
+        _EraseCmndTarget();
         ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
         m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
         sceVu0CopyVector( vp, pos );
@@ -1181,7 +1181,7 @@ void ccBoss06::OnThinkLightBall()
         if ( actCount++ == 15 )
         {
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             UnlockPlayer();
             ChangeNextPattern();
         }
@@ -1300,7 +1300,7 @@ void ccBoss06::OnThinkCharm()
             float vp[4];
 
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEff = BeginStageEffect( col, 15, 15, 30000 );
             dirc[2] = targetDirc;
@@ -1344,7 +1344,7 @@ void ccBoss06::OnThinkCharm()
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             changeCamera( 2 );
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeNextPattern();
         }
         break;
@@ -1549,7 +1549,7 @@ void ccBoss06::OnThinkDataDrainAtk()
         {
             CalcTargetInfo();
             LockPlayer( 0 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
             ccRequestBossStream( ccMenu, 92, 1 << pn );
             actProccess++;
@@ -1559,7 +1559,7 @@ void ccBoss06::OnThinkDataDrainAtk()
         if ( ccMenu->CheckMenuType() == -1 )
         {
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
             {
                 targetChar->EntryAffect( this, 13, 0, 0, 0 );
@@ -1599,7 +1599,7 @@ void ccBoss06::OnThinkMagic()
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             height = 200.0f;
             sceVu0CopyVector( vp, targetPos );
             vp[2] = height;
@@ -1650,7 +1650,7 @@ void ccBoss06::OnThinkMagic()
     case 3:
         if ( cnt == 15 )
         {
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             UnlockPlayer();
             changeCamera( 2 );

@@ -831,7 +831,7 @@ void ccBoss08_b::OnThinkSybly()
             break;
         }
         CalcTargetInfo();
-        EraseCmndTarget();
+        _EraseCmndTarget();
         LockPlayer( 1 );
         ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
         m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
@@ -875,7 +875,7 @@ void ccBoss08_b::OnThinkSybly()
         else if ( actCount == 60 )
         {
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             UnlockPlayer();
             changeCamera( 2 );
             ChangeNextPattern();
@@ -975,7 +975,7 @@ void ccBoss08_b::OnThinkStarDust()
         ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
         m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
         LockPlayer( 1 );
-        EraseCmndTarget();
+        _EraseCmndTarget();
         actProccess++;
         ccEndBossBlur( &_g_bossEffManager->m_blur );
         break;
@@ -1007,7 +1007,7 @@ void ccBoss08_b::OnThinkStarDust()
             {
                 bossCam->SetMode( 6, 0.0f, 0, 0 );
             }
-            EntryCmndTarget();
+            _EntryCmndTarget();
             UnlockPlayer();
             ccStartBossBlur( &_g_bossEffManager->m_blur );
             ChangeNextPattern();
@@ -1043,7 +1043,7 @@ void ccBoss08_b::OnThinkBodyPress()
 
                 CalcTargetInfo();
                 LockPlayer( 1 );
-                EraseCmndTarget();
+                _EraseCmndTarget();
                 ccTransPosW2P( tposP, targetPos );
                 d = ccGetDirc( tposP, centerPosP );
                 ccCalcOffsetPos( actPos, targetPos, d, 500.0f, 0.0f );
@@ -1286,7 +1286,7 @@ void ccBoss08_b::OnThinkBodyPress()
         {
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             bossCam->SetMode( 6, 0.0f, 0, 0 );
             ChangeNextPattern();
         }
@@ -1308,7 +1308,7 @@ void ccBoss08_b::OnThinkDie()
         float d[4];
         float offset[4];
 
-        EraseCmndTarget();
+        _EraseCmndTarget();
         LockPlayer( 0 );
         sceVu0CopyVector( p, pos );
         p[2] += 200.0f;
@@ -1369,7 +1369,7 @@ void ccBoss08_b::OnThinkMagic()
             break;
         }
         CalcTargetInfo();
-        EraseCmndTarget();
+        _EraseCmndTarget();
         LockPlayer( 1 );
         ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
         m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
@@ -1399,7 +1399,7 @@ void ccBoss08_b::OnThinkMagic()
         if ( actCount++ == 15 )
         {
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             bossCam->SetMode( 6, 0.0f, 0, 0 );
             ChangeNextPattern();
@@ -1424,7 +1424,7 @@ void ccBoss08_b::OnThinkSetupBarrier()
         ccBossParamData *b;
 
         LockPlayer( 1 );
-        EraseCmndTarget();
+        _EraseCmndTarget();
         sceVu0CopyVector( p, pos );
         p[2] += 200.0f;
         ccVu0ClearVector( offset );
@@ -1460,7 +1460,7 @@ void ccBoss08_b::OnThinkSetupBarrier()
                 bossCam->SetMode( 6, 0.0f, 0, 0 );
             }
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeNextPattern();
         }
         break;
@@ -1788,7 +1788,7 @@ void ccBoss08_b::OnThinkRootDrain()
 
             CalcTargetInfo();
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             m_anmRootL->SetAnm( ccsc, "ANM_ex8natc4", 0 );
             m_rootTransparency = 0.0f;
             m_rootAnmStatus = 0;
@@ -2065,7 +2065,7 @@ void ccBoss08_b::OnThinkRootDrain()
         {
         end:
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             if ( bossCam )
             {
                 bossCam->SetMode( 6, 0.0f, 0, 0 );

@@ -736,7 +736,7 @@ void ccBoss07::OnThinkSacrifice()
         {
             CalcTargetInfo();
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             ccVu0ClearVector( offset );
             sceVu0CopyVector( tp, targetChar->pos );
             offset[0] = 1000.0f;
@@ -778,7 +778,7 @@ void ccBoss07::OnThinkSacrifice()
                 bossCam->SetMode( 6, 0.0f, 0, 0 );
             }
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeNextPattern();
         }
         break;
@@ -867,7 +867,7 @@ void ccBoss07::OnThinkSkill()
             CalcSkillCameraPos( cp, targetPos, targetDirc );
             bossCam->SetMode( 5, 0.0f, 0, 0 );
             bossCam->SetFreeCamPosView( cp, vp );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             LockPlayer( 1 );
             m_effStart = 0;
             actCount = 0;
@@ -885,9 +885,9 @@ void ccBoss07::OnThinkSkill()
         if ( m_effStart && m_effStart->endFlag )
         {
             m_effStart = 0;
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ccItemSkillCompel( this, targetChar, m_skillID, 0 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             actCount = 0;
             actProccess++;
         }
@@ -906,7 +906,7 @@ void ccBoss07::OnThinkSkill()
             bossCam->SetMode( 6, 0.0f, 0, 0 );
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             changeCamera( 2 );
             ChangeNextPattern();
         }
@@ -927,7 +927,7 @@ void ccBoss07::OnThinkDashCenter()
     switch ( actProccess )
     {
     case 0:
-        EraseCmndTarget();
+        _EraseCmndTarget();
         actProccess++;
         ccSeOn3D( 229, pos );
         break;
@@ -958,7 +958,7 @@ void ccBoss07::OnThinkDashCenter()
         }
         break;
     case 2:
-        EntryCmndTarget();
+        _EntryCmndTarget();
         ChangeNextPattern();
         break;
     }
@@ -990,7 +990,7 @@ void ccBoss07::OnThinkMagic()
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 3000 );
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             sceVu0CopyVector( vp, targetPos );
             vp[2] = 200.0f;
             CalcSkillCameraPos( cp, targetPos, targetDirc );
@@ -1047,7 +1047,7 @@ void ccBoss07::OnThinkMagic()
         if ( cnt == 15 )
         {
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             UnlockPlayer();
             if ( bossCam )
             {
@@ -1085,7 +1085,7 @@ void ccBoss07::OnThinkPhantom()
         }
         sceVu0CopyVector( tPos, ch->pos );
         LockPlayer( 1 );
-        EraseCmndTarget();
+        _EraseCmndTarget();
         id = ccBossEffPhantomCreate( tPos, centerDirc );
         m_effPhantom = ccGetBossEffAdrs( id );
         actProccess++;
@@ -1095,7 +1095,7 @@ void ccBoss07::OnThinkPhantom()
         {
             ccBossSkillDamage( this, pos, 25 );
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeNextPattern();
         }
         break;
@@ -1123,7 +1123,7 @@ void ccBoss07::OnThinkDataDrainAtk()
         {
             CalcTargetInfo();
             LockPlayer( 0 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
             ccRequestBossStream( ccMenu, 98, 1 << pn );
             actProccess++;
@@ -1133,7 +1133,7 @@ void ccBoss07::OnThinkDataDrainAtk()
         if ( ccMenu->CheckMenuType() == -1 )
         {
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
             {
                 targetChar->EntryAffect( this, 13, 0, 0, 0 );
@@ -1244,7 +1244,7 @@ void ccBoss07::OnThinkTransfer()
     switch ( actProccess )
     {
     case 0:
-        EraseCmndTarget();
+        _EraseCmndTarget();
         m_blendRate = 0;
         actProccess++;
         break;
@@ -1334,7 +1334,7 @@ void ccBoss07::OnThinkTransfer()
             {
                 SetDefMode( 0 );
             }
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeNextPattern();
         }
         break;
