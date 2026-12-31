@@ -2349,6 +2349,22 @@ static inline float ccFloor( float v, float min )
     return v;
 }
 
+// invented name: a new cell between lpre and lnext, rate of the way from the
+// life of the one to that of the other
+inline ccEnemyCell *ccEnemyWeapon::insertCell( ccEnemyCell *lpre,
+                                               ccEnemyCell *lnext, float rate )
+{
+    ccEnemyCell *icp = getNewCell();
+
+    lpre->next = icp;
+    icp->pre = lpre;
+    icp->next = lnext;
+    lnext->pre = icp;
+    icp->life = ccFloor( lpre->life - rate * ( lpre->life - lnext->life ), 1.0f );
+    icp->insert = 1;
+    return icp;
+}
+
 /*
 ================
 ccEnemyWeapon::interpolateCell
@@ -2380,13 +2396,7 @@ void ccEnemyWeapon::interpolateCell()
     rate = 1.0f / inum;
     for ( i = 1; i < inum; i++ )
     {
-        icp = getNewCell();
-        lpre->next = icp;
-        icp->pre = lpre;
-        icp->next = lnext;
-        lnext->pre = icp;
-        icp->life = ccFloor( lpre->life - rate * i * ( lpre->life - lnext->life ), 1.0f );
-        icp->insert = 1;
+        icp = insertCell( lpre, lnext, rate * i );
         for ( j = 0; j < edgeNum; j++ )
         {
             p[0] = lc[0]->vert[j].pos;

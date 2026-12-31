@@ -63,6 +63,8 @@ public:
     void dispCell();
     unsigned char checkWeapon( int lact, int latk );
     ccEnemyCell *getNewCell();
+    // invented name: see enesub.cpp
+    ccEnemyCell *insertCell( ccEnemyCell *lpre, ccEnemyCell *lnext, float rate );
     void setCell();
     ~ccEnemyWeapon();
     void makePacketCell( ccPrimVert *lv0, int k );
