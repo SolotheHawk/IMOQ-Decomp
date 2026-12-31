@@ -878,7 +878,7 @@ void ccBoss06::OnThinkTransfer()
         actProccess++;
         break;
     case 1:
-        t = setTransparency;
+        t = GetSetTransparency();
         t -= 1.0f / 90;
         if ( t < 0.0f )
         {
@@ -890,7 +890,7 @@ void ccBoss06::OnThinkTransfer()
         setTransparency = t;
         break;
     case 2:
-        t = setTransparency;
+        t = GetSetTransparency();
         t += 1.0f / 15;
         if ( t > 1.0f )
         {

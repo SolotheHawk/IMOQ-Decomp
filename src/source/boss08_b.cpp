@@ -1998,7 +1998,7 @@ void ccBoss08_b::OnThinkRootDrain()
             roots = m_rootTbl;
             for ( i = 0; i < 5; i++ )
             {
-                t = roots[i].transparency;
+                t = roots[i].GetTransparency();
                 t -= 1.0f / 30.0f;
                 if ( t <= 0.0f )
                 {
@@ -2200,7 +2200,7 @@ void ccBoss08Root::Think()
         }
         break;
     case 14:
-        t = transparency;
+        t = GetTransparency();
         t -= 1.0f / 15.0f;
         if ( t <= 0.0f )
         {

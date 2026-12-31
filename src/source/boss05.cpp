@@ -2391,7 +2391,7 @@ void ccBoss05Brother::OnThinkTornade()
             ccSeOnNote( 57, 55 );
         }
         // two statements: one expression gives t another register
-        t = setTransparency;
+        t = GetSetTransparency();
         t -= 0.033333335f;
         if ( t <= 0.0f )
         {
@@ -2421,7 +2421,7 @@ void ccBoss05Brother::OnThinkTornade()
             ccSeOnNote( 57, 55 );
         }
         // two statements, as above
-        t = setTransparency;
+        t = GetSetTransparency();
         t += 0.033333335f;
         if ( t > 1.0f )
         {

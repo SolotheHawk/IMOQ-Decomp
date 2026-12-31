@@ -881,7 +881,7 @@ void ccBoss08_c::OnThinkTeraLaser()
         ccBoss08Eye *eye;
         float t;
 
-        t = transparency;
+        t = GetTransparency();
         t -= 0.033333335f;
         if ( t <= 0.0f )
         {
@@ -915,7 +915,7 @@ void ccBoss08_c::OnThinkTeraLaser()
             eye = GetEyes();
             for ( i = 0; i < 16; i++ )
             {
-                t = eye->transparency;
+                t = eye->GetTransparency();
                 t -= 0.033333335f;
                 if ( t <= 0.0f )
                 {
@@ -954,7 +954,7 @@ void ccBoss08_c::OnThinkTeraLaser()
         eye = GetEyes();
         for ( i = 0; i < 16; i++ )
         {
-            t = eye->setTransparency;
+            t = eye->GetSetTransparency();
             t += 0.033333335f;
             if ( t >= 1.0f )
             {
@@ -1103,7 +1103,7 @@ void ccBoss08_c::OnThinkTeraLaser()
         float vp[4];
         float vpP[4];
 
-        t = transparency;
+        t = GetTransparency();
         t += 0.033333335f;
         if ( t >= 1.0f )
         {
@@ -1340,7 +1340,7 @@ void ccBoss08_c::OnThinkLaser()
             eye = GetEyes();
             for ( i = 0; i < 16; i++ )
             {
-                t = eye[i].transparency;
+                t = eye[i].GetTransparency();
                 t -= 0.016666668f;
                 if ( t < 0.0f )
                 {
@@ -1375,7 +1375,7 @@ void ccBoss08_c::OnThinkLaser()
             eye = GetEyes();
             for ( i = 0; i < 16; i++ )
             {
-                t = eye[i].transparency;
+                t = eye[i].GetTransparency();
                 t += 0.016666668f;
                 if ( t > 1.0f )
                 {
@@ -2762,7 +2762,7 @@ void ccBoss08KillerEye::OnThinkDead()
         actProccess++;
         break;
     case 1:
-        t = transparency;
+        t = GetTransparency();
         t -= 0.016666668f;
         if ( t <= 0.0f )
         {
