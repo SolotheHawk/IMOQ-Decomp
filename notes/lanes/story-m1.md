@@ -22,3 +22,5 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   9902, 3000 (and 0770, 0780).
 - Func_str9903: 26 words. Registers of the inlined ccRasterNoizeSDM_sc constructor only (retail object s0, ours s2) plus one float order.
   Same with dead accessor lines removed, initialised declarations, StartFadeOut( 40 ) helper. uninit cannot fix (best flag 7: 24 words).
+- MATCH (first write): 0880, 0821, 0820, 1041, 1050, 1070, 1090. ccBufferShade_sc::Start takes (alpha, z, rate, size, num): str1070 uses
+  sizes 7 and 8, counts 1 and 2. ccStrPartGrp::Clear() holds what the destructor did. The sister values of param1070_* equal Mutation's image.
