@@ -1752,7 +1752,7 @@ int ccRtownPC::whatShop()
     default:
         return 0;
     }
-    dmy = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunkAdrsF( posnum, 0 );
+    dmy = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( posnum );
     sceVu0CopyVector( p, dmy->pos );
     merchanDeg = ccGetDirc0( pos, p );
     shopNum = i;

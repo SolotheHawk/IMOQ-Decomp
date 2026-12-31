@@ -33,22 +33,22 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info )
     if ( info->anmname )
     {
         anm = new ccAnm;
-        anm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( info->anmname, 0 ), 0 );
+        anm->SetAnm( (ccAnmChunk *)ccs->GetChunk( info->anmname ), 0 );
     }
     else
     {
-        clump = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
+        clump = new ccClump( (ccClumpChunk *)ccs->GetChunk( info->clumpname ) );
     }
     if ( info->posname )
     {
         switch ( info->postype )
         {
         case 1:
-            dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            dmy = (ccDummyPosChunk *)ccs->GetChunk( info->posname );
             sceVu0CopyVector( pos, dmy->pos );
             break;
         case 2:
-            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunk( info->posname );
             sceVu0CopyVector( pos, dmy2->pos );
             sceVu0CopyVector( rot, dmy2->rot );
             break;
@@ -88,22 +88,22 @@ STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
     {
         anm = new ccAnm;
         anm->SetLightEnv( HT_ENV_GLOBAL );
-        anm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( info->anmname, 0 ), 0 );
+        anm->SetAnm( (ccAnmChunk *)ccs->GetChunk( info->anmname ), 0 );
     }
     else
     {
-        clump = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( info->clumpname, 0 ) );
+        clump = new ccClump( (ccClumpChunk *)ccs->GetChunk( info->clumpname ) );
     }
     if ( info->posname )
     {
         switch ( info->postype )
         {
         case 1:
-            dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            dmy = (ccDummyPosChunk *)ccs->GetChunk( info->posname );
             sceVu0CopyVector( pos, dmy->pos );
             break;
         case 2:
-            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunk( info->posname );
             sceVu0CopyVector( pos, dmy2->pos );
             sceVu0CopyVector( rot, dmy2->rot );
             break;
@@ -202,7 +202,7 @@ STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
         pos[i] = 0.0f;
         rot[i] = 0.0f;
     }
-    model = new ccModel( (ccModelChunk *)ccs->GetChunkAdrsF( info->modelname, 0 ) );
+    model = new ccModel( (ccModelChunk *)ccs->GetChunk( info->modelname ) );
     if ( model->hit )
     {
         if ( model->hit )
@@ -215,11 +215,11 @@ STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
         switch ( info->postype )
         {
         case 1:
-            dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            dmy = (ccDummyPosChunk *)ccs->GetChunk( info->posname );
             sceVu0CopyVector( pos, dmy->pos );
             break;
         case 2:
-            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( info->posname, 0 );
+            dmy2 = (ccDummyPosRotChunk *)ccs->GetChunk( info->posname );
             sceVu0CopyVector( pos, dmy2->pos );
             sceVu0CopyVector( rot, dmy2->rot );
             break;

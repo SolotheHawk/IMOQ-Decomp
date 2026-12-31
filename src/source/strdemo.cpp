@@ -1540,7 +1540,7 @@ static void Func_str0580( ccTscb *tscb )
 
     ccs = (ccStream *)tscb->GetParam( 0 );
     ccse = ccGetStreamCcs( "str0580e" );
-    smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
+    smeff = (ccEffChunk *)ccse->GetChunk( "EFF_x001" );
     {
         int i; // the chunks'
         ccChunkSearchResult res( 64 );
@@ -1723,7 +1723,7 @@ static void Func_str0581( ccTscb *tscb )
     }
     ccs->defaultLayer->view->divZ = 3000.0f;
     ccse = ccGetStreamCcs( "str0580e" );
-    smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
+    smeff = (ccEffChunk *)ccse->GetChunk( "EFF_x001" );
     ccs->drawEnv->SetFog( 30000.0f, 50000.0f, 0 );
     ccSetStreamFogSw( ccs, fogOffObj, 0 );
     evobj = new ccEventObj( ccs, eventObjTbl_0581 );

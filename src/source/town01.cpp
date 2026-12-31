@@ -234,7 +234,7 @@ ROOTTOWN01::ROOTTOWN01()
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr1town1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr1town1a" ), 0 );
     lgtAnm->GetSubst( town00Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
@@ -260,9 +260,9 @@ ROOTTOWN01::ROOTTOWN01()
         }
     }
     bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
 }
 
 /*

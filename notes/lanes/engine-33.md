@@ -187,3 +187,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - SetAnalogStick (StickPow written out leaves an unrecorded `n`), NOISE (`DungeonFogOff` written out 4 unpaired), collisionLM and collisionQM 1258 and 1470 (`||` with
   its second half three lines below), ccMaterial::Init (two nested tests with one `else`), ccChatMsg::Disp 940 (only the load of the party's first member),
   ccChar::Draw 492 and boss.cpp's twin (only the load of `game->area`).
+
+## `GetChunk( name )` for `GetChunkAdrsF( name, 0 )`
+- The helper of libccs2.h (invented name) at all 232 sites of the lane's units. No change in Infection; in Outbreak and Quarantine the two STATICOBJECT constructors,
+  EVENTAREA02::ChangeBlock, EVENTAREA07::ChangeBlock and the EVENTAREA06 constructor match with it and didn't before: their compiler
+  tells the two apart. **For the orchestrator:** the other units still write the 0 (areab0 37 sites, effect 9, bosses, kyvia, gm*, merchan, fellow, skill, menu):
+  `sed -E 's/GetChunkAdrsF\( (NAME), 0 \)/GetChunk( \1 )/'`, then `port` for the gains.

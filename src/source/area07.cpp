@@ -180,12 +180,12 @@ void EVENTAREA07::ChangeBlock( int block )
         }
         for ( i = 0; i < sizeof( EA_BGNAME07 ) / sizeof( EA_BGNAME07[0] ); i++ )
         {
-            bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( EA_BGNAME07[i], 0 ) );
+            bg[i] = new ccClump( (ccClumpChunk *)ccs->GetChunk( EA_BGNAME07[i] ) );
             bg[i]->SetFogSw( 0 );
         }
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_7bg1a", 0 ), 0 );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_7bg1a" ), 0 );
         lgtAnm->GetSubst( eventarea07Light[0].lightName );
         if ( lgtAnm->anmIndex )
         {
@@ -214,16 +214,16 @@ void EVENTAREA07::ChangeBlock( int block )
             }
         }
         bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
-        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
         if ( game->areaPrev == 2 )
         {
-            dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker02", 0 );
+            dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker02" );
         }
         else
         {
-            dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+            dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker01" );
         }
         dmy->pos[3] = dmy->rot[2];
         worldman->SetStartPos( dmy->pos );
@@ -262,7 +262,7 @@ void EVENTAREA07::ChangeBlock( int block )
         }
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_7bg2a", 0 ), 0 );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_7bg2a" ), 0 );
         lgtAnm->GetSubst( eventarea0702Light[0].lightName );
         if ( lgtAnm->anmIndex )
         {
@@ -291,10 +291,10 @@ void EVENTAREA07::ChangeBlock( int block )
             }
         }
         bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
-        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker03", 0 );
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker03" );
         dmy->pos[3] = dmy->rot[2];
         worldman->SetStartPos( dmy->pos );
     }

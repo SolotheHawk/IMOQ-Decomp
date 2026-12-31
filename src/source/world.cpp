@@ -837,7 +837,7 @@ static inline void SetClumpColor( ccStream *ccs, char *name, float *ambient,
     ccDistantLight *light )
 {
     int i;
-    ccClump *clump = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( name, 0 ) );
+    ccClump *clump = new ccClump( (ccClumpChunk *)ccs->GetChunk( name ) );
 
     for ( i = 0; i < clump->objNum; i++ )
     {
@@ -962,10 +962,10 @@ void WORLD::Init()
     }
     if ( isHacked == 2 )
     {
-        BG[0] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname0, 0 ) );
-        BG[1] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname1, 0 ) );
-        BG[2] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname2, 0 ) );
-        BG[3] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].clumpname3, 0 ) );
+        BG[0] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL[fieldType].p[bgNum].clumpname0 ) );
+        BG[1] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL[fieldType].p[bgNum].clumpname1 ) );
+        BG[2] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL[fieldType].p[bgNum].clumpname2 ) );
+        BG[3] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL[fieldType].p[bgNum].clumpname3 ) );
         BG[0]->SetFogSw( 0 );
         BG[1]->SetFogSw( 0 );
         BG[2]->SetFogSw( 0 );
@@ -976,11 +976,11 @@ void WORLD::Init()
     }
     else
     {
-        BG[0] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].p, 0 ) );
-        BG[1] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname0, 0 ) );
-        BG[2] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname1, 0 ) );
-        BG[3] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname2, 0 ) );
-        BG[4] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].clumpname3, 0 ) );
+        BG[0] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL2[fieldType].p[bgNum].p ) );
+        BG[1] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL2[fieldType].p[bgNum].clumpname0 ) );
+        BG[2] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL2[fieldType].p[bgNum].clumpname1 ) );
+        BG[3] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL2[fieldType].p[bgNum].clumpname2 ) );
+        BG[4] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( BGTBL2[fieldType].p[bgNum].clumpname3 ) );
         BG[0]->SetFogSw( 0 );
         BG[1]->SetFogSw( 0 );
         BG[2]->SetFogSw( 0 );
@@ -995,7 +995,7 @@ void WORLD::Init()
         char *aur_name[6] = { "CMP_sfh7aur1", "CMP_sfh7aur2", "CMP_sfh7aur3",
             "CMP_sfh7aur4", "CMP_sfh7aur5", "CMP_sfh7aur6" };
 
-        BG[5] = new ccClump( (ccClumpChunk *)bgccs->GetChunkAdrsF( aur_name[bgNum], 0 ) );
+        BG[5] = new ccClump( (ccClumpChunk *)bgccs->GetChunk( aur_name[bgNum] ) );
         BG[5]->SetFogSw( 0 );
     }
     float ambient[4];
@@ -1017,13 +1017,13 @@ void WORLD::Init()
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
     if ( isHacked == 2 )
     {
-        lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunkAdrsF( BGTBL[fieldType].p[bgNum].anmname, 0 ), 0 );
+        lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunk( BGTBL[fieldType].p[bgNum].anmname ), 0 );
         lgtAnm->Animate();
         light = (ccDistantLight *)lgtAnm->GetSubstAdrsF( BGTBL[fieldType].p[bgNum].lgname, 0 );
     }
     else
     {
-        lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunkAdrsF( BGTBL2[fieldType].p[bgNum].anmname, 0 ), 0 );
+        lgtAnm->SetAnm( (ccAnmChunk *)bgccs->GetChunk( BGTBL2[fieldType].p[bgNum].anmname ), 0 );
         lgtAnm->Animate();
         light = (ccDistantLight *)lgtAnm->GetSubstAdrsF( BGTBL2[fieldType].p[bgNum].lgname, 0 );
     }
@@ -1081,10 +1081,10 @@ void WORLD::Init()
             chip[i][j]->SetParent( field );
         }
     }
-    bgTexGrp = (ccBltGrpChunk *)bgccs->GetChunkAdrsF( "BLT_bg", 0 );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    bgTexGrp = (ccBltGrpChunk *)bgccs->GetChunk( "BLT_bg" );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     for ( i = 0; i < 200; i++ )
     {
         snow[i] = 0;
@@ -1126,7 +1126,7 @@ void WORLD::Init()
     bird = 0;
     particle = ccStream::GetCCSAdrs( "particle" );
     cmnEff = 0;
-    cmnEff = new ccEff( (ccEffChunk *)particle->GetChunkAdrsF( "EFF_x001", 0 ), 1 );
+    cmnEff = new ccEff( (ccEffChunk *)particle->GetChunk( "EFF_x001" ), 1 );
     switch ( fieldType )
     {
     case 0:
@@ -1138,7 +1138,7 @@ void WORLD::Init()
     {
         mirage = ccStream::GetCCSAdrs( "sfzair1" );
         mirageWall = new ccAnm;
-        mirageWall->SetAnm( (ccAnmChunk *)mirage->GetChunkAdrsF( "ANM_sfzair1a", 0 ), 0 );
+        mirageWall->SetAnm( (ccAnmChunk *)mirage->GetChunk( "ANM_sfzair1a" ), 0 );
         mirageWall->SetFogSw( 0 );
         obj = (ccObj *)mirageWall->GetSubstAdrsF( "OBJ_sfzair00", 0 );
         obj->Duplicate( 8200 );
@@ -1437,13 +1437,13 @@ void WORLD::Generate()
     if ( worldman->GetWeather() == 3 )
     {
         thunder.cnt = 0;
-        thunder.eff[0] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu1", 0 ), 1 );
+        thunder.eff[0] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8thu1" ), 1 );
         thunder.eff[0]->SetFogSw( 0 );
-        thunder.eff[1] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu2", 0 ), 1 );
+        thunder.eff[1] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8thu2" ), 1 );
         thunder.eff[1]->SetFogSw( 0 );
-        thunder.eff[2] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu3", 0 ), 1 );
+        thunder.eff[2] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8thu3" ), 1 );
         thunder.eff[2]->SetFogSw( 0 );
-        thunder.eff[3] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sfp8thu4", 0 ), 1 );
+        thunder.eff[3] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sfp8thu4" ), 1 );
         thunder.eff[3]->SetFogSw( 0 );
     }
     if ( worldman->GetTime() == 2 || isHacked == 3 )
@@ -1491,7 +1491,7 @@ void WORLD::Generate()
             firefly2[i]->SetBasePosition( flyPos );
         }
     }
-    tex = (ccTexChunk *)ccs->GetChunkAdrsF( fieldminimap[fieldType], 0 );
+    tex = (ccTexChunk *)ccs->GetChunk( fieldminimap[fieldType] );
     texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
     for ( j = 0; j < 80; j++ )
     {

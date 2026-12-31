@@ -75,7 +75,7 @@ inline ccLoadDisp::ccLoadDisp()
     back = ccStream::GetCCSAdrs( "xdl_load" );
     backAnm = new ccAnm;
     // GetChunkAdrsF returns the base chunk type; retail passes it to SetAnm unchanged
-    backAnm->SetAnm( (ccAnmChunk *)back->GetChunkAdrsF( "ANM_xdl_lod1", 0 ), 0 );
+    backAnm->SetAnm( (ccAnmChunk *)back->GetChunk( "ANM_xdl_lod1" ), 0 );
     backAnm->SetFogSw( 0 );
     alpha = 0;
     loadDispFlag = 1;

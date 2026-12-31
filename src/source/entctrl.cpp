@@ -2766,7 +2766,7 @@ void ccThDrainEnemy( void *data )
     }
     entd = &enemyTbl[id].entry;
     ccsd = entd->ccsc;
-    wk->cmp1 = new ccClump( (ccClumpChunk *)ccs1->GetChunkAdrsF( "CMP_trall", 0 ) );
+    wk->cmp1 = new ccClump( (ccClumpChunk *)ccs1->GetChunk( "CMP_trall" ) );
     ccEntryChangeCLUT( ent1, wk->cmp1 );
     wk->anm1 = new ccAnm;
     wk->anm1->ApplyClump( wk->cmp1, ccs1 );
@@ -2776,14 +2776,14 @@ void ccThDrainEnemy( void *data )
     if ( wk->eflag )
     {
         ccGetNameBossAnm( ene->anmTbl[6], cname );
-        wk->cmp2 = new ccClump( (ccClumpChunk *)ccs2->GetChunkAdrsF( "CMP_trall", 0 ) );
+        wk->cmp2 = new ccClump( (ccClumpChunk *)ccs2->GetChunk( "CMP_trall" ) );
         wk->anm2 = new ccAnm;
         wk->anm2->ApplyClump( wk->cmp2, ccs2 );
-        wk->anm2->SetAnm( (ccAnmChunk *)ccs2->GetChunkAdrsF( cname, 0 ), 0 );
+        wk->anm2->SetAnm( (ccAnmChunk *)ccs2->GetChunk( cname ), 0 );
         wk->anm2->Animate();
         wk->anm2->SetShadowSw( 0 );
     }
-    wk->cmpd = new ccClump( (ccClumpChunk *)ccsd->GetChunkAdrsF( "CMP_trall", 0 ) );
+    wk->cmpd = new ccClump( (ccClumpChunk *)ccsd->GetChunk( "CMP_trall" ) );
     ccEntryChangeCLUT( entd, wk->cmpd );
     wk->anmd = new ccAnm;
     wk->anmd->ApplyClump( wk->cmpd, ccsd );

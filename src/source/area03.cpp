@@ -81,7 +81,7 @@ EVENTAREA03::EVENTAREA03()
     }
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_1_1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se2_1_1a" ), 0 );
     lgtAnm->GetSubst( eventarea03Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
@@ -109,9 +109,9 @@ EVENTAREA03::EVENTAREA03()
             break;
         }
     }
-    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
+    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
     objTexGrp = 0;
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     float tpos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     worldman->SetStartPos( tpos );
 }

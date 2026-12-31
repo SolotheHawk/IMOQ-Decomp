@@ -197,35 +197,35 @@ EVENTAREAB8::EVENTAREAB8()
         anmArray[0]->anm->HitEnable();
         anmArray[0]->anm->SetHitMatrix();
     }
-    bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_6bac1", 0 ) );
+    bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_6bac1" ) );
     bg[0]->SetFogSw( 0 );
-    bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_6clo1_1", 0 ) );
+    bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_6clo1_1" ) );
     bg[1]->SetFogSw( 0 );
-    bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_6clo1_2", 0 ) );
+    bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_6clo1_2" ) );
     bg[2]->SetFogSw( 0 );
-    bg[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_6moo1", 0 ) );
+    bg[3] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_6moo1" ) );
     bg[3]->SetFogSw( 0 );
     discAnm = new ccAnm;
     switch ( game->field )
     {
     case 9:
         discCnt = 2;
-        discAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_4_1_c", 0 ), 0 );
+        discAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se2_4_1_c" ), 0 );
         break;
     case 10:
         discCnt = 0;
-        discAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se3_3_1_c", 0 ), 0 );
+        discAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se3_3_1_c" ), 0 );
         break;
     case 11:
         discCnt = 0;
-        discAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se4_4_1_c", 0 ), 0 );
+        discAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se4_4_1_c" ), 0 );
         break;
     }
     move = 1;
     discAnm->Animate();
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_6bg1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_6bg1a" ), 0 );
     lgtAnm->GetSubst( eventareaB8Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
@@ -250,16 +250,16 @@ EVENTAREAB8::EVENTAREAB8()
             break;
         }
     }
-    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     if ( game->field != 12 )
     {
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker01" );
     }
     else
     {
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker01" );
         sceVu0CopyVector( pos2, dmy->pos );
         pos2[0] = 82.0f;
         pos2[1] = -11122.0f;
@@ -305,9 +305,9 @@ EVENTAREAB8::EVENTAREAB8()
     else
     {
         worldman->SetStartPos( pos2 );
-        body[0] = new ccClump( (ccClumpChunk *)bodyccs->GetChunkAdrsF( "CMP_hit01", 0 ) );
-        body[1] = new ccClump( (ccClumpChunk *)bodyccs->GetChunkAdrsF( "CMP_hit02", 0 ) );
-        body[2] = new ccClump( (ccClumpChunk *)bodyccs->GetChunkAdrsF( "CMP_hit03", 0 ) );
+        body[0] = new ccClump( (ccClumpChunk *)bodyccs->GetChunk( "CMP_hit01" ) );
+        body[1] = new ccClump( (ccClumpChunk *)bodyccs->GetChunk( "CMP_hit02" ) );
+        body[2] = new ccClump( (ccClumpChunk *)bodyccs->GetChunk( "CMP_hit03" ) );
         pos2[0] = -1587.0f;
         pos2[1] = -9111.0f;
         pos2[2] = 0.0f;

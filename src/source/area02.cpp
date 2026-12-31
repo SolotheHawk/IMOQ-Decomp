@@ -101,16 +101,16 @@ EVENTAREA02::EVENTAREA02()
     lgtAnm = 0;
     revAnm = 0;
     ChangeBlock( 0 );
-    dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+    dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker01" );
     dmy->pos[3] = dmy->rot[2];
     worldman->SetStartPos( dmy->pos );
     effccs = ccStream::GetCCSAdrs( "town_z" );
-    LensFlare[0] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
-    LensFlare[1] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
-    LensFlare[2] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
-    LensFlare[3] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
-    LensFlare[4] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
-    LensFlare[5] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
+    LensFlare[0] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_2" ), 1 );
+    LensFlare[1] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_3" ), 1 );
+    LensFlare[2] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_4" ), 1 );
+    LensFlare[3] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_5" ), 1 );
+    LensFlare[4] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_6" ), 1 );
+    LensFlare[5] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_1" ), 1 );
     for ( i = 0; i < 6; i++ )
     {
         LensFlare[i]->SetRenderState( (CC_RENDER_STATE_TYPE)0, 0 );
@@ -188,17 +188,17 @@ void EVENTAREA02::ChangeBlock( int block )
         {
             anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE02[i] );
         }
-        bg[3] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_1", 0 ) );
+        bg[3] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_2bg1_1" ) );
         bg[3]->SetFogSw( 0 );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2wa1_1", 0 ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_2wa1_1" ) );
         bg[2]->SetFogSw( 0 );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl1_1", 0 ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_2cl1_1" ) );
         bg[1]->SetFogSw( 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2cl2_1", 0 ) );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_2cl2_1" ) );
         bg[0]->SetFogSw( 0 );
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2bac1a", 0 ), 0 );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_2bac1a" ), 0 );
         lgtAnm->GetSubst( eventarea02Light[0].lightName );
         if ( lgtAnm->anmIndex )
         {
@@ -226,11 +226,11 @@ void EVENTAREA02::ChangeBlock( int block )
                 break;
             }
         }
-        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
-        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker02", 0 );
+        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker02" );
         dmy->pos[3] = dmy->rot[2];
         worldman->SetStartPos( dmy->pos );
     }
@@ -249,11 +249,11 @@ void EVENTAREA02::ChangeBlock( int block )
         {
             anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE0202[i] );
         }
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_2bg1_2", 0 ) );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_2bg1_2" ) );
         bg[0]->SetFogSw( 0 );
         lgtAnm = new ccAnm;
         lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2bac2a", 0 ), 0 );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_2bac2a" ), 0 );
         lgtAnm->GetSubst( eventarea0202Light[0].lightName );
         if ( lgtAnm->anmIndex )
         {
@@ -281,15 +281,15 @@ void EVENTAREA02::ChangeBlock( int block )
                 break;
             }
         }
-        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
-        objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01_2", 0 );
+        bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
+        objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+        objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+        floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker01_2" );
         dmy->pos[3] = dmy->rot[2];
         worldman->SetStartPos( dmy->pos );
         revAnm = new ccAnm;
-        revAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_2la1a", 0 ), 0 );
+        revAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_2la1a" ), 0 );
     }
 }
 

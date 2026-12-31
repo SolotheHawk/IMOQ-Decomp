@@ -412,7 +412,7 @@ ROOTTOWN03::ROOTTOWN03()
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr3bac1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr3bac1a" ), 0 );
     lgtAnm->GetSubst( town03Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
@@ -438,21 +438,21 @@ ROOTTOWN03::ROOTTOWN03()
         }
     }
     bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     waterAnm[0] = new ccAnm;
-    waterAnm[0]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr3wat1a", 0 ), 0 );
+    waterAnm[0]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr3wat1a" ), 0 );
     waterAnm[0]->SetFogSw( 0 );
     obj = (ccObj *)waterAnm[0]->GetSubstAdrsF( "OBJ_sr3wat00", 0 );
     obj->Duplicate( 0x2008 );
     waterAnm[1] = new ccAnm;
-    waterAnm[1]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr3wat1a", 0 ), 0 );
+    waterAnm[1]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr3wat1a" ), 0 );
     waterAnm[1]->SetFogSw( 0 );
     obj = (ccObj *)waterAnm[1]->GetSubstAdrsF( "OBJ_sr3wat00", 0 );
     obj->Duplicate( 0x2000 );
     waterAnm[2] = new ccAnm;
-    waterAnm[2]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr3wat1a", 0 ), 0 );
+    waterAnm[2]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr3wat1a" ), 0 );
     waterAnm[2]->SetFogSw( 0 );
     obj = (ccObj *)waterAnm[2]->GetSubstAdrsF( "OBJ_sr3wat00", 0 );
     obj->Duplicate( 0x2000 );

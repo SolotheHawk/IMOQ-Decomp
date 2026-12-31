@@ -141,7 +141,7 @@ ROOTTOWN05::ROOTTOWN05()
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr5bac1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr5bac1a" ), 0 );
     lgtAnm->GetSubst( town05Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
@@ -166,17 +166,17 @@ ROOTTOWN05::ROOTTOWN05()
             break;
         }
     }
-    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     effccs = ccStream::GetCCSAdrs( "town_z" );
-    LensFlare[0] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
-    LensFlare[1] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
-    LensFlare[2] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
-    LensFlare[3] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
-    LensFlare[4] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
-    LensFlare[5] = new ccEff( (ccEffChunk *)effccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
+    LensFlare[0] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_2" ), 1 );
+    LensFlare[1] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_3" ), 1 );
+    LensFlare[2] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_4" ), 1 );
+    LensFlare[3] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_5" ), 1 );
+    LensFlare[4] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_6" ), 1 );
+    LensFlare[5] = new ccEff( (ccEffChunk *)effccs->GetChunk( "EFF_sflenz_1" ), 1 );
 }
 
 /*

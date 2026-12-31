@@ -113,12 +113,12 @@ LENSFLARE::LENSFLARE( ccStream *ccs )
 {
     int i;
 
-    eff[0] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
-    eff[1] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
-    eff[2] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
-    eff[3] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
-    eff[4] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
-    eff[5] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
+    eff[0] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sflenz_2" ), 1 );
+    eff[1] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sflenz_3" ), 1 );
+    eff[2] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sflenz_4" ), 1 );
+    eff[3] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sflenz_5" ), 1 );
+    eff[4] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sflenz_6" ), 1 );
+    eff[5] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sflenz_1" ), 1 );
     for ( i = 0; i < 6; i++ )
     {
         eff[i]->SetRenderState( S_ZENABLE, 0 );
@@ -253,38 +253,38 @@ SNOW::SNOW( ccStream *ccs, int tp )
         {
             if ( r < 25.0f )
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno1", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfg8sno1" ), 1 );
             }
             else if ( r < 50.0f )
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno2", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfg8sno2" ), 1 );
             }
             else if ( r < 75.0f )
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno3", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfg8sno3" ), 1 );
             }
             else
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfg8sno4", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfg8sno4" ), 1 );
             }
         }
         else
         {
             if ( r < 25.0f )
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno1", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfh8sno1" ), 1 );
             }
             else if ( r < 50.0f )
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno2", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfh8sno2" ), 1 );
             }
             else if ( r < 75.0f )
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno3", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfh8sno3" ), 1 );
             }
             else
             {
-                eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfh8sno4", 0 ), 1 );
+                eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfh8sno4" ), 1 );
             }
         }
         calcPos( pos, direc, range, speed );
@@ -308,11 +308,11 @@ SNOW::SNOW( ccStream *ccs, int tp )
     {
         if ( type == 3 )
         {
-            eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_o_spark_s0_", 0 ), 1 );
+            eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_o_spark_s0_" ), 1 );
         }
         else
         {
-            eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfa8fir1", 0 ), 1 );
+            eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfa8fir1" ), 1 );
         }
         eff->scaleX = 0.5f;
         eff->scaleY = 0.5f;
@@ -334,7 +334,7 @@ SNOW::SNOW( ccStream *ccs, float *base )
     cnt = fieldrand( 10 ) + 3;
     life = fieldrand( 50 ) + 10;
     sceVu0CopyVector( basePos, base );
-    eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_o_spark_s0_", 0 ), 1 );
+    eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_o_spark_s0_" ), 1 );
     eff->scaleX = 0.5f;
     eff->scaleY = 0.5f;
     calcPos3( basePos, pos, direc, range, speed );
@@ -603,14 +603,14 @@ void CLOUD::Init( ccStream *ccs, int t )
     {
     case 0:
     case 3:
-        eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_srzsmo1", 0 ), 1 );
+        eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_srzsmo1" ), 1 );
         break;
     case 1:
-        eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_srzsmo1", 0 ), 1 );
+        eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_srzsmo1" ), 1 );
         break;
     case 2:
         rotSpeed = 5.0f;
-        eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfsmo1", 0 ), 1 );
+        eff = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_sfsmo1" ), 1 );
         break;
     }
     eff->SetRenderState( S_ZENABLE, 0 );
@@ -750,7 +750,7 @@ LEAF::LEAF( ccStream *ccs, float *p )
         rollspeed = -0.05f;
     }
     pitch = -2.0f * ccRandF();
-    model = new ccModel( (ccModelChunk *)ccs->GetChunkAdrsF( "MDL_se4_2lea", 0 ) );
+    model = new ccModel( (ccModelChunk *)ccs->GetChunk( "MDL_se4_2lea" ) );
     calcLeafPos( pos, direc, range, speed );
 }
 

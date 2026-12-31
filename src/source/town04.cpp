@@ -164,7 +164,7 @@ ROOTTOWN04::ROOTTOWN04()
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr4bac1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr4bac1a" ), 0 );
     lgtAnm->GetSubst( town04Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
@@ -190,9 +190,9 @@ ROOTTOWN04::ROOTTOWN04()
         }
     }
     bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     effccs = ccStream::GetCCSAdrs( "town_z" );
     for ( i = 0; i < 25; i++ )
     {
@@ -256,7 +256,7 @@ void ROOTTOWN04::DrawBG()
     bg2[0]->SetMatrix_PosRotZYX( pos, rot );
     bg2[0]->Draw();
     ccLayer::active = worldman->bgLayer[1];
-    dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( "DMY_sr4lig1point", 0 );
+    dmy = (ccDummyPosChunk *)ccs->GetChunk( "DMY_sr4lig1point" );
     bg2[4]->SetMatrix_PosRotZYX( dmy->pos, rot );
     bg2[4]->Draw();
     pos[0] = 0.0f;

@@ -89,11 +89,11 @@ EVENTAREA01::EVENTAREA01()
     {
         anmArray[i] = new STATICOBJECT( ccs, &EA_OBJTABLE01[i] );
     }
-    bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_1bg1", 0 ) );
+    bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_1bg1" ) );
     bg[0]->SetFogSw( 0 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_1bac1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_1bac1a" ), 0 );
     lgtAnm->GetSubst( eventarea01Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
@@ -121,11 +121,11 @@ EVENTAREA01::EVENTAREA01()
             break;
         }
     }
-    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
-    dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker_ev01", 0 );
+    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
+    dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker_ev01" );
     dmy->pos[3] = dmy->rot[2];
     worldman->SetStartPos( dmy->pos );
     char *effPosName[7] =
@@ -135,7 +135,7 @@ EVENTAREA01::EVENTAREA01()
     };
     for ( i = 0; i < 7; i++ )
     {
-        eff[i] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_se1_1ef1", 0 ), 1 );
+        eff[i] = new ccEff( (ccEffChunk *)ccs->GetChunk( "EFF_se1_1ef1" ), 1 );
         eff[i]->prim = eff[i]->prim & ~0x20u; // clear the fog bit of the GS primitive
         effCnt[i] = fieldrand( eff[i]->patNum );
         effLife[i] = fieldrand( 100 ) + 30;

@@ -180,7 +180,7 @@ ROOTTOWN02::ROOTTOWN02()
     map[2]->SetTex( "xallow0", "TEX_xallow0", 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr2bac1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr2bac1a" ), 0 );
     lgtAnm->GetSubst( town02Light[0].lightName );
     lgtAnm->Animate();
     lightNum = 0;
@@ -206,9 +206,9 @@ ROOTTOWN02::ROOTTOWN02()
         }
     }
     bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj2", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    objTexGrp2 = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj2" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
     effccs = ccStream::GetCCSAdrs( "town_z" );
     lensflare = new LENSFLARE( effccs );
     for ( i = 0; i < 25; i++ )
@@ -216,17 +216,17 @@ ROOTTOWN02::ROOTTOWN02()
         cloud[i] = new CLOUD;
     }
     waterAnm[0] = new ccAnm;
-    waterAnm[0]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr2wat1a", 0 ), 0 );
+    waterAnm[0]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr2wat1a" ), 0 );
     waterAnm[0]->SetFogSw( 0 );
     obj = (ccObj *)waterAnm[0]->GetSubstAdrsF( "OBJ_sr2wat00", 0 );
     obj->Duplicate( 0x2008 );
     waterAnm[1] = new ccAnm;
-    waterAnm[1]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr2wat1a", 0 ), 0 );
+    waterAnm[1]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr2wat1a" ), 0 );
     waterAnm[1]->SetFogSw( 0 );
     obj = (ccObj *)waterAnm[1]->GetSubstAdrsF( "OBJ_sr2wat00", 0 );
     obj->Duplicate( 0x2000 );
     waterAnm[2] = new ccAnm;
-    waterAnm[2]->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_sr2wat1a", 0 ), 0 );
+    waterAnm[2]->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_sr2wat1a" ), 0 );
     waterAnm[2]->SetFogSw( 0 );
     obj = (ccObj *)waterAnm[2]->GetSubstAdrsF( "OBJ_sr2wat00", 0 );
     obj->Duplicate( 0x2000 );
@@ -312,7 +312,7 @@ void ROOTTOWN02::DrawBG()
     bg2[0]->SetMatrix_PosRotZYX( pos, rot );
     bg2[0]->Draw();
     ccLayer::active = worldman->bgLayer[1];
-    dmy = (ccDummyPosChunk *)ccs->GetChunkAdrsF( "DMY_sr2lig_1point", 0 );
+    dmy = (ccDummyPosChunk *)ccs->GetChunk( "DMY_sr2lig_1point" );
     bg2[3]->SetMatrix_PosRotZYX( dmy->pos, rot );
     bg2[3]->Draw();
     pos[0] = 0.0f;

@@ -143,7 +143,7 @@ EVENTAREA06::EVENTAREA06()
     }
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se3_5_1a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se3_5_1a" ), 0 );
     lgtAnm->GetSubst( eventarea06Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
@@ -173,11 +173,11 @@ EVENTAREA06::EVENTAREA06()
     }
     if ( game->areaPrev == 2 )
     {
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker02", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker02" );
     }
     else
     {
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_marker01" );
     }
     dmy->pos[3] = dmy->rot[2];
     worldman->SetStartPos( dmy->pos );
