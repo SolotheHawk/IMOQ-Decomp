@@ -1295,7 +1295,7 @@ ccEnemyL::animColor
 void ccEnemyL::animColor()
 {
     ccModel *lmod;
-    float lf = 0.0f;      // the debug info records it (sp+64); nothing reads it
+    float lf;
     unsigned int *lip;
     unsigned long *llp;
     int lfix;
@@ -1385,12 +1385,14 @@ void ccEnemyL::animColor()
             }
             if ( damageCnt % damageBlink < damageBlink / 2 )
             {
-                lfix = 96.0f + 32.0f * sinf( DEG2RAD( damageDeg ) );
+                lf = 96.0f + 32.0f * sinf( DEG2RAD( damageDeg ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 1, 2, 2, 1, lfix );
             }
             else
             {
-                lfix = 128.0f * ( 1.0f + cosf( DEG2RAD( damageDeg ) ) );
+                lf = 128.0f * ( 1.0f + cosf( DEG2RAD( damageDeg ) ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
             }
             break;
@@ -1401,12 +1403,14 @@ void ccEnemyL::animColor()
             }
             if ( damageCnt % damageBlink < damageBlink / 2 )
             {
-                lfix = 64.0f + 64.0f * cosf( DEG2RAD( damageDeg ) );
+                lf = 64.0f + 64.0f * cosf( DEG2RAD( damageDeg ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 1, 2, 2, 1, lfix );
             }
             else
             {
-                lfix = 128.0f * ( 1.0f + cosf( DEG2RAD( damageDeg ) ) );
+                lf = 128.0f * ( 1.0f + cosf( DEG2RAD( damageDeg ) ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
             }
             break;
@@ -1417,12 +1421,14 @@ void ccEnemyL::animColor()
             }
             if ( damageCnt % damageBlink < damageBlink / 2 )
             {
-                lfix = 48.0f + 16.0f * sinf( DEG2RAD( damageDeg ) );
+                lf = 48.0f + 16.0f * sinf( DEG2RAD( damageDeg ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 0, 2, 2, 1, lfix );
             }
             else
             {
-                lfix = 96.0f + 48.0f * sinf( DEG2RAD( damageDeg ) );
+                lf = 96.0f + 48.0f * sinf( DEG2RAD( damageDeg ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
             }
             break;
@@ -1433,12 +1439,14 @@ void ccEnemyL::animColor()
             }
             if ( damageCnt % damageBlink < damageBlink / 2 )
             {
-                lfix = 96.0f + 64.0f * sinf( DEG2RAD( damageDeg ) );
+                lf = 96.0f + 64.0f * sinf( DEG2RAD( damageDeg ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 0, 2, 2, 1, lfix );
             }
             else
             {
-                lfix = 96.0f + 48.0f * sinf( DEG2RAD( damageDeg ) );
+                lf = 96.0f + 48.0f * sinf( DEG2RAD( damageDeg ) );
+                lfix = lf;
                 *llp = SCE_GS_SET_ALPHA( 1, 0, 2, 1, lfix );
             }
             break;
