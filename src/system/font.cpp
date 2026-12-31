@@ -1061,8 +1061,8 @@ ccInitKanji
 */
 ccKanji *ccInitKanji( int m, int t )
 {
-    ccKanji *k;
     int ln;
+    ccKanji *k;
 
     ln = t == 0 ? 2 : 3;
     k = new ccKanji( ln, m );
@@ -1449,8 +1449,8 @@ dec2sjis
 */
 char *dec2sjis( int num, char *sj, int clm, int ctrl )
 {
-    char n[16];
     char *ret;
+    char n[16];
     int i;
 
     ret = sj;

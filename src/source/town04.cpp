@@ -229,11 +229,11 @@ ROOTTOWN04::DrawBG
 */
 void ROOTTOWN04::DrawBG()
 {
-    ccDummyPosChunk *dmy;
-    ccMaterial *mat;
+    static float v[2];
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    static float v[2];
+    ccMaterial *mat;
+    ccDummyPosChunk *dmy;
 
     v[0] += 0.01f;
     v[1] += 0.002f;
@@ -618,9 +618,9 @@ ROOTTOWN04::Draw
 */
 void ROOTTOWN04::Draw()
 {
-    float camPos[4];
-    int i;
     static float u = 0.0f;
+    int i;
+    float camPos[4];
 
     if ( !cloudFlag )
     {

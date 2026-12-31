@@ -74,10 +74,10 @@ void FIELD_MESH::draw()
         ccDrawModelParam param;
         float t;
     };
-    S *s;
-    float l;
     float tmp[4];
     float lp[4];
+    float l;
+    S *s;
 
     sceVu0CopyVector( tmp, pos );
     ccTransPosW2P( lp, tmp );

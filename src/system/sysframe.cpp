@@ -67,8 +67,8 @@ ccGetTexBuffSizeSub
 */
 int ccGetTexBuffSizeSub( unsigned char psm, unsigned short w, unsigned short h )
 {
-    int p;
     int s;
+    int p;
 
     switch ( psm )
     {

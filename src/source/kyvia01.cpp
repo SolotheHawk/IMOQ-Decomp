@@ -79,10 +79,10 @@ ccBossKyvia01::ccBossKyvia01
 */
 ccBossKyvia01::ccBossKyvia01( int kLv )
 {
-    int n;
+    ccDummyPosChunk *dmy;
     kyviaCore *slv;
     int i;
-    ccDummyPosChunk *dmy;
+    int n;
 
     SetBaseParam( ccGetBossParam( 12 ), &param );
     StFlg = 1;
@@ -189,8 +189,8 @@ ccBossKyvia01::Action
 */
 void ccBossKyvia01::Action()
 {
-    int Note;
     float dmyX;
+    int Note;
 
     dmyX = 0.0f;
     switch ( actNum )
@@ -524,8 +524,8 @@ ccBossKyvia01::Main
 */
 void ccBossKyvia01::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -722,14 +722,14 @@ ccBossKyvia01::CheckDiscMove
 */
 void ccBossKyvia01::CheckDiscMove()
 {
-    unsigned int nowFrame;
-    float rotZZ;
+    int flg;
     float tempDiscPos[4];
     float offMat[4][4];
     float offSet[4];
     float offSet2[4];
     float offPos[4];
-    int flg;
+    float rotZZ;
+    unsigned int nowFrame;
 
     coord->GetWorldPos( tempDiscPos );
     sceVu0AddVector( DiscPos, tempDiscPos, pos );
@@ -854,9 +854,9 @@ ccBossKyvia01::CheckDmgSmokeEff
 */
 int ccBossKyvia01::CheckDmgSmokeEff()
 {
+    int dmyProccess;
     float mat[4][4];
     float DmgOffset[4];
-    int dmyProccess;
 
     dmyProccess = HpProccess + 1;
     if ( MaxHP - SwitchHp * dmyProccess >= SlaveCore->GetHP() )
@@ -893,9 +893,9 @@ ccBossKyvia01::KyviaMagicDamage
 */
 int ccBossKyvia01::KyviaMagicDamage( float * )
 {
-    int i;
-    ccChar *ch;
     int flg = 0; // the debug info records it; nothing reads it
+    ccChar *ch;
+    int i;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -949,10 +949,10 @@ ccBossKyvia01::HandAtk
 void ccBossKyvia01::HandAtk()
 {
     int view;
-    int i;
-    ccChar *ch;
     float tmpPOS[4];
     float mat[4][4];
+    ccChar *ch;
+    int i;
 
     switch ( actProccess )
     {
@@ -1102,13 +1102,13 @@ ccBossKyvia01::LightAtk
 */
 void ccBossKyvia01::LightAtk()
 {
-    ccParticleGenerator *gp;
-    float Len;
+    float vec[4];
+    ccChar *ch;
     int charNum;
     int Rnd;
     int i;
-    ccChar *ch;
-    float vec[4];
+    float Len;
+    ccParticleGenerator *gp;
 
     switch ( actProccess )
     {

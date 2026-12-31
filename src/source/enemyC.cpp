@@ -178,9 +178,9 @@ ccDestEnemyC
 */
 static void ccDestEnemyC( ccEntryObj *obj )
 {
-    ccEnemyDustCtrl *dc;
-    ccEnemyWeaponCtrl *wc;
     ccEnemyC *gw;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyDustCtrl *dc;
 
     gw = (ccEnemyC *)obj;
     wc = gw->wc;
@@ -544,9 +544,9 @@ ccEnemyC::exclusive
 */
 void ccEnemyC::exclusive()
 {
-    int i;
     float lpos[4];
     float lmat[4][4];
+    int i;
 
     if ( wc )
     {

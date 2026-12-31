@@ -799,9 +799,9 @@ ccBoss06::OnThinkEscape
 */
 void ccBoss06::OnThinkEscape()
 {
-    float md;
-    float d;
     int cnt;
+    float d;
+    float md;
 
     cnt = actCount++;
     moveSpd = 30.0f;
@@ -1189,10 +1189,10 @@ ccBoss06::OnThinkWave
 */
 void ccBoss06::OnThinkWave()
 {
+    int aws;
     float p[4];
     float s[4];
     float v[4];
-    int aws;
 
     switch ( actProccess )
     {
@@ -1267,9 +1267,9 @@ void ccBoss06::OnThinkCharm()
     {
     case 0:
     {
+        ccChar *ch;
         int bAlived;
         int i;
-        ccChar *ch;
 
         bAlived = 0;
         for ( i = 0; i < 3; i++ )
@@ -1310,8 +1310,8 @@ void ccBoss06::OnThinkCharm()
     case 1:
         if ( anm->frameNow == 95 )
         {
-            int i;
             ccChar *ch;
+            int i;
 
             for ( i = 0; i < 3; i++ )
             {
@@ -1471,8 +1471,8 @@ ccBoss06::OnThinkEpitaphWave
 */
 void ccBoss06::OnThinkEpitaphWave()
 {
-    float v[4];
     int aws;
+    float v[4];
 
     switch ( actProccess )
     {

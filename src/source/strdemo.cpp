@@ -1405,12 +1405,12 @@ int ccObjPartCreate0580::Ctrl()
         sceVu0FVECTOR v2;
     };
 
-    int rnum;
-    float opa = 0.0f; // the debug info records it; nothing reads it
-    int num;
     int i;
-    ccObjPart0580 *op;
+    int num;
     S *s;
+    ccObjPart0580 *op;
+    float opa = 0.0f; // the debug info records it; nothing reads it
+    int rnum;
 
     if ( coord && param )
     {
@@ -1498,11 +1498,11 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
         sceVu0FVECTOR v0;
     };
 
-    float opa = 0.0f; // the debug info records it; nothing reads it
+    S *s;
     int num;
     int i;
     ccEffPart0580 *pt;
-    S *s;
+    float opa = 0.0f; // the debug info records it; nothing reads it
 
     if ( coord && param )
     {
@@ -1549,8 +1549,8 @@ static void Func_str0580( ccTscb *tscb )
     ccStream *ccse;
     ccEffChunk *smeff;
     ccObjChunk *rockChunk[4];
-    ccStrPartGrp *part;
     ccEventObj *evobj;
+    ccStrPartGrp *part;
     ccStrEffectCtrl *ectrl;
     ccRasterNoizeSDM_sc *rn;
     ccScFade_sc *fd;
@@ -1960,9 +1960,9 @@ Func_str0350
 static void Func_str0350( ccTscb *tscb )
 {
     static char *fogOffObj[2] = { "OBJ_sfp7bac2", "" };
-    ccScFade_sc *fd;
-    ccStrEffectCtrl *ectrl;
     ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccScFade_sc *fd;
     ccAnmNote *eventExNote;
     unsigned int eventExNoteParam;
     unsigned int tim;
@@ -2393,9 +2393,9 @@ ccSetStreamDemoThread
 */
 void ccSetStreamDemoThread( ccStream *ccs )
 {
-    demoFuncTbl *funcTbl;
-    int sl;
     char ccsName[16];
+    int sl;
+    demoFuncTbl *funcTbl;
 
     ccs->defaultLayer->view->divZ = 1000.0f;
     strEffectStopFlag = 0;

@@ -305,9 +305,9 @@ ccBossEffManager::Draw
 */
 void ccBossEffManager::Draw()
 {
-    ccIBossEff *eff;
     int i;
     ccIBossEff * *tbl;
+    ccIBossEff *eff;
 
     tbl = GetEffTbl();
     worldman->SetActiveLayer( 3 );
@@ -424,8 +424,8 @@ ccBossEffManager::IsValidAdrs
 */
 unsigned char ccBossEffManager::IsValidAdrs( ccIBossEff *eff )
 {
-    int i;
     ccIBossEff * *tbl;
+    int i;
 
     tbl = GetEffTbl();
     if ( !eff )
@@ -659,9 +659,9 @@ ccEffSamonRing::ccEffSamonRing
 */
 ccEffSamonRing::ccEffSamonRing( float *VP, float *VR, float *VS, int Mode )
 {
-    ccClutChunk *old;
-    ccClutChunk *tempChunk;
     int ClutFlg = 0; // the debug info records it; nothing reads it
+    ccClutChunk *tempChunk;
+    ccClutChunk *old;
 
     EnyFlg = 0;
     Flg = 0;
@@ -996,11 +996,11 @@ ccBossEffIceMissile::Spline
 */
 void ccBossEffIceMissile::Spline()
 {
-    float T;
     float b1;
     float b2;
     float b3;
     float b4;
+    float T;
 
     T = 1.0f - t;
     b1 = T * T * T;
@@ -1041,8 +1041,8 @@ ccBossEffLightningMissile::ccBossEffLightningMissile
 */
 ccBossEffLightningMissile::ccBossEffLightningMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
 {
-    char *ANMSTR = 0; // the debug info records it; nothing reads it
     char *CMPSTR;
+    char *ANMSTR = 0; // the debug info records it; nothing reads it
 
     t = 0.0f;
     EnyFlg = 0;
@@ -1200,11 +1200,11 @@ ccBossEffLightningMissile::Spline
 */
 void ccBossEffLightningMissile::Spline()
 {
-    float T;
     float b1;
     float b2;
     float b3;
     float b4;
+    float T;
 
     T = 1.0f - t;
     b1 = T * T * T;
@@ -1269,9 +1269,9 @@ ccBossEffExplode::Draw
 */
 void ccBossEffExplode::Draw()
 {
+    int aws;
     float dirc[4];
     float s[4];
-    int aws;
 
     aws = anm->AnimateForward();
     s[0] = s[1] = s[2] = 5.0f;
@@ -1526,11 +1526,11 @@ ccBossEffBlazeMissile::Spline
 */
 void ccBossEffBlazeMissile::Spline()
 {
-    float T;
     float b1;
     float b2;
     float b3;
     float b4;
+    float T;
 
     T = 1.0f - t;
     b1 = T * T * T;
@@ -1810,11 +1810,11 @@ ccBossEffMeteoriteMissile::Spline
 */
 void ccBossEffMeteoriteMissile::Spline( float *Pos, float *Vec1, float *Vec2, float *Vec3, float *Vec4, float t )
 {
-    float T;
     float b1;
     float b2;
     float b3;
     float b4;
+    float T;
 
     T = 1.0f - t;
     b1 = T * T * T;
@@ -1846,12 +1846,12 @@ ccBossEffThunderbolt::ccBossEffThunderbolt
 */
 ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, short num, ThunderData *dat )
 {
-    ccClutChunk *old;
-    ccClutChunk *tempChunk;
-    char *PlaStr;
-    char *CmpStr;
     char *CLUT;
     char *CLUTSTR;
+    char *CmpStr;
+    char *PlaStr;
+    ccClutChunk *tempChunk;
+    ccClutChunk *old;
 
     Num = num;
     Time = SetTime;
@@ -1926,9 +1926,9 @@ ccBossEffThunderbolt::UnitPoint
 */
 void ccBossEffThunderbolt::UnitPoint()
 {
-    float mat[4][4];
-    float B;
     int i;
+    float B;
+    float mat[4][4];
 
     B = BottomRange / 10;
     Spot = (float ( * )[4])new float[Num * 4];
@@ -2370,11 +2370,11 @@ ccBossEffMagicalBall::InitData
 */
 void ccBossEffMagicalBall::InitData( float ran, float *Setpos, ccBossBlur *pblur, int (*func)(float *, int) )
 {
-    int n;
     char *AnmStr;
     char *CmpStr = 0; // the debug info records it; nothing reads it
     char *PlaStr;
     char *ClutStr;
+    int n;
 
     AnmStr = "ANM_ex31exp3";
     PlaStr = "EFF_x007";
@@ -2443,8 +2443,8 @@ ccBossEffMagicalBall::Draw
 void ccBossEffMagicalBall::Draw()
 {
     ccParticleGenerator *gp;
-    float trans;
     int n;
+    float trans;
 
     switch ( EffMode )
     {
@@ -2711,8 +2711,8 @@ ccBossEffMagicalBall::SetSpPoint
 */
 void ccBossEffMagicalBall::SetSpPoint()
 {
-    float Mat[4][4];
     int n;
+    float Mat[4][4];
 
     for ( n = 0; n < NUM; n++ )
     {
@@ -3316,8 +3316,8 @@ ccBossEffCinemaFade::SetupSkillName
 */
 void ccBossEffCinemaFade::SetupSkillName( CINEMASKILLNAME_T *c )
 {
-    int field;
     char *ccsName;
+    int field;
 
     if ( c )
     {
@@ -3465,10 +3465,10 @@ ccBossEffCinemaFade::Draw
 */
 void ccBossEffCinemaFade::Draw()
 {
-    int i;
-    int Color;
-    int flg;
     ccMask *n;
+    int flg;
+    int Color;
+    int i;
 
     if ( m_drawNameFlag )
     {
@@ -3617,8 +3617,8 @@ ccBossEffWaveShock::Draw
 */
 void ccBossEffWaveShock::Draw()
 {
-    int ret;
     float s[4];
+    int ret;
 
     s[0] = s[1] = s[2] = scale * 5.0f;
     s[3] = 1.0f;
@@ -3638,9 +3638,9 @@ ccBossEffNeedle::ccBossEffNeedle
 */
 ccBossEffNeedle::ccBossEffNeedle( float *p, float l, float v, float a, int n, short t1, short t2, short  )
 {
-    float dirc[4];
     int i;
     NEEDLE_T *ndl;
+    float dirc[4];
     ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "xeffect" );
@@ -3697,15 +3697,15 @@ ccBossEffNeedle::Draw
 */
 void ccBossEffNeedle::Draw()
 {
-    short t2;
+    int i;
+    int nmax;
+    NEEDLE_T *ndl;
+    float mat[4][4];
     float alpha;
     float t1;
     float t3;
     float len;
-    float mat[4][4];
-    int i;
-    int nmax;
-    NEEDLE_T *ndl;
+    short t2;
 
     nmax = needleNum;
     alpha = transparency;
@@ -3861,12 +3861,12 @@ ccBossEffMeteoSworm::Draw
 */
 void ccBossEffMeteoSworm::Draw()
 {
-    float pos[4];
     int i;
     int n;
     METEO_T *meteo;
     int alldie;
     int unborn;
+    float pos[4];
 
     n = m_meteoNum;
     meteo = m_meteoTbl;
@@ -3941,12 +3941,12 @@ ccBossEffMeteo2::Init
 */
 void ccBossEffMeteo2::Init( float *sp, float *ep, float v, int (*cbFunc)(float *), float accel )
 {
+    float tan;
+    float targetDirc;
+    float targetDist;
     float posP[4];
     float tposP[4];
     float mat[4][4];
-    float targetDist;
-    float tan;
-    float targetDirc;
 
     m_ccsc = ccStream::GetCCSAdrs( "particle" );
     m_endHeight = ep[2];
@@ -4036,8 +4036,8 @@ ccBossEffMeteo2::Move
 */
 void ccBossEffMeteo2::Move()
 {
-    float v = 0.0f; // the debug info records it; nothing reads it
     float posP[4];
+    float v = 0.0f; // the debug info records it; nothing reads it
     float r[4];
     float spd[4];
     float pos[4];
@@ -4412,11 +4412,11 @@ ccBossEffThunderStorm::ccBossEffThunderStorm
 */
 ccBossEffThunderStorm::ccBossEffThunderStorm( float *sp, float radius, int num )
 {
+    THUNDER_T *tbl;
+    int i;
     float pos[4];
     float offset[4];
     float mat[4][4];
-    THUNDER_T *tbl;
-    int i;
 
     tbl = new THUNDER_T[num];
     sceVu0CopyVector( m_pos, sp );
@@ -4938,10 +4938,10 @@ ccBossEffTransform::ccBossEffTransform
 */
 ccBossEffTransform::ccBossEffTransform( float *pos )
 {
-    LAY_T *lay;
     ccStream *ccsc;
     ccClutChunk *clt;
     ccClutChunk *old;
+    LAY_T *lay;
     int i;
 
     ccsc = ccStream::GetCCSAdrs( "x81" );
@@ -5110,10 +5110,10 @@ ccBossEffFinalPhotonFlash::Draw
 */
 void ccBossEffFinalPhotonFlash::Draw()
 {
+    ccEff *eff;
+    float s;
     float dirc[4];
     float param[4];
-    float s;
-    ccEff *eff;
 
     switch ( m_actProccess )
     {
@@ -5159,12 +5159,12 @@ ccBossEffFinalPhotonFlash::Explode
 */
 void ccBossEffFinalPhotonFlash::Explode()
 {
-    ccParticleGenerator *gp5;
-    ccParticleGenerator *gp4;
-    ccParticleGenerator *gp3;
-    ccParticleGenerator *gp2;
-    ccParticleGenerator *gp;
     float offset[4];
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp3;
+    ccParticleGenerator *gp4;
+    ccParticleGenerator *gp5;
 
     sceVu0CopyVector( offset, m_pos );
     if ( m_expSE == 0 )
@@ -5202,6 +5202,10 @@ ccBossEffSpikeRain::ccBossEffSpikeRain
 */
 ccBossEffSpikeRain::ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcCB)(ccChar *, float *, int) )
 {
+    int i;
+    SPIKE_T *tbl;
+    ccStream *ccscEff;
+    ccClumpChunk *spikeChunk;
     float mat[4][4];
     float tpos[4];
     float pos[4];
@@ -5209,14 +5213,10 @@ ccBossEffSpikeRain::ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcC
     float offset[4];
     float tposP[4];
     float posP[4];
-    float rad;
     float height;
     float rotZ;
     float rotY;
-    int i;
-    SPIKE_T *tbl;
-    ccStream *ccscEff;
-    ccClumpChunk *spikeChunk;
+    float rad;
 
     tbl = m_spikeTbl;
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
@@ -5385,13 +5385,13 @@ ccBossEffLaserShot::ccBossEffLaserShot
 */
 ccBossEffLaserShot::ccBossEffLaserShot( float *sp, float *ep, float v )
 {
-    float rotY;
-    float rotZ;
+    ccStream *ccsc;
     float offset[4];
     float mat[4][4];
     float spP[4];
     float epP[4];
-    ccStream *ccsc;
+    float rotY;
+    float rotZ;
 
     ccsc = ccStream::GetCCSAdrs( "xeffect" );
     m_laser = new ccClump( ccsc, "CMP_ex31les0" );
@@ -5429,9 +5429,9 @@ ccBossEffLaserShot::Draw
 */
 void ccBossEffLaserShot::Draw()
 {
+    float mat[4][4];
     float rotX;
     float rotZ;
-    float mat[4][4];
     float spP[4];
     float epP[4];
     float sp[4];
@@ -5492,14 +5492,14 @@ void ccBossEffLightBallShock::Draw()
 {
     float s[4];
     float d[4];
+    float t;
     float r[4];
     float pos[4];
     float offset[4];
     float spd[4];
-    float mat[4][4];
-    float t;
     float scale;
     float v;
+    float mat[4][4];
     int i;
 
     ccVu0ClearVector( s );
@@ -5660,15 +5660,15 @@ ccBossEffStarDustFlash::_Generate
 */
 void ccBossEffStarDustFlash::_Generate()
 {
-    float v;
-    float s;
     char allEnd;
     char allGen;
+    char allUp;
     int i;
+    int n;
     STAR_T *tbl;
     ccEff *eff;
-    int n;
-    char allUp;
+    float v;
+    float s;
 
     allUp = allEnd = 1;
     allGen = 1;
@@ -5795,18 +5795,18 @@ ccBossEffStarDustFlash::_Concentrate
 */
 void ccBossEffStarDustFlash::_Concentrate( ccBossEffStarDustFlash::STAR_T *star )
 {
-    int type;
     float offset[4];
     float mat[4][4];
+    float tan;
+    float dirc;
+    float dist;
+    float dist3D;
     float posP[4];
     float tposP[4];
+    float t;
     float d[4];
     float param[4];
-    float t;
-    float dist;
-    float dirc;
-    float dist3D;
-    float tan;
+    int type;
 
     ccTransPosW2P( posP, star->p );
     ccTransPosW2P( tposP, m_cp );
@@ -5890,7 +5890,7 @@ ccBossEffStarDustFlash::_CameraDown
 */
 void ccBossEffStarDustFlash::_CameraDown()
 {
-    float rot;
+    float h;
     float centerPos[4];
     float centerPosP[4];
     float tposP[4];
@@ -5900,7 +5900,7 @@ void ccBossEffStarDustFlash::_CameraDown()
     float cp[4];
     float vp[4];
     float camRot[4];
-    float h;
+    float rot;
 
     h = m_camPos[2] + m_camV;
     if ( h < 200.0f )
@@ -6029,7 +6029,6 @@ void ccBossEffThunder3::Draw()
     CONNECTION_T *tbl = 0; // the debug info records it; nothing reads it
     int i;
     int m;
-    CONNECTION_T *co;
     float offset[4];
     float o[4];
     float rotz;
@@ -6039,6 +6038,7 @@ void ccBossEffThunder3::Draw()
     float posP[4];
     float tposP[4];
     CONNECTION_T *nco;
+    CONNECTION_T *co;
     float tan;
     float dircZ;
     float dist;
@@ -6444,10 +6444,10 @@ ccBossEffRefrectionLaser::ccBossEffRefrectionLaser
 */
 ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar * *refChar, int tpNum, void (*func)(ccChar *) )
 {
-    ccStream *ccscEff;
     int i;
-    float t;
     CONNECTION_T *co;
+    float t;
+    ccStream *ccscEff;
 
     m_refNum = tpNum + 2;
     m_refIndex = 1;
@@ -6764,10 +6764,10 @@ ccBossEffEnergyGrow2::Draw
 */
 void ccBossEffEnergyGrow2::Draw()
 {
-    int anmEnd;
-    float s[4];
-    ccEff *eff;
     float t;
+    ccEff *eff;
+    float s[4];
+    int anmEnd;
 
     t = m_transparency;
     switch ( m_actProccess )
@@ -6898,10 +6898,10 @@ ccBossEffTeraLaser::ccBossEffTeraLaser
 */
 ccBossEffTeraLaser::ccBossEffTeraLaser( float *pos, float *dirc, float *scale, float *tpos, int (*funcCB)(float *) )
 {
+    ccStream *ccsc;
     float posP[4];
     float cpP[4];
     float bpP[4];
-    ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "x81" );
     m_cmpLaser = new ccClump( ccsc, "CMP_ex8efc3" );
@@ -6944,8 +6944,8 @@ ccBossEffTeraLaser::Draw
 */
 void ccBossEffTeraLaser::Draw()
 {
-    float mat[4][4];
     ccClump *cmpLaser;
+    float mat[4][4];
     int count;
 
     cmpLaser = m_cmpLaser;
@@ -7055,11 +7055,11 @@ void ccBossEffTeraLaser::Draw()
         }
         else if ( count == 25 )
         {
-            float d;
             ccEffectElement *eff;
-            int i;
             float v[4];
             float p[4];
+            float d;
+            int i;
 
             ccBossEffExplodeCreate( m_targetPos );
             d = 0.0f;
@@ -7081,8 +7081,8 @@ void ccBossEffTeraLaser::Draw()
         }
         else if ( count >= 40 )
         {
-            float v[4];
             ccEffectElement *eff;
+            float v[4];
 
             if ( count == 55 )
             {
@@ -7144,8 +7144,8 @@ ccBossEffLaserRain2::ccBossEffLaserRain2
 */
 ccBossEffLaserRain2::ccBossEffLaserRain2( float *tpos, float range, float (*posTbl)[4], int posTblNum )
 {
-    int i;
     ccStream *ccscEff;
+    int i;
 
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
     m_laserBlue = new ccObj( ccscEff, "OBJ_ex31les1" );
@@ -7315,9 +7315,9 @@ ccBossEffLaserRain2::_LaserHit
 */
 void ccBossEffLaserRain2::_LaserHit( ccBossEffLaserRain2::LASER_T *p )
 {
+    ccEffectElement *eff;
     float v[4];
     float r[4];
-    ccEffectElement *eff;
 
     ccVu0ClearVector( v );
     eff = effExplode3( p->ep, v, 1.0f, -1 );
@@ -7457,8 +7457,8 @@ ccBossEffLaserRain::ccBossEffLaserRain
 */
 ccBossEffLaserRain::ccBossEffLaserRain( float *tpos )
 {
-    int i;
     ccStream *ccscEff;
+    int i;
 
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
     m_laserBlue = new ccObj( ccscEff, "OBJ_ex31les1" );
@@ -7626,9 +7626,9 @@ ccBossEffLaserRain::_LaserHit
 */
 void ccBossEffLaserRain::_LaserHit( ccBossEffLaserRain::LASER_T *p )
 {
+    ccEffectElement *eff;
     float v[4];
     float r[4];
-    ccEffectElement *eff;
 
     ccVu0ClearVector( v );
     eff = effExplode3( p->ep, v, 1.0f, -1 );
@@ -7650,12 +7650,12 @@ ccBossEffLaserRain::_Init
 void ccBossEffLaserRain::_Init( ccBossEffLaserRain::LASER_T *p )
 {
     float offset[4];
-    float dirc;
-    float radius;
     float tpos[4];
     float spP[4];
     float epP[4];
     float laserLen[4];
+    float dirc;
+    float radius;
     float spd;
     float mat[4][4];
     float len;
@@ -7866,9 +7866,9 @@ ccBossEffPhantom::InitRadiateParam
 */
 void ccBossEffPhantom::InitRadiateParam()
 {
-    float d;
-    ELEMENT_T *tbl;
     float mat[4][4];
+    ELEMENT_T *tbl;
+    float d;
 
     tbl = m_elements;
     d = 0.0f;
@@ -7934,10 +7934,10 @@ void ccBossEffPhantom::ChangePtclGenerator()
 {
     ccParticleGeneratorParam *gen;
     ccParticleForceFieldParam *ff;
-    ccBossEffPhantom::ELEMENT_T *elm;
-    int index;
-    int i;
     ccParticleGenerator *gp;
+    ccBossEffPhantom::ELEMENT_T *elm;
+    int i;
+    int index;
 
     gen = &g_phantomGen[1];
     ff = g_phantomFF;
@@ -8290,8 +8290,8 @@ ccBossEffThunderCreate
 */
 int ccBossEffThunderCreate( float *pos )
 {
-    ccParticleForceFieldParam *ff;
     ccParticleGenerator *gp;
+    ccParticleForceFieldParam *ff;
 
     ff = g_thunderForceField;
     gp = new ccParticleGenerator( &g_thunderGenerator, ff++, ff, 0, 0 );
@@ -8418,13 +8418,13 @@ ccBossEffMagicSquareCreate
 */
 int ccBossEffMagicSquareCreate( float *pos, int Mode )
 {
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp3;
     float POS[4];
     float tpos[4];
     float trot[4];
     float Mat[4][4];
-    ccParticleGenerator *gp;
-    ccParticleGenerator *gp2;
-    ccParticleGenerator *gp3;
     int time;
     int delay;
 
@@ -8771,9 +8771,9 @@ ccBossEffPollenCreate
 */
 int ccBossEffPollenCreate( float *pos )
 {
+    ccParticleGenerator *gp;
     ccParticleForceFieldParam *ff;
     ccParticleGeneratorParam *pp;
-    ccParticleGenerator *gp;
 
     ff = g_pollenFF;
     pp = g_pollenGenerator;
@@ -8801,12 +8801,12 @@ ccBossEffExplode2Create
 */
 int ccBossEffExplode2Create( float *pos )
 {
-    ccParticleGenerator *gp5;
-    ccParticleGenerator *gp4;
-    ccParticleGenerator *gp3;
-    ccParticleGenerator *gp2;
-    ccParticleGenerator *gp;
     float offset[4];
+    ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
+    ccParticleGenerator *gp3;
+    ccParticleGenerator *gp4;
+    ccParticleGenerator *gp5;
 
     sceVu0CopyVector( offset, pos );
     gp = new ccParticleGenerator( &BurstSmokeGenerator[2], &BurstSmokeForceField[2], 0, 0, 0 );
@@ -8849,8 +8849,8 @@ ccBossEffTransEffectCreate
 */
 int ccBossEffTransEffectCreate( float *pos )
 {
-    ccParticleGenerator *gp2;
     ccParticleGenerator *gp;
+    ccParticleGenerator *gp2;
 
     gp = new ccParticleGenerator( g_transEffGen, g_transEffFF, 0, 0, 0 );
     if ( gp )
@@ -9018,9 +9018,9 @@ ccBossEffGenerateEyeCreate
 */
 void ccBossEffGenerateEyeCreate( float *pos )
 {
+    ccParticleGenerator *gp;
     ccParticleGeneratorParam *gen;
     ccParticleForceFieldParam *ff;
-    ccParticleGenerator *gp;
 
     gen = g_generateEyeGen;
     ff = g_generateEyeFF;

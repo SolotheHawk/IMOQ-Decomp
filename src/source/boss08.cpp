@@ -281,8 +281,8 @@ ccBoss08::ccBoss08
 */
 ccBoss08::ccBoss08()
 {
-    int i;
     ccBoss08Seed *s;
+    int i;
 
     SetBaseParam( ccGetBossParam( 7 ), &param );
     actAnmTbl = boss08AnmTbl;
@@ -508,11 +508,11 @@ ccBoss08::PreDrawAnm
 */
 void ccBoss08::PreDrawAnm()
 {
-    float ms;
+    int blink;
+    int change;
     float p[4];
     float s[4];
-    int change;
-    int blink;
+    float ms;
 
     anmStatus = anm->AnimateForward();
     blink = m_blinkStatus;
@@ -926,9 +926,9 @@ ccBoss08::OnThinkEscape
 */
 void ccBoss08::OnThinkEscape()
 {
-    float md;
-    float d;
     int cnt;
+    float d;
+    float md;
 
     cnt = actCount++;
     moveSpd = 20.0f;
@@ -1006,10 +1006,10 @@ void ccBoss08::OnThinkSeed()
             _ShotSeed( 1 );
             if ( actProccess == 0 )
             {
+                ccParticleGenerator *gp;
                 ccParticleGeneratorParam *gen;
                 ccParticleForceFieldParam *ff;
                 float p[4];
-                ccParticleGenerator *gp;
 
                 gen = g_seedShotSmokeGen;
                 ff = g_seedShotSmokeFF;
@@ -1544,8 +1544,8 @@ ccBoss08Seed::Main
 */
 void ccBoss08Seed::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {

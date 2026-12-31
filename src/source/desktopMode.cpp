@@ -202,9 +202,9 @@ Desktop_control::ChooseMode
 */
 void Desktop_control::ChooseMode()
 {
-    int No;
-    int fn = 0;    // the debug info records it; nothing reads it
     int exitFlg;
+    int fn = 0;    // the debug info records it; nothing reads it
+    int No;
 
     switch ( App )
     {
@@ -348,8 +348,8 @@ Desktop_control::SetWall
 */
 void Desktop_control::SetWall()
 {
-    ccStream *Backccsc;
     int No;
+    ccStream *Backccsc;
 
     ScrBack = new ccAnm;
     No = saveData->dtWallpaper;
@@ -619,11 +619,11 @@ Desktop_control::DrawBack
 */
 void Desktop_control::DrawBack()
 {
-    ccKanji *temp;
-    int n;
-    int f;
-    int view2;
     int view;
+    int view2;
+    int f;
+    int n;
+    ccKanji *temp;
 
     SetActiveView( *Back->cam );
     ScrBack->Draw();

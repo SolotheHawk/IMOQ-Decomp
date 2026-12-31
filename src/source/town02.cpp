@@ -676,10 +676,10 @@ ROOTTOWN02::Draw
 */
 void ROOTTOWN02::Draw()
 {
-    float camPos[4];
-    ccObj *obj;
-    int i;
     static float u = 0.0f;
+    int i;
+    ccObj *obj;
+    float camPos[4];
 
     if ( !cloudFlag )
     {

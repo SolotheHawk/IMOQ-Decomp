@@ -257,8 +257,8 @@ ccChunkSearchResult::SetTbl
 */
 void ccChunkSearchResult::SetTbl( ccChunkBasis *data )
 {
-    ccChunkSearchTbl *newTbl;
     int i;
+    ccChunkSearchTbl *newTbl;
 
     for ( i = 0; i < num; i++ )
     {
@@ -309,8 +309,8 @@ ccSubstSearchResult::SetTbl
 */
 void ccSubstSearchResult::SetTbl( void *data, unsigned short ccstag )
 {
-    ccSubstSearchTbl *newTbl;
     int i;
+    ccSubstSearchTbl *newTbl;
 
     for ( i = 0; i < num; i++ )
     {
@@ -344,9 +344,9 @@ void ccSetViewScreenClipMatrix( float (*m)[4], float (*mc)[4],
     float (*mcs)[4], float scrz, float ax, float ay, float cx, float cy,
     float zmin, float zmax, float nearz, float farz )
 {
-    float mt[4][4];
     float gsx;
     float gsy;
+    float mt[4][4];
 
     gsx = nearz * clipx / scrz;
     gsy = nearz * clipy / scrz;
@@ -410,8 +410,8 @@ ccMatchStr2
 */
 static char *ccMatchStr2( char const *sp, char const *p0, char const *p1, int f )
 {
-    char const *c1;
     char const *c0;
+    char const *c1;
 
     for ( ; *sp; sp++ )
     {
@@ -446,8 +446,8 @@ ccMatchStr
 */
 int ccMatchStr( char const *sp, char const *p0 )
 {
-    char const *p1;
     int f;
+    char const *p1;
 
     f = 0;
     if ( *p0 == 0 )

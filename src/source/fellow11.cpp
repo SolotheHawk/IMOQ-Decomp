@@ -39,8 +39,8 @@ ccThFellow11
 */
 void ccThFellow11( void *data )
 {
-    int cmd;
     ccTscb *tsm;
+    int cmd;
 
     tsm = (ccTscb *)data;
     cmd = tsm->param[0];

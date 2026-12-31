@@ -50,8 +50,8 @@ SetFloatRockParam
 */
 static void SetFloatRockParam( FLOATROCK *rock )
 {
-    int j;
     int i;
+    int j;
 
     rock->cnt = 0;
     rock->rot = 0.0f;
@@ -697,8 +697,8 @@ EVENTAREAB8::DrawRock
 void EVENTAREAB8::DrawRock()
 {
     int i;
-    float r[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float t;
+    float r[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     for ( i = 0; i < 40; i++ )
     {

@@ -79,13 +79,13 @@ ccScFade::SendPacket
 */
 void ccScFade::SendPacket()
 {
+    S *s;
     ccLayer *l;
     ccDma *p;
-    int i;
-    ccScFadeElement *e;
-    S *s;
     ccDma *pp;
     int pn;
+    int i;
+    ccScFadeElement *e;
 
     if ( !flipFlag )
     {
@@ -99,8 +99,8 @@ void ccScFade::SendPacket()
         pp = 0;
         pn = 0;
         {
-            ccScFadeElement *e;
             int i;
+            ccScFadeElement *e;
 
             for ( i = 0; i < 4; i++ )
             {
@@ -230,8 +230,8 @@ ccScFade::EntryFlash
 */
 int ccScFade::EntryFlash( int t, int c0, float dx, float dy, float sx, float sy )
 {
-    int pn;
     ccScFadeElement *e;
+    int pn;
     int i;
 
     pn = -1;
@@ -263,8 +263,8 @@ ccScFade::EntryFlash2
 */
 int ccScFade::EntryFlash2( int t0, int t1, int c0, float dx, float dy, float sx, float sy )
 {
-    int pn;
     ccScFadeElement *e;
+    int pn;
     int i;
 
     pn = -1;
@@ -297,8 +297,8 @@ ccScFade::EntryFlash3
 */
 int ccScFade::EntryFlash3( int t0, int t1, int t2, int c0, float dx, float dy, float sx, float sy )
 {
-    int pn;
     ccScFadeElement *e;
+    int pn;
     int i;
 
     pn = -1;
@@ -332,8 +332,8 @@ ccScFade::EntryFade
 */
 int ccScFade::EntryFade( int t, int c0, int c1, float dx, float dy, float sx, float sy )
 {
-    int pn;
     ccScFadeElement *e;
+    int pn;
     int i;
 
     pn = -1;

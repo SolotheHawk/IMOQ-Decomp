@@ -109,9 +109,9 @@ ccDog::ccDog
 */
 ccDog::ccDog( ccEntry *ent )
 {
-    ccDummyPosChunk *dmy;
-    int npcNum;
     ccEntryParam *lep;
+    int npcNum;
+    ccDummyPosChunk *dmy;
 
     inuNum++;
     lep = ent->ep;

@@ -77,9 +77,9 @@ ccThPlayer
 */
 void ccThPlayer( void *data )
 {
-    int cmd;
-    ccPlayer *pw;
     ccTscb *tsm;
+    ccPlayer *pw;
+    int cmd;
     tsm = (ccTscb *)data;
     tsm->SetName( "PLAYER" );
     tsm->SetDelete( ccThPlayerDelete, 0 );
@@ -340,11 +340,11 @@ ccPlayer::Main
 */
 void ccPlayer::Main()
 {
-    int n;
-    float pow;
-    float sp;
-    float ff;
     float dc[4];
+    float ff;
+    float sp;
+    float pow;
+    int n;
     if ( ai->sysMsg.id == -1 )
     {
         ai->SysMsgEntry();
@@ -698,8 +698,8 @@ ccPlayer::PadLeverPower
 */
 float ccPlayer::PadLeverPower( float p )
 {
-    short cd;
     short jd;
+    short cd;
     jd = (short)p;
     if ( jd < 64 )
     {
@@ -740,8 +740,8 @@ ccPlayer::AnimCtrl
 */
 void ccPlayer::AnimCtrl()
 {
-    int st;
     int mt;
+    int st;
     SetTargetDist();
     if ( skillID == 1 && targetChar && ccCheckTarget( targetChar ) )
     {
@@ -1037,8 +1037,8 @@ void ccPlayer::AnimCtrl()
         {
         case 10:
         {
-            int FO_TIME = 50;
             float t;
+            int FO_TIME = 50;
 
             if ( cnt < FO_TIME )
             {
@@ -1070,8 +1070,8 @@ void ccPlayer::AnimCtrl()
         case 6:
             if ( condition.dead == 4 && ghostFlag == 0 )
             {
-                int FI_TIME = 30;
                 float t;
+                int FI_TIME = 30;
 
                 if ( cnt < FI_TIME )
                 {
@@ -1097,9 +1097,9 @@ void ccPlayer::AnimCtrl()
     }
     if ( condition.dead == 5 )
     {
+        float t;
         int FI_WAIT = 18;
         int FI_TIME = 60;
-        float t;
 
         if ( cnt < FI_WAIT )
         {
@@ -1347,9 +1347,9 @@ ccPlayer::SetTargetDist
 */
 void ccPlayer::SetTargetDist()
 {
+    ccChar *tp;
     float ap[4];
     float bp[4];
-    ccChar *tp;
     tp = GetTargetChar();
     if ( ccCheckTarget( tp ) )
     {
@@ -1376,12 +1376,12 @@ Influence
 */
 static void Influence( ccChar *p )
 {
+    ccPlayer *pw;
+    ccCondition *cd;
     short hp;
     short sp;
-    ccCondition *cd;
     short p0;
     float pos[4];
-    ccPlayer *pw;
     pw = (ccPlayer *)p;
     hp = p->GetHP();
     sp = p->GetSP();
@@ -1594,8 +1594,8 @@ ccPlayer::W2MPos
 */
 int ccPlayer::W2MPos( float *mp, float *wp )
 {
-    float tp[4];
     int result;
+    float tp[4];
     result = 0;
     sceVu0CopyVector( tp, wp );
     if ( tp[0] < worldman->minx )
@@ -1631,10 +1631,10 @@ ccPlayer::W2PPos
 */
 int ccPlayer::W2PPos( float *pp, float *wp )
 {
-    float tp[4];
-    float halfY;
-    float halfX;
     int result;
+    float halfX;
+    float halfY;
+    float tp[4];
     result = 0;
     sceVu0SubVector( tp, wp, pos );
     tp[3] = 1.0f;
@@ -1672,10 +1672,10 @@ ccPlayer::P2WPos
 */
 int ccPlayer::P2WPos( float *wp, float *pp )
 {
-    float halfX;
-    float tp[4];
-    float halfY;
     int result;
+    float halfX;
+    float halfY;
+    float tp[4];
     result = 0;
     sceVu0AddVector( tp, pp, pos );
     tp[3] = 1.0f;
@@ -1832,8 +1832,8 @@ void ccPlayer::GateHackingOut()
     {
     case 0:
     {
-        ccStream *ccsp;
         char tempName[20];
+        ccStream *ccsp;
         float tt[4];
 
         ghoCam = new ccAnm;

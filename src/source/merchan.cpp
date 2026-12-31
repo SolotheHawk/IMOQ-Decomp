@@ -144,9 +144,9 @@ setMerchant
 */
 static ccEntryObj *setMerchant( int npcId )
 {
-    int i;
-    ccDummyPosRotChunk *dmy;
     ccEntryParam ep;
+    ccDummyPosRotChunk *dmy;
+    int i;
 
     ccEntryParamClear( &ep );
     ep.type = 2;
@@ -314,8 +314,8 @@ ccMerchan::ccMerchan
 */
 ccMerchan::ccMerchan( ccEntry *ent )
 {
-    int npcNum;
     ccEntryParam *lep;
+    int npcNum;
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
@@ -396,8 +396,8 @@ ccMerchan::main
 */
 unsigned char ccMerchan::main()
 {
-    float l;
     int camFlag;
+    float l;
 
     ccTransPosW2P( posP, pos );
     l = sqrt( posP[0] * posP[0] + posP[1] * posP[1] + posP[2] * posP[2] );

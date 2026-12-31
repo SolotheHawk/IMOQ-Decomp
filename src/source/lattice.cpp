@@ -213,9 +213,9 @@ ccLattice::SendPacket
 */
 void ccLattice::SendPacket()
 {
-    ccLayer *alp;
-    unsigned int qwc;
     ccQW *pack;
+    unsigned int qwc;
+    ccLayer *alp;
 
     if ( iFlag && num >= 2 )
     {

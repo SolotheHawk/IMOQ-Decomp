@@ -608,10 +608,10 @@ static void ccSortCmnd( ccChar *cmnd )
         sceVu0FVECTOR pos;
         sceVu0FVECTOR posPl;
     };
-    ccChar *cmndn;
-    ccChar *cmnds;
-    S *s;
     ccPlayer *pl;
+    S *s;
+    ccChar *cmnds;
+    ccChar *cmndn;
 
     pl = (ccPlayer *)ccGetPartyChar( 0 );
     if ( !pl )
@@ -870,9 +870,9 @@ ccCheckTargetRange
 static int ccCheckTargetRange( ccChar *cmnd )
 {
     int ret;
+    ccPlayer *pl;
     ccCharBaseParam *plbase;
     ccCharBaseParam *base;
-    ccPlayer *pl;
 
     ret = 0;
     if ( plw.pw && cmnd )
@@ -1267,12 +1267,12 @@ ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim )
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    ccCondition *con;
-    ccCharBaseParam *b;
-    ccPlayer *pl;
-    ccChar *ret;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    ccChar *ret;
+    ccPlayer *pl;
+    ccCharBaseParam *b;
+    ccCondition *con;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ret = 0;
@@ -1408,9 +1408,9 @@ static int ccCheckInAreaCmnd( ccChar *ch, int type, int dcon, float lim )
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    ccCharBaseParam *b;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    ccCharBaseParam *b;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->pos0, ch->posP );
@@ -1527,8 +1527,8 @@ int ccCalcTagPosChar( ccChar *cmnd, int (&hv)[4], float *ofs, int fl )
         sceVu0FVECTOR pos;
         sceVu0IVECTOR hv;
     };
-    int ret;
     S *s;
+    int ret;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ret = 0;
@@ -1681,8 +1681,8 @@ ccEntryFlyFontNum
 */
 void ccEntryFlyFontNum( int col, int num, float *pos, float x, float y, int xofs )
 {
-    int i;
     ccFlyFont *ff;
+    int i;
 
     ff = flyFontCtrl;
     for ( i = 0; i < 16; i++, ff++ )
@@ -1721,10 +1721,10 @@ void ccCtrlFlyFont( int t )
     {
         sceVu0IVECTOR hv;
     };
+    S *s;
     ccFlyFont *ff;
     int i;
     int sn;
-    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ff = flyFontCtrl;
@@ -1825,8 +1825,8 @@ ccEntryFlyFontNewExp
 */
 ccDamUprStr *ccEntryFlyFontNewExp( int col, int exp, float *, ccChar *ch )
 {
-    int i;
     char str[16];
+    int i;
 
     i = Int2StrFF( str, exp, 5 );
     strcat( &str[i], ffstrEXP );

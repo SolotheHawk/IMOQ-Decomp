@@ -292,8 +292,8 @@ ccSaveSys::CheckRightInfo
 */
 int ccSaveSys::CheckRightInfo( ccSaveDataInfo *inf )
 {
-    int i;
     int ret;
+    int i;
     ret = 1;
     for ( i = 0; i < SAVE_FILE_NUM; i++ )
     {
@@ -1293,8 +1293,8 @@ ccSaveData::ccSaveData
 */
 ccSaveData::ccSaveData()
 {
-    int i;
     char *sdc;
+    int i;
     for ( i = 0; i < sizeof( ccSaveData ); i++ )
     {
         sdc = (char *)this + i;

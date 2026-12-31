@@ -44,9 +44,9 @@ genrand
 */
 static unsigned long genrand()
 {
-    int kk;
-    unsigned long y;
     static unsigned long mag01[2] = { 0x0, 0x9908b0df };
+    unsigned long y;
+    int kk;
 
     if ( mti >= N )
     {
@@ -190,8 +190,8 @@ float ccGetDirc0( float *pos0, float *pos1 )
         float dy;
         float rad;
     };
-    S *s;
     float dirc;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     s->dx = pos1[0] - pos0[0];
@@ -217,8 +217,8 @@ float ccGetDirc( float *pos0, float *pos1 )
         float rad;
         float unk_0c;
     };
-    S *s;
     float dirc;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     s->dx = pos1[0] - pos0[0];
@@ -249,8 +249,8 @@ float ccGetDist( float *pos0, float *pos1 )
         sceVu0FVECTOR unk_00;
         sceVu0FVECTOR diff;
     };
-    S *s;
     float dist;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0SubVector( s->diff, pos1, pos0 );
@@ -273,8 +273,8 @@ float ccGetDist3D( float *pos0, float *pos1 )
         sceVu0FVECTOR unk_00;
         sceVu0FVECTOR diff;
     };
-    S *s;
     float dist;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0SubVector( s->diff, pos1, pos0 );
@@ -291,11 +291,11 @@ ccGetDircChg
 */
 short ccGetDircChg( short nd, short td, int param )
 {
-    long rd;
-    long ld;
-    long fd;
-    long hd;
     long d;
+    long hd;
+    long fd;
+    long ld;
+    long rd;
 
     ld = rd = td - nd;
     if ( rd == 0 )
@@ -372,8 +372,8 @@ ccGetDircChgF
 */
 float ccGetDircChgF( float nd, float td, int param )
 {
-    short deg1;
     short deg0;
+    short deg1;
 
     deg0 = RAD2DEG( nd );
     deg1 = RAD2DEG( td );
@@ -388,9 +388,9 @@ ccSetDirc
 */
 void ccSetDirc( float *ndp, float td, int param )
 {
-    short deg1;
-    short deg0;
     float nd;
+    short deg0;
+    short deg1;
 
     deg0 = RAD2DEG( *ndp );
     deg1 = RAD2DEG( td );
@@ -581,8 +581,8 @@ float ccGetDircPL( float *pos )
         float dz;
         float rad;
     };
-    S *s;
     float dirc;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ccTransPosW2P( (float *)s, pos );
@@ -621,8 +621,8 @@ int ccCheckCameraDeg( float *pos, short pdeg )
         short dd;
         short unk_3e;
     };
-    S *s;
     int ret;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->wpos, pos );

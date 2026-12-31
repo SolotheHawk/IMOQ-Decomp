@@ -222,9 +222,9 @@ InitCCSys
 void InitCCSys()
 {
     unsigned int *data;
-    sceDmaChan *dma0;
-    sceGsLoadImage gs_limage;
     int i;
+    sceGsLoadImage gs_limage;
+    sceDmaChan *dma0;
 
     sceDevVif0Reset();
     sceDevVu0Reset();
@@ -553,13 +553,13 @@ static inline void ccSetFreeTop( ccFrameBuffer &fb, int adrs )
 
 void ccSystem::SetScreenModeMain()
 {
-    sceGsLoadImage gs_limage;
     int hf;
     unsigned short fh;
     int adrs;
     unsigned int *clearBuff;
     int i;
     int tailAdrs;
+    sceGsLoadImage gs_limage;
 
     hf = changeScreen_hf;
     if ( changeScreen_h <= 256 )

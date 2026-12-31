@@ -303,9 +303,9 @@ ccDestEnemy1
 */
 static void ccDestEnemy1( ccEntryObj *obj )
 {
-    ccEnemyDustCtrl *dc;
-    ccEnemyWeaponCtrl *wc;
     ccEnemy1 *gw;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyDustCtrl *dc;
 
     gw = (ccEnemy1 *)obj;
     wc = gw->wc;
@@ -427,11 +427,11 @@ ccEnemy1::action
 */
 void ccEnemy1::action()
 {
-    float dd;
-    float ls;
-    int lrnd;
-    int ldirc;
     int *ldircP;
+    int ldirc;
+    int lrnd;
+    float ls;
+    float dd;
 
     if ( anmNum == 7 && eneType )
     {

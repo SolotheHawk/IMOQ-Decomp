@@ -24,10 +24,10 @@ ccHeap::InitFirst
 */
 void ccHeap::InitFirst()
 {
-    ccHeapFree *free;
-    ccHeap *he;
-    ccHeap *ht;
     int heap_size;
+    ccHeap *ht;
+    ccHeap *he;
+    ccHeapFree *free;
 
     ccASSERT( (int)_stack_size == 0x8000 );
     heap_size = 0x1ffe000 - ( (int)( (char *)_end + ( (int)_stack_size + 0x1000 ) ) + 0x1000 );
@@ -61,8 +61,8 @@ ccHeapFree::SearchFree
 */
 ccHeapFree *ccHeapFree::SearchFree( unsigned int l_size )
 {
-    ccHeapFreeList2 *lend;
     ccHeapFreeList2 *lnow;
+    ccHeapFreeList2 *lend;
 
     if ( l_size < 4096 )
     {
@@ -157,14 +157,14 @@ _ccMalloc
 */
 static void *_ccMalloc( unsigned int align, unsigned int size, unsigned int, int flag )
 {
-    unsigned int al;
+    int dif;
+    ccHeap *before;
+    ccHeap *next;
+    ccHeap *now;
+    ccHeapFree *free;
     ccHeap *top;
     unsigned int fsize;
-    ccHeapFree *free;
-    ccHeap *now;
-    ccHeap *next;
-    ccHeap *before;
-    int dif;
+    unsigned int al;
 
     dif = DIntr();
     size = ( align + sizeof( ccHeap ) + 15 + size ) & ~15;
@@ -282,10 +282,10 @@ _ccFree
 */
 static void _ccFree( void *adrs )
 {
-    ccHeap *next;
-    ccHeap *before;
-    ccHeap *now;
     int dif;
+    ccHeap *now;
+    ccHeap *before;
+    ccHeap *next;
 
     if ( !adrs )
     {
@@ -356,11 +356,11 @@ ccMemReduce
 */
 int ccMemReduce( void *adrs, unsigned int newsize )
 {
-    unsigned int size;
-    ccHeapFree *free;
-    ccHeap *next;
-    int dif;
     ccHeap *now;
+    int dif;
+    ccHeap *next;
+    ccHeapFree *free;
+    unsigned int size;
 
     now = (ccHeap *)adrs - 1;
     newsize = ( newsize + sizeof( ccHeap ) + 15 ) & ~15;

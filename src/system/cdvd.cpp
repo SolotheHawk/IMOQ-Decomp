@@ -128,9 +128,9 @@ ccCdStRead
 */
 int ccCdStRead( unsigned int sectSize, void *buf, unsigned int breath, unsigned int &readlsn, sceCdRMode &cdMode )
 {
-    int status;
-    int ret;
     unsigned int err;
+    int ret;
+    int status;
 
     for ( ;; )
     {
@@ -199,8 +199,8 @@ ccCdvd::StStart
 */
 void ccCdvd::StStart( unsigned int lsn )
 {
-    int errCnt;
     int ret;
+    int errCnt;
 
     errCnt = 0;
     for ( ;; )

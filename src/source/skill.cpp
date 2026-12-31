@@ -68,8 +68,8 @@ ccThSkillDelete
 */
 void ccThSkillDelete( void * )
 {
-    ccSkill *np;
     ccSkill *sp;
+    ccSkill *np;
 
     for ( sp = SkillEntryTop; sp; sp = np )
     {
@@ -312,15 +312,15 @@ _ccSkillRequest
 */
 ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
 {
-    ccBattleAbility *tbtElm;
-    ccBattleAbility *tbt;
-    int adef;
-    int atr;
-    char name[20];
-    int ii = 0; // the debug info records it; nothing reads it
-    int sf;
-    ccSkill *np;
     ccSkill *sp;
+    ccSkill *np;
+    int sf;
+    int ii = 0; // the debug info records it; nothing reads it
+    char name[20];
+    int atr;
+    int adef;
+    ccBattleAbility *tbt;
+    ccBattleAbility *tbtElm;
 
     if ( type == 0 || type == 2 )
     {
@@ -1665,12 +1665,12 @@ int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam )
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    float range;
-    int result;
     S *s;
-    int rType;
-    int tType;
     ccChar *cmnd;
+    int tType;
+    int rType;
+    int result;
+    float range;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -1749,11 +1749,11 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillPara
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    float range;
-    int result;
     S *s;
-    int rType;
     ccChar *cmnd;
+    int rType;
+    int result;
+    float range;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -1822,12 +1822,12 @@ int ccSkillModifyCondition( ccChar *caster, ccChar *target, int skillID, int ite
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    int tType;
-    float range;
-    int result;
     S *s;
     ccChar *cmnd;
+    int tType;
+    int result;
     int eType;
+    float range;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -1909,11 +1909,11 @@ int ccSkillModifyCondition( ccChar *caster, float *tPos, int tType, int skillID,
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    float range;
-    int eType;
-    int result;
     S *s;
     ccChar *cmnd;
+    int result;
+    int eType;
+    float range;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -1977,9 +1977,9 @@ _ccSkillModifyCondition
 */
 void _ccSkillModifyCondition( ccChar *creator, ccChar *target, int ID )
 {
+    ccCondition *cp;
     ccCharParamElement *baTemp;
     ccCharParamElement *baTime;
-    ccCondition *cp;
     int charType;
 
     cp = ccGetCondition( target );
@@ -2416,8 +2416,8 @@ ccSkill::HealingSystem
 */
 void ccSkill::HealingSystem()
 {
-    int n;
     int START;
+    int n;
 
     START = 75;
     if ( type == 1 || count == START )
@@ -2473,12 +2473,12 @@ ccSkill::RecoverySystem
 */
 void ccSkill::RecoverySystem()
 {
-    int n;
+    ccCondition *cp;
     ccCharParamElement *baTemp;
     ccCharParamElement *baTime;
-    int affect;
     int charType;
-    ccCondition *cp;
+    int affect;
+    int n;
 
     affect = 0;
     if ( ccCheckTarget( target ) && ( target->condition.dead == 0 || ID == 180 ) )
@@ -2789,17 +2789,17 @@ ccSkill::FallSystem
 */
 void ccSkill::FallSystem()
 {
-    int i;
-    float f;
-    float r;
-    float rr;
-    float zz;
-    int n;
-    float p[4];
-    int TC3;
-    int TC2;
-    int LAG;
     int TC1;
+    int LAG;
+    int TC2;
+    int TC3;
+    float p[4];
+    int n;
+    float f;
+    float rr;
+    float r;
+    float zz;
+    int i;
 
     // the debug info records LAG, TC2 and TC3 too; nothing reads them
     LAG = 0;
@@ -3126,9 +3126,9 @@ void ccSkill::UpheavalSystem()
     }
     else if ( count == START )
     {
+        int s1;
         float pp[4];
         ccParticleGenerator *gp;
-        int s1;
 
         switch ( param->type & 0xfc )
         {
@@ -3475,9 +3475,9 @@ ccCheckTargetConditionBySkill
 */
 int ccCheckTargetConditionBySkill( ccChar *tp, int sid )
 {
+    ccCondition *cd;
     ccBattleAbility *ba;
     ccAttribute *at;
-    ccCondition *cd;
 
     cd = ccGetCondition( tp );
     if ( tp->base->type & 0x60 )

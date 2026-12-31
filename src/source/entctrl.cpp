@@ -853,8 +853,8 @@ ccCheckDrainEnemy
 */
 unsigned char ccCheckDrainEnemy( int id )
 {
-    int raceId;
     int race;
+    int raceId;
 
     ccGetEnemyRace( id, &race, &raceId );
     if ( raceId == 0 )
@@ -942,8 +942,8 @@ ccCheckNameExtObject
 */
 unsigned char ccCheckNameExtObject( char const *name )
 {
-    char *cp;
     char cname[30];
+    char *cp;
 
     strcpy( cname, name );
     cp = strchr( cname, '_' );
@@ -969,9 +969,9 @@ ccEntryChangeCLUT
 void ccEntryChangeCLUT( ccEntry *ent, ccClump *clump )
 {
     ccStream *ccsc;
-    char *cp;
     ccMaterialChunk *mater;
     ccClutChunk *clut;
+    char *cp;
 
     ccsc = ent->ccsc;
     cp = ent->clut;
@@ -1039,8 +1039,8 @@ ccRegisterEnemyOne
 */
 void ccRegisterEnemyOne( int lid )
 {
-    int did;
     int mid;
+    int did;
 
     ccSetEnemyExist( lid );
     ccRegisterEnemyTbl[ccRegisterEnemyNum] = lid;
@@ -1098,12 +1098,12 @@ ccAnalyzeEnemyList
 */
 int ccAnalyzeEnemyList( int lsv, int ltp, int lrk )
 {
-    int eneListEnd;
     int i;
     int lid;
     int *registerTable;
     ccEnemyList *eneList;
     int *eneListP;
+    int eneListEnd;
     int eneLevel[3];
     int ret;
     ccCharBaseParam *bParam;
@@ -1371,10 +1371,10 @@ ccEntryObj::routine
 */
 void ccEntryObj::routine()
 {
-    float ltr;
-    S *s;
-    float trad;
     float grad[4];
+    float trad;
+    S *s;
+    float ltr;
 
     if ( grotSpd )
     {
@@ -1586,8 +1586,8 @@ ccEntryCtrl::entryEnemyObject
 */
 void ccEntryCtrl::entryEnemyObject( ccEntryObj *obj )
 {
-    ccEntryParam ep;
     int lid;
+    ccEntryParam ep;
 
     if ( obj->entParam.param[2] )
     {
@@ -2561,8 +2561,8 @@ ccThEntryCtrl
 */
 void ccThEntryCtrl( void *data )
 {
-    ccEntryCtrl *entc;
     ccTscb *tsm;
+    ccEntryCtrl *entc;
     tsm = (ccTscb *)data;
     tsm->SetName( "ENTRY" );
     tsm->mask |= 0x10;
@@ -2673,8 +2673,8 @@ ccThEntryCtrlDelete
 */
 void ccThEntryCtrlDelete( void *t )
 {
-    int gameSta;
     ccEntryCtrl *entc;
+    int gameSta;
     entc = (ccEntryCtrl *)t;
     gameSta = game->GetStatus();
     if ( game->CheckSceneReplace() || gameSta != 5 )

@@ -221,11 +221,11 @@ ccBoss02::ccBoss02
 */
 ccBoss02::ccBoss02()
 {
-    ccDummyPosChunk *dmy;
-    ccBoss02Slave *slv;
+    int i;
     int PAT_NUM;
     int Num;
-    int i;
+    ccBoss02Slave *slv;
+    ccDummyPosChunk *dmy;
 
     ActionStartFlg = 0.0f;
     m = 0.0f;
@@ -399,12 +399,12 @@ ccBoss02::Action
 void ccBoss02::Action()
 {
     unsigned char check;
-    ccBoss02Slave *slv;
-    int pn;
     int dirCou = 0; // the debug info records it; nothing reads it
-    float Z;
+    ccBoss02Slave *slv;
     float tempPos[4];
+    float Z;
     int i;
+    int pn;
 
     check = 0;
     switch ( actNum )
@@ -719,8 +719,8 @@ ccBoss02::Main
 */
 void ccBoss02::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -1414,10 +1414,10 @@ ccBoss02::Pattern02
 */
 void ccBoss02::Pattern02()
 {
-    int SwitchFlg;
-    float dd;
-    unsigned char Rand;
     float tp[4];
+    unsigned char Rand;
+    float dd;
+    int SwitchFlg;
 
     if ( PFlg )
     {
@@ -1476,8 +1476,8 @@ ccBoss02::Pattern05
 */
 void ccBoss02::Pattern05( int dist )
 {
-    float dd;
     float tp[4];
+    float dd;
 
     if ( PFlg )
     {
@@ -1553,10 +1553,10 @@ static inline float HalfTurnStep( float n )
 
 void ccBoss02::Pattern07()
 {
-    float RotPoint;
     float Mat[4][4];
     float Test[4];
     float sub[4];
+    float RotPoint;
 
     ccVu0ClearVector( Test );
     ccVu0ClearVector( sub );
@@ -1613,8 +1613,8 @@ ccBoss02::Pattern08
 */
 void ccBoss02::Pattern08()
 {
-    int SwitchFlg;
     float tp[4];
+    int SwitchFlg;
 
     if ( cou == 0 )
     {
@@ -1682,14 +1682,14 @@ ccBoss02::Pattern10
 */
 void ccBoss02::Pattern10()
 {
+    ccParticleGenerator *gp;
+    float Mat[4][4];
+    float Test[4];
+    float sub[4];
     int WaitCount;
     float RotPoint;
     float APoint;
     float Zrot;
-    float Mat[4][4];
-    float Test[4];
-    float sub[4];
-    ccParticleGenerator *gp;
 
     ccVu0ClearVector( Test );
     ccVu0ClearVector( sub );
@@ -1822,8 +1822,8 @@ ccBoss02::Pattern11
 */
 void ccBoss02::Pattern11( int dist )
 {
-    float dd;
     float tp[4];
+    float dd;
 
     if ( cou == 0 )
     {
@@ -1887,11 +1887,11 @@ ccBoss02::SkillAttack
 */
 void ccBoss02::SkillAttack()
 {
-    float Z;
+    int Skilltype;
+    ccParticleGenerator *gp;
     float tempPos[4];
     float tempView[4];
-    ccParticleGenerator *gp;
-    int Skilltype;
+    float Z;
 
     if ( ccCheckTarget( targetChar ) == 0 )
     {
@@ -2025,11 +2025,11 @@ ccBoss02::CheckRange
 */
 unsigned char ccBoss02::CheckRange( float *pos )
 {
+    unsigned char PosFlg;
     float PX;
     float PY;
     float MaxX;
     float MaxY;
-    unsigned char PosFlg;
 
     PosFlg = 0;
     PX = fabs( pos[0] );
@@ -2050,12 +2050,12 @@ ccBoss02::RndTarget
 */
 ccChar *ccBoss02::RndTarget()
 {
-    int n;
     ccChar *target;
     int Retake;
     int num;
     int CharFlg;
     ccChar *pc;
+    int n;
 
     Retake = 0;
     num = 0;
@@ -2141,8 +2141,8 @@ ccBoss02::CharALLHold
 */
 void ccBoss02::CharALLHold()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -2250,12 +2250,12 @@ ccBoss02::MagicSquare
 */
 void ccBoss02::MagicSquare()
 {
-    int n;
-    // the debug info records Z; nothing reads it
-    float Z = 0.0f;
     float tempPos[4];
     float tempView[4];
     float ansVec[4];
+    // the debug info records Z; nothing reads it
+    float Z = 0.0f;
+    int n;
 
     switch ( cou )
     {
@@ -2430,13 +2430,13 @@ ccBoss02::AllAttack
 */
 void ccBoss02::AllAttack()
 {
-    int aws;
-    ccParticleGenerator *gp;
-    int ID;
+    ccEffSamonRing *Sub1;
     float Trot[4];
     float Tsca[4];
     float Spoint[4];
-    ccEffSamonRing *Sub1;
+    int ID;
+    ccParticleGenerator *gp;
+    int aws;
 
     switch ( flg )
     {
@@ -2530,13 +2530,13 @@ ccBoss02::IceAttack
 */
 void ccBoss02::IceAttack()
 {
-    int n;
-    float Rot2;
-    float Rot = 0.0f; // the debug info records it; nothing reads it
-    float Z;
-    float Y;
     float Mat[4][4];
     float Vec[4][4];
+    float Y;
+    float Z;
+    float Rot = 0.0f; // the debug info records it; nothing reads it
+    float Rot2;
+    int n;
 
     sceVu0UnitMatrix( Mat );
     ccVu0ClearVector( Vec[0] );
@@ -2614,14 +2614,14 @@ ccBoss02::ThunderAttack
 */
 void ccBoss02::ThunderAttack()
 {
-    int n;
-    // the debug info records Rot2; nothing reads it
-    float Rot2 = 0.0f;
-    float Rot;
-    float Z;
-    float Y;
     float Mat[4][4];
     float Vec[4][4];
+    float Y;
+    float Z;
+    float Rot;
+    // the debug info records Rot2; nothing reads it
+    float Rot2 = 0.0f;
+    int n;
 
     sceVu0UnitMatrix( Mat );
     ccVu0ClearVector( Vec[0] );
@@ -2699,14 +2699,14 @@ ccBoss02::BlazeAttack
 */
 void ccBoss02::BlazeAttack()
 {
-    int n;
-    // the debug info records Rot2; nothing reads it
-    float Rot2 = 0.0f;
-    float Rot;
-    float Z;
-    float Y;
     float Mat[4][4];
     float Vec[4][4];
+    float Y;
+    float Z;
+    float Rot;
+    // the debug info records Rot2; nothing reads it
+    float Rot2 = 0.0f;
+    int n;
 
     sceVu0UnitMatrix( Mat );
     ccVu0ClearVector( Vec[0] );
@@ -2939,12 +2939,12 @@ ccBoss02Slave::SetStartPosition
 */
 void ccBoss02Slave::SetStartPosition()
 {
-    float Yrot;
-    // the debug info records ObjRot; nothing reads it
-    float ObjRot = 0.0f;
     sceVu0FMATRIX Mat;
     float spd[4];
     float CamRot[4];
+    // the debug info records ObjRot; nothing reads it
+    float ObjRot = 0.0f;
+    float Yrot;
 
     cameraGetRot( CamRot, camID );
     Yrot = PI + CamRot[2];
@@ -3120,17 +3120,17 @@ ccBoss02Slave::EnemyBurst
 */
 void ccBoss02Slave::EnemyBurst()
 {
-    int ringID;
-    ccEffSamonRing *Sub2;
-    ccEffSamonRing *Sub1;
-    ccParticleGenerator *gp;
-    int ID;
     float offset[4];
     float Tpos[4];
     float Trot[4];
     float Tsca[4];
     float Spoint[4];
     float Vcam[4];
+    int ID;
+    ccParticleGenerator *gp;
+    ccEffSamonRing *Sub1;
+    ccEffSamonRing *Sub2;
+    int ringID;
 
     gp = new ccParticleGenerator( &BurstGenerator[3], &BurstForceField[4], &BurstForceField[3], 0, 0 );
     sceVu0CopyVector( gp->pos, TargetPOS );

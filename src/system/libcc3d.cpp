@@ -575,8 +575,8 @@ ccTexChunk::SetBuffAdrs
 */
 void ccTexChunk::SetBuffAdrs( ccBuffPos *buffPos )
 {
-    int i;
     short buffAdrs[4];
+    int i;
 
     for ( i = 0; i <= mipmap; i++ )
     {
@@ -776,11 +776,11 @@ ccBltGrpChunk::~ccBltGrpChunk
 */
 ccBltGrpChunk::~ccBltGrpChunk()
 {
-    ccBltGrpChunk *chunk;
-    ccBltGrpClutList *cnxt;
-    ccBltGrpClutList *cnow;
-    ccBltGrpTexList *tnxt;
     ccBltGrpTexList *tnow;
+    ccBltGrpTexList *tnxt;
+    ccBltGrpClutList *cnow;
+    ccBltGrpClutList *cnxt;
+    ccBltGrpChunk *chunk;
 
     tnow = texRoot;
     while ( tnow )
@@ -870,8 +870,8 @@ ccBltGrpChunk::DelChunk
 */
 void ccBltGrpChunk::DelChunk( ccTexChunk *chunk )
 {
-    ccBltGrpTexList *old;
     ccBltGrpTexList *now;
+    ccBltGrpTexList *old;
 
     old = 0;
     for ( now = texRoot; now; now = now->next )
@@ -904,8 +904,8 @@ ccBltGrpChunk::DelChunk
 */
 void ccBltGrpChunk::DelChunk( ccClutChunk *chunk )
 {
-    ccBltGrpClutList *old;
     ccBltGrpClutList *now;
+    ccBltGrpClutList *old;
 
     old = 0;
     for ( now = clutRoot; now; now = now->next )
@@ -938,8 +938,8 @@ ccBltGrpChunk::LockBlt
 */
 void ccBltGrpChunk::LockBlt()
 {
-    ccBltGrpClutList *cnow;
     ccBltGrpTexList *tnow;
+    ccBltGrpClutList *cnow;
 
     for ( tnow = texRoot; tnow; tnow = tnow->next )
     {
@@ -964,8 +964,8 @@ ccBltGrpChunk::UnlockBlt
 */
 void ccBltGrpChunk::UnlockBlt()
 {
-    ccBltGrpClutList *cnow;
     ccBltGrpTexList *tnow;
+    ccBltGrpClutList *cnow;
 
     for ( tnow = texRoot; tnow; tnow = tnow->next )
     {
@@ -990,8 +990,8 @@ ccBltGrpChunk::MakePacketLoadData
 */
 void ccBltGrpChunk::MakePacketLoadData( ccLayer *layer )
 {
-    ccBltGrpClutList *cnow;
     ccBltGrpTexList *tnow;
+    ccBltGrpClutList *cnow;
 
     for ( tnow = texRoot; tnow; tnow = tnow->next )
     {
@@ -1616,8 +1616,8 @@ ccLightGrp::AddGrp
 */
 void ccLightGrp::AddGrp( ccLight *light )
 {
-    ccLight *now;
     ccLight *old;
+    ccLight *now;
 
     if ( light->grpRoot == 0 )
     {
@@ -1786,8 +1786,8 @@ int ccDirectLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
     {
         float v[4];
     };
-    float v;
     float rr;
+    float v;
 
     if ( intensity <= CC_LIGHT_MIN_INTENSITY )
     {
@@ -1901,10 +1901,10 @@ int ccSpotLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
     {
         float v[4];
     };
-    float hotSpotR;
-    float v;
-    float fallOffR;
     float r;
+    float fallOffR;
+    float v;
+    float hotSpotR;
 
     if ( intensity <= CC_LIGHT_MIN_INTENSITY )
     {
@@ -1979,8 +1979,8 @@ int ccOmniLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
         float v[4];
         float sq[4];
     };
-    float r;
     float v;
+    float r;
 
     if ( intensity <= CC_LIGHT_MIN_INTENSITY )
     {
@@ -2230,11 +2230,11 @@ inline void ccMmat::DuplicateMaterial()
 
 void ccMmat::Duplicate( unsigned int dup, unsigned short type )
 {
-    int i;
-    u_long128 *dp1;
-    u_long128 *dp0;
-    unsigned char f;
     void *data;
+    unsigned char f;
+    u_long128 *dp0;
+    u_long128 *dp1;
+    int i;
 
     if ( dup & CC_DUP_MATERIAL )
     {
@@ -3459,9 +3459,9 @@ ccClump::Init
 */
 void ccClump::Init( ccClumpChunk *chunk )
 {
-    ccChunkIndex *baseIndex;
-    ccChunkIndex *objIndex;
     int i;
+    ccChunkIndex *objIndex;
+    ccChunkIndex *baseIndex;
 
     index = chunk->index;
     ccstag = CC_CCS_CLUMP;
@@ -3537,8 +3537,8 @@ ccClump::Duplicate
 */
 void ccClump::Duplicate( unsigned int dup )
 {
-    ccCoord * *oldObjTbl;
     int i;
+    ccCoord * *oldObjTbl;
 
     if ( dup & CC_DUP_OBJS )
     {
@@ -3713,9 +3713,9 @@ ccClump::GetObjAdrsF
 */
 ccCoord *ccClump::GetObjAdrsF( char const *name, int f, ccSubstSearchResult *result )
 {
-    ccChunkIndex *index;
-    int i;
     ccSearchChunkName tmp;
+    int i;
+    ccChunkIndex *index;
 
     ccSetSearchChunkName( tmp, name );
     for ( i = 0; i < objNum; i++ )
@@ -3981,9 +3981,9 @@ ccModelDmaTag_SetTag
 */
 void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type )
 {
-    int sk2;
-    int cnt;
     int num;
+    int cnt;
+    int sk2;
 
     sk2 = ( ( type & 1 ) ? 0 : 1 ) + ( ( ( type & 1 ) ? 1 : 2 ) + 1 + ( ( type & 0x400 ) ? 0 : 1 ) );
     *(u_long128 *)dp = 0;
@@ -4036,9 +4036,9 @@ ccModelDmaTag_SetVertex
 void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
     ccModelDmaVertex *vertexData )
 {
+    int num;
     int sk2;
     int cnt;
-    int num;
 
     sk2 = ( ( type & 1 ) ? 1 : 2 ) + ( ( type & 1 ) ? 0 : 1 ) + ( ( type & 0x400 ) ? 0 : 1 ) + 1;
     dp += 1;
@@ -4065,9 +4065,9 @@ ccModelDmaTag_SetNormal
 void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
     ccModelDmaNormal *normalData )
 {
+    int num;
     int sk2;
     int cnt;
-    int num;
 
     if ( normalData == 0 )
     {
@@ -4118,16 +4118,16 @@ ccModelDmaTag_SetColor
 void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
     ccModelDmaColor *colorData )
 {
-    int sk2;
-    int sk1;
-    int cnt;
-    int num;
     static colorTbl defaultDmaColorData[4] = {
         { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
         { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
         { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
         { { 0x80808080, 0x80808080, 0x80808080, 0x80808080 } },
     };
+    int num;
+    int sk1;
+    int cnt;
+    int sk2;
 
     if ( type & 1 )
     {
@@ -4176,9 +4176,9 @@ ccModelDmaTag_SetST
 */
 void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaST *stData )
 {
+    int num;
     int sk1;
     int cnt;
-    int num;
 
     if ( type & 0x400 )
     {
@@ -4740,8 +4740,8 @@ ccObj::Draw
 */
 void ccObj::Draw( float tp )
 {
-    ccDrawModelParam *param;
     unsigned int f;
+    ccDrawModelParam *param;
 
     SetLWMatrix();
     tp *= GetTransparency();

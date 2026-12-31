@@ -265,8 +265,8 @@ ccDrawEnv::SetLightMatrix
 */
 void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos )
 {
-    SetLightMatrixWork *s;
     ccLight *light;
+    SetLightMatrixWork *s;
 
     s = (SetLightMatrixWork *)ccSpadAlloc( sizeof( SetLightMatrixWork ) );
     s->lightNormalPtr = (float (*)[4][4])lightNormal;

@@ -160,9 +160,9 @@ ccSoundMain
 */
 void ccSoundMain( void *data )
 {
-    ccSound *snd;
     ccTscb *tsm;
     int iopMSINBuffAddr;
+    ccSound *snd;
 
     tsm = (ccTscb *)data;
     tsm->SetName( "SOUND" );
@@ -559,8 +559,8 @@ ccTransToIOP
 static int ccTransToIOP( void *iopAddr, void *eeAddr, int size )
 {
     unsigned int did;
-    int wait;
     int sifDma;
+    int wait;
     transData.data = (unsigned int)eeAddr;
     transData.addr = (unsigned int)iopAddr;
     transData.size = size;
@@ -674,8 +674,8 @@ spuInit
 */
 static void spuInit()
 {
-    sceSdEffectAttr r_attr;
     int i;
+    sceSdEffectAttr r_attr;
     sceSdRemoteInit();
     sceSdRemote( 1, 0x8000, 0 );
     for ( i = 0; i < 2; i++ )
@@ -749,12 +749,12 @@ ccSndSQLoad
 */
 int ccSndSQLoad( int param )
 {
-    char *playType;
+    int sqHDaddrTop;
+    unsigned int heapSize;
+    int i;
     SQTBL *sq;
     SQ_LOAD *sqData;
-    int i;
-    unsigned int heapSize;
-    int sqHDaddrTop;
+    char *playType;
 
     ccSnd->initBeforeLoad();
     do
@@ -1066,8 +1066,8 @@ ccSoundRpc
 */
 void ccSoundRpc( void *data )
 {
-    ccTscb *tsm;
     int i;
+    ccTscb *tsm;
 
     tsm = (ccTscb *)data;
     tsm->SetName( "SND_RPC" );
@@ -1141,8 +1141,8 @@ sqStatusGet
 */
 static void sqStatusGet()
 {
-    int sqPortStatus;
     int i;
+    int sqPortStatus;
     sqPortStatus = ccSndCmd3( 0x8090, 0 );
     for ( i = 0; i < 3; i++ )
     {
@@ -1227,11 +1227,11 @@ ccSndCmd3
 */
 int ccSndCmd3( int command, int data )
 {
+    int rsize;
+    int mode;
+    int sifCheck;
     int test;
     int waitCnt;
-    int sifCheck;
-    int mode;
-    int rsize;
 
     rsize = 0;
     waitCnt = 0;
@@ -1336,10 +1336,10 @@ ccSndChangeData
 void ccSndChangeData( WaveData *wave, int oldNum )
 {
     SQ_LOAD *sqData;
-    SQTBL *sq;
-    int i;
-    unsigned int heapSize;
     int sqHDaddrTop;
+    unsigned int heapSize;
+    int i;
+    SQTBL *sq;
 
     switch ( oldNum )
     {
@@ -1554,8 +1554,8 @@ sewordCmd2
 */
 int sewordCmd2( int command, void *dataAdrs, int dataSize )
 {
-    int waitCnt = 0; // the debug info records it; nothing reads it
     int sifCheck;
+    int waitCnt = 0; // the debug info records it; nothing reads it
 
     if ( rpc4called != 0 )
     {

@@ -101,10 +101,10 @@ TOBJ::Draw
 */
 void TOBJ::Draw()
 {
+    ccSubstSearchResult result( 64 );
+    ccCoord *coord;
     float dogPos[4];
     float dogRot[4];
-    ccCoord *coord;
-    ccSubstSearchResult result( 64 );
 
     if ( sleep )
     {
@@ -418,11 +418,11 @@ BIRD::Move
 */
 void BIRD::Move()
 {
+    int x;
+    int y;
     float add[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     float lp[4];
-    int y;
-    int x;
 
     x = (int)( 20.0f * sinf( rot ) );
     y = (int)( -20.0f * cosf( rot ) );

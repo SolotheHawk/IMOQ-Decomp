@@ -118,9 +118,9 @@ ccMcard::getInfo
 */
 int ccMcard::getInfo( int portNum, int slot )
 {
-    MC_INFO info2;
-    MC_INFO *info;
     int ret;
+    MC_INFO *info;
+    MC_INFO info2;
 
     // ask twice, until two answers in a row agree
     info = &port[portNum];
@@ -374,11 +374,11 @@ ccMcard::DataWrite
 */
 int ccMcard::DataWrite( int portNum, int slot, int fileNum, void *buf, int size )
 {
-    char openFile[64];
-    int errCode;
+    int ret;
     int fd;
     int result;
-    int ret;
+    int errCode;
+    char openFile[64];
 
     // errorCheck is told the step that failed: 0 read, 1 write, 2 open,
     // 3 the open's result when reading, 4 close, 5 the close's result
@@ -462,11 +462,11 @@ ccMcard::SaveSys
 */
 int ccMcard::SaveSys( int portNum, int slot, void *buf, int size )
 {
-    char openFile[64];
-    int errCode;
+    int ret;
     int fd;
     int result;
-    int ret;
+    int errCode;
+    char openFile[64];
 
     // the system file is named after its directory
     errCode = 0;
@@ -543,11 +543,11 @@ ccMcard::DataRead
 */
 int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, int vol )
 {
-    char openFile[64];
-    int errCode;
+    int ret;
     int fd;
     int result;
-    int ret;
+    int errCode;
+    char openFile[64];
 
     // vol: the volume whose save is read, not always the one running
     errCode = 0;
@@ -628,11 +628,11 @@ ccMcard::ReadSys
 */
 int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
 {
-    char openFile[64];
-    int errCode;
+    int ret;
     int fd;
     int result;
-    int ret;
+    int errCode;
+    char openFile[64];
 
     errCode = 0;
     strcpy( openFile, mcDirName[vol - 1] );

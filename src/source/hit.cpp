@@ -42,9 +42,9 @@ float ccLandHitCheck( float *pos, unsigned int mask )
         float mp[4];
     };
 
-    SP *sp;
-    float resultZ;
     float d;
+    float resultZ;
+    SP *sp;
 
     sp = (SP *)ccSpadAlloc( sizeof( SP ) );
     ccTransPosW2M( sp->mp, pos );

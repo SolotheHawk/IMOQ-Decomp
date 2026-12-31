@@ -229,9 +229,9 @@ ccAddFileList
 */
 void ccAddFileList( ccFileList *fl )
 {
-    char *tmp;
-    FILELIST *sfl;
     int i;
+    FILELIST *sfl;
+    char *tmp;
 
     sfl = &sceneFileList[sceneFileListNum];
     i = sceneFileListNum;
@@ -291,8 +291,8 @@ ccAddFileListOne
 */
 void ccAddFileListOne( ccFileList *fl )
 {
-    char *tmp;
     FILELIST *sfl;
+    char *tmp;
 
     sfl = &sceneFileList[sceneFileListNum];
     if ( fl->category == -1 || fl->name == 0 )
@@ -348,9 +348,9 @@ ccAddFileListName
 */
 void ccAddFileListName( int c, char *n )
 {
-    char *tmp;
-    FILELIST *sfl;
     ccFileList fl;
+    FILELIST *sfl;
+    char *tmp;
 
     sfl = &sceneFileList[sceneFileListNum];
     fl.category = c;
@@ -409,9 +409,9 @@ fileConflictCheck
 */
 static int fileConflictCheck( ccFileList *check )
 {
-    char *tmp;
-    char name[64];
     int i;
+    char name[64];
+    char *tmp;
 
     ccCopyName( name, check->name );
     tmp = strchr( name, '.' );
@@ -528,13 +528,13 @@ FileReadTh
 */
 void FileReadTh( ccTscb *tsm )
 {
-    unsigned int rsize;
-    char *radrs;
-    unsigned int sect;
-    unsigned int blocksize;
-    ccCdvd *ccCd;
-    unsigned int rest;
     ccRingBufferTh *rp;
+    unsigned int rest;
+    ccCdvd *ccCd;
+    unsigned int blocksize;
+    unsigned int sect;
+    char *radrs;
+    unsigned int rsize;
 
     tsm->mask |= 6;
     tsm->SetName( "File Read" );
@@ -873,10 +873,10 @@ searchFname
 */
 FILEDATA *searchFname( FILELIST *list )
 {
-    int i;
+    FILEDATA *fdata;
     char tmp[32];
     char tmp2[32];
-    FILEDATA *fdata;
+    int i;
 
     fdata = categoryFDTbl[list->category];
     if ( list->category != 19 )

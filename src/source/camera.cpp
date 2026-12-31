@@ -80,9 +80,9 @@ ccThCamera
 */
 void ccThCamera( void *data )
 {
-    ccTscb *tsm = (ccTscb *)data;
-    int area = 0; // the debug info records it; nothing reads it
     int i;
+    int area = 0; // the debug info records it; nothing reads it
+    ccTscb *tsm = (ccTscb *)data;
 
     tsm->SetName( "CAMERA" );
     tcam.cptr = new ccCam( 0 );
@@ -134,10 +134,10 @@ cameraInit
 */
 void cameraInit( int type )
 {
-    float dd;
-    int allResetFlag;
-    float df;
     float t[4];
+    float dd;
+    float df;
+    int allResetFlag;
 
     allResetFlag = 1;
     if ( game->GetArea() == 2 && game->GetDungeon() == game->GetDungeonPrev() && game->GetFloor() == game->GetFloorPrev() )
@@ -482,8 +482,8 @@ cameraGetRot
 */
 void cameraGetRot( float *rot, int id )
 {
-    CAMERA *cam;
     float t[4];
+    CAMERA *cam;
 
     if ( id == 1 )
     {
@@ -506,8 +506,8 @@ cameraGetRot2
 */
 void cameraGetRot2( float *rot, int id )
 {
-    CAMERA *cam;
     float t[4];
+    CAMERA *cam;
 
     if ( id == 1 )
     {
@@ -808,9 +808,6 @@ avoidObstacle
 */
 static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam )
 {
-    float offset[4];
-    float check[4];
-    float mp[4];
     int i;
     int n;
     unsigned short deg;
@@ -819,6 +816,9 @@ static void avoidObstacle( float *np, float *tp, float *cp, CAMERA *cam )
     float stepXY;
     float dist;
     float distXY;
+    float offset[4];
+    float check[4];
+    float mp[4];
 
     deg = cam->deg[0];
     if ( deg >= 0x8000 )
@@ -929,11 +929,11 @@ cameraShockAbsorber
 */
 void cameraShockAbsorber()
 {
-    int mp;
     int i;
     int p;
     int t;
     int c;
+    int mp;
     int d;
     int r;
     short os;
@@ -1049,8 +1049,8 @@ checkCameraShakeRange
 */
 unsigned char checkCameraShakeRange( float *pos )
 {
-    float dist;
     float tv[4];
+    float dist;
 
     if ( ccCheckCameraDeg( pos, 0x3000 ) )
     {
@@ -1151,9 +1151,9 @@ cameraSoftResetParam
 */
 void cameraSoftResetParam( short dz, short dx, float dist )
 {
-    float df;
-    float dd;
     CAMERA *cp;
+    float dd;
+    float df;
 
     if ( dist == -1.0f )
     {

@@ -187,8 +187,8 @@ ccSetMainVol
 */
 void ccSetMainVol( int vol )
 {
-    int mainVol;
     int volume;
+    int mainVol;
 
     mainVol = ccSnd->mainVol;
     if ( mainVol != vol )
@@ -378,8 +378,8 @@ ccSqPlay
 */
 void ccSqPlay( int sqId )
 {
-    int midiport;
     int hdport;
+    int midiport;
 
     if ( sqId < ccSnd->sqNum )
     {
@@ -403,8 +403,8 @@ ccSqPlayVol
 */
 void ccSqPlayVol( int sqId, unsigned short vol )
 {
-    int midiport;
     int hdport;
+    int midiport;
 
     // the early return keeps -inline auto from expanding it, as retail does
     if ( sqId >= ccSnd->sqNum )
@@ -459,10 +459,10 @@ ccSqFade
 */
 void ccSqFade( int sqId, unsigned short per, int t, unsigned char sw )
 {
-    int hdport;
-    int midiport;
     int nowVol;
     int endVol;
+    int hdport;
+    int midiport;
 
     if ( sqId < ccSnd->sqNum )
     {
@@ -527,8 +527,8 @@ ccSeOn3D
 */
 void ccSeOn3D( int code, float *pos )
 {
-    SETBL *se;
     sceMSInHsMsg hsMsg;
+    SETBL *se;
     int velocity;
     int panpot;
     unsigned short cdeg;
@@ -579,8 +579,8 @@ ccSeOn3DNote
 */
 void ccSeOn3DNote( int code, float *pos, char note )
 {
-    SETBL *se;
     sceMSInHsMsg hsMsg;
+    SETBL *se;
     int velocity;
     int panpot;
     unsigned short cdeg;
@@ -634,8 +634,8 @@ ccSeOn3DLoop
 */
 int ccSeOn3DLoop( int code, float *pos )
 {
-    SETBL *se;
     sceMSInHsMsg hsMsg;
+    SETBL *se;
     int velocity;
     int panpot;
     unsigned short cdeg;
@@ -790,8 +790,8 @@ ccSeOffLoop
 */
 void ccSeOffLoop( int code, int id )
 {
-    SETBL *se;
     sceMSInHsMsg hsMsg;
+    SETBL *se;
 
     se = &seData[code];
     hsMsg.d[0] = 0xfd;
@@ -972,9 +972,9 @@ ccSeSetParamSPC
 */
 void ccSeSetParamSPC( unsigned int param, ccChar *ch )
 {
-    float pos[4];
     ccCharBaseParam *bp;
     SE_NT *setbl;
+    float pos[4];
 
     bp = ch->GetBaseParam();
     sceVu0CopyVector( pos, ch->pos );
@@ -1064,9 +1064,9 @@ ccSeSetParamEnemy
 */
 void ccSeSetParamEnemy( unsigned int param, ccChar *ch, int category )
 {
-    float pos[4];
     ccCharBaseParam *bp;
     SE_NT *setbl;
+    float pos[4];
 
     sceVu0CopyVector( pos, ch->pos );
     bp = ch->GetBaseParam();
@@ -1095,9 +1095,9 @@ ccSeSetParamInu
 */
 void ccSeSetParamInu( unsigned int param, ccChar *ch )
 {
-    float pos[4];
     ccCharBaseParam *bp;
     SE_NT *setbl;
+    float pos[4];
 
     sceVu0CopyVector( pos, ch->pos );
     bp = ch->GetBaseParam();    // the debug info records it; nothing reads it
@@ -1127,8 +1127,8 @@ ccPortVolSet
 */
 void ccPortVolSet( int port, unsigned short vol )
 {
-    int volume;
     int portParam;
+    int volume;
 
     portParam = port + 176;
     switch ( port )
@@ -1284,8 +1284,8 @@ waterTest
 */
 void waterTest()
 {
-    SETBL *se;
     sceMSInHsMsg hsMsg;
+    SETBL *se;
     float pos1[4];
     float pos2[4];
     float dist;
@@ -1417,10 +1417,10 @@ tobjSeLoopStart
 */
 void tobjSeLoopStart( float *pos )
 {
-    SETBL *se;
     sceMSInHsMsg hsMsg;
-    int id;
+    SETBL *se;
     int i;
+    int id;
 
     if ( ccSnd->tobjFlag )
     {
@@ -1472,8 +1472,8 @@ tobjSeLoop
 */
 void tobjSeLoop( float *pos, float alpha )
 {
-    float cpos[4];
     sceMSInHsMsg hsMsg;
+    float cpos[4];
     float dist;
     float x;
     float y;
@@ -1620,9 +1620,9 @@ bgmBreed
 */
 void bgmBreed()
 {
-    ccDummyPosRotChunk *dmy;
     float ppos[4];
     float dist;
+    ccDummyPosRotChunk *dmy;
 
     if ( ccSnd->free[3] == 0 )
     {
@@ -1753,8 +1753,8 @@ ccSndStreamCtrl
 */
 void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
 {
-    int i;
     int sflag;
+    int i;
 
     sflag = sdata->size;
     if ( ccSnd->moviePlayerFlag )
@@ -2147,10 +2147,10 @@ wavPlay
 */
 void wavPlay()
 {
-    int volL;
-    int volume;
-    int volR;
     VOICE_DATA *vdata;
+    int volL;
+    int volR;
+    int volume;
 
     switch ( bgmWavCmd )
     {

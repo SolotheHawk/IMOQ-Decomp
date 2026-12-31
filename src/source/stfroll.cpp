@@ -172,11 +172,11 @@ ccThStaffRollCtrl::ccThStaffRollCtrl
 */
 ccThStaffRollCtrl::ccThStaffRollCtrl()
 {
-    ccSRDataGrp *grp;
-    int y;
-    int x;
-    ccThStaffRollLine *lineTbl;
     int i;
+    ccThStaffRollLine *lineTbl;
+    int x;
+    int y;
+    ccSRDataGrp *grp;
 
     srand( ccSys->count );
     lineTbl = GetLineTbl();
@@ -298,9 +298,9 @@ ccThStaffRollCtrl::ChangePage
 */
 void ccThStaffRollCtrl::ChangePage( int n )
 {
-    char *bgName;
-    ccSRDataGrp *grp;
     int pn;
+    ccSRDataGrp *grp;
+    char *bgName;
 
     m_scale = 0;
     m_rot = 0;
@@ -519,10 +519,10 @@ ccThStaffRollCtrl::_Fix
 void ccThStaffRollCtrl::_Fix()
 {
     ccThStaffRollLine *line;
-    ccMask *maskBG;
+    int allOut = 0; // the debug info records it; nothing reads it
     float t;
     float bgt;
-    int allOut = 0; // the debug info records it; nothing reads it
+    ccMask *maskBG;
 
     line = m_lineTbl;
     t = m_transparency;
@@ -579,12 +579,12 @@ ccThStaffRollCtrl::_End
 */
 void ccThStaffRollCtrl::_End()
 {
-    ccMask *maskBG;
-    int i;
+    ccThStaffRollLine *line;
+    int tblNum;
     float t;
     float bgt;
-    int tblNum;
-    ccThStaffRollLine *line;
+    int i;
+    ccMask *maskBG;
 
     tblNum = 19;
     t = m_transparency;
@@ -652,8 +652,8 @@ ccThStaffRollCtrl::_BGOnly
 */
 void ccThStaffRollCtrl::_BGOnly()
 {
-    ccMask *maskBG;
     float t;
+    ccMask *maskBG;
 
     t = m_bgTransparency;
     switch ( m_proccess )
@@ -797,8 +797,8 @@ ccThStaffRollLine::SetLink
 */
 void ccThStaffRollLine::SetLink( ccSRData *data )
 {
-    LINKELEMENT_T *last;
     LINKELEMENT_T *newElm;
+    LINKELEMENT_T *last;
 
     newElm = new LINKELEMENT_T;
     newElm->data = data;
@@ -848,10 +848,10 @@ ccThStaffRollLine::StopChar
 */
 void ccThStaffRollLine::StopChar( int n )
 {
-    int exitNum;
-    int index;
-    int tblNum;
     char *tbl;
+    int tblNum;
+    int index;
+    int exitNum;
 
     while ( n-- )
     {
@@ -890,14 +890,14 @@ ccThStaffRollLine::Build
 */
 void ccThStaffRollLine::Build()
 {
-    char tmpBuffer[46];
-    int index;
-    int bytes;
-    int x;
-    int len;
     char *buffer;
     LINKELEMENT_T *link;
     ccSRData *data;
+    int len;
+    int x;
+    int bytes;
+    int index;
+    char tmpBuffer[46];
 
     buffer = GetBuildBuffer();
     link = GetLinkRoot();
@@ -955,9 +955,9 @@ ccThStaffRollLine::DrawFix
 */
 void ccThStaffRollLine::DrawFix()
 {
-    int y;
-    int x;
     LINKELEMENT_T *link;
+    int x;
+    int y;
 
     link = GetLinkRoot();
     while ( link )
@@ -980,14 +980,14 @@ ccThStaffRollLine::Except
 */
 void ccThStaffRollLine::Except()
 {
-    int index;
+    char *viewBuffer;
+    LINKELEMENT_T *link;
     ccSRData *data;
+    int index;
     int bytes;
     int i;
     char *orgnStrBuffer;
     unsigned char *a;
-    char *viewBuffer;
-    LINKELEMENT_T *link;
 
     viewBuffer = GetViewBuffer();
     link = GetLinkRoot();
@@ -1023,11 +1023,11 @@ ccThStaffRollLine::DrawBackShadow
 */
 void ccThStaffRollLine::DrawBackShadow( ccMask * )
 {
-    float t;
-    int y;
-    int x;
-    ccKanji *kanji;
     LINKELEMENT_T *link;
+    ccKanji *kanji;
+    int x;
+    int y;
+    float t;
 
     link = GetLinkRoot();
     t = 0.5f * GetBackShadowAlpha();

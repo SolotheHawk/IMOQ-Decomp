@@ -304,11 +304,11 @@ ccGimEtc::initFountain
 */
 void ccGimEtc::initFountain( ccEntry *ent )
 {
-    int i;
-    WORDPARAM *wp;
-    ccAnm *lanm;
-    ccClump *lclump;
     ccStream *lccsc;
+    ccClump *lclump;
+    ccAnm *lanm;
+    WORDPARAM *wp;
+    int i;
 
     spiritFlag = 0;
     scale[0] = scale[1] = scale[2] = scale[3] = 1.0f;

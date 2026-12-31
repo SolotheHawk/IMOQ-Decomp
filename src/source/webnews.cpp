@@ -147,8 +147,8 @@ Web_control::AddHtmlList
 */
 void Web_control::AddHtmlList()
 {
-    int checkListNo;
     int Flg;
+    int checkListNo;
 
     checkListNo = 0;
     for ( ;; )
@@ -324,8 +324,8 @@ Web_control::MoveCur
 */
 void Web_control::MoveCur()
 {
-    int SW;
     int Listremit;
+    int SW;
 
     SW = 0;
     if ( ccSys->pad[0].push & saveData->assignPADcancel )
@@ -500,11 +500,11 @@ Web_control::TimeAlphaCurDraw
 */
 void Web_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData )
 {
-    ccMask *TempMask;
-    int Sw;
     int TmpAlpha;
-    int tp1;
     int tp0;
+    int tp1;
+    int Sw;
+    ccMask *TempMask;
 
     if ( MaskData != 0 )
     {
@@ -558,13 +558,13 @@ Web_control::SetLength
 */
 void Web_control::SetLength()
 {
-    float Len;
-    float moveY;
-    float y;
+    float h;
+    float T;
     float Temp;
     float x;
-    float T;
-    float h;
+    float y;
+    float moveY;
+    float Len;
 
     T = (float)( htmlnumber << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -633,9 +633,9 @@ Web_control::SetWebLength
 */
 void Web_control::SetWebLength()
 {
-    float Temp;
-    float T;
     float h;
+    float T;
+    float Temp;
     float x;
     float y;
     float Len;

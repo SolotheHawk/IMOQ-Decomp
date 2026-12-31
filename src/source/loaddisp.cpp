@@ -176,8 +176,8 @@ ccLoadDisp::townSetup
 */
 void ccLoadDisp::townSetup()
 {
-    int towntype;
     int i;
+    int towntype;
     for ( i = 0; i < 2; i++ )
     {
         kanji[i] = new ccKanji( 3, 10 );
@@ -418,8 +418,8 @@ ccLoadDispTh
 */
 void ccLoadDispTh( void *data )
 {
-    int i;
     ccTscb *tsm;
+    int i;
     tsm = (ccTscb *)data;
     tsm->SetName( "LOAD DISP" );
     tsm->mask |= 2;

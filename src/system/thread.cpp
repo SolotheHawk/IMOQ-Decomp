@@ -117,8 +117,8 @@ ccStartThread
 */
 ccTscb *ccStartThread( void (*func)(void *), int pri, int size )
 {
-    ccTscb *start;
     ccTscb *tscb;
+    ccTscb *start;
 
     tscb = new ccTscb( size );
     start = tscbEnd->link;
@@ -306,8 +306,8 @@ ccBreathThread
 */
 void ccBreathThread( int cnt )
 {
-    ccTscb *tscb;
     int tid;
+    ccTscb *tscb;
 
     tid = GetThreadId();
     tscb = tscbCtrl;
@@ -331,8 +331,8 @@ ccCheckThreadMoving
 */
 ccTscb *ccCheckThreadMoving( int tid )
 {
-    ccTscb *tscb;
     ccTscb *ret;
+    ccTscb *tscb;
 
     ret = 0;
     tscb = tscbCtrl;
@@ -357,8 +357,8 @@ ccCheckThreadMovingName
 */
 ccTscb *ccCheckThreadMovingName( char *n )
 {
-    ccTscb *tscb;
     ccTscb *ret;
+    ccTscb *tscb;
 
     ret = 0;
     tscb = tscbCtrl;

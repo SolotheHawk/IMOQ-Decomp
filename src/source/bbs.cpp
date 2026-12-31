@@ -17,10 +17,10 @@ ccStrRangeCopy
 */
 static int ccStrRangeCopy( char *pDst, char const *pSrc, int nbegin, int nsize )
 {
-    int nlast;
-    int nstart;
-    int i = 0; // the debug info records it; nothing reads it
     int buffindex;
+    int i = 0; // the debug info records it; nothing reads it
+    int nstart;
+    int nlast;
 
     nstart = nbegin * 2;
     nlast = nstart + nsize * 2;
@@ -297,10 +297,10 @@ ccThBBSCtrl::InitWritingMsgPage
 */
 void ccThBBSCtrl::InitWritingMsgPage()
 {
-    ccBBSMsgObj *pmsg;
-    ccBBSThreadObj *pth;
     int thIndex = -1;
     int msgIndex = -1;
+    ccBBSThreadObj *pth;
+    ccBBSMsgObj *pmsg;
 
     m_WriteMsgPage.Reset();
     saveData->CheckWriteBbs( thIndex, msgIndex );
@@ -456,9 +456,9 @@ ccThBBSCtrl::ExitWritingMsgPage
 */
 void ccThBBSCtrl::ExitWritingMsgPage()
 {
-    ccBBSMsgObj *pmsg;
-    ccBBSThreadObj *pth;
     int index;
+    ccBBSThreadObj *pth;
+    ccBBSMsgObj *pmsg;
 
     saveData->SetBbsRead( m_WriteMsgPage.thIndex, m_WriteMsgPage.msgIndex );
     InitMessagePage();
@@ -985,8 +985,8 @@ ccBBSThreadObj::~ccBBSThreadObj
 */
 ccBBSThreadObj::~ccBBSThreadObj()
 {
-    ccBBSMsgObj *p;
     int i;
+    ccBBSMsgObj *p;
 
     for ( i = 0; i < m_maxVisibles; i++ )
     {
@@ -1020,9 +1020,9 @@ ccBBSThreadObj::CreateViewTbl
 */
 void ccBBSThreadObj::CreateViewTbl()
 {
-    ccBBSMsgObj *p;
     int i;
     int state;
+    ccBBSMsgObj *p;
 
     m_maxVisibles = 0;
     for ( i = 0; i < 128; i++ )
@@ -1099,8 +1099,8 @@ ccBBSMsgObj::Init
 */
 void ccBBSMsgObj::Init( ccBBSThreadObj *parent, int logic, ccBBSMsgList *list, int state )
 {
-    int buffsize;
     int i;
+    int buffsize;
 
     m_lpParent = parent;
     m_logicalindex = logic;

@@ -982,9 +982,9 @@ ccChatMsg::Disp
 */
 void ccChatMsg::Disp( int t )
 {
-    unsigned int df;
     int hv[4];
     float pos[4];
+    unsigned int df;
 
     sceVu0CopyVector( pos, FZeroVector );
     window->SetLayer( layer );
@@ -1019,8 +1019,8 @@ void ccChatMsg::Disp( int t )
     {
         if ( df & ( 1 << i ) )
         {
-            int a;
             int col;
+            int a;
 
             col = 1;
             if ( chatChar[i] == ccGetPartyChar( 0 ) )

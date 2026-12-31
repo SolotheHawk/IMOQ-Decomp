@@ -450,9 +450,9 @@ void ccBoss03::CalcCamera()
             }
             else if ( actProccess == 2 )
             {
-                int r;
-                float vecView[4];
                 ccChar *pc;
+                float vecView[4];
+                int r;
                 float dr;
                 float vt[4];
 
@@ -634,8 +634,8 @@ ccBoss03::Affect
 */
 void ccBoss03::Affect()
 {
-    short hp;
     short mhp;
+    short hp;
     short p0;
 
     mhp = GetMaxHP();
@@ -985,13 +985,13 @@ ccBoss03::SetupLeafObjPtr
 */
 void ccBoss03::SetupLeafObjPtr()
 {
-    int leafidx;
-    ccBoss03Leaf *slv;
-    int i;
-    ccBoss03Leaf *leaf;
     ccSubstSearchResult res( 64 );
     ccSubstSearchResult res2( 64 );
     ccSubstSearchResult res3( 64 );
+    ccBoss03Leaf *leaf;
+    ccBoss03Leaf *slv;
+    int i;
+    int leafidx;
 
     slv = (ccBoss03Leaf *)slaveCtrl[0];
     if ( slv )
@@ -1263,9 +1263,9 @@ ccBoss03::OnExitLeaf
 */
 void ccBoss03::OnExitLeaf()
 {
-    int act;
     int i;
     ccBoss03Leaf *leaf;
+    int act;
 
     leaf = (ccBoss03Leaf *)slaveCtrl[0];
     act = CheckActNum();
@@ -1889,8 +1889,8 @@ ccBoss03::OnThinkEscape
 */
 void ccBoss03::OnThinkEscape()
 {
-    float d;
     int cnt;
+    float d;
 
     cnt = actCount++;
     if ( cnt > 120 )
@@ -2007,9 +2007,9 @@ ccBoss03::OnThinkLeafDrop
 */
 void ccBoss03::OnThinkLeafDrop()
 {
-    int ln;
-    int num;
     int proccess = 0; // the debug info records it; nothing reads it
+    int num;
+    int ln;
 
     SpdUp( 10.0f, 10.0f );
     m_bDropping = 1;
@@ -2176,10 +2176,10 @@ ccBoss03::OnThinkLaser
 */
 void ccBoss03::OnThinkLaser()
 {
-    float laserP[4];
-    ccBoss03LaserShock *shock;
-    int i;
     ccAnmChunk *ach;
+    ccBoss03LaserShock *shock;
+    float laserP[4];
+    int i;
 
     switch ( actProccess )
     {
@@ -2368,8 +2368,8 @@ ccBoss03::OnThinkFall
 */
 void ccBoss03::OnThinkFall()
 {
-    int i;
     ccBoss03Leaf *leaf;
+    int i;
 
     switch ( actProccess )
     {
@@ -2598,8 +2598,8 @@ ccBoss03Leaf::Affect
 */
 void ccBoss03Leaf::Affect()
 {
-    short hp;
     short mhp;
+    short hp;
     short p0;
 
     if ( !lockPlayer )
@@ -2698,11 +2698,11 @@ ccBoss03Leaf::DeadEffect
 */
 void ccBoss03Leaf::DeadEffect()
 {
-    float param[4];
-    float p[4];
+    ccParticleGenerator *gp;
     ccParticleGeneratorParam *gen;
     ccParticleForceFieldParam *ff;
-    ccParticleGenerator *gp;
+    float param[4];
+    float p[4];
 
     ccSeOn3DNote( 104, pos, 36 );
     gen = g_leafDeadGen;
@@ -2855,13 +2855,13 @@ ccBoss03Leaf::OnThinkCountDown
 */
 void ccBoss03Leaf::OnThinkCountDown()
 {
+    ccBoss03 *parent;
+    char n;
     float p[4];
     float offset[4];
     int fp[4];
     float mp[4];
     float s[4];
-    char n;
-    ccBoss03 *parent;
 
     parent = (ccBoss03 *)master;
     if ( !m_bPrepareExplode && actCount++ >= 0 )
@@ -3021,8 +3021,8 @@ ccBoss03Leaf::Order
 */
 void ccBoss03Leaf::Order( int n )
 {
-    float lpos[4];
     ccParticleForceFieldParam *ff;
+    float lpos[4];
 
     orderNum = n;
     switch ( n )
@@ -3311,8 +3311,8 @@ float ccBoss03LaserShock::Draw()
     float sp[4];
     float ep[4];
     float lp[4];
-    float mat[4][4];
     int bdraw;
+    float mat[4][4];
     float spd[4];
     float rot[4];
     float v;

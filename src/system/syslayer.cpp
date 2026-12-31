@@ -352,9 +352,9 @@ void ccBufferReverce::MakePacket()
         _sceDmaTag dtag0;
         packet_d0 d0;
     };
-    int pos[4];
-    packet_p0 *pk;
     ccLayer *layer;
+    packet_p0 *pk;
+    int pos[4];
 
     layer = ccLayer::active;
     pk = (packet_p0 *)ccDrawPacket::GetCheckWork( sizeof( packet_p0 ), layer->packetCtrl.useGrp->grpRoot,
@@ -546,8 +546,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
         {
             ccBufferSamplingPacket1 *bs1;
             ccBufferSamplingPacket2 *bs2;
-            int ih;
             int iw;
+            int ih;
             struct S
             {   // size 0xb0
                 int wpos[4];                                 // 0x00
@@ -1001,8 +1001,8 @@ ccLayer::AddAll
 */
 void ccLayer::AddAll( _sceDmaTag *tag )
 {
-    ccLayer_Packet *pk;
     ccLayer *now;
+    ccLayer_Packet *pk;
 
     for ( now = root; now; now = now->next )
     {
@@ -1134,8 +1134,8 @@ ccLayer::Del
 */
 void ccLayer::Del()
 {
-    ccLayer *now;
     ccLayer *old;
+    ccLayer *now;
 
     // next is the first member, so the list head stands in as the first link
     old = (ccLayer *)&root;
@@ -1247,8 +1247,8 @@ ccLayer::MakePacketDrawBuffTrans
 */
 void ccLayer::MakePacketDrawBuffTrans( ccTexChunk *texChunk )
 {
-    sceGsTex0 tex0;
     BuffTransPacket *pk;
+    sceGsTex0 tex0;
 
     pk = (BuffTransPacket *)ccDrawPacket::GetCheckWork( sizeof( BuffTransPacket ), packetCtrl.useGrp->grpRoot,
                                                         ccDrawPacket::checkSize );

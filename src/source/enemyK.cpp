@@ -171,9 +171,9 @@ ccDestEnemyK
 */
 static void ccDestEnemyK( ccEntryObj *obj )
 {
-    ccEnemyDustCtrl *dc;
-    ccEnemyWeaponCtrl *wc;
     ccEnemyK *gw;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyDustCtrl *dc;
 
     gw = (ccEnemyK *)obj;
     wc = gw->wc;

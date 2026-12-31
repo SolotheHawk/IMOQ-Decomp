@@ -294,10 +294,10 @@ ROOTTOWN01::DrawBG
 */
 void ROOTTOWN01::DrawBG()
 {
-    ccMaterial *mat;
+    static float v[2];
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    static float v[2];
+    ccMaterial *mat;
 
     v[0] += 0.01f;
     v[1] += 0.002f;
@@ -764,11 +764,11 @@ ROOTTOWN01::Draw
 */
 void ROOTTOWN01::Draw()
 {
+    static float u = 0.0f;
+    int i;
     float camPos[4];
     float cpos[4];
     float pos[4];
-    int i;
-    static float u = 0.0f;
 
     clip[0] = 0;
     clip[1] = 0;

@@ -231,10 +231,10 @@ ccBossCam::Pad_Control
 */
 void ccBossCam::Pad_Control()
 {
-    float pow;
-    float DircR;
     char ExLockFlg;
     int PadMoveFlg;
+    float DircR;
+    float pow;
 
     PadMoveFlg = -1;
     ExLockFlg = (char)( ExLock >> 4 | ExLock & 1 ) ^ 1;
@@ -419,11 +419,11 @@ ccBossCam::SetTransfer
 */
 void ccBossCam::SetTransfer()
 {
-    int TempRan;
-    float temp[4];
-    int tr;
-    float HiLen;
     float Len;
+    float HiLen;
+    int tr;
+    float temp[4];
+    int TempRan;
 
     switch ( ResetFlg )
     {
@@ -513,8 +513,8 @@ ccBossCam::CheckMoveCamera
 */
 int ccBossCam::CheckMoveCamera()
 {
-    short cou = 0;  // the debug info records it; nothing reads it
     int FLG;
+    short cou = 0;  // the debug info records it; nothing reads it
 
     FLG = 0xffff;
     FLG &= count;
@@ -586,9 +586,9 @@ ccBossCam::CamZRotDeg2Dad
 */
 float ccBossCam::CamZRotDeg2Dad( short memDircZ, short deg )
 {
-    short Checkdv;
-    short dv;
     float rot;
+    short dv;
+    short Checkdv;
 
     dv = memDircZ - deg;
     Checkdv = abs( dv );

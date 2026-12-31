@@ -243,11 +243,11 @@ ccMenuWindow::DispLine
 */
 void ccMenuWindow::DispLine( int cn, int len, char *str )
 {
+    char code;
+    int w;
     float x;
     float y;
     int cnt;
-    int w;
-    char code;
 
     x = dx;
     y = dy;
@@ -1354,8 +1354,8 @@ ccNoiz::Draw
 */
 void ccNoiz::Draw()
 {
-    int col;
     ccLayer *saveLayer;
+    int col;
 
     saveLayer = ccLayer::active;
     ccLayer::active = noizLayer;

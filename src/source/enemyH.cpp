@@ -210,11 +210,11 @@ ccDestEnemyH
 */
 static void ccDestEnemyH( ccEntryObj *obj )
 {
-    ccEnemyBreath *br;
-    ccEnemyDustCtrl *dc;
-    ccEnemyWeaponCtrl *wc;
     ccEnemyH *gw;
     int i;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyDustCtrl *dc;
+    ccEnemyBreath *br;
 
     gw = (ccEnemyH *)obj;
     wc = gw->wc;
@@ -515,8 +515,8 @@ ccEnemyH::exclEHK
 */
 void ccEnemyH::exclEHK()
 {
-    int i;
     ccEnemyBrParam *bp;
+    int i;
 
     if ( dispSW )
     {

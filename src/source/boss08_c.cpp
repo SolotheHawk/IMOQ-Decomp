@@ -203,12 +203,12 @@ _RefrectLaserCB
 */
 void _RefrectLaserCB( ccChar *ch )
 {
-    ccBoss08Eye *eye;
-    int type;
-    int i;
     float pos[4];
     float d[4];
     float param[4];
+    int i;
+    int type;
+    ccBoss08Eye *eye;
 
     sceVu0CopyVector( pos, ch->pos );
     for ( i = 0; i < 3; i++ )
@@ -234,8 +234,8 @@ ccBoss08_c::ccBoss08_c
 */
 ccBoss08_c::ccBoss08_c()
 {
-    int i;
     ccBoss08KillerEye *eye;
+    int i;
 
     SetBaseParam( ccGetBossParam( 9 ), &param );
     actAnmTbl = boss08cAnmTbl;
@@ -590,8 +590,8 @@ ccBoss08_c::OnThinkNeutral
 */
 void ccBoss08_c::OnThinkNeutral()
 {
-    int i;
     ccBoss08KillerEye *eye;
+    int i;
 
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
@@ -792,8 +792,8 @@ ccBoss08_c::OnThinkWave
 */
 void ccBoss08_c::OnThinkWave()
 {
-    int aws;
     float v[4];
+    int aws;
 
     switch ( actProccess )
     {
@@ -1026,8 +1026,8 @@ void ccBoss08_c::OnThinkTeraLaser()
     }
     case 5:
     {
-        int i;
         ccBoss08Eye *eye;
+        int i;
         float posTbl[16][4];
 
         if ( actCount++ == 30 )
@@ -1209,8 +1209,8 @@ void ccBoss08_c::OnThinkSlaveAttack()
 {
     ccBoss08KillerEye *eye;
     int bFind;
-    int i;
     int slaveType;
+    int i;
 
     bFind = 0;
     slaveType = GetAttackSlave();
@@ -1234,8 +1234,8 @@ void ccBoss08_c::OnThinkSlaveAttack()
         eye = GetKillerEyes();
         if ( slaveType == -1 )
         {
-            int id;
             int types[3] = { 45, 47, 46 };
+            int id;
 
             id = abs( ccRand() % 3 );
             slaveType = types[id];
@@ -1331,8 +1331,8 @@ void ccBoss08_c::OnThinkLaser()
     case 1:
     {
         float t;
-        int i;
         ccBoss08Eye *eye;
+        int i;
         float cp[4];
         float vp[4];
 
@@ -1368,8 +1368,8 @@ void ccBoss08_c::OnThinkLaser()
     case 2:
     {
         float t;
-        int i;
         ccBoss08Eye *eye;
+        int i;
 
         if ( count <= 60 )
         {
@@ -1395,8 +1395,8 @@ void ccBoss08_c::OnThinkLaser()
     }
     case 3:
     {
-        ccParticleForceFieldParam *ff;
         float genPos[4];
+        ccParticleForceFieldParam *ff;
 
         sceVu0ApplyMatrix( genPos, anm->lwMatrix, dmyEye->pos );
         ff = g_energyChargeForceField;
@@ -1428,13 +1428,13 @@ void ccBoss08_c::OnThinkLaser()
         float sp[4];
         float ep[4];
         float eyeCenter[4];
+        // the debug info records this local; nothing reads it
+        int id = 0;
+        ccChar *ch;
         ccIBossEff **effTbl;
         int aliveNum;
         int laserNum;
         int i;
-        ccChar *ch;
-        // the debug info records this local; nothing reads it
-        int id = 0;
 
         tpNum = 0;
         sceVu0ApplyMatrix( eyeCenter, anm->lwMatrix, dmyEye->pos );
@@ -1519,9 +1519,9 @@ ccBoss08_c::ChangeAction
 */
 void ccBoss08_c::ChangeAction( short n, short forbid, int af )
 {
-    int i;
-    ccBoss08Eye *eye;
     int chg;
+    ccBoss08Eye *eye;
+    int i;
 
     chg = 0;
     switch ( forbid )
@@ -1580,9 +1580,9 @@ ccBoss08_c::Slave
 */
 void ccBoss08_c::Slave()
 {
-    ccBoss08KillerEye *eye;
-    int m;
     ccBoss08Eye *tbl;
+    int m;
+    ccBoss08KillerEye *eye;
 
     tbl = GetEyes();
     for ( m = 16; m--; )
@@ -1609,12 +1609,12 @@ ccBoss08_c::SetupSlave
 */
 void ccBoss08_c::SetupSlave()
 {
-    float len = 0.0f; // recorded by the debug info; nothing reads it
-    float dircY;
-    float mat[4][4];
-    float offset[4];
     ccBoss08Eye *eye;
     int i;
+    float mat[4][4];
+    float offset[4];
+    float dircY;
+    float len = 0.0f; // recorded by the debug info; nothing reads it
 
     ccTransPosW2P( posP, pos );
     eye = new ccBoss08Eye[16];
@@ -1653,8 +1653,8 @@ ccBoss08_c::EntryKiller
 */
 void ccBoss08_c::EntryKiller( int  )
 {
-    int alivedNum = 0; // recorded by the debug info; nothing reads it
     ccBoss08KillerEye *eye;
+    int alivedNum = 0; // recorded by the debug info; nothing reads it
     int i;
 
     eye = GetKillerEyes();
@@ -1680,11 +1680,11 @@ void ccBoss08_c::CalcTeraLaserPos()
     float p[4];
     float offset[4];
     float mat[4][4];
-    int i;
-    float rot;
     ccBoss08Eye *eye = GetEyes();
     float RT[3] = { 1000.0f, 1500.0f, 2000.0f };
     float HD[4] = { 1000.0f, 750.0f, 500.0f, 250.0f };
+    float rot;
+    int i;
 
     sceVu0CopyVector( tpos, targetPos );
     ccTransPosW2P( tposP, tpos );
@@ -1752,7 +1752,6 @@ ccBoss08_c::SetupRefrectLaserPos
 */
 void ccBoss08_c::SetupRefrectLaserPos()
 {
-    int i;
     float tpos[4];
     float tposP[4];
     float p[4];
@@ -1763,6 +1762,7 @@ void ccBoss08_c::SetupRefrectLaserPos()
     float HD[4] = { 1000.0f, 2000.0f, 1000.0f, 250.0f };
     float rot;
     float BR;
+    int i;
 
     for ( i = 0; i < 16; i++ )
     {
@@ -1854,8 +1854,8 @@ ccBoss08_c::ResetRefrectLaserPos
 */
 void ccBoss08_c::ResetRefrectLaserPos()
 {
-    int i;
     ccBoss08Eye *eye;
+    int i;
 
     eye = GetEyes();
     for ( i = 0; i < 16; i++ )
@@ -1872,10 +1872,10 @@ ccBoss08_c::CalcLaserTurningPoints
 */
 void ccBoss08_c::CalcLaserTurningPoints( ccChar * *chTbl, int *ptNum )
 {
-    int indexTbl[16];
-    int index;
     int num;
     ccBoss08Eye *eye;
+    int index;
+    int indexTbl[16];
 
     eye = GetEyes();
     num = abs( ccRand() ) % 3 + 3;
@@ -2120,9 +2120,9 @@ ccBoss08Eye::CalcMasterCoord
 */
 void ccBoss08Eye::CalcMasterCoord()
 {
-    float spd;
-    ccBoss08_c *parent;
     float mposP[4];
+    ccBoss08_c *parent;
+    float spd;
 
     parent = (ccBoss08_c *)master;
     spd = GetMoveSpdB();
@@ -2198,9 +2198,9 @@ ccBoss08KillerEye::Affect
 void ccBoss08KillerEye::Affect()
 {
     short hp;
-    ccBossParamData *p;
     short mhp;
     short p0;
+    ccBossParamData *p;
 
     hp = HP;
     mhp = GetMaxHP();
@@ -2416,10 +2416,10 @@ ccBoss08KillerEye::OnThinkNeutral
 */
 void ccBoss08KillerEye::OnThinkNeutral()
 {
-    ccBoss08_c *parent;
-    float dmax;
-    float dmin;
     float rot[4];
+    float dmin;
+    float dmax;
+    ccBoss08_c *parent;
 
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
@@ -2544,9 +2544,9 @@ ccBoss08KillerEye::OnThinkGenerate
 */
 void ccBoss08KillerEye::OnThinkGenerate()
 {
-    float r[4];
-    float t;
     int count;
+    float t;
+    float r[4];
 
     count = actCount++;
     switch ( actProccess )
@@ -2569,9 +2569,9 @@ void ccBoss08KillerEye::OnThinkGenerate()
         }
         else if ( count == 120 )
         {
-            float odds;
-            float d;
             float oddsTbl[3] = { -1.0f, 0.0f, 1.0f };
+            float d;
+            float odds;
 
             odds = oddsTbl[slaveID % 3];
             d = dirc[2] - PI / 2 + PI / 4 * odds;

@@ -235,8 +235,8 @@ ccDamUprStr::ResetAll
 */
 void ccDamUprStr::ResetAll()
 {
-    ccList2 *nextl;
     ccList2 *nowl;
+    ccList2 *nextl;
 
     for ( nowl = root.next; nowl != &root; nowl = nextl )
     {
@@ -355,8 +355,8 @@ ccDamUprStr::DrawAll
 */
 void ccDamUprStr::DrawAll()
 {
-    ccDamUprStr *damupr;
     ccList2 *nowl;
+    ccDamUprStr *damupr;
 
     for ( nowl = root.next; nowl != &root; nowl = nowl->next )
     {
@@ -397,10 +397,10 @@ ccConditionIconNum
 int ccConditionIconNum( ccChar *cmnd )
 {
     int n0;
+    int n1;
+    ccCondition *con;
     ccBattleAbility *bta;
     ccAttribute *atr;
-    ccCondition *con;
-    int n1;
     ccSpcParam *sprm;
     ccEnemyParam *eprm;
     ccBossParam *bprm;

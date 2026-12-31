@@ -93,8 +93,8 @@ ccThPucciguso
 */
 static void ccThPucciguso( ccTscb *tsm )
 {
-    int cnt;
     int num;
+    int cnt;
     tsm->SetName( "PUCCIGUSO" );
     tsm->SetDelete( ccThPuccigusoDelete, 0 );
     num = tsm->GetParam( 0 );
@@ -268,8 +268,8 @@ ccPucciguso::ccPucciguso
 */
 ccPucciguso::ccPucciguso( int n )
 {
-    int i;
     int aid;
+    int i;
     pauseSW = 0;
     inactiveSW = 0;
     moveFlag = 0;
@@ -544,8 +544,8 @@ ccPucciguso::PadLeverPower
 */
 float ccPucciguso::PadLeverPower( float p )
 {
-    short cd;
     short jd;
+    short cd;
     jd = (short)p;
     if ( jd < 64 )
     {
@@ -749,15 +749,15 @@ ccPucciguso::PawSmoke
 */
 void ccPucciguso::PawSmoke( float d, int mask )
 {
+    int c;
+    int li;
+    int ha;
+    float sc;
+    ccObj *op;
     float p[4];
     float s[4];
     float hp[4];
     float m[4][4];
-    ccObj *op;
-    float sc;
-    int ha;
-    int li;
-    int c;
     sceVu0UnitMatrix( m );
     sceVu0RotMatrixZ( m, m, d );
     if ( mask & 1 )

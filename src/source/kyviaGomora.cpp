@@ -256,10 +256,10 @@ kyviaGomora::StartInit
 */
 int kyviaGomora::StartInit()
 {
-    float DmyPos[4];
-    int n;
-    int flg;
     int CharFlg;
+    int flg;
+    int n;
+    float DmyPos[4];
 
     GomoraList = MasterList[NowListNum];
     MyAttribute = GomoraList[slaveID];
@@ -369,9 +369,9 @@ int kyviaGomora::StartInit()
     InitAfterImage( anm, 40 );
     if ( KyviaExFlg != 0 )
     {
-        float Z;
         float mat[4][4];
         float OffSetPos[4];
+        float Z;
 
         Z = ccRandF( 1.5f );
         sceVu0UnitMatrix( mat );
@@ -386,9 +386,9 @@ int kyviaGomora::StartInit()
     }
     else
     {
-        ccParticleGenerator *gp;
-        float Zrot;
         float mat[4][4];
+        float Zrot;
+        ccParticleGenerator *gp;
 
         flg = ccRand() % 2;
         CharFlg = abs( flg );
@@ -564,9 +564,9 @@ kyviaGomora::Action
 */
 void kyviaGomora::Action()
 {
+    ccParticleGenerator *gp;
     float OffSet[4];
     float DeadVec[4];
-    ccParticleGenerator *gp;
 
     switch ( actNum )
     {
@@ -818,8 +818,8 @@ kyviaGomora::Main
 */
 void kyviaGomora::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -1024,8 +1024,8 @@ kyviaGomora::Think
 */
 void kyviaGomora::Think()
 {
-    int Dpflg;
     int flg;
+    int Dpflg;
 
     AFcou++;
     if ( AFcou > AFtiming )
@@ -1218,9 +1218,9 @@ kyviaGomora::CheckCountAtkTime
 */
 void kyviaGomora::CheckCountAtkTime()
 {
-    int num;
-    ccChar *pc;
     int id;
+    ccChar *pc;
+    int num;
 
     sceVu0CopyVector( AuraPos, pos );
     AuraPos[2] += 230.0f;
@@ -1318,11 +1318,11 @@ kyviaGomora::RndTarget
 ccChar *kyviaGomora::RndTarget()
 {
     ccChar *target;
-    int CharFlg;
     int Retake;
-    int n;
-    ccChar *pc;
     int num;
+    int CharFlg;
+    ccChar *pc;
+    int n;
 
     Retake = 0;
     num = 0;

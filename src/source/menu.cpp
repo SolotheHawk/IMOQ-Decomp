@@ -2712,8 +2712,8 @@ static const float fSpeedNormal = 1.0f;
 void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 {
     int n0;
-    ccCondition *con;
     int n1;
+    ccCondition *con;
     ccBattleAbility *bta;
     ccAttribute *atr;
     ccSpcParam *sprm;
@@ -2952,8 +2952,8 @@ ccMenuCtrl::FacePanelDisp
 */
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
-    float hsx;
     int n0;
+    float hsx;
     SetSpriteColor( menuWindow, 7 );
     menuWindow->SetAlpha( a );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80808080 );
@@ -3076,11 +3076,11 @@ ccMenuCtrl::LevelDisp
 */
 void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
 {
-    int n;
-    int clm;
-    char str[177];
-    ccCharBaseParam *b;
     ccSpcParam *p;
+    ccCharBaseParam *b;
+    char str[177];
+    int clm;
+    int n;
 
     p = ccGetCharParam( cnum );
     b = &p->base;
@@ -3376,9 +3376,9 @@ ccMenuCtrl::BeffDisp
 void ccMenuCtrl::BeffDisp( float x, float y, ccBattleEffect *cono,
                            ccBattleEffect *con )
 {
-    int col;
-    int kn;
     char str[177];
+    int kn;
+    int col;
     x += 10.0f;
     strcpy( str, statusMenuStr[3] );
     SetSpriteColor( settingKanji[5], 17 );
@@ -3852,11 +3852,11 @@ ccMenuCtrl::SelectScr
 */
 int ccMenuCtrl::SelectScr( int pn, int lim, int ofs )
 {
-    int sel;
     ccMenuList *ml;
     int ret;
     int msn;
     int mpn;
+    int sel;
 
     ml = &menuList[menu];
     ret = 0;
@@ -4048,8 +4048,8 @@ ccMenuCtrl::SetMenuFace
 */
 void ccMenuCtrl::SetMenuFace( int code )
 {
-    char **strC;
     int num;
+    char **strC;
 
     num = ccPartyManager.CheckMemberID( code );
     if ( num != -1 )
@@ -4134,8 +4134,8 @@ void ccMenuCtrl::SetFountainCamera()
         float dirc[4];
         float m[4][4];
     };
-    float dirc;
     S *s;
+    float dirc;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     changeCamera( 3 );
@@ -4201,12 +4201,12 @@ ccMenuCtrl::SetSkillList
 */
 void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
 {
+    short *sl;
+    ccSkillParam *skp;
+    int sn;
+    int de;
     ccMenuList *ml;
     int sel;
-    int de;
-    int sn;
-    ccSkillParam *skp;
-    short *sl;
 
     sl = ccGetSkillTable( saveData, sid );
     sn = 0;
@@ -4326,12 +4326,12 @@ ccMenuCtrl::SetItemList
 */
 void ccMenuCtrl::SetItemList( int sid, int ca, ccItemList *itlist, int flag )
 {
-    ccMenuList *ml;
-    int sel;
+    int caTbl[5] = { -1, 11, 12, 14, -2 };
+    ccItemList *il;
     int in;
     int i;
-    ccItemList *il;
-    int caTbl[5] = { -1, 11, 12, 14, -2 };
+    ccMenuList *ml;
+    int sel;
 
     il = saveData->GetItemList( sid );
     in = 0;
@@ -4558,14 +4558,14 @@ ccMenuCtrl::AddSpcItem
 */
 int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 {
-    ccEquipment *eq;
-    int elv;
-    int numo;
+    int ret;
+    int sid;
+    int i;
     int cao;
     int ido;
-    int i;
-    int sid;
-    int ret;
+    int numo;
+    int elv;
+    ccEquipment *eq;
 
     ret = 0;
     sid = spc->base->id;
@@ -4839,9 +4839,9 @@ ccThMenu
 */
 void ccThMenu( void *data )
 {
-    int n;
-    ccPlayer *pl;
     ccTscb *tsmMenu;
+    ccPlayer *pl;
+    int n;
 
     tsmMenu = (ccTscb *)data;
     tsmMenu->SetName( "MENU" );
@@ -5147,11 +5147,11 @@ ccMenuCtrl::SystemMenu
 */
 void ccMenuCtrl::SystemMenu()
 {
-    ccMsgData m;
-    char *str;
-    int sel;
-    int i;
     ccMenuList *ml;
+    int i;
+    int sel;
+    char *str;
+    ccMsgData m;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -5339,11 +5339,11 @@ ccMenuCtrl::ChatMenu
 void ccMenuCtrl::ChatMenu()
 {
     ccMenuList *ml;
-    char str[64];
-    ccMsgData m;
-    char *strH;
-    ccSpcChar *cmnd;
     int i;
+    char str[64];
+    ccSpcChar *cmnd;
+    char *strH;
+    ccMsgData m;
 
     ml = &menuList[menu];
     cmnd = 0;
@@ -6324,13 +6324,13 @@ void ccMenuCtrl::ChatMenu2()
 {
     ccMenuList *ml;
     short sl[20];
-    ccSkillParam *skp;
-    ccMsgData m;
     int i;
-    int x;
-    short *sl0;
-    ccChar *cmnd;
     int y;
+    ccChar *cmnd;
+    short *sl0;
+    int x;
+    ccMsgData m;
+    ccSkillParam *skp;
 
     ml = &menuList[menu];
     y = 0;
@@ -6475,21 +6475,21 @@ void ccMenuCtrl::ChatMenu3()
 {
     ccMenuList *ml;
     char str[177];
+    int i;
+    int y;
+    ccChar *cmnd;
+    ccChar *cmndc;
     ccChar * clist[16];
     float pos[4];
-    float pos0[4];
-    float pos1[4];
-    ccMsgData m;
-    float dist;
-    char *strc;
+    ccCondition *con;
+    ccSkillParam *spm;
     // the debug info records it and nothing reads it
     ccChar *cmndt = 0;
-    ccSkillParam *spm;
-    ccCondition *con;
-    ccChar *cmndc;
-    ccChar *cmnd;
-    int y;
-    int i;
+    float pos0[4];
+    float pos1[4];
+    float dist;
+    char *strc;
+    ccMsgData m;
     ml = &menuList[menu];
     y = 0;
     cmnd = 0;
@@ -6724,12 +6724,12 @@ ccMenuCtrl::SkillMenu
 */
 void ccMenuCtrl::SkillMenu()
 {
-    short sl[20];
-    ccSkillParam *skp;
-    ccMsgData m;
-    int i;
-    int x;
     ccMenuList *ml;
+    short sl[20];
+    int x;
+    int i;
+    ccMsgData m;
+    ccSkillParam *skp;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -8076,12 +8076,12 @@ ccMenuCtrl::ThrowItemMenu
 void ccMenuCtrl::ThrowItemMenu()
 {
     ccMenuList *ml;
-    int mn;
-    int i;
-    int x;
-    ccItemList *il;
     ccItemList itlist[40];
     ccMsgData m;
+    ccItemList *il;
+    int x;
+    int i;
+    int mn;
     char str[41];
     char strN[33];
 
@@ -8314,9 +8314,9 @@ ccMenuCtrl::ThrowItemMenuDisp
 */
 void ccMenuCtrl::ThrowItemMenuDisp()
 {
-    int y;
-    int x;
     ccMenuList *ml;
+    int x;
+    int y;
 
     ml = &menuList[menu];
     ItemMenuDisp();
@@ -8841,12 +8841,12 @@ ccMenuCtrl::DataDrainMenu
 */
 void ccMenuCtrl::DataDrainMenu()
 {
-    ccTscb *tsmEne;
     ccMenuList *ml;
     int fn;
     int r;
     int bgcol;
     int sn;
+    ccTscb *tsmEne;
     ccTscb *tsmStrm;
     ccStream *ccs;
     float fl;
@@ -9983,13 +9983,13 @@ ccMenuCtrl::StreamMenu
 */
 void ccMenuCtrl::StreamMenu()
 {
-    ccTscb *tsmTarget;
-    int bgcol;
-    ccStream *ccs;
-    ccTscb *tsmStrm;
-    int sfcnt;
-    int sfcol;
     int fn;
+    int sfcol;
+    int sfcnt;
+    int bgcol;
+    ccTscb *tsmStrm;
+    ccStream *ccs;
+    ccTscb *tsmTarget;
 
     fn = -1;
     if ( !( streamFlag & 0x100 ) )
@@ -11596,15 +11596,15 @@ ccEquipChangeMenuSub
 */
 static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamElement *real, short *sklist, int ca, int sid )
 {
-    ccEquipmentParam *eqp;
-    int df;
+    ccSpcParam *b;
+    short *sl;
+    short sln[20];
+    int ix;
     int i;
     int sn = spcNum;
-    int ix;
-    short sln[20];
+    int df;
+    ccEquipmentParam *eqp;
     ccCharParamElement tune;
-    short *sl;
-    ccSpcParam *b;
 
     b = saveData->GetSpcParam( sn );
     ccEquipment eq = b->equipment;
@@ -12027,13 +12027,13 @@ void ccMenuCtrl::EquipStatusMenuDisp()
 {
     ccMenuList *ml;
     char str[177];
-    short sklist[40];
     int i;
     int x;
     int y;
     int n0;
     int n1;
     ccEquipmentParam *eqp;
+    short sklist[40];
     short *sl;
 
     ml = &menuList[menu];
@@ -12232,9 +12232,9 @@ ccMenuCtrl::PartyInMenu
 void ccMenuCtrl::PartyInMenu()
 {
     ccMenuList *ml;
-    int y;
-    int i;
     char str[145];
+    int i;
+    int y;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -12616,11 +12616,11 @@ ccMenuCtrl::PartyOutMenu
 */
 void ccMenuCtrl::PartyOutMenu()
 {
-    int id;
-    int y;
-    int i;
-    char str[177];
     ccMenuList *ml;
+    char str[177];
+    int i;
+    int y;
+    int id;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -12787,10 +12787,10 @@ ccMenuCtrl::PartyDisbandMenu
 */
 void ccMenuCtrl::PartyDisbandMenu()
 {
-    ccCharBaseParam *b;
-    ccChar *cmnd;
-    int i;
     ccMenuList *ml;
+    int i;
+    ccChar *cmnd;
+    ccCharBaseParam *b;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -12903,8 +12903,8 @@ ccMenuCtrl::GateoutMenu
 */
 void ccMenuCtrl::GateoutMenu()
 {
-    int i;
     ccMenuList *ml;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -12995,8 +12995,8 @@ ccMenuCtrl::LogoutMenu
 */
 void ccMenuCtrl::LogoutMenu()
 {
-    int i;
     ccMenuList *ml;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -13065,10 +13065,10 @@ ccMenuCtrl::ControllerMenu
 */
 void ccMenuCtrl::ControllerMenu()
 {
+    ccMenuList *ml;
+    ccStream *ccs;
     char *str;
     int i;
-    ccStream *ccs;
-    ccMenuList *ml;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -13172,10 +13172,10 @@ ccMenuCtrl::ControllerMenuDisp
 void ccMenuCtrl::ControllerMenuDisp()
 {
     ccMenuList *ml;
-    int i;
-    float y;
-    float x;
     int sn;
+    float x;
+    float y;
+    int i;
 
     ml = &menuList[menu];
     SetSpriteColor( menuWindow, 7 );
@@ -13498,9 +13498,9 @@ ccMenuCtrl::VibrationMenu
 */
 void ccMenuCtrl::VibrationMenu()
 {
-    int i;
-    char *str;
     ccMenuList *ml;
+    char *str;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -13629,8 +13629,8 @@ ccMenuCtrl::ScreenMenu
 */
 void ccMenuCtrl::ScreenMenu()
 {
-    int i;
     ccMenuList *ml;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -13673,10 +13673,10 @@ ccMenuCtrl::ScreenMenuDisp
 */
 void ccMenuCtrl::ScreenMenuDisp()
 {
-    float y;
-    float x;
-    int a;
     ccMenuList *ml;
+    int a;
+    float x;
+    float y;
 
     ml = &menuList[menu];
     menuWindow->SetType( 1 );
@@ -13771,8 +13771,8 @@ void ccMenuCtrl::SoundMenu()
 {
     ccMenuList *ml;
     int sel;
-    int i;
     int m;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -13861,9 +13861,9 @@ ccMenuCtrl::SoundMenuDisp
 */
 void ccMenuCtrl::SoundMenuDisp()
 {
-    float n1;
-    float n0;
     ccMenuList *ml;
+    float n0;
+    float n1;
 
     ml = &menuList[menu];
     menuWindow->SetType( 1 );
@@ -13957,8 +13957,8 @@ ccMenuCtrl::ResetMenu
 */
 void ccMenuCtrl::ResetMenu()
 {
-    int i;
     ccMenuList *ml;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14168,9 +14168,9 @@ ccMenuCtrl::VoiceMenu
 */
 void ccMenuCtrl::VoiceMenu()
 {
-    int i;
-    char *str;
     ccMenuList *ml;
+    char *str;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14296,9 +14296,9 @@ ccMenuCtrl::StrwinMenu
 */
 void ccMenuCtrl::StrwinMenu()
 {
-    int i;
-    char *str;
     ccMenuList *ml;
+    char *str;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14454,11 +14454,11 @@ ccMenuCtrl::SpcMenu
 */
 void ccMenuCtrl::SpcMenu()
 {
-    int i;
-    ccEvMsgData *msg;
-    ccEvMsgData **msgp;
-    ccCharBaseParam *base;
     ccMenuList *ml;
+    ccCharBaseParam *base;
+    ccEvMsgData **msgp;
+    ccEvMsgData *msg;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14669,8 +14669,8 @@ ccMenuCtrl::NpcMenu
 */
 void ccMenuCtrl::NpcMenu()
 {
-    ccEvMsgData *msg;
     ccCharBaseParam *base;
+    ccEvMsgData *msg;
 
     switch ( proccess )
     {
@@ -14716,11 +14716,11 @@ ccMenuCtrl::VenderMenu
 */
 void ccMenuCtrl::VenderMenu()
 {
-    int i;
-    ccEvMsgData *msg;
-    ccEvMsgData **msgp;
-    ccCharBaseParam *base;
     ccMenuList *ml;
+    ccCharBaseParam *base;
+    ccEvMsgData **msgp;
+    ccEvMsgData *msg;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14812,11 +14812,11 @@ ccMenuCtrl::RecorderMenu
 */
 void ccMenuCtrl::RecorderMenu()
 {
-    int i;
-    ccEvMsgData *msg;
-    ccEvMsgData **msgp;
-    ccCharBaseParam *base;
     ccMenuList *ml;
+    ccCharBaseParam *base;
+    ccEvMsgData **msgp;
+    ccEvMsgData *msg;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14907,11 +14907,11 @@ ccMenuCtrl::FairyshopMenu
 */
 void ccMenuCtrl::FairyshopMenu()
 {
-    int i;
-    ccEvMsgData *msg;
-    ccEvMsgData **msgp;
-    ccCharBaseParam *base;
     ccMenuList *ml;
+    ccCharBaseParam *base;
+    ccEvMsgData **msgp;
+    ccEvMsgData *msg;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -15002,12 +15002,12 @@ ccMenuCtrl::BreederMenu
 */
 void ccMenuCtrl::BreederMenu()
 {
-    int i;
-    ccEvMsgData **msg;
-    ccCharBaseParam *base;
-    short *dt;
-    char str[177];
     ccMenuList *ml;
+    char str[177];
+    short *dt;
+    ccCharBaseParam *base;
+    ccEvMsgData **msg;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -15372,10 +15372,10 @@ ccMenuCtrl::AreaItem
 */
 int ccMenuCtrl::AreaItem( int in, int ltype )
 {
-    WORDPARAM *wp;
-    EVENTAREA_INFO *info;
-    int *il;
     int ofs;
+    int *il;
+    EVENTAREA_INFO *info;
+    WORDPARAM *wp;
 
     ofs = 0;
     if ( in < 0 )
@@ -15433,13 +15433,13 @@ ccMenuCtrl::ReplaceItemMenu
 void ccMenuCtrl::ReplaceItemMenu()
 {
     ccMenuList *ml;
-    ccItemList itlist[40];
-    char str[2][51];
-    ccMsgData m;
-    int x;
-    int i;
-    ccItemList *il;
     ccMenuList *mlPrev;
+    ccItemList itlist[40];
+    ccItemList *il;
+    char str[2][51];
+    int i;
+    int x;
+    ccMsgData m;
 
     ml = &menuList[menu];
     mlPrev = &menuList[ml->prev];
@@ -15723,14 +15723,14 @@ ccMenuCtrl::ItemStatusMenu
 */
 void ccMenuCtrl::ItemStatusMenu()
 {
-    int i;
-    ccItemList *il;
-    int x;
-    ccChar *cmnd;
-    int y;
-    ccItemList itlist[40];
-    ccMsgData m;
     ccMenuList *ml;
+    ccItemList itlist[40];
+    int y;
+    ccChar *cmnd;
+    int i;
+    int x;
+    ccItemList *il;
+    ccMsgData m;
 
     ml = &menuList[menu];
     y = 0;
@@ -15812,9 +15812,9 @@ ccMenuCtrl::ItemStatusMenuDisp
 */
 void ccMenuCtrl::ItemStatusMenuDisp()
 {
-    ccChar *cmnd;
-    int fn;
     int y;
+    int fn;
+    ccChar *cmnd;
 
     ItemMenuDisp();
     y = 0;
@@ -15903,8 +15903,8 @@ ccMenuCtrl::TrapBoxMenu
 */
 void ccMenuCtrl::TrapBoxMenu()
 {
-    int tn;
     ccEntryParam *ent;
+    int tn;
 
     switch ( proccess )
     {
@@ -16002,8 +16002,8 @@ ccMenuCtrl::SymbolMenu
 */
 void ccMenuCtrl::SymbolMenu()
 {
-    ccSkillParam *sk;
     char str[39];
+    ccSkillParam *sk;
 
     switch ( proccess )
     {
@@ -16186,8 +16186,8 @@ ccMenuCtrl::TrapObjMenu
 */
 void ccMenuCtrl::TrapObjMenu()
 {
-    int tn;
     ccEntryParam *ent;
+    int tn;
 
     switch ( proccess )
     {
@@ -16480,9 +16480,9 @@ ccMenuCtrl::FountainMenu
 */
 void ccMenuCtrl::FountainMenu()
 {
-    int i;
-    char *strH;
     ccMenuList *ml;
+    char *strH;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -16538,10 +16538,10 @@ ccMenuCtrl::FountainMenu2
 */
 void ccMenuCtrl::FountainMenu2()
 {
-    int i;
-    ccItemList *ilist[40];
     ccMenuList *ml;
     ccItemList *il;
+    ccItemList *ilist[40];
+    int i;
 
     ml = &menuList[menu];
     il = saveData->itemList[0];
@@ -17208,9 +17208,9 @@ ccMenuCtrl::FountainMenuDisp3
 */
 void ccMenuCtrl::FountainMenuDisp3()
 {
-    char str[32];
-    char *strN;
     int elv;
+    char *strN;
+    char str[32];
 
     elv = game->server;
     if ( worldman->wordparam->areaLevel > 3 )
@@ -17287,10 +17287,10 @@ ccMenuCtrl::NorainuMenu
 */
 void ccMenuCtrl::NorainuMenu()
 {
-    int i;
-    ccEvMsgData *msg;
-    ccCharBaseParam *base;
     ccMenuList *ml;
+    ccCharBaseParam *base;
+    ccEvMsgData *msg;
+    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -17384,11 +17384,11 @@ ccMenuCtrl::OtonainuMenu
 */
 void ccMenuCtrl::OtonainuMenu()
 {
-    int i;
-    ccEvMsgData *msg;
-    ccCharBaseParam *base;
-    ccPGuso *pg;
     ccMenuList *ml;
+    ccPGuso *pg;
+    ccCharBaseParam *base;
+    ccEvMsgData *msg;
+    int i;
 
     ml = &menuList[menu];
     pg = (ccPGuso *)cmndTarget;
@@ -17478,9 +17478,9 @@ ccMenuCtrl::InuMenu
 */
 void ccMenuCtrl::InuMenu()
 {
-    ccEvMsgData *msg;
-    ccCharBaseParam *base;
     ccMenuList *ml;
+    ccCharBaseParam *base;
+    ccEvMsgData *msg;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -17576,8 +17576,8 @@ void ccMenuCtrl::InuMenu()
             }
             else
             {
-                int n;
                 char *imp;
+                int n;
 
                 imp = saveData->GetImpItemList();
                 n = 0;
@@ -18812,7 +18812,6 @@ ccMenuCtrl::TradeSubMenu
 */
 void ccMenuCtrl::TradeSubMenu()
 {
-    ccItemList *tsil;
     ccMenuList *ml;
     int i;
     short is[40];
@@ -18820,6 +18819,7 @@ void ccMenuCtrl::TradeSubMenu()
     int isn;
     int tsn;
     ccItemList *isil;
+    ccItemList *tsil;
     ccItemList *il;
     int tf;
 
@@ -20760,9 +20760,9 @@ ccMenuCtrl::PresentMenuDisp
 */
 void ccMenuCtrl::PresentMenuDisp()
 {
-    int y;
-    int x;
     ccMenuList *ml;
+    int x;
+    int y;
 
     ml = &menuList[menu];
     ItemMenuDisp();
@@ -20796,12 +20796,12 @@ ccMenuCtrl::SellMenu
 void ccMenuCtrl::SellMenu()
 {
     ccMenuList *ml;
-    int mn;
-    int i;
-    int x;
-    ccItemList *il;
     ccItemList itlist[40];
     ccMsgData m;
+    ccItemList *il;
+    int x;
+    int i;
+    int mn;
     char str[65];
     char strN[33];
 
@@ -21123,16 +21123,16 @@ ccMenuCtrl::BuyMenu
 */
 void ccMenuCtrl::BuyMenu()
 {
-    char *strw;
-    int gold;
-    int mn;
-    int i;
-    int *il;
-    ccMsgData m;
-    char str[65];
-    char strN[33];
-    ccMenuList *mlPrev;
     ccMenuList *ml;
+    ccMenuList *mlPrev;
+    ccMsgData m;
+    int *il;
+    int i;
+    char str[65];
+    int mn;
+    char strN[33];
+    int gold;
+    char *strw;
     ml = &menuList[menu];
     mlPrev = &menuList[ml->prev];
     if ( mlPrev->index & 0x100 )
@@ -22196,18 +22196,18 @@ ccMenuCtrl::ItemDepositMenu
 */
 void ccMenuCtrl::ItemDepositMenu()
 {
-    char *strw;
-    int sn;
-    int mn;
-    int i;
-    int in;
-    int x;
-    ccItemList *il;
+    ccMenuList *ml;
     ccItemList itlist[40];
     ccMsgData m;
+    ccItemList *il;
+    int x;
+    int i;
+    int in;
+    int mn;
+    int sn;
     char str[41];
     char strN[33];
-    ccMenuList *ml;
+    char *strw;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -22510,11 +22510,11 @@ ccMenuCtrl::ItemDepositMenuDisp
 */
 void ccMenuCtrl::ItemDepositMenuDisp()
 {
-    int y;
+    ccMenuList *ml;
+    ccItemList itlist[40];
     ccItemList *il;
     int x;
-    ccItemList itlist[40];
-    ccMenuList *ml;
+    int y;
 
     ItemMenuDisp();
     ml = &menuList[menu];
@@ -22566,18 +22566,18 @@ ccMenuCtrl::ItemDrawMenu
 */
 void ccMenuCtrl::ItemDrawMenu()
 {
-    char *strw;
+    ccMenuList *ml;
     ccItemList itlist[99];
     ccMsgData m;
-    char str[41];
-    char strN[33];
-    int sn;
-    int mn;
+    ccItemList *il;
+    int x;
     int i;
     int in;
-    int x;
-    ccItemList *il;
-    ccMenuList *ml;
+    int mn;
+    int sn;
+    char str[41];
+    char strN[33];
+    char *strw;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -23119,11 +23119,11 @@ ccMenuCtrl::GateMenu
 */
 void ccMenuCtrl::GateMenu()
 {
-    char *str;
-    ccMsgData m;
-    int y;
-    int i;
     ccMenuList *ml;
+    int i;
+    int y;
+    ccMsgData m;
+    char *str;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -23225,14 +23225,14 @@ ccMenuCtrl::GtRandomMenu
 */
 void ccMenuCtrl::GtRandomMenu()
 {
-    ccSpcChar *spc;
-    EVENTAREA_INFO *info;
-    WORDPARAM *wp;
-    char str[177];
+    ccMenuList *ml;
+    int i;
     int my;
     int ry;
-    int i;
-    ccMenuList *ml;
+    char str[177];
+    WORDPARAM *wp;
+    EVENTAREA_INFO *info;
+    ccSpcChar *spc;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -23457,14 +23457,14 @@ ccMenuCtrl::GtNewMenu
 */
 void ccMenuCtrl::GtNewMenu()
 {
-    int fn;
-    ccSpcChar *spc;
-    EVENTAREA_INFO *info;
-    WORDPARAM *wp;
-    char str[177];
-    char *strI;
-    int i;
     ccMenuList *ml;
+    int i;
+    char *strI;
+    char str[177];
+    WORDPARAM *wp;
+    EVENTAREA_INFO *info;
+    ccSpcChar *spc;
+    int fn;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -23816,8 +23816,8 @@ ccGetGtNewColor
 */
 static int ccGetGtNewColor( int w0, int w1, int w2, int x0, int x1, int x2, int n )
 {
-    int i;
     int col[3] = { 2, 4, 17 };
+    int i;
 
     i = 0;
     switch ( n )
@@ -24470,10 +24470,10 @@ ccMenuCtrl::GtListMenu
 */
 void ccMenuCtrl::GtListMenu()
 {
-    ccSpcChar *spc;
-    short gateList[64];
-    int i;
     ccMenuList *ml;
+    int i;
+    short gateList[64];
+    ccSpcChar *spc;
     ml = &menuList[menu];
     ml->my = 0;
     for ( i = 0; i < 64; i++ )
@@ -24552,8 +24552,8 @@ void ccMenuCtrl::GtListMenu()
         if ( menuStatus == 0 )
         {
             EVENTAREA_INFO *info;
-            WORDPARAM *wp;
             char str[177];
+            WORDPARAM *wp;
 
             info = ccGetEventAreaInfo( gateList[ml->index] );
             temp[0] = worldman->GetWordParamID( info->wordA );
@@ -24783,11 +24783,11 @@ ccMenuCtrl::GtRecordMenu
 */
 void ccMenuCtrl::GtRecordMenu()
 {
-    ccSpcChar *spc;
-    int wi;
-    int y;
-    int i;
     ccMenuList *ml;
+    int i;
+    int y;
+    int wi;
+    ccSpcChar *spc;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -24855,8 +24855,8 @@ void ccMenuCtrl::GtRecordMenu()
     case 3:
         if ( menuStatus == 0 )
         {
-            WORDPARAM *wp;
             char str[177];
+            WORDPARAM *wp;
 
             y = 0;
             for ( i = 0; i < 20; i++ )
@@ -25086,14 +25086,14 @@ ccMenuCtrl::GtTownMenu
 */
 void ccMenuCtrl::GtTownMenu()
 {
-    ccSpcChar *spc;
-    char *strh;
-    int y;
-    int i;
-    char str[177];
-    ccMsgData m;
-    short townList[5];
     ccMenuList *ml;
+    short townList[5];
+    char str[177];
+    int i;
+    int y;
+    ccMsgData m;
+    char *strh;
+    ccSpcChar *spc;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -25287,9 +25287,9 @@ ccMenuCtrl::GtTownMenuDisp
 void ccMenuCtrl::GtTownMenuDisp()
 {
     int i;
-    int j;
-    int ty;
     short townList[5];
+    int ty;
+    int j;
 
     ty = 0;
     for ( i = 0; i < 5; i++ )
@@ -26027,8 +26027,8 @@ ccMenuCtrl::PersonalMenuT
 */
 void ccMenuCtrl::PersonalMenuT()
 {
-    ccEvMsgData *em;
     ccMenuList *ml;
+    ccEvMsgData *em;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 2 );
@@ -26086,8 +26086,8 @@ ccMenuCtrl::PartyMenuT
 */
 void ccMenuCtrl::PartyMenuT()
 {
-    ccEvMsgData *em;
     ccMenuList *ml;
+    ccEvMsgData *em;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 2 );
@@ -26133,9 +26133,9 @@ ccMenuCtrl::PartyInMenuT
 */
 void ccMenuCtrl::PartyInMenuT()
 {
-    char str[145];
-    ccEvMsgData *em;
     ccMenuList *ml;
+    ccEvMsgData *em;
+    char str[145];
 
     ml = &menuList[menu];
     em = ccGetEvTable( 2 );
@@ -26318,9 +26318,9 @@ ccMenuCtrl::GateMenuT
 */
 void ccMenuCtrl::GateMenuT()
 {
-    ccChar *cmnd;
-    ccEvMsgData *em;
     ccMenuList *ml;
+    ccEvMsgData *em;
+    ccChar *cmnd;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 2 );
@@ -26807,8 +26807,8 @@ ccMenuCtrl::PersonalMenuTS
 */
 void ccMenuCtrl::PersonalMenuTS()
 {
-    ccEvMsgData *em;
     ccMenuList *ml;
+    ccEvMsgData *em;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 3 );
@@ -26864,10 +26864,10 @@ ccMenuCtrl::SkillMenuT
 */
 void ccMenuCtrl::SkillMenuT()
 {
-    int x;
-    ccEvMsgData *em;
-    short sl[20];
     ccMenuList *ml;
+    short sl[20];
+    ccEvMsgData *em;
+    int x;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 3 );
@@ -27001,11 +27001,11 @@ ccMenuCtrl::ChatMenuT
 */
 void ccMenuCtrl::ChatMenuT()
 {
-    int x;
-    ccChar *cmnd;
-    ccEvMsgData *em;
-    int i;
     ccMenuList *ml;
+    int i;
+    ccEvMsgData *em;
+    ccChar *cmnd;
+    int x;
 
     ml = &menuList[menu];
     em = ccGetEvTable( 3 );
@@ -27142,8 +27142,8 @@ ccMenuCtrl::ItemBoxMenuT
 */
 void ccMenuCtrl::ItemBoxMenuT()
 {
-    ccEntryParam *ent;
     ccEvMsgData *em;
+    ccEntryParam *ent;
 
     switch ( proccess )
     {

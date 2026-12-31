@@ -320,9 +320,9 @@ ccDestEnemyA
 */
 static void ccDestEnemyA( ccEntryObj *obj )
 {
-    ccEnemyDustCtrl *dc;
-    ccEnemyWeaponCtrl *wc;
     ccEnemyA *gw;
+    ccEnemyWeaponCtrl *wc;
+    ccEnemyDustCtrl *dc;
 
     gw = (ccEnemyA *)obj;
     wc = gw->wc;
@@ -454,8 +454,8 @@ ccEnemyA::action
 */
 void ccEnemyA::action()
 {
-    float ls;
     int le;
+    float ls;
 
     switch ( actNum )
     {

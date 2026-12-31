@@ -323,8 +323,8 @@ EVENTAREA07::DrawBG
 */
 void EVENTAREA07::DrawBG()
 {
-    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     int i;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     i = fieldrand( 25 ); // the original reuses i: retail's debug info records no other local
     if ( dirc )

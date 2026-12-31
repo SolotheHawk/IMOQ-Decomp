@@ -569,9 +569,9 @@ ccLoadOverlay
 */
 int ccLoadOverlay( int num, char *fn )
 {
+    int i = 0;                               // the debug info records i; nothing reads it
     ccTscb *tsm;
     int ret;
-    int i = 0;                               // the debug info records i; nothing reads it
 
     tsm = ccStartThread( (void (*)(void *))ccThLoadOverlay, 17, 3072 );
     tsm->param[0] = num;
@@ -593,9 +593,9 @@ ccThLoadOverlay
 */
 static void ccThLoadOverlay( ccTscb *tsm )
 {
-    int ret;
     int num;
     char *fn;
+    int ret;
 
     num = tsm->param[0] - 1;
     fn = (char *)tsm->param[1];
@@ -778,10 +778,10 @@ ccSetupGameCtrl
 */
 static void ccSetupGameCtrl()
 {
-    EVENTAREA_INFO *info;
-    int area;
     ccTscb *tscb;
     int fn;
+    int area;
+    EVENTAREA_INFO *info;
 
     if ( game->SceneChanged() )
     {

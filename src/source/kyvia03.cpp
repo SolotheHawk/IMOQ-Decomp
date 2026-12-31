@@ -82,10 +82,10 @@ ccBossKyvia03::ccBossKyvia03
 */
 ccBossKyvia03::ccBossKyvia03( int kLv )
 {
-    int n;
+    ccDummyPosChunk *dmy;
     kyviaCore *slv;
     int i;
-    ccDummyPosChunk *dmy;
+    int n;
 
     SetBaseParam( ccGetBossParam( 13 ), &param );
     StFlg = 1;
@@ -194,8 +194,8 @@ ccBossKyvia03::Action
 */
 void ccBossKyvia03::Action()
 {
-    int Note;
     float dmyX;
+    int Note;
 
     dmyX = 0.0f;
     switch ( actNum )
@@ -544,8 +544,8 @@ ccBossKyvia03::Main
 */
 void ccBossKyvia03::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -793,8 +793,8 @@ ccBossKyvia03::CheckDiscMove
 */
 void ccBossKyvia03::CheckDiscMove()
 {
-    float tempDiscPos[4];
     int flg;
+    float tempDiscPos[4];
 
     coord->GetWorldPos( tempDiscPos );
     sceVu0AddVector( DiscPos, tempDiscPos, pos );
@@ -964,10 +964,10 @@ ccBossKyvia03::CheckDmgSmokeEff
 */
 int ccBossKyvia03::CheckDmgSmokeEff()
 {
+    int dmyProccess;
     float mat[4][4];
     float DmgOffset[4];
     float dmy[4];
-    int dmyProccess;
 
     dmyProccess = HpProccess + 1;
     if ( DiscLV != DiscMaxLV )
@@ -1011,9 +1011,9 @@ ccBossKyvia03::KyviaMagicDamage
 */
 int ccBossKyvia03::KyviaMagicDamage( float * )
 {
-    int i;
-    ccChar *ch;
     int flg = 0; // the debug info records it; nothing reads it
+    ccChar *ch;
+    int i;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -1101,10 +1101,10 @@ ccBossKyvia03::HandAtk
 void ccBossKyvia03::HandAtk()
 {
     int view;
-    int i;
-    ccChar *ch;
     float tmpPOS[4];
     float mat[4][4];
+    ccChar *ch;
+    int i;
 
     switch ( actProccess )
     {
@@ -1270,14 +1270,14 @@ ccBossKyvia03::LightAtk
 */
 void ccBossKyvia03::LightAtk()
 {
-    ccParticleGenerator *gp;
-    float Len;
+    float vec[4];
+    ccChar *ch;
     int charNum;
     int Rnd;
     int i;
-    ccChar *ch;
-    float vec[4];
+    float Len;
     float add[4];
+    ccParticleGenerator *gp;
 
     switch ( actProccess )
     {
@@ -1725,9 +1725,9 @@ ccBossKyvia03::ThunderboltAtk
 */
 void ccBossKyvia03::ThunderboltAtk()
 {
+    ccChar *ch;
     int i;
     ccParticleGenerator *Gp;
-    ccChar *ch;
 
     switch ( actProccess )
     {
@@ -1844,15 +1844,15 @@ void ccBossKyvia03::ThunderboltAtk()
         break;
     case 50:
     {
-        int bossNo;
-        ccBossEffThunderbolt *bolt;
         float Ltemp[4];
         float Ltview[4];
         float Lpos[4];
         float Lrot[4];
         float dmy[4];
         float mat[4][4];
+        ccBossEffThunderbolt *bolt;
         float boltvec[4];
+        int bossNo;
 
         cameraGetPos( Ltemp, camID );
         cameraGetView( Ltview, camID );
@@ -1882,10 +1882,10 @@ void ccBossKyvia03::ThunderboltAtk()
     }
     case 2:
     {
-        int bossNo;
+        ccBossEffThunderbolt *bolt;
         float boltvec[4];
         float boltpos[4];
-        ccBossEffThunderbolt *bolt;
+        int bossNo;
 
         ccVu0ClearVector( boltvec );
         boltvec[2] = 500.0f;

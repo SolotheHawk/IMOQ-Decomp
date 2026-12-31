@@ -25,9 +25,9 @@ MailList_control::MainMailer
 */
 int MailList_control::MainMailer()
 {
-    int m;
-    ccMailData *tempmail;
     int replyflg;
+    ccMailData *tempmail;
+    int m;
 
     switch ( MailMode )
     {
@@ -271,11 +271,11 @@ MailList_control::TimeAlphaCurDraw
 */
 void MailList_control::TimeAlphaCurDraw( int x, int y, int Modeflg, ccMask *MaskData )
 {
-    ccMask *TempMask;
-    int Sw;
     int TmpAlpha;
-    int tp1;
     int tp0;
+    int tp1;
+    int Sw;
+    ccMask *TempMask;
 
     if ( MaskData != 0 )
     {
@@ -359,8 +359,8 @@ MailList_control::SetPhot
 */
 void MailList_control::SetPhot()
 {
-    ccMailData *tempmail;
     float pos[4];
+    ccMailData *tempmail;
 
     tempmail = maillist.at( mailNO );
     if ( OldPhot )
@@ -396,8 +396,8 @@ MailList_control::SetResPhot
 */
 void MailList_control::SetResPhot()
 {
-    ccMailData *tempmail;
     float pos[4];
+    ccMailData *tempmail;
 
     tempmail = maillist.at( mailNO );
     if ( OldPhot )
@@ -573,8 +573,8 @@ MailList_control::SetMailData
 */
 void MailList_control::SetMailData( ccMailData *mail )
 {
-    int n;
     char *token;
+    int n;
 
     sentence = new char *[mail->line];
     kMail = new ccKanji[mail->line + 2];
@@ -602,8 +602,8 @@ MailList_control::SetMailData
 */
 void MailList_control::SetMailData( ccReMailData *mail )
 {
-    int n;
     char *token;
+    int n;
 
     ResSentence = new char *[mail->line];
     ResSen = new ccKanji[mail->line + 2];
@@ -701,8 +701,8 @@ void MailList_control::WriteTitle( int breakRemit )
     int n = 0;
     char colortitle[34] = "";
     char colorfrom[20] = "";
-    ccMailData **theIterator;
     int csr;
+    ccMailData **theIterator;
 
     csr = 0;
     strcpy( colortitle, "#G" );
@@ -804,9 +804,9 @@ MailList_control::PreviewMail
 */
 void MailList_control::PreviewMail( ccMailData *mail )
 {
-    int check = 0; // the debug info records it; nothing reads it
-    ccMailData *damymail = 0; // the debug info records it; nothing reads it
     int breakRemit = 0; // the debug info records it; nothing reads it
+    ccMailData *damymail = 0; // the debug info records it; nothing reads it
+    int check = 0; // the debug info records it; nothing reads it
 
     switch ( preMode )
     {
@@ -949,10 +949,10 @@ MailList_control::SubReplyMail
 */
 void MailList_control::SubReplyMail( ccMailData *Mail )
 {
+    int n = 0; // the debug info records it; nothing reads it
+    int point = 0; // the debug info records it; nothing reads it
     int remitpos = 0; // the debug info records it; nothing reads it
     int breakRemit = 0; // the debug info records it; nothing reads it
-    int point = 0; // the debug info records it; nothing reads it
-    int n = 0; // the debug info records it; nothing reads it
     int Resflg;
 
     Resflg = -1;
@@ -1025,9 +1025,9 @@ MailList_control::ResWindow_Control
 */
 int MailList_control::ResWindow_Control( ccMailData *mail )
 {
-    int n;
-    int A_Point;
     int endflg;
+    int A_Point;
+    int n;
 
     endflg = 0;
     switch ( ResMode )
@@ -1323,8 +1323,8 @@ MailList_control::PreviewRes
 */
 void MailList_control::PreviewRes( ccReMailData *mail, int flg )
 {
-    int breakRemit;
     int remitpos = 0; // the debug info records it; nothing reads it
+    int breakRemit;
 
     breakRemit = 0;
     switch ( PreResMode )
@@ -1424,12 +1424,12 @@ MailList_control::ResWindow
 */
 void MailList_control::ResWindow( RECT *SetSize, int Sety )
 {
+    int X;
+    int Y;
     int na = 0; // the debug info records it; nothing reads it
     // the drawn size (invented name): a local rectangle the compiler splits into registers, so the debug info
     // records none
     RECT rc;
-    int X;
-    int Y;
 
     resmask->SetSize( 8, 8 );
     if ( SetSize == 0 )
@@ -1505,13 +1505,13 @@ MailList_control::SetLength
 */
 void MailList_control::SetLength( int breakRemit )
 {
-    float Len;
-    float moveY;
-    float y;
+    float h;
+    float T;
     float Temp;
     float x;
-    float T;
-    float h;
+    float y;
+    float moveY;
+    float Len;
 
     T = (float)( mailnumber << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -1545,13 +1545,13 @@ MailList_control::SetLength
 */
 void MailList_control::SetLength( int pos, int breakRemit, ccMailData *mail )
 {
-    float Len;
-    float moveY;
-    float y;
+    float h;
+    float T;
     float Temp;
     float x;
-    float T;
-    float h;
+    float y;
+    float moveY;
+    float Len;
 
     T = (float)( mail->line << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -1585,13 +1585,13 @@ MailList_control::SetLength
 */
 void MailList_control::SetLength( int pos, int breakRemit, ccReMailData *mail )
 {
-    float Len;
-    float moveY;
-    float y;
+    float h;
+    float T;
     float Temp;
     float x;
-    float T;
-    float h;
+    float y;
+    float moveY;
+    float Len;
 
     T = (float)( mail->line << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -1731,8 +1731,8 @@ MailList_control::ReplyList
 */
 int MailList_control::ReplyList( ccMailData *mail, int ResNo )
 {
-    ccReMailData *two;
     ccReMailData *one;
+    ccReMailData *two;
 
     one = &mail->oneRes;
     two = &mail->twoRes;

@@ -342,8 +342,8 @@ Audio_control::AddWaveList
 */
 void Audio_control::AddWaveList()
 {
-    int checkListNo;
     int Flg;
+    int checkListNo;
 
     checkListNo = 0;
     for ( ;; )
@@ -371,10 +371,10 @@ Audio_control::AddStrList
 */
 void Audio_control::AddStrList()
 {
+    int Flg;
     int checkListNo = 0;
     int StrNum = 0;
     int StreamListNum[3] = { 18, 42, 63 };
-    int Flg;
 
     for ( ;; )
     {
@@ -679,10 +679,10 @@ Audio_control::TimeAlphaCurDraw
 */
 void Audio_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
-    int Sw;
     int TmpAlpha;
-    int tp1;
     int tp0;
+    int tp1;
+    int Sw;
 
     Sw = ccSys->GetFrameRate();
     if ( Sw == 2 )
@@ -762,13 +762,13 @@ Audio_control::SetLength
 */
 void Audio_control::SetLength( int MinMax, int Number )
 {
-    float Len;
-    float moveY;
-    float y;
-    float x;
-    float Temp;
-    float T;
     float h;
+    float T;
+    float Temp;
+    float x;
+    float y;
+    float moveY;
+    float Len;
 
     T = (float)( Number << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -802,12 +802,12 @@ Audio_control::WriteStrList
 */
 void Audio_control::WriteStrList( int listNO, int MinMax )
 {
+    int counter = 0;                         // the debug info records it; nothing reads it
     int n = 0;
+    int BookLockFlg;
     char colortitle[34] = "";
     char colorfrom[20] = "";
     int csr;
-    int counter = 0;                         // the debug info records it; nothing reads it
-    int BookLockFlg;
     StrData *strList;
     StrData **theIterator;
 
@@ -876,11 +876,11 @@ Audio_control::WriteList
 */
 void Audio_control::WriteList()
 {
+    int counter = 0;                         // the debug info records it; nothing reads it
     int n = 0;
     char colortitle[34] = "";
     char colorfrom[20] = "";
     int csr;
-    int counter = 0;                         // the debug info records it; nothing reads it
     WaveData **theIterator;
 
     strcpy( colortitle, "#G" );

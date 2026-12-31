@@ -120,11 +120,11 @@ a2m
 */
 void a2m( float (*m)[4], float *a )
 {
-    float c;
-    int j;
-    int i;
     float xyz[3][4];
     float s[4];
+    int i;
+    int j;
+    float c;
 
     sceVu0UnitMatrix( m );
     sceVu0ScaleVector( s, a, sinf( a[3] ) );

@@ -126,9 +126,9 @@ ccBoss08_b::ccBoss08_b
 */
 ccBoss08_b::ccBoss08_b()
 {
-    int i;
-    ccBoss08Root *roots;
     ENTRYAFTERIMAGE_T *t;
+    ccBoss08Root *roots;
+    int i;
 
     SetBaseParam( ccGetBossParam( 8 ), &param );
     actAnmTbl = boss08bAnmTbl;
@@ -212,8 +212,8 @@ ccBoss08_b::Main
 */
 void ccBoss08_b::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -308,9 +308,9 @@ ccBoss08_b::Slave
 */
 void ccBoss08_b::Slave()
 {
-    float v[4];
     ccBoss08Root *roots;
     int i;
+    float v[4];
 
     roots = GetRoots();
     for ( i = 0; i < 5; i++ )
@@ -728,9 +728,9 @@ ccBoss08_b::OnThinkEscape
 */
 void ccBoss08_b::OnThinkEscape()
 {
-    float md;
-    float d;
     int cnt;
+    float d;
+    float md;
 
     cnt = actCount++;
     moveSpd = 30.0f;
@@ -1018,8 +1018,8 @@ void ccBoss08_b::OnThinkBodyPress()
             }
             else
             {
-                float tposP[4];
                 float d;
+                float tposP[4];
 
                 CalcTargetInfo();
                 LockPlayer( 1 );
@@ -1119,9 +1119,9 @@ void ccBoss08_b::OnThinkBodyPress()
             actProccess++;
         }
         dirc[2] = targetDirc;
-        BODYELEMENT_T &elm = m_aiElements[0];
-        float tposP[4];
         float d;
+        float tposP[4];
+        BODYELEMENT_T &elm = m_aiElements[0];
 
         ccTransPosW2P( tposP, targetPos );
         d = ccGetDirc( tposP, centerPosP );
@@ -1589,7 +1589,6 @@ ccBoss08_b::_EntryElement
 */
 void ccBoss08_b::_EntryElement()
 {
-    float d;
     float tposP[4];
     float sp[4];
     float ep[4];
@@ -1599,6 +1598,7 @@ void ccBoss08_b::_EntryElement()
     BODYELEMENT_T *tbl;
     float offset[4];
     float mat[4][4];
+    float d;
 
     tbl = m_elementTbl;
     d = ccRandF( 3.1415927f );
@@ -1800,9 +1800,9 @@ void ccBoss08_b::OnThinkRootDrain()
         if ( count >= 60 )
         {
             float tposP[4];
+            float d;
             float cp[4];
             float vp[4];
-            float d;
 
             sceVu0CopyVector( pos, actPos );
             ccTransPosW2P( posP, pos );
@@ -1963,8 +1963,8 @@ void ccBoss08_b::OnThinkRootDrain()
                 condition.drainSP = 0;
                 if ( checkPartyAnnihilation() || compulsionGameOver )
                 {
-                    int i;
                     ccBoss08Root *roots;
+                    int i;
 
                     roots = GetRoots();
                     for ( i = 0; i < 5; i++ )
@@ -1990,9 +1990,9 @@ void ccBoss08_b::OnThinkRootDrain()
         }
         if ( !m_bossEff )
         {
-            int i;
-            float t;
             ccBoss08Root *roots;
+            float t;
+            int i;
 
             roots = GetRoots();
             for ( i = 0; i < 5; i++ )
@@ -2067,14 +2067,14 @@ ccBoss08_b::SetupRoot
 void ccBoss08_b::SetupRoot()
 {
     float tposP[4];
+    float dist;
     float mat[4][4];
     float mat2[4][4];
     float offset[4];
     float rndOffset[4];
     float rp[4];
-    float dist;
-    int i;
     ccBoss08Root *roots;
+    int i;
 
     ccTransPosW2P( tposP, targetPos );
     dist = ccGetDist( posP, tposP );
@@ -2106,9 +2106,9 @@ ccBoss08_b::EntryRoot
 */
 int ccBoss08_b::EntryRoot()
 {
+    ccBoss08Root *roots;
     int index;
     int i;
-    ccBoss08Root *roots;
 
     roots = GetRoots();
     index = -1;

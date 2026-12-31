@@ -33,8 +33,8 @@ ccThDfComp
 */
 void ccThDfComp( ccTscb *tscb )
 {
-    ccDfComp *dfcomp;
     int flg;
+    ccDfComp *dfcomp;
 
     flg = 1;
     tscb->SetName( "DF_COMP" );
@@ -56,12 +56,12 @@ ccDfComp::Main
 */
 int ccDfComp::Main()
 {
-    int i;
-    float xo;
-    float xs;
-    int cou1;
-    int cou0;
     int EndCou;
+    int cou0;
+    int cou1;
+    float xs;
+    float xo;
+    int i;
 
     EndCou = m_n2 - 15;
     if ( m_n0 > 5 )

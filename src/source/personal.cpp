@@ -1253,15 +1253,15 @@ ccAI::ActInTown
 */
 int ccAI::ActInTown()
 {
-    int n;
-    ccDummyPosChunk *dp;
-    int i;
-    float dt;
-    float dd = 0.0f; // the debug info records it; nothing reads it
-    float mp[4];
-    float tp[4];
     ccSpcChar *bp;
     ccSpcChar *leaderPtr;
+    float mp[4];
+    float tp[4];
+    float dd = 0.0f; // the debug info records it; nothing reads it
+    float dt;
+    int n;
+    int i;
+    ccDummyPosChunk *dp;
 
     bp = (ccSpcChar *)bodyPtr;
     sceVu0CopyVector( mp, bp->pos );
@@ -1976,8 +1976,8 @@ ccAI::SetDircZ
 */
 void ccAI::SetDircZ( unsigned short dd )
 {
-    float dirc[4];
     ccSpcChar *sp = (ccSpcChar *)bodyPtr;
+    float dirc[4];
 
     sceVu0CopyVector( dirc, sp->dirc );
     gDeg = dd;
@@ -1993,10 +1993,10 @@ ccAI::FollowPlayer
 void ccAI::FollowPlayer()
 {
     short angle;
-    float dist;
-    float yy;
-    float xx;
     float dd;
+    float xx;
+    float yy;
+    float dist;
     float tp[4];
     float pp[4];
     float posP[4];
@@ -2160,8 +2160,8 @@ ccAI::LeavePlayer
 */
 void ccAI::LeavePlayer()
 {
-    float dist;
     float dd;
+    float dist;
     float tp[4];
     float pp[4];
     float posP[4];
@@ -2437,11 +2437,11 @@ ccAI::FollowBeacon
 */
 void ccAI::FollowBeacon()
 {
-    ccDummyPosChunk *dp;
-    float dd;
+    ccSpcChar *bp;
     float mp[4];
     float tp[4];
-    ccSpcChar *bp;
+    float dd;
+    ccDummyPosChunk *dp;
 
     bp = (ccSpcChar *)bodyPtr;
     sceVu0CopyVector( mp, bp->pos );
@@ -2545,10 +2545,10 @@ ccAI::MoveP2P
 */
 float ccAI::MoveP2P( float *p1, float *p2, int runFlag )
 {
-    float ap[4];
-    float deg[4];
     float distP;
     float dircP;
+    float ap[4];
+    float deg[4];
 
     sceVu0CopyVector( deg, bodyPtr->dirc );
     sceVu0SubVector( ap, p2, p1 );
@@ -2585,9 +2585,9 @@ ccAI::DistanceToTarget
 */
 float ccAI::DistanceToTarget( ccChar *tt )
 {
-    float result;
     float ap[4];
     float tp[4];
+    float result;
 
     result = 100000.0f;
     if ( ccCheckTarget( tt ) )
@@ -2841,8 +2841,8 @@ ccAI::ChatCommandFulfilCheck
 */
 int ccAI::ChatCommandFulfilCheck()
 {
-    ccCondition *cp;
     int n;
+    ccCondition *cp;
     int i;
 
     cp = &bodyPtr->condition;
@@ -4375,11 +4375,11 @@ ccAI::SearchTargetNear
 */
 ccChar *ccAI::SearchTargetNear( int mask, int mode )
 {
-    float zOfst = 0.8f;
-    ccCondition *cp;
-    ccChar *ret;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    ccChar *ret;
+    ccCondition *cp;
+    float zOfst = 0.8f;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ret = 0;
@@ -4476,12 +4476,12 @@ ccAI::CountTargetInArea
 */
 int ccAI::CountTargetInArea( int mask, float range )
 {
-    float zOfst = 0.8f;
-    ccCondition *cp;
+    S *s;
     ccChar *cmnd;
     ccEntryObj *cmndE;
+    ccCondition *cp;
+    float zOfst = 0.8f;
     int result;
-    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -4572,8 +4572,8 @@ ccAI::levelCheck
 */
 int ccAI::levelCheck()
 {
-    ccSpcChar *bp;
     int result = 0;
+    ccSpcChar *bp;
 
     bp = (ccSpcChar *)bodyPtr;
     if ( !manualSW && bp->actNum != 14 )
@@ -4600,10 +4600,10 @@ ccAI::SearchDebuffUnusedEnemy
 */
 ccChar *ccAI::SearchDebuffUnusedEnemy( int skill )
 {
-    float zOfst = 0.8f;
-    ccChar *ret;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    ccChar *ret;
+    float zOfst = 0.8f;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ret = 0;
@@ -4655,10 +4655,10 @@ ccAI::SearchBuffUnusedFellow
 */
 ccChar *ccAI::SearchBuffUnusedFellow( int skill )
 {
-    float zOfst = 0.8f;
-    ccChar *ret;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    ccChar *ret;
+    float zOfst = 0.8f;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     ret = 0;
@@ -4743,8 +4743,8 @@ ccAI::CheckSkillList
 */
 int ccAI::CheckSkillList( int skillID )
 {
-    short *sl = SkillListOf( saveData, bodyPtr->base->id );
     int i;
+    short *sl = SkillListOf( saveData, bodyPtr->base->id );
 
     for ( i = 0; i < 20; i++ )
     {
@@ -5025,15 +5025,15 @@ ccAI::SearchHealSkill
 */
 int ccAI::SearchHealSkill( ccChar *tp )
 {
-    short *sl;
-    int m;
-    int n;
-    int result;
     int nhp;
     int rhp;
     int thp;
     int mhp;
     int i;
+    int m;
+    int n;
+    int result;
+    short *sl;
 
     thp = 9999;
     mhp = 0;
@@ -5099,8 +5099,8 @@ ccAI::CheckUsableItem
 */
 int ccAI::CheckUsableItem( int itemID )
 {
-    int result;
     int c = itemID >> 16;
+    int result;
 
     switch ( c )
     {
@@ -5173,12 +5173,12 @@ ccAI::CheckItemList2
 int ccAI::CheckItemList2( int itype )
 {
     int i;
-    int sid;
     int m;
+    int sid;
     int result;
-    ccSkillParam *sp;
-    ccItemParam *ip;
     ccItemList *il;
+    ccItemParam *ip;
+    ccSkillParam *sp;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     result = 0;
@@ -5259,10 +5259,10 @@ ccAI::ConsumeItemList
 */
 int ccAI::ConsumeItemList( int itemID )
 {
-    ccItemList *il;
-    int n;
-    int i;
     int c;
+    int i;
+    int n;
+    ccItemList *il;
 
     n = itemID & 0xffff;
     c = itemID >> 16;
@@ -5291,10 +5291,10 @@ ccAI::SearchItemListBySkill
 */
 int ccAI::SearchItemListBySkill( int n )
 {
-    int i;
-    int result;
-    int m;
     ccItemList *il;
+    int i;
+    int m;
+    int result;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
@@ -5318,10 +5318,10 @@ ccAI::SearchItemListByHeal
 */
 int ccAI::SearchItemListByHeal( int n )
 {
+    ccItemList *il;
     int i;
     int m;
     int result = -1;
-    ccItemList *il;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
@@ -5386,10 +5386,10 @@ ccAI::SearchItemListByBuff
 */
 int ccAI::SearchItemListByBuff()
 {
-    int i;
-    int s;
-    int m;
     ccItemList *il;
+    int i;
+    int m;
+    int s;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
@@ -5414,9 +5414,9 @@ ccAI::SearchItemListByDebuff
 */
 int ccAI::SearchItemListByDebuff()
 {
-    int m;
-    int i;
     ccItemList *il;
+    int i;
+    int m;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
@@ -5440,9 +5440,9 @@ ccAI::SearchItemListByMagicAttack
 */
 int ccAI::SearchItemListByMagicAttack()
 {
-    int m;
-    int i;
     ccItemList *il;
+    int i;
+    int m;
 
     il = saveData->GetItemList( bodyPtr->base->id );
     for ( i = 0; i < 40; i++ )
@@ -5557,11 +5557,11 @@ ccAI::UseItem
 */
 int ccAI::UseItem( int iid, ccChar *target )
 {
-    ccCondition *cp;
-    ccSpcChar *bp;
-    int result = 0;
-    int c;
     int i = 0; // the debug info records it; nothing reads it
+    int c;
+    int result = 0;
+    ccSpcChar *bp;
+    ccCondition *cp;
 
     bp = (ccSpcChar *)bodyPtr;
     cp = &bp->condition;
@@ -6061,17 +6061,17 @@ ccAI::CheckFrontObstacleF
 */
 int ccAI::CheckFrontObstacleF( float *goal )
 {
-    ccSpcChar *bp;
+    int result;
+    short d;
+    float dd;
+    float hh;
+    float ww;
     float pp[4];
     float sp[4];
     float ep[4];
     float rt[4];
     char tt[6];
-    float dd;
-    float hh;
-    float ww;
-    short d;
-    int result;
+    ccSpcChar *bp;
 
     result = 0;
     bp = (ccSpcChar *)bodyPtr;
@@ -7090,8 +7090,8 @@ ccAISystem::DeleteDelayMessage
 */
 int ccAISystem::DeleteDelayMessage( unsigned int n, unsigned short s, unsigned short r )
 {
-    int num = 0;
     int i;
+    int num = 0;
 
     for ( i = 0; i < 16; i++ )
     {
@@ -7179,8 +7179,8 @@ ccAISysMsgReceiveTop
 */
 int ccAISysMsgReceiveTop( ccAIEntry *receiver, ccAISysMsg *message )
 {
-    ccAISysMsg *mp;
     int result = 0;
+    ccAISysMsg *mp;
 
     if ( receiver->msgNum < receiver->msgMax )
     {
@@ -7210,8 +7210,8 @@ ccAISysMsgReceiveTail
 */
 int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message )
 {
-    ccAISysMsg *mp;
     int result = 0;
+    ccAISysMsg *mp;
 
     if ( receiver->msgNum < receiver->msgMax )
     {
@@ -7601,9 +7601,9 @@ ccAI::ChatMessageAccept
 */
 void ccAI::ChatMessageAccept()
 {
-    int n;
-    int m;
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int m;
+    int n;
 
     if ( bp->partyFlag == 1 && ( rand() >> 3 ) & 7 )
     {
@@ -7848,9 +7848,9 @@ ccAI::ChatMessageEnteredField
 */
 void ccAI::ChatMessageEnteredField()
 {
-    int n;
-    int m;
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int m;
+    int n;
 
     if ( bp->partyFlag == 1 && ( rand() >> 3 ) & 7 )
     {
@@ -7878,9 +7878,9 @@ ccAI::ChatMessageVictory
 */
 void ccAI::ChatMessageVictory()
 {
-    int n;
-    int m;
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int m;
+    int n;
 
     if ( bp->partyFlag == 1 && !( ( rand() >> 3 ) & 3 ) )
     {
@@ -8108,9 +8108,9 @@ ccAI::ChatMessageReencounter
 */
 void ccAI::ChatMessageReencounter()
 {
-    int n;
-    int m;
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int m;
+    int n;
 
     if ( bp->partyFlag == 1 )
     {
@@ -8255,10 +8255,10 @@ ccAI::ChatMessageDamage
 */
 void ccAI::ChatMessageDamage( int dmg )
 {
-    int fatal;
-    int max;
-    int small;
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int fatal;
+    int small;
+    int max;
 
     if ( ++dmgMsgCnt > 2 )
     {
@@ -8316,11 +8316,11 @@ ccAI::ChatMessageAttack
 */
 void ccAI::ChatMessageAttack( ccChar *tp, int dmg, int sid )
 {
-    int atr;
-    int fatal;
-    int max;
-    int small;
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    int fatal;
+    int small;
+    int max;
+    int atr;
 
     if ( dmg < 0 )
     {
@@ -8621,8 +8621,8 @@ ccAI::ChatMessagePresentOtherFellow
 */
 void ccAI::ChatMessagePresentOtherFellow( ccChar *tp )
 {
-    float r[4];
     ccSpcChar *bp;
+    float r[4];
 
     if ( !CheckTarget( tp ) )
     {
@@ -8663,8 +8663,8 @@ ccAI::ChatMessageOpenTrapBox
 */
 void ccAI::ChatMessageOpenTrapBox()
 {
-    float r[4];
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    float r[4];
 
     if ( bp->partyFlag == 1 )
     {
@@ -8715,8 +8715,8 @@ ccAI::ChatMessageOpenTreasureBox
 */
 void ccAI::ChatMessageOpenTreasureBox()
 {
-    float r[4];
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    float r[4];
 
     if ( bp->partyFlag == 1 && !( ( rand() >> 3 ) % 3 ) )
     {
@@ -8797,8 +8797,8 @@ ccAI::ChatMessageGratsLevelUp
 */
 void ccAI::ChatMessageGratsLevelUp( ccChar *tp )
 {
-    float r[4];
     ccSpcChar *bp = (ccSpcChar *)bodyPtr;
+    float r[4];
 
     if ( bp->partyFlag == 1 )
     {
@@ -9977,8 +9977,8 @@ ccAI::CheckSchedule
 */
 int ccAI::CheckSchedule()
 {
-    int n;
     unsigned short m;
+    int n;
 
     m = sysMsg.id;
     n = CheckHealingSchedule();
@@ -10004,8 +10004,8 @@ ccAI::SysMsgFromMeToMe
 */
 int ccAI::SysMsgFromMeToMe( int n, ccChar *tp, int t, int p, ccChar *pp )
 {
-    int me;
     int nm;
+    int me;
 
     nm = n | ( (ccSpcChar *)tp )->CheckSysMsgID();
     me = ( (ccSpcChar *)bodyPtr )->CheckSysMsgID();
@@ -10019,8 +10019,8 @@ ccAI::ChatCommandHealPlz
 */
 int ccAI::ChatCommandHealPlz()
 {
-    ccCondition *cd;
     int result = 0;
+    ccCondition *cd;
 
     if ( !( skillMask & 4 ) )
     {
@@ -10419,8 +10419,8 @@ getAttributeStr
 */
 char *getAttributeStr( int atype, int sw )
 {
-    char *result;
     int i = 0; // the debug info records it; nothing reads it
+    char *result;
 
     if ( atype < 2 )
     {

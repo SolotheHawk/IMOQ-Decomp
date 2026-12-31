@@ -20,9 +20,9 @@ calcPos
 */
 static void calcPos( float *pos, float *direc, float range, float speed )
 {
-    float cp[4];
-    float h;
     float r;
+    float h;
+    float cp[4];
 
     worldman->GetCenter( cp );
     pos[0] = fieldrand( 2600 );
@@ -54,8 +54,8 @@ calcPos2
 */
 static void calcPos2( float *pos, float *direc, float range, float speed )
 {
-    float cp[4];
     float r;
+    float cp[4];
 
     worldman->GetCenter( cp );
     pos[0] = fieldrand( 2600 );
@@ -357,9 +357,9 @@ SNOW::Move
 */
 void SNOW::Move()
 {
-    float lp[4];
-    float r;
     int rd;
+    float r;
+    float lp[4];
 
     sceVu0AddVector( pos, pos, direc );
     pos[3] = 1.0f;
@@ -511,8 +511,8 @@ CLOUD::SetPos
 */
 void CLOUD::SetPos()
 {
-    float ppos[4];
     int p;
+    float ppos[4];
 
     eff->scaleX = 2.0f;
     eff->scaleY = 2.0f;
@@ -620,8 +620,8 @@ CLOUD::Move
 */
 void CLOUD::Move()
 {
-    float l;
     float lp[4];
+    float l;
 
     patNum++;
     if ( patNum == eff->patNum )
@@ -682,8 +682,8 @@ CLOUD::Draw
 */
 void CLOUD::Draw()
 {
-    float l;
     float lp[4];
+    float l;
 
     if ( ccCheckCameraDeg( pos, 12288 ) == 1 )
     {
@@ -703,8 +703,8 @@ calcLeafPos
 */
 static void calcLeafPos( float *pos, float *direc, float range, float speed )
 {
-    float cp[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float r;
+    float cp[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     pos[0] = fieldrand( 100 );
     pos[1] = fieldrand( 100 );
@@ -771,8 +771,8 @@ void LEAF::Draw()
         float local_world[4][4];
         ccDrawModelParam param;
     };
-    S *s;
     float p[4];
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0AddVector( p, base, pos );

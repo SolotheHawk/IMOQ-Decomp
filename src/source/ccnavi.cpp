@@ -35,12 +35,12 @@ ccSetNaviMap
 */
 void ccSetNaviMap()
 {
+    int i;
+    int j;
+    ccDummyPosChunk *dp;
+    char num[4];
     char markerName[14];
     char markerTAB[11] = "DMY_marker";
-    char num[4];
-    ccDummyPosChunk *dp;
-    int j;
-    int i;
 
     landMarkNum = naviMarkTable[game->town];
     naviMapPtr = naviMapTownTable[game->town];
@@ -103,11 +103,11 @@ ccNaviSearchNearLandmark
 */
 int ccNaviSearchNearLandmark( float *pos )
 {
-    float tp[4];
-    float dist;
-    float d;
     int i;
     int result;
+    float d;
+    float dist;
+    float tp[4];
 
     result = -1;
     dist = 10000.0f;
@@ -1164,8 +1164,8 @@ ccNavi::SetBeacon
 */
 int ccNavi::SetBeacon( ccPath *tbl )
 {
-    int n;
     int i;
+    int n;
 
     i = 0;
     n = 0;
@@ -1230,9 +1230,9 @@ ccNavi::MinimumLinkDirc
 */
 int ccNavi::MinimumLinkDirc( short *bp, int x, int y )
 {
+    short n;
     short m;
     short d;
-    short n;
 
     m = 0x7fff;
     d = -1;
@@ -1282,8 +1282,8 @@ ccNavi::LinkNum
 */
 int ccNavi::LinkNum( short *bp, int x, int y )
 {
-    int t;
     int n;
+    int t;
 
     n = 0;
     if ( y - 1 >= mapY )
@@ -1355,12 +1355,12 @@ SetPathFindingMap
 */
 void SetPathFindingMap()
 {
-    int mm[4];
-    int side[4];    // invented name: what lies to each side, one bit each (held in registers, so the debug info has none)
-    unsigned char *t;
+    int a;
     int x;
     int y;
-    int a;
+    unsigned char *t;
+    int mm[4];
+    int side[4];    // invented name: what lies to each side, one bit each (held in registers, so the debug info has none)
 
     if ( game->area == 2 )
     {

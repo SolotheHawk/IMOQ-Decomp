@@ -55,10 +55,10 @@ ccThParticle
 */
 void ccThParticle( void *data )
 {
-    int strFlag;
-    int num = 0;                             // recorded by the debug info; nothing reads it
-    ccParticleCtrl *pcp;
     ccTscb *tsm;
+    ccParticleCtrl *pcp;
+    int num = 0;                             // recorded by the debug info; nothing reads it
+    int strFlag;
 
     tsm = (ccTscb *)data;
     strFlag = tsm->GetParam( 0 );
@@ -143,9 +143,9 @@ ccParticleCritical
 */
 void ccParticleCritical( ccChar *target )
 {
-    float pos[4];
-    ccEffect *eff;
     ccParticleGenerator *gp;
+    ccEffect *eff;
+    float pos[4];
 
     ccVu0ZeroVector( pos );
     pos[2] = target->base->height * 0.5f;
@@ -179,9 +179,9 @@ ccParticleDying
 */
 void ccParticleDying( ccChar *target )
 {
-    float pos[4];
-    ccEffect *eff;
     ccParticleGenerator *gp;
+    ccEffect *eff;
+    float pos[4];
 
     ccVu0ZeroVector( pos );
     pos[2] = target->base->height + 15.0f;
@@ -216,9 +216,9 @@ ccParticleNoDamage
 */
 void ccParticleNoDamage( ccChar *target )
 {
-    float pos[4];
-    ccEffect *eff;
     ccParticleGenerator *gp;
+    ccEffect *eff;
+    float pos[4];
 
     ccVu0ZeroVector( pos );
     pos[2] = target->base->height + 15.0f;
@@ -327,8 +327,8 @@ ccParticleExplode
 */
 void ccParticleExplode( float *pos, float *speed, float scale, int type )
 {
-    int pt;
     ccParticle *pp;
+    int pt;
 
     switch ( type )
     {
@@ -367,7 +367,6 @@ ccParticleForceField::Calc
 */
 int ccParticleForceField::Calc( void *p )
 {
-    int ff;
     ccParticle *p2;
     ccParticleGenerator *gp;
     float tt[4];
@@ -381,6 +380,7 @@ int ccParticleForceField::Calc( void *p )
     int j;
     int k;
     int n[3];
+    int ff;
     int nf;
     float rr;
 
@@ -1509,14 +1509,14 @@ ccParticle::Main
 */
 void ccParticle::Main()
 {
-    float DISP_FC = 7000.0f;
-    float RANGE_T = 2000.0f;
-    float NO_DISP_FC = 5000.0f;
+    S *s;
     ccEff *tex = 0;
     ccClump *clump = 0;
     ccAnm *anm = 0;
+    float NO_DISP_FC = 5000.0f;
+    float RANGE_T = 2000.0f;
+    float DISP_FC = 7000.0f;
     int i;
-    S *s;
 
     if ( killFlag )
     {
@@ -2021,9 +2021,9 @@ ccParticleCtrl::InitParticleCtrl
 */
 void ccParticleCtrl::InitParticleCtrl( int sw )
 {
-    ccParticle *p2;
-    ccStream *ccs;
     int i;
+    ccStream *ccs;
+    ccParticle *p2;
 
     for ( i = 0; i < 245; i++ )
     {
@@ -2101,8 +2101,8 @@ ccParticleCtrl::GenerateParticle
 */
 ccParticle *ccParticleCtrl::GenerateParticle()
 {
-    ccParticle *p2;
     int i;
+    ccParticle *p2;
 
     // retail narrows the toggled value to 16 bits
     particleSearch = (unsigned short)( particleSearch ? 0 : 1 );
@@ -2175,9 +2175,9 @@ ccParticleCtrl::Main
 void ccParticleCtrl::Main()
 {
     int i;
-    ccParticle *p2;
     ccParticleGenerator *gp;
     ccParticleGenerator *gpNext;
+    ccParticle *p2;
     ccLayer *alp;
 
     gp = gTop;
@@ -2663,8 +2663,8 @@ startParticleEffect2
 void startParticleEffect2( float (*s)[4], float (*e)[4], int num, int *sw )
 {
     int i;
-    ccParticleEffectParam *ep;
     ccParticleGenerator *gp;
+    ccParticleEffectParam *ep;
 
     ep = &particleEffectTbl[num];
     for ( i = 0; i < 4; i++ )

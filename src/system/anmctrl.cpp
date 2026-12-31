@@ -129,13 +129,13 @@ ccAnmCtrlColor_SetCtrl
 */
 void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
-    unsigned int tf;
-    unsigned int val;
-    unsigned int time;
-    void *fix;
     unsigned int i;
-    ccAnmCtrlColorLinerKey *key;
+    void *fix;
+    unsigned int time;
+    unsigned int val;
+    unsigned int tf;
     ccAnmCtrlColorLiner *liner;
+    ccAnmCtrlColorLinerKey *key;
 
     switch ( flag & 7 )
     {
@@ -286,12 +286,12 @@ ccAnmCtrlFloat_SetCtrl
 void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
     unsigned int i;
+    void *fix;
     ccAnmCtrlFloatLiner *liner;
     unsigned int time;
-    float val;
     unsigned int tf;
+    float val;
     ccAnmCtrlFloatLinerKey *key;
-    void *fix;
 
     switch ( flag & 7 )
     {
@@ -529,8 +529,8 @@ ccAnmCtrlFVec3_SetCtrl
 void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
 {
     unsigned int i;
-    ccAnmCtrlFVec3Liner *liner;
     void *fix;
+    ccAnmCtrlFVec3Liner *liner;
     unsigned int time;
     unsigned int tf;
     ccAnmCtrlFVec3LinerKey *key;

@@ -507,11 +507,11 @@ ROOTTOWN03::DrawBG
 */
 void ROOTTOWN03::DrawBG()
 {
-    ccMaterial *mat;
+    static float v[2];
+    int i;
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    int i;
-    static float v[2];
+    ccMaterial *mat;
 
     v[0] += 0.001f;
     v[1] += 0.002f;
@@ -859,10 +859,10 @@ ROOTTOWN03::Draw
 */
 void ROOTTOWN03::Draw()
 {
-    float camPos[4];
-    int i;
-    ccObj *obj;
     static float u = 0.0f;
+    ccObj *obj;
+    int i;
+    float camPos[4];
 
     worldman->SetActiveLayer( 1 );
     SetAnmUV( waterAnm[1], u, 0.0f, 2 );

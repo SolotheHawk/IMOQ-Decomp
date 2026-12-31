@@ -126,9 +126,9 @@ BreakMirror::SetData
 */
 void BreakMirror::SetData()
 {
-    float SubV0;
-    int i;
     float subT;
+    int i;
+    float SubV0;
 
     SetPointFlg = 1;
     for ( i = 0; i < 60; i++ )

@@ -73,9 +73,9 @@ EVENTAREA02::EVENTAREA02()
     int r;
     int g;
     int b;
-    unsigned int fogcolor;
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    unsigned int fogcolor;
     ccDummyPosRotChunk *dmy;
 
     ccs = ccStream::GetCCSAdrs( "se1_2" );
@@ -353,9 +353,9 @@ EVENTAREA02::DrawBG
 */
 void EVENTAREA02::DrawBG()
 {
+    int i;
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    int i;
 
     pos[0] = 0.0f;
     pos[1] = 0.0f;

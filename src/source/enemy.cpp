@@ -100,9 +100,9 @@ ccEnemyCheckNote
 */
 void ccEnemyCheckNote( ccAnmNote *note )
 {
-    float lpos[4];
-    int ctg;
     ccEnemy *ene;
+    int ctg;
+    float lpos[4];
 
     ene = ccEnemyNoteChar;
     ctg = ccEntryRaceTbl[ene->race].seCategory;
@@ -259,9 +259,9 @@ ccEnemy::initEnemyCCS
 */
 void ccEnemy::initEnemyCCS( ccEntry *ent )
 {
-    ccEnemyParamData *dt;
-    char anmName[30];
     int bid;
+    char anmName[30];
+    ccEnemyParamData *dt;
 
     anmTbl = ent->anm;
     clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
@@ -306,9 +306,9 @@ ccEnemy::initEnemy
 */
 void ccEnemy::initEnemy( ccEntry *ent )
 {
+    ccEntryParam *lep;
     float lpos[4];
     float lposP[4];
-    ccEntryParam *lep;
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
@@ -455,10 +455,10 @@ ccEnemy::checkEnemy
 */
 void ccEnemy::checkEnemy()
 {
-    ccCharBaseParam *lbp;
-    ccChar *ltg;
     float mp[4];
     float tp[4];
+    ccChar *ltg;
+    ccCharBaseParam *lbp;
 
     ccTransPosW2P( posP, pos );
     ccTransPosP2W( pos, posP );
@@ -519,8 +519,8 @@ ccEnemy::routineEnemy
 */
 void ccEnemy::routineEnemy()
 {
-    float lmh;
     float lhp;
+    float lmh;
 
     CalcReal( 0 );
     lhp = GetHP();
@@ -549,8 +549,8 @@ ccEnemy::affectEnemy
 unsigned char ccEnemy::affectEnemy()
 {
     short nhp;
-    short nsp;
     short mhp;
+    short nsp;
     short msp;
     short afp;
     float dpos[4];
@@ -946,9 +946,9 @@ ccEnemy::dispEnemy
 void ccEnemy::dispEnemy()
 {
     float lofs[4];
-    float ltrans;
-    S *s;
     float lmat[4][4];
+    S *s;
+    float ltrans;
 
     sceVu0UnitMatrix( lmat );
     sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( -16384 ) );
@@ -1433,8 +1433,8 @@ ccEnemy::clearSkillList
 */
 void ccEnemy::clearSkillList()
 {
-    int i;
     ccEnemySkill *lst;
+    int i;
 
     for ( i = 0; i < 6; i++ )
     {
@@ -1554,10 +1554,10 @@ ccEnemy::setSkillRate
 */
 void ccEnemy::setSkillRate()
 {
-    int i;
-    float ltotal;
-    float lrate[6];
     ccEnemySkill *lst;
+    float lrate[6];
+    float ltotal;
+    int i;
 
     ltotal = 0.0f;
     for ( i = 0; i < skillNum; i++ )
@@ -1746,8 +1746,8 @@ unsigned char ccEnemy::checkSkillRange( ccChar *ch, float range )
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    unsigned char ret;
     S0 *s0;
+    unsigned char ret;
 
     ret = 0;
     s0 = (S0 *)ccSpadAlloc( sizeof( S0 ) );
@@ -1782,11 +1782,11 @@ ccEnemy::selectSkillTarget
 */
 ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
 {
-    ccTolerance *tot;
-    float perMin;
-    float per;
-    ccChar *ret;
     ccChar *cmnd;
+    ccChar *ret;
+    float per;
+    float perMin;
+    ccTolerance *tot;
 
     ret = 0;
     perMin = -1.0f;
@@ -1853,12 +1853,12 @@ ccEnemy::selectAttack
 */
 unsigned char ccEnemy::selectAttack()
 {
-    float lpt;
-    float lsp[6];
-    float lper;
-    int lsnum;
-    int i;
     ccEnemySkill *lst;
+    int i;
+    int lsnum;
+    float lper;
+    float lsp[6];
+    float lpt;
     int lsi;
 
     if ( mycon->paralysis || mycon->sleep )
@@ -2154,9 +2154,9 @@ ccEnemy::actMove
 */
 void ccEnemy::actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce )
 {
-    float radS;
-    float rad1;
     float rad0;
+    float rad1;
+    float radS;
 
     if ( paramReduce )
     {
@@ -2230,8 +2230,8 @@ ccEnemy::actEscape
 */
 void ccEnemy::actEscape()
 {
-    float escReduce;
     int escType;
+    float escReduce;
 
     if ( !raceId )
     {
@@ -2285,11 +2285,11 @@ ccEnemy::actEscape
 */
 void ccEnemy::actEscape( int escType, float escReduce )
 {
-    float lp;
-    float escapeParam;
-    float crisisRaise;
     float crisisDirc;
     float crisisSpeed;
+    float crisisRaise;
+    float escapeParam;
+    float lp;
 
     if ( tParam->atkRangeA < 100.0f )
     {
@@ -2356,12 +2356,12 @@ ccEnemy::actEscapeX
 */
 void ccEnemy::actEscapeX()
 {
-    float lp;
-    float escapeParam;
-    float crisisRaise;
-    float crisisParam;
-    float crisisSpeed;
     float crisisDirc;
+    float crisisSpeed;
+    float crisisParam;
+    float crisisRaise;
+    float escapeParam;
+    float lp;
 
     if ( actCnt > 60 )
     {

@@ -52,8 +52,8 @@ ccThToppage
 */
 void ccThToppage( void *data )
 {
-    ccThToppageCtrl *tc;
     ccTscb *tsm;
+    ccThToppageCtrl *tc;
 
     tsm = (ccTscb *)data;
     tsm->SetName( "TOPPAGE" );
@@ -143,8 +143,8 @@ ccThToppageCtrl::_ChangeMode
 */
 void ccThToppageCtrl::_ChangeMode( int mode )
 {
-    int cmnd;
     ccStream *ccsc;
+    int cmnd;
 
     m_mode = mode;
     m_actProccess = 0;
@@ -238,8 +238,8 @@ ccThToppageCtrl::_Enter
 */
 void ccThToppageCtrl::_Enter()
 {
-    unsigned int cnt;
     int anmEnd;
+    unsigned int cnt;
 
     anmEnd = m_anmEnter->AnimateForward();
     m_anmEnter->Draw();
@@ -266,8 +266,8 @@ ccThToppageCtrl::_Normal
 */
 void ccThToppageCtrl::_Normal()
 {
-    ccAnm *anm;
     int tsel;
+    ccAnm *anm;
 
     anm = m_anmNeutral;
     anm->Animate();

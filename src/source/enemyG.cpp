@@ -312,10 +312,10 @@ ccEnemyG::ccEnemyG
 */
 ccEnemyG::ccEnemyG( ccEntry *ent )
 {
-    int i;
-    ccEnemySkill *lst;
     ccMaterialChunk *mater;
     ccClutChunk *clut;
+    ccEnemySkill *lst;
+    int i;
 
     initEnemy( ent );
     if ( eneId >= 154 && eneId < 158 )
@@ -626,8 +626,8 @@ ccEnemyG::moveEG
 */
 void ccEnemyG::moveEG()
 {
-    int ldirc;
     int *ldircP;
+    int ldirc;
 
     ldircP = (int *)&targetDirc;
     ldirc = *ldircP;
@@ -698,9 +698,9 @@ ccEnemyG::moveEGG
 */
 void ccEnemyG::moveEGG()
 {
-    float dd;
-    float ls;
     int le;
+    float ls;
+    float dd;
 
     switch ( actNum )
     {
@@ -1490,13 +1490,13 @@ ccEnemyG::actEscapeGold
 */
 void ccEnemyG::actEscapeGold( float zoom )
 {
-    float crisisRotate;
-    float crisisAccel;
-    float crisisSpeed;
-    float crazyParam;
-    float crisisDirc;
-    float lp;
     float lraise;
+    float lp;
+    float crisisDirc;
+    float crisisRotate;
+    float crazyParam;
+    float crisisSpeed;
+    float crisisAccel;
 
     switch ( goldParam[0] )
     {
@@ -1609,10 +1609,10 @@ ccEnemyG::exclusive
 */
 void ccEnemyG::exclusive()
 {
-    int lbr;
-    float lsc;
-    float spdper;
     float lpos[4];
+    float spdper;
+    float lsc;
+    int lbr;
 
     if ( wc )
     {

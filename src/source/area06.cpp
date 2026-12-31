@@ -209,8 +209,8 @@ EVENTAREA06::DrawBG
 */
 void EVENTAREA06::DrawBG()
 {
-    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     int i;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
     for ( i = 0; i < sizeof( EA_moveTex06 ) / sizeof( EA_moveTex06[0] ); i++ )
     {

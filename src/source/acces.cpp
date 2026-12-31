@@ -243,9 +243,9 @@ Acces_control::AddWallList
 */
 void Acces_control::AddWallList()
 {
+    int Flg;
     int checkListNo;
     int ListNo;
-    int Flg;
 
     checkListNo = 0;
     ListNo = 0;
@@ -322,10 +322,10 @@ Acces_control::TimeAlphaCurDraw
 */
 void Acces_control::TimeAlphaCurDraw( int x, int y, int Modeflg )
 {
-    int Sw;
     int TmpAlpha;
-    int tp1;
     int tp0;
+    int tp1;
+    int Sw;
 
     Sw = ccSys->GetFrameRate();
     if ( Sw == 2 )
@@ -370,8 +370,8 @@ Acces_control::CheckPhantomWall
 void Acces_control::CheckPhantomWall( WallData *Data )
 {
     int i;
-    ccStream *Phantccsc;
     int CharID[9] = { 42, 43, 44, 45, 46, 47, 48, 49, 50 };
+    ccStream *Phantccsc;
 
     if ( strncmp( "ANM_xddwal49_a", Data->AnmName, strlen( "ANM_xddwal49_a" ) ) == 0 )
     {
@@ -415,8 +415,8 @@ Acces_control::ChangeWall
 */
 int Acces_control::ChangeWall()
 {
-    ccStream *Backccsc;
     WallData *NewWall;
+    ccStream *Backccsc;
 
     NewWall = wallList.at( listNO );
     switch ( wallProccess )
@@ -516,13 +516,13 @@ Acces_control::SetLength
 */
 void Acces_control::SetLength()
 {
-    float Len;
-    float moveY;
-    float y;
-    float x;
-    float Temp;
-    float T;
     float h;
+    float T;
+    float Temp;
+    float x;
+    float y;
+    float moveY;
+    float Len;
 
     T = (float)( WallNumber << 4 );
     Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
@@ -561,11 +561,11 @@ Acces_control::WriteList
 */
 void Acces_control::WriteList()
 {
+    int counter = 0;                         // the debug info records it; nothing reads it
     int n = 0;
     char colortitle[34] = "";
     char colorfrom[20] = "";
     int csr = 0;
-    int counter = 0;                         // the debug info records it; nothing reads it
     WallData **theIterator;
 
     strcpy( colortitle, "#G" );

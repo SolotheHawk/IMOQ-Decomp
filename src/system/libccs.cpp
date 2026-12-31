@@ -207,12 +207,12 @@ ccStream::~ccStream
 */
 ccStream::~ccStream()
 {
-    ccStream *now;
-    void *subst;
-    void *chunk;
-    ccChunkIndex *index;
-    int i;
     ccStream *ccs;
+    int i;
+    ccChunkIndex *index;
+    void *chunk;
+    void *subst;
+    ccStream *now;
     for ( ccs = ccscRoot; ccs != this; ccs = ccs->next )
     {
         if ( ccs == 0 )
@@ -590,8 +590,8 @@ ccStream::DecodeSetup
 */
 void ccStream::DecodeSetup()
 {
-    unsigned short category;
     unsigned int vcheck;
+    unsigned short category;
     if ( dataTop != 0 )
     {
         reader->OpenData( dataTop );
@@ -625,9 +625,9 @@ ccStream::GetChunkAdrs
 */
 void ccStream::GetChunkAdrs( char const *name, ccChunkSearchResult *result )
 {
-    int i;
-    ccChunkIndex *index;
     ccSearchChunkName tmp;
+    ccChunkIndex *index;
+    int i;
     ccSetSearchChunkName( tmp, name );
     for ( i = 0; i < chunkIndexNum; i++ )
     {
@@ -650,9 +650,9 @@ ccStream::GetChunkAdrsF
 */
 ccChunkBasis *ccStream::GetChunkAdrsF( char const *name, int f )
 {
-    int i;
-    ccChunkIndex *index;
     ccSearchChunkName tmp;
+    ccChunkIndex *index;
+    int i;
     ccSetSearchChunkName( tmp, name );
     for ( i = 0; i < chunkIndexNum; i++ )
     {
@@ -677,12 +677,12 @@ ccStream::GetSubstAdrsF
 */
 void *ccStream::GetSubstAdrsF( char const *name, int f )
 {
+    ccSearchChunkName tmp;
+    ccChunkIndex *index;
     unsigned int l_chunkIndexNum;
     ccChunkIndex *l_chunkIndex;
     ccAnmIndex *l_anmIndex;
     unsigned int i;
-    ccChunkIndex *index;
-    ccSearchChunkName tmp;
 
     l_chunkIndexNum = chunkIndexNum;
     l_chunkIndex = chunkIndex;
@@ -1216,14 +1216,14 @@ ccStream::MakeAnimeIndex
 */
 void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
 {
-    ccCoordChunk *coord;
-    unsigned int resize;
-    ccChunkIndex *index;
-    unsigned int j;
-    unsigned int i;
+    ccAnmIndexCntTbl *tbl;
     unsigned int num;
     unsigned char *readPtr;
-    ccAnmIndexCntTbl *tbl;
+    unsigned int i;
+    unsigned int j;
+    ccChunkIndex *index;
+    unsigned int resize;
+    ccCoordChunk *coord;
     tbl = ALCNumTbl;
     num = 0;
     readPtr = (unsigned char *)anmChunk->data;
@@ -1279,11 +1279,11 @@ ccStream::CompleteIndexChunkAdrs
 */
 void ccStream::CompleteIndexChunkAdrs()
 {
-    unsigned int l_chunkIndexNum;
+    ccStream *ccs;
     ccChunkIndex *index;
     int i;
     int j;
-    ccStream *ccs;
+    unsigned int l_chunkIndexNum;
 
     // a reference that resolves skips the "unresolved" mark (the gotos), as retail's branches do
     for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
@@ -1358,9 +1358,9 @@ static inline void CompleteIndexRef( ccStream *ccs, unsigned int *ref )
 
 void ccStream::CompleteChunkAdrs()
 {
-    ccChunkIndex *index;
-    int j;
     int i;
+    int j;
+    ccChunkIndex *index;
     ccChunkBasis *chunk;
     ccMmatChunk *mmat;
     for ( i = 0; i < chunkIndexNum; i++ )
@@ -1401,19 +1401,19 @@ ccStream::CompleteChunk
 
 void ccStream::CompleteChunk()
 {
-    ccModelChunk *model;
-    int n;
-    ccChunkIndex *modelIndex;
-    int checkFlag;
-    ccChunkIndex *parentObjIndex;
-    ccStream *ccs;
-    ccClumpChunk *clumpChunk;
-    int j;
-    ccChunkIndex *objIndex;
-    ccBboxChunk *next;
-    ccBboxChunk *bboxChunk;
-    ccHitChunk *hitChunk;
     int i;
+    int j;
+    ccHitChunk *hitChunk;
+    ccBboxChunk *bboxChunk;
+    ccBboxChunk *next;
+    ccChunkIndex *objIndex;
+    ccClumpChunk *clumpChunk;
+    ccStream *ccs;
+    ccChunkIndex *modelIndex;
+    ccChunkIndex *parentObjIndex;
+    int checkFlag;
+    int n;
+    ccModelChunk *model;
 
 
     for ( hitChunk = hitChunkRoot; hitChunk != 0; hitChunk = hitChunk->next )
@@ -1565,8 +1565,8 @@ ccAnmNote::DelAll
 */
 void ccAnmNote::DelAll()
 {
-    ccAnmNote *nxt;
     ccAnmNote *now;
+    ccAnmNote *nxt;
     now = this;
     while ( now != 0 )
     {
@@ -2223,9 +2223,9 @@ ccStream_PlaySceneThread
 */
 static void ccStream_PlaySceneThread( ccTscb *tscb )
 {
-    unsigned int flag;
-    void *func;
     ccStream *ccsc;
+    void *func;
+    unsigned int flag;
     ccsc = (ccStream *)tscb->param[ 1 ];
     func = (void *)tscb->param[ 2 ];
     flag = tscb->param[ 3 ];
@@ -2394,9 +2394,9 @@ ccStream::ResetScene
 */
 void ccStream::ResetScene()
 {
-    int i;
     ccAnmIndex *l_anmIndex;
     int l_indexNum;
+    int i;
     if ( frameOffsetTbl != 0 )
     {
         readBuff = reader;

@@ -233,8 +233,8 @@ ccBoss05::ccBoss05
 */
 ccBoss05::ccBoss05()
 {
-    float tr[4];
     ccBoss05Brother *slv;
+    float tr[4];
 
     SetBaseParam( ccGetBossParam( 4 ), &param );
     actAnmTbl = Boss05AnmTbl;
@@ -305,9 +305,9 @@ ccBoss05::CalcRealEx
 */
 void ccBoss05::CalcRealEx( int flag )
 {
-    int siz;
     ccBossParamData *dt;
     ccBossParam *b;
+    int siz;
 
     dt = ccGetBossParam( base->id );
     b = ccGetBossParam( this );
@@ -355,10 +355,10 @@ ccBoss05::TransPosB2W
 */
 void ccBoss05::TransPosB2W( float *o, float *i )
 {
-    float pvec[4];
-    float mat[4][4];
     // the debug info records p; nothing reads it
     ccBoss05 *p = 0;
+    float pvec[4];
+    float mat[4][4];
 
     sceVu0UnitMatrix( mat );
     sceVu0CopyVector( pvec, pos );
@@ -551,11 +551,11 @@ ccBoss05::IsValidArea
 */
 int ccBoss05::IsValidArea( float *_posP )
 {
-    float _pos[4];
     float mx;
     float my;
     float x;
     float y;
+    float _pos[4];
 
     ccTransPosP2W( _pos, _posP );
     mx = BOSS_AREA_RANGE + centerPos[0] - 500.0f;
@@ -585,10 +585,10 @@ ccBoss05::Main
 */
 void ccBoss05::Main()
 {
-    int y;
-    int x;
-    int i;
     ccChar *ch;
+    int i;
+    int x;
+    int y;
 
     if ( !exit )
     {
@@ -904,9 +904,9 @@ ccBoss05::OnThinkEscape
 */
 void ccBoss05::OnThinkEscape()
 {
-    float md;
-    float d;
     int cnt;
+    float d;
+    float md;
 
     cnt = actCount++;
     if ( ( cnt & 31 ) == 0 )
@@ -1059,8 +1059,8 @@ void ccBoss05::OnThinkKerse()
     }
     case 2:
     {
-        float tpos[4];
         float t;
+        float tpos[4];
 
         if ( anm->frameNow == 75 )
         {
@@ -1191,10 +1191,10 @@ ccBoss05::OnThinkMagic
 */
 void ccBoss05::OnThinkMagic()
 {
-    int id;
     float vp[4];
     float d[4];
     float offset[4];
+    int id;
 
     switch ( actProccess )
     {
@@ -1544,12 +1544,12 @@ ccBoss05::OnThinkWave
 */
 void ccBoss05::OnThinkWave()
 {
+    int cnt;
     float v[4];
     float bpos0[4];
     float bpos1[4];
     float bdirc0[4];
     float bdirc1[4];
-    int cnt;
 
     cnt = actCount++;
     if ( ( (ccBossParam *)personality )->PPcount > 0 )
@@ -1686,12 +1686,12 @@ ccBoss05::OnThinkEpitaphWave
 */
 void ccBoss05::OnThinkEpitaphWave()
 {
+    int cnt;
     float v[4];
     float bpos0[4];
     float bpos1[4];
     float bdirc0[4];
     float bdirc1[4];
-    int cnt;
 
     cnt = actCount++;
     switch ( actProccess )
@@ -1739,10 +1739,10 @@ ccBoss05::Slave
 */
 void ccBoss05::Slave()
 {
-    ccBoss05Brother *br0;
-    ccBoss05Brother *br1;
     float p0[4];
     float p1[4];
+    ccBoss05Brother *br0;
+    ccBoss05Brother *br1;
 
     br0 = m_brotherP;
     br1 = m_brotherM;
@@ -1789,14 +1789,14 @@ ccBoss05::SendMessage
 */
 void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
 {
-    short shp;
-    float hitOffset[4];
-    float vp[4];
-    float cp[4];
     short hp = br->HP;
     short mhp = br->GetMaxHP();
     short p0 = br->GetAffectParam( 0 );
     short atype = br->GetAffectType();
+    short shp;
+    float hitOffset[4];
+    float vp[4];
+    float cp[4];
 
     switch ( msg )
     {
@@ -2088,11 +2088,11 @@ ccBoss05Brother::Move
 */
 void ccBoss05Brother::Move()
 {
-    float spd;
-    ccBoss05 *parent;
-    float mat[4][4];
     float spdB;
     float moveDircB;
+    float mat[4][4];
+    ccBoss05 *parent;
+    float spd;
 
     spdB = m_moveSpdB;
     moveDircB = m_moveDircB;
@@ -2178,10 +2178,10 @@ ccBoss05Brother::OnThinkNeutral
 */
 void ccBoss05Brother::OnThinkNeutral()
 {
-    float vm[4];
-    float mat[4][4];
-    ccBoss05 *parent;
     float centerDirc;
+    float vm[4];
+    ccBoss05 *parent;
+    float mat[4][4];
 
     parent = (ccBoss05 *)master;
     moveSpd = 0;
@@ -2209,10 +2209,10 @@ ccBoss05Brother::OnThinkEpitaph
 */
 void ccBoss05Brother::OnThinkEpitaph()
 {
-    float vm[4];
-    float mat[4][4];
-    ccBoss05 *parent;
     float centerDirc;
+    float vm[4];
+    ccBoss05 *parent;
+    float mat[4][4];
 
     parent = GetBoss();
     moveSpd = 0;

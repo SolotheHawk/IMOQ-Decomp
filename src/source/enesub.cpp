@@ -392,10 +392,10 @@ void ccPrimPacket::makePacket( cczQW v1, cczQW c1, cczQW v2, cczQW c2, int k )
         cczQW c1;
         cczQW c2;
     };
-    cczEffDlVert *dlvt;
-    cczEffDl *dl;
-    unsigned int kick;
     S *s;
+    unsigned int kick;
+    cczEffDl *dl;
+    cczEffDlVert *dlvt;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->v1.fv, v1.fv );
@@ -1037,10 +1037,10 @@ void ccPrimRadiate::disp( ccPrimPart *ptop )
         cczQW c4;
         float tp[4];
     };
+    S *s;
     ccPrimPart *lc;
     ccPrimVert *lv;
     int i;
-    S *s;
 
     if ( packet.beginPacket( pnum * 2 ) )
     {
@@ -1107,9 +1107,9 @@ ccCheckDustColor
 */
 int ccCheckDustColor( ccChar *tp )
 {
-    float p[4];
-    int ha;
     int c;
+    int ha;
+    float p[4];
 
     sceVu0CopyVector( p, tp->pos );
     ccLandHitCheck( p, 0x20000000 );
@@ -1164,8 +1164,8 @@ void ccEnemyEffDust( float *lpos, int num, float scale, int life, int ptcl )
         float spd[4];
         float mat[4][4];
     };
-    int i;
     S *s;
+    int i;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     for ( i = 0; i < num; i++ )
@@ -1201,9 +1201,9 @@ void ccEnemyEffDustRing( float *lpos, float scale, float radius, int div, int li
         float spd[4];
         float mat[4][4];
     };
-    int i;
-    float lrad;
     S *s;
+    float lrad;
+    int i;
 
     if ( div < 4 )
     {
@@ -1273,9 +1273,9 @@ ccEnemyDustCtrl::ccEnemyDustCtrl
 */
 ccEnemyDustCtrl::ccEnemyDustCtrl( int dn, ccEnemyDustInfo *di, ccEntryObj *op )
 {
+    ccEnemyDust *lds;
     ccEnemyDust *pre;
     int i;
-    ccEnemyDust *lds;
 
     dsNum = 0;
     dsTop = 0;
@@ -1776,9 +1776,9 @@ void ccEnemyBrPart::explode()
         float pos[4];
         float spd[4];
     };
-    float lrate;
-    float lrad;
     S *s;
+    float lrad;
+    float lrate;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0CopyVector( s->pos, eff->pos );
@@ -2149,8 +2149,8 @@ ccEnemyWeapon::init
 */
 void ccEnemyWeapon::init( int stype )
 {
-    int i;
     ccEnemyCell *lc;
+    int i;
 
     attr = stype;
     flashFlag = 0;
@@ -2275,8 +2275,8 @@ ccEnemyWeapon::getNewCell
 */
 ccEnemyCell *ccEnemyWeapon::getNewCell()
 {
-    int i;
     ccEnemyCell *lc;
+    int i;
 
     for ( i = 0; i < cellNum; i++ )
     {
@@ -2458,9 +2458,9 @@ void ccEnemyWeapon::makePacketCell( ccPrimVert *lv0, int k )
         float tp[4];
     };
     S *s;
-    unsigned int kick;
-    ccPrimVert *lv2;
     ccPrimVert *lv1;
+    ccPrimVert *lv2;
+    unsigned int kick;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     lv1 = &lv0[0];
@@ -2655,8 +2655,8 @@ void ccEnemyWeapon::dispCell()
     int i;
     int j;
     int pnum;
-    int c_edge;
     ccEnemyCell *c_cell;
+    int c_edge;
     int kick;
 
     if ( head != tail )

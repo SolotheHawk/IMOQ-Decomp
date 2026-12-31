@@ -248,8 +248,8 @@ FIELD::CheckArea
 */
 int FIELD::CheckArea( int x, int y, int x2, int y2 )
 {
-    int j;
     int i;
+    int j;
     for ( j = y; j < y2; j++ )
     {
         for ( i = x; i < x2; i++ )
@@ -270,11 +270,11 @@ FIELD::CheckAreaHeight
 */
 int FIELD::CheckAreaHeight( int x, int y, int w, int h )
 {
-    float min;
-    float max;
     int i;
     int j;
     int k;
+    float min;
+    float max;
     min = 65535.0f;
     max = -65535.0f;
     for ( j = y * 2; j < ( y + h ) * 2; j++ )
@@ -308,8 +308,8 @@ FIELD::CheckMount
 */
 int FIELD::CheckMount( int x, int y, int x2, int y2 )
 {
-    int j;
     int i;
+    int j;
     for ( j = y; j < y2; j++ )
     {
         for ( i = x; i < x2; i++ )
@@ -437,9 +437,9 @@ FIELD::CalcVertexColor
 */
 void FIELD::CalcVertexColor( float *ambient, ccDistantLight *light )
 {
-    float direc[4];
     int i;
     int j;
+    float direc[4];
     light->GetDirc( direc );
     for ( i = 0; i < 80; i++ )
     {
@@ -526,10 +526,10 @@ Lambert
 */
 void Lambert( float *light, float *n, float *color, float *ambient, float *lightcolor )
 {
+    int i;
     float m0[4][4];
     float lv[4];
     float w;
-    int i;
     sceVu0UnitMatrix( m0 );
     sceVu0RotMatrixX( m0, m0, light[0] );
     sceVu0RotMatrixY( m0, m0, light[1] );

@@ -173,8 +173,8 @@ NameEntry_Control::NormalMoveCur
 */
 void NameEntry_Control::NormalMoveCur()
 {
-    unsigned char PushFlg;
     unsigned char MenuFlg = 0;    // the debug info records it; nothing reads it
+    unsigned char PushFlg;
 
     PushFlg = 0;
     if ( CurRepeat( 0x1000 ) )
@@ -398,9 +398,9 @@ NameEntry_Control::EXMoveCur
 */
 void NameEntry_Control::EXMoveCur( int key, int Cur_SW )
 {
-    int Listremit;
-    int FLG;
     unsigned char ReFlg;
+    int FLG;
+    int Listremit;
 
     ReFlg = 0;
     // a goto, not a loop: retail has none of the nops the compiler puts at a loop's labels
@@ -520,9 +520,9 @@ NameEntry_Control::CheckSpace
 */
 int NameEntry_Control::CheckSpace()
 {
-    char L_buf[38];
-    char cbuf[3];
     int res;
+    char cbuf[3];
+    char L_buf[38];
 
     L_buf = KanjiCodeBlock[m_CurPos.Y];
     cbuf[0] = L_buf[m_CurPos.X * 2];
@@ -611,8 +611,8 @@ NameEntry_Control::SelName
 */
 void NameEntry_Control::SelName()
 {
-    char *cbuf;
     char *mname;
+    char *cbuf;
 
     if ( m_SW == 1 && m_CurAct == 0 )
     {
@@ -889,10 +889,10 @@ NameEntry_Control::DrawWindow
 */
 void NameEntry_Control::DrawWindow()
 {
-    float hi;
-    float wid;
     int x;
     int y;
+    float wid;
+    float hi;
 
     m_Windows->SetType( 1 );
     m_WinWaku->SetType( 1 );
@@ -1547,9 +1547,9 @@ NameEntry_Control::JudgmentProcess
 */
 void NameEntry_Control::JudgmentProcess()
 {
-    int num;
-    char TempName[20];
     int ErrFlg;
+    char TempName[20];
+    int num;
 
     ErrFlg = 0;
     switch ( m_CurAct )

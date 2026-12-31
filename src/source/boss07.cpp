@@ -482,10 +482,10 @@ ccBoss07::Affect
 */
 void ccBoss07::Affect()
 {
-    short affectType;
-    short mhp;
-    short hp;
     short p0;
+    short hp;
+    short mhp;
+    short affectType;
 
     if ( lockPlayer )
     {
@@ -735,9 +735,9 @@ ccBoss07::OnThinkSacrifice
 */
 void ccBoss07::OnThinkSacrifice()
 {
-    int pn;
     float tp[4];
     float offset[4];
+    int pn;
 
     switch ( actProccess )
     {
@@ -807,8 +807,8 @@ ccBoss07::OnThinkWave
 */
 void ccBoss07::OnThinkWave()
 {
-    float v[4];
     unsigned int frameNow;
+    float v[4];
     int aws;
 
     switch ( actProccess )
@@ -859,9 +859,9 @@ ccBoss07::OnThinkSkill
 */
 void ccBoss07::OnThinkSkill()
 {
+    int cnt;
     float vp[4];
     float cp[4];
-    int cnt;
 
     cnt = actCount++;
     ccSetDirc( &dirc[2], targetDirc, 256 );
@@ -987,9 +987,9 @@ ccBoss07::OnThinkMagic
 void ccBoss07::OnThinkMagic()
 {
     int cnt;
-    int wt;
     float vp[4];
     float cp[4];
+    int wt;
     float v[4];
 
     cnt = actCount++;
@@ -1080,9 +1080,9 @@ ccBoss07::OnThinkPhantom
 */
 void ccBoss07::OnThinkPhantom()
 {
-    int id;
-    ccChar *ch;
     float tPos[4];
+    ccChar *ch;
+    int id;
 
     switch ( actProccess )
     {
@@ -1411,9 +1411,9 @@ ccBoss07::OnThinkEscape
 */
 void ccBoss07::OnThinkEscape()
 {
-    float md;
-    float d;
     int cnt;
+    float d;
+    float md;
 
     cnt = actCount++;
     moveSpd = 30.0f;

@@ -139,9 +139,9 @@ ccBossAfterImageManager::EntryAfterImageAnm
 ccBossAfterImageEx *ccBossAfterImageManager::EntryAfterImageAnm( ccAnm *a, ENTRYAFTERIMAGE_T *eai, float *p, float *d )
 {
     int m;
-    int i;
-    ccBossAfterImageEx *img;
     int newImage;
+    ccBossAfterImageEx *img;
+    int i;
 
     m = maxAfterImgs;
     newImage = -1;
@@ -220,8 +220,8 @@ ccBossAfterImageEx::Init
 */
 void ccBossAfterImageEx::Init( ccAnm *l_anm, float *p, float *d, ENTRYAFTERIMAGE_T *eai, unsigned int  )
 {
-    ccAnm *anm;
     int anmEnd;
+    ccAnm *anm;
 
     anm = &m_anm;
     Release();
@@ -276,21 +276,21 @@ ccBossAfterImageEx::Draw
 */
 int ccBossAfterImageEx::Draw()
 {
-    ccAnm *anm;
-    ccBossAfterImageManager *mngr;
-    int i;
-    float ss[4];
-    float es[4];
-    float s[4];
-    float sv[4];
+    ENTRYAFTERIMAGE_T *eai;
+    unsigned int color;
     float maxFrame;
     float colorAlpha;
     float colorSpd;
     float transparency;
     float transSpd;
     float scaleTime;
-    unsigned int color;
-    ENTRYAFTERIMAGE_T *eai;
+    float ss[4];
+    float es[4];
+    float s[4];
+    float sv[4];
+    int i;
+    ccBossAfterImageManager *mngr;
+    ccAnm *anm;
 
     if ( !m_bDrawing )
     {
@@ -468,8 +468,8 @@ ccBoss::Main
 */
 void ccBoss::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -857,8 +857,8 @@ ccBoss::ChangeNextPattern
 */
 void ccBoss::ChangeNextPattern()
 {
-    int action;
     int *tbl;
+    int action;
 
     tbl = patTbl;
     action = tbl[patIndex];
@@ -950,12 +950,12 @@ ccBoss::Draw
 */
 void ccBoss::Draw()
 {
-    float amb[4];
-    float ambs[4];
-    int near;
     float rate;
     short conCol = 0; // the debug info records it; nothing reads it
+    int near;
     float limit = 0.0f; // the debug info records it; nothing reads it
+    float amb[4];
+    float ambs[4];
 
     worldman->SetActiveLayer( 5 );
     if ( condition.dead != 0 )
@@ -1375,15 +1375,15 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
     }
     else
     {
+        ccCondition *tcon = 0; // the debug info records it; nothing reads it
         ccChar *tt;
         ccChar *minChar;
         ccChar *maxChar;
         short minV;
         short maxV;
         ccBattleAbility *tba;
-        int i;
         ccCondition *cd;
-        ccCondition *tcon = 0; // the debug info records it; nothing reads it
+        int i;
         ccChar *ret;
         float tposP[4];
         float p[4];
@@ -1828,10 +1828,10 @@ ccBoss::BeginDeadEffect
 */
 ccIBossEff *ccBoss::BeginDeadEffect( float dist, float height )
 {
-    short bossID;
     float offset[4];
     float cp[4];
     float mat[4][4];
+    short bossID;
 
     ccVu0ClearVector( offset );
     sceVu0UnitMatrix( mat );
@@ -1893,13 +1893,13 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    int result;
-    short damage;
-    float range;
-    int halfDmgFlag;
-    int rType;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    int rType;
+    int result;
+    int halfDmgFlag;
+    float range;
+    short damage;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;

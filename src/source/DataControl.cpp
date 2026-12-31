@@ -373,8 +373,8 @@ Data_Control::LoadData
 */
 void Data_Control::LoadData()
 {
-    int pn;
     unsigned char LV[10] = "";
+    int pn;
 
     m_Mask |= 0x10;
     pn = saveSys->result;
@@ -443,13 +443,13 @@ Data_Control::DispButton
 */
 void Data_Control::DispButton( int dx, int dy )
 {
-    float y;
-    float x;
-    int cc;
-    float sp1;
-    float sp0;
-    int bn;
     float spd;
+    int bn;
+    float sp0;
+    float sp1;
+    int cc;
+    float x;
+    float y;
 
     cc = ccSys->GetFrameRate();
     if ( cc == 2 )
@@ -603,9 +603,9 @@ Data_Control::YesNoDialogue
 */
 void Data_Control::YesNoDialogue( int dialog, bool boot )
 {
+    char ColStr[10] = "";
     int Y;
     int Y2;
-    char ColStr[10] = "";
 
     strcpy( ColStr, "#G" );
     Y = 3;
@@ -645,8 +645,8 @@ Data_Control::WriteDataList
 */
 void Data_Control::WriteDataList()
 {
-    int n;
     int pn;
+    int n;
 
     pn = saveSys->result;
     if ( ( pn & 0xfff ) != 5 && ( pn & 0xfff ) != 6 )
@@ -681,12 +681,6 @@ Data_Control::SetLoadPar
 */
 void Data_Control::SetLoadPar( ccSaveDataInfo *infoState, int no )
 {
-    int DispFlg;
-    int playtime;
-    int hour;
-    int minute;
-    int second;
-    int n;
     char LV[10] = "";
     char H[10] = "";
     char M[10] = "";
@@ -696,6 +690,12 @@ void Data_Control::SetLoadPar( ccSaveDataInfo *infoState, int no )
     char Str_LV[20] = "";
     char Str_TIME[40] = "";
     char Str_Par[50] = "";
+    int DispFlg;
+    int playtime;
+    int hour;
+    int minute;
+    int second;
+    int n;
 
     DispFlg = 1;
     playtime = infoState->playtime;

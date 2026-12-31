@@ -2127,10 +2127,10 @@ DUNGEON::SetIDOL
 */
 void DUNGEON::SetIDOL()
 {
+    int i;
     ccEntryParam param;
     float rot;
     ROOMDATA *roomdata;
-    int i;
     int id;
 
     while ( 1 )
@@ -2407,9 +2407,9 @@ DUNGEON::SetMagicCircle
 */
 void DUNGEON::SetMagicCircle()
 {
+    int i;
     ccEntryParam param;
     float dmy[4];
-    int i;
 
     while ( 1 )
     {
@@ -3258,9 +3258,9 @@ void DUNGEON::ChangeClut( ccEff *eff, char *add )
 {
     int i;
     int num;
-    char *clutlist;
     ccClutChunk *clutA;
     ccClutChunk *clutB;
+    char *clutlist;
     char clutname[128];
 
     if ( type == 8 || type == 9 )
@@ -3718,14 +3718,14 @@ void DUNGEON::SetAnmObject( int lvl, int idx )
 {
     int i;
     int k = 0;
-    ccSubstSearchResult result( 64 );
     float p[4];
     float dmy[4];
     float rot[4];
     float m[4][4];
+    ccSubstSearchResult result( 64 );
+    ccCoord *coord;
     char *serachName[4] = { "OBJ_0pag0_*", "OBJ_0pac0_*", "OBJ_0par0_*", "OBJ_0pab0_*" };
     char *anmName[4] = { "ANM_sd1ag0_a", "ANM_sd2ag0_a", "ANM_sd3ag0_a", "ANM_sd5ag0_a" };
-    ccCoord *coord;
 
     if ( type >= 4 )
     {
@@ -4679,11 +4679,11 @@ DUNGEON::CloseDoor
 void DUNGEON::CloseDoor( int lvl, int idx )
 {
     int i;
+    ccSubstSearchResult result( 64 );
     ccCoord *coord;
     float p[4];
     float rot[4];
     float m[4][4];
-    ccSubstSearchResult result( 64 );
     char *doorname[1] = { "OBJ_0pae0_*" };
 
     lockNum = 0;
@@ -4765,13 +4765,13 @@ DUNGEON::RoomSelect
 */
 void DUNGEON::RoomSelect( float *nxt, int floor, int block )
 {
-    ccCoord *coord;
     int ret;
+    ccCoord *coord;
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    ccSubstSearchResult result( 64 );
     float dmy[4];
     float lp[4];
     float rot[4];
+    ccSubstSearchResult result( 64 );
     float m[4][4];
 
     roomEnterFlag = 1;
@@ -4845,12 +4845,12 @@ DUNGEON::GetNearDoorPosition
 */
 int DUNGEON::GetNearDoorPosition( float *nxt, float *now, int floor, int block )
 {
+    int i;
+    ccCoord *coord;
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float doorPos[4];
     ccSubstSearchResult result( 64 );
     float dist;
-    ccCoord *coord;
-    int i;
 
     dist = 12000.0f;
     p[0] = pos[floor][block][0];
@@ -5289,10 +5289,10 @@ void DUNGEON::DrawMap()
     int tx;
     int ty;
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    float d[4];
     ccTexChunk *tex;
     unsigned char *texp;
     int alpha;
+    float d[4];
     ccEntryObj *temp;
 
     if ( worldman->dungeonMapMode != 1 && worldman->specialRoom == -1 )
@@ -5784,8 +5784,8 @@ DUNGEON::DrawEff
 */
 void DUNGEON::DrawEff()
 {
-    int flag;
     int i;
+    int flag;
 
     for ( i = 0; i < 60; i++ )
     {

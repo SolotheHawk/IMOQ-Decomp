@@ -27,11 +27,11 @@ ccMcPart::fade
 */
 void ccMcPart::fade()
 {
-    unsigned int a;
+    unsigned int lcol;
     unsigned int r;
     unsigned int g;
     unsigned int b;
-    unsigned int lcol;
+    unsigned int a;
 
     lcol = eff->color;
     r = lcol & 0xff;
@@ -412,8 +412,8 @@ ccMagicCircle::ccMagicCircle
 */
 ccMagicCircle::ccMagicCircle( ccEntry *ent )
 {
-    float lposp[4];
     ccEntryParam *lep;
+    float lposp[4];
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );

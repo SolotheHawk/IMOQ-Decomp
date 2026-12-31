@@ -506,13 +506,13 @@ SaveData_control::DispButton
 */
 void SaveData_control::DispButton( int dx, int dy )
 {
-    float y;
-    float x;
-    int cc;
-    float sp1;
-    float sp0;
-    int bn;
     float spd;
+    int bn;
+    float sp0;
+    float sp1;
+    int cc;
+    float x;
+    float y;
 
     cc = ccSys->GetFrameRate();
     if ( cc == 2 )
@@ -555,8 +555,8 @@ SaveData_control::SlotSelect
 */
 void SaveData_control::SlotSelect()
 {
-    char *str;
     int pn;
+    char *str;
 
     if ( SaveMode == 1 )
     {
@@ -607,8 +607,8 @@ SaveData_control::SlotStateData
 */
 void SaveData_control::SlotStateData()
 {
-    char *str;
     int pn;
+    char *str;
 
     pn = saveSys->result;
     if ( pn == 0 )
@@ -688,8 +688,8 @@ SaveData_control::Slot_control
 */
 void SaveData_control::Slot_control()
 {
-    char *str;
     int pn;
+    char *str;
 
     pn = saveSys->result;
     if ( pn == 0 )
@@ -793,11 +793,6 @@ SaveData_control::SetSavePar
 */
 void SaveData_control::SetSavePar( ccSaveDataInfo *infoState, int no )
 {
-    int playtime;
-    int hour;
-    int minute;
-    int second;
-    int n;
     char LV[10] = "";
     char H[10] = "";
     char M[10] = "";
@@ -808,6 +803,11 @@ void SaveData_control::SetSavePar( ccSaveDataInfo *infoState, int no )
     char Str_TIME[40] = "";
     char Str_Info[30] = "";
     char Str_Par[50] = "";
+    int playtime;
+    int hour;
+    int minute;
+    int second;
+    int n;
 
     playtime = infoState->playtime;
     hour = playtime / 216000;
@@ -883,9 +883,9 @@ SaveData_control::SaveData
 */
 void SaveData_control::SaveData()
 {
-    char *str;
-    int pn;
     unsigned char LV[10] = "";
+    int pn;
+    char *str;
 
     pn = saveSys->result;
     if ( pn == 0 )
@@ -1003,10 +1003,10 @@ SaveData_control::InfoWindow
 */
 void SaveData_control::InfoWindow( char *str, int pn )
 {
-    ccLayer *lw;
-    int n;
-    int Max = 4;
     int hi = 16;
+    int Max = 4;
+    int n;
+    ccLayer *lw;
 
     n = 0;
     if ( str )

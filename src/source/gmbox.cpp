@@ -197,8 +197,8 @@ ccGimBox::breakObject
 */
 void ccGimBox::breakObject()
 {
-    float lpos[4];
     ccCharBaseParam *bParam;
+    float lpos[4];
 
     sceVu0CopyVector( lpos, pos );
     bParam = base;
@@ -291,9 +291,9 @@ ccGimBox::boxMain
 */
 unsigned char ccGimBox::boxMain()
 {
-    ccChar *ch;
-    ccEntryParam ep;
     char *anmName;
+    ccEntryParam ep;
+    ccChar *ch;
 
     if ( affectFlag )
     {
@@ -418,8 +418,8 @@ ccGimBox::objectMain
 */
 unsigned char ccGimBox::objectMain()
 {
-    ccChar *ch;
     ccEntryParam ep;
+    ccChar *ch;
 
     if ( affectFlag )
     {
@@ -579,10 +579,10 @@ ccGimBox::main
 
 unsigned char ccGimBox::main()
 {
-    float limit;
-    float rate;
     unsigned char ret;
     int layer;
+    float rate;
+    float limit;
 
     if ( freezeFlag )
     {

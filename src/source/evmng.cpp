@@ -6191,8 +6191,8 @@ ccEvent::DispInfo
 */
 void ccEvent::DispInfo( char *str0, char *str1, char *str2 )
 {
-    ccLayer *msgLayer;
     int i;
+    ccLayer *msgLayer;
 
     i = eventMng->GetEnablePhase();
     if ( i >= 4 )
@@ -7172,8 +7172,8 @@ void ccEvent::CamzMovMain( ccEvCamz *lzp )
     {
         float pos[4];
     };
-    S *s;
     float lper;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     if ( lzp->cnt < lzp->rate )
@@ -7295,12 +7295,12 @@ void ccEvent::CamzInpMain( ccEvCamz *lzp )
         float p2[4];
         float p3[4];
     };
-    int lnum;
-    S *s;
-    float i;
-    float f;
-    float lper1;
     float lper0;
+    float lper1;
+    int lnum;
+    float f;
+    float i;
+    S *s;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     if ( lzp->cnt < lzp->rate )
@@ -7382,11 +7382,11 @@ ccThEvHold
 */
 static void ccThEvHold( ccTscb *tscb )
 {
+    int cate;
+    int id;
     ccEntryObj *lobj;
     int num;
     int i;
-    int cate;
-    int id;
 
     tscb->SetName( "EVENT HOLD" );
     cate = tscb->GetParam( 0 );
@@ -7515,8 +7515,8 @@ ccStartEvent
 */
 void ccStartEvent( int vol, int sf )
 {
-    int grp;
     int i;
+    int grp;
 
     for ( i = 1; i < vol; i++ )
     {
@@ -7615,11 +7615,11 @@ ccEventStream
 */
 void ccEventStream( int num, int mf )
 {
-    ccLayer *msgLayer;
-    ccEvMsgData *sm;
-    ccStream *ccs;
-    ccTscb *tsmStrm;
     unsigned int bgcol;
+    ccTscb *tsmStrm;
+    ccStream *ccs;
+    ccEvMsgData *sm;
+    ccLayer *msgLayer;
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
@@ -8247,8 +8247,8 @@ ccEntryRandomNpc
 */
 static void ccEntryRandomNpc()
 {
-    int id;
     int i;
+    int id;
 
     if ( game->area == 0 )
     {
@@ -8377,9 +8377,9 @@ ccRegisterDifficultyEnemy
 */
 static void ccRegisterDifficultyEnemy()
 {
-    int lrk;
-    int ltp;
     int lsv;
+    int ltp;
+    int lrk;
 
     switch ( game->area )
     {
@@ -8605,9 +8605,9 @@ ccRegisterRandomNpc
 */
 static void ccRegisterRandomNpc( int entNum )
 {
-    int id;
-    char list[50];
     int m;
+    char list[50];
+    int id;
 
     if ( game->area == 0 )
     {

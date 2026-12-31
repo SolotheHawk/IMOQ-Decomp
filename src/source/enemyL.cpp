@@ -684,9 +684,9 @@ ccEnemyL::ccEnemyL
 */
 ccEnemyL::ccEnemyL( ccEntry *ent )
 {
-    int i;
-    int lid;
     ccEnemyBrInfo *bi;
+    int lid;
+    int i;
 
     initEnemy( ent );
     actNum = 0;
@@ -1219,10 +1219,10 @@ ccEnemyL::animScale
 */
 void ccEnemyL::animScale()
 {
-    float lzm;
-    float lcv;
     float scale0[4];
     float scale1[4];
+    float lcv;
+    float lzm;
 
     scale0[0] = scale0[1] = scale0[2] = scale0[3] = 1.0f;
     sceVu0CopyVector( scale1, scale0 );
@@ -1294,11 +1294,11 @@ ccEnemyL::animColor
 */
 void ccEnemyL::animColor()
 {
-    int lfix;
-    unsigned long *llp;
-    unsigned int *lip;
-    float lf = 0.0f;      // the debug info records it (sp+64); nothing reads it
     ccModel *lmod;
+    float lf = 0.0f;      // the debug info records it (sp+64); nothing reads it
+    unsigned int *lip;
+    unsigned long *llp;
+    int lfix;
 
     lmod = bobj0->GetModel();
     lip = (unsigned int *)&lmod->dupFlag;
@@ -1524,10 +1524,10 @@ ccEnemyL::setLight
 */
 void ccEnemyL::setLight()
 {
-    int i;
     float lvec[4];
     float lpos[4];
     float lmat[4][4];
+    int i;
 
     lgtDeg += ( ccRandS() & 0x7f ) + 1110;
     for ( i = 0; i < 2; i++ )

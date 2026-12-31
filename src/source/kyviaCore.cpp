@@ -208,8 +208,8 @@ kyviaCore::SetCoreBaseParam
 */
 void kyviaCore::SetCoreBaseParam( int kLv, int attribute )
 {
-    ccBossParamData *BossParam2;
     ccBossParamData *BossParam;
+    ccBossParamData *BossParam2;
 
     switch ( kLv )
     {
@@ -338,12 +338,12 @@ kyviaCore::Action
 */
 void kyviaCore::Action()
 {
-    ccParticleGenerator *gp;
-    int aws;
-    ccChar *ch;
-    int i;
-    unsigned char Gcheck;
     int KillFlg;
+    unsigned char Gcheck;
+    int i;
+    ccChar *ch;
+    int aws;
+    ccParticleGenerator *gp;
 
     switch ( actNum )
     {
@@ -506,8 +506,8 @@ kyviaCore::Main
 */
 void kyviaCore::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -696,9 +696,9 @@ kyviaCore::StartInit
 */
 void kyviaCore::StartInit()
 {
-    ccParticleGenerator *gp;
     float InitPos[4];
     float InitMat[4][4];
+    ccParticleGenerator *gp;
 
     sceVu0UnitMatrix( InitMat );
     ccVu0ClearVector( InitPos );
@@ -1902,8 +1902,8 @@ kyviaCore::StepGomoraList
 */
 void kyviaCore::StepGomoraList()
 {
-    int i;
     kyviaGomora *slv;
+    int i;
 
     slv = GetGomoras();
     for ( i = 0; i < 5; i++ )
@@ -1979,9 +1979,9 @@ kyviaCore::AtkGomora
 */
 int kyviaCore::AtkGomora()
 {
+    int DeadCou;
     kyviaGomora *slv;
     int i;
-    int DeadCou;
 
     DeadCou = 0;
     slv = (kyviaGomora *)slaveCtrl[0];

@@ -55,8 +55,8 @@ FOBJECT::SetPosition2
 */
 void FOBJECT::SetPosition2( int x, int y, int w, int h, FIELD *f, ccStream *ccs, char *name, char *anmname )
 {
-    float ypos;
     float xpos;
+    float ypos;
 
     if ( anmname )
     {
@@ -119,8 +119,8 @@ FOBJECT::Draw
 */
 void FOBJECT::Draw( float * )
 {
-    float lp[4];
     float len;
+    float lp[4];
 
     ccTransPosW2P( lp, wp );
     ccTransPosP2W( pos, lp );
@@ -422,9 +422,9 @@ void FCOVER::Draw( float *p )
         ccDrawModelParam param;
         float t;
     };
-    S *s;
-    float l;
     float lp[4];
+    float l;
+    S *s;
 
     if ( model )
     {

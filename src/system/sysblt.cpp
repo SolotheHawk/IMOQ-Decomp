@@ -289,8 +289,8 @@ ccBltGrp::AddLoadImageDL
 */
 void ccBltGrp::AddLoadImageDL( ccLayer *layer )
 {
-    ccLoadImageDL *dl;
     ccBltData *blt;
+    ccLoadImageDL *dl;
 
     FlushCache( 0 );
     for ( blt = infoRoot; blt; blt = blt->next )

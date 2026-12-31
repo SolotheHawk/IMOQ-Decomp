@@ -848,17 +848,17 @@ WORLD::Init
 */
 void WORLD::Init()
 {
-    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-    float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     int i;
     int j;
-    ccTexChunk *texc;
-    ccDistantLight *light;
-    unsigned int fogcolor;
+    float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    ccObj *obj;
     int r;
     int g;
     int b;
-    ccObj *obj;
+    unsigned int fogcolor;
+    ccDistantLight *light;
+    ccTexChunk *texc;
 
     texChunk = 0;
     fireNum = 0;
@@ -3030,13 +3030,13 @@ WORLD::SetKeyObject
 */
 void WORLD::SetKeyObject( FOBJECT_TABLE *tbl, int loop )
 {
+    FOBJECT2 *fp;
     int i;
     int x;
     int y;
     int cnt = 0;
-    FOBJECT_INFO_TABLE *ptr;
     int idx;
-    FOBJECT2 *fp;
+    FOBJECT_INFO_TABLE *ptr;
 
     for ( i = 0; i < loop; i++ )
     {
@@ -3099,13 +3099,13 @@ WORLD::SetSubObject
 */
 void WORLD::SetSubObject( FOBJECT_TABLE *tbl, int loop )
 {
+    FOBJECT2 *fp;
     int i;
     int x;
     int y;
     int cnt = 0;
-    FOBJECT_INFO_TABLE *ptr;
     int idx;
-    FOBJECT2 *fp;
+    FOBJECT_INFO_TABLE *ptr;
 
     for ( i = 0; i < loop; i++ )
     {
@@ -3224,13 +3224,13 @@ WORLD::SetBaseObject
 */
 void WORLD::SetBaseObject( FOBJECT_TABLE *tbl, int loop )
 {
+    FOBJECT *fp;
     int i;
     int x;
     int y;
     int cnt = 0;
-    FOBJECT_INFO_TABLE *ptr;
     int idx;
-    FOBJECT *fp;
+    FOBJECT_INFO_TABLE *ptr;
 
     for ( i = 0; i < loop; i++ )
     {
@@ -3292,13 +3292,13 @@ WORLD::SetTreeObject
 */
 void WORLD::SetTreeObject( FOBJECT_TABLE *tbl, int loop )
 {
+    FOBJECT *fp;
     int i;
     int x;
     int y;
     int cnt = 0;
-    FOBJECT_INFO_TABLE *ptr;
     int idx;
-    FOBJECT *fp;
+    FOBJECT_INFO_TABLE *ptr;
 
     for ( i = 0; i < loop; i++ )
     {
@@ -3360,6 +3360,7 @@ WORLD::SetTreeObject_B
 */
 void WORLD::SetTreeObject_B( FOBJECT_TABLE *tbl, int loop )
 {
+    FOBJECT *fp;
     int i;
     int j;
     int x;
@@ -3367,7 +3368,6 @@ void WORLD::SetTreeObject_B( FOBJECT_TABLE *tbl, int loop )
     int cnt = 0;
     int len;
     FOBJECT_INFO_TABLE *ptr;
-    FOBJECT *fp;
 
     for ( i = 0; i < loop; i++ )
     {

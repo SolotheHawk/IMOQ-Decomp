@@ -46,10 +46,10 @@ SetAnalogStick
 */
 static int SetAnalogStick( float *dirc, unsigned char *pow, int x, int y )
 {
-    float f;
-    int yy;
     int xx;
     int n;      // invented name: assigned from an inline, it leaves no debug-info entry
+    int yy;
+    float f;
 
     if ( x - 128 > 48 )
     {
@@ -160,8 +160,8 @@ ccPad::Ctrl
 */
 void ccPad::Ctrl()
 {
-    int stat;
     int nowid;
+    int stat;
 
     nowid = id;
     switch ( connect )

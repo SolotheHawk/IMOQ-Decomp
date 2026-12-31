@@ -763,9 +763,9 @@ ccSpcChar::DistanceToTarget
 */
 float ccSpcChar::DistanceToTarget( ccChar *tt )
 {
-    float result;
     float ap[4];
     float tp[4];
+    float result;
 
     result = 100000.0f;
     if ( ccCheckTarget( tt ) )
@@ -1285,8 +1285,8 @@ ccSPC::EntrySpc
 */
 int ccSPC::EntrySpc( int spcID )
 {
-    ccSPCRegistry *rp;
     int n;
+    ccSPCRegistry *rp;
 
     if ( registryNum == 5 )
     {
@@ -1354,8 +1354,8 @@ ccSPC::DelWeaponCcs
 */
 void ccSPC::DelWeaponCcs( int listNum, int weaponID )
 {
-    ccEquipmentParam *ep;
     ccSPCRegistry *rp;
+    ccEquipmentParam *ep;
 
     if ( weaponID >= 0 )
     {
@@ -1406,8 +1406,8 @@ ccSPC::ChangeHelmet
 */
 void ccSPC::ChangeHelmet( int listNum, int newHelmetID )
 {
-    ccSPCRegistry *rp;
     int oldHelmet;
+    ccSPCRegistry *rp;
 
     rp = &registry[listNum];
     oldHelmet = rp->equip.head;
@@ -1424,8 +1424,8 @@ ccSPC::ChangeArmor
 */
 void ccSPC::ChangeArmor( int listNum, int newArmorID )
 {
-    ccSPCRegistry *rp;
     int oldArmor;
+    ccSPCRegistry *rp;
 
     rp = &registry[listNum];
     oldArmor = rp->equip.body;
@@ -1442,8 +1442,8 @@ ccSPC::ChangeGlove
 */
 void ccSPC::ChangeGlove( int listNum, int newGloveID )
 {
-    ccSPCRegistry *rp;
     int oldGlove;
+    ccSPCRegistry *rp;
 
     rp = &registry[listNum];
     oldGlove = rp->equip.arm;
@@ -1460,8 +1460,8 @@ ccSPC::ChangeBoots
 */
 void ccSPC::ChangeBoots( int listNum, int newBootsID )
 {
-    ccSPCRegistry *rp;
     int oldBoots;
+    ccSPCRegistry *rp;
 
     rp = &registry[listNum];
     oldBoots = rp->equip.leg;
@@ -1478,9 +1478,9 @@ ccSPC::ChangeWeapon
 */
 void ccSPC::ChangeWeapon( int listNum, int newWeaponID )
 {
-    ccSPCRegistry *rp;
-    int reserveWeapon;
     int oldWeapon;
+    int reserveWeapon;
+    ccSPCRegistry *rp;
 
     rp = &registry[listNum];
     oldWeapon = rp->equip.weapon;
@@ -1991,8 +1991,8 @@ disbandSpc
 */
 void disbandSpc( int spcID )
 {
-    ccSpcChar *sw;
     int listNum;
+    ccSpcChar *sw;
 
     listNum = ccSpcManager.CheckSpc( spcID );
     ccSpcManager.registry[listNum].partyFlag = 0;
@@ -2034,11 +2034,11 @@ ccAddRequestFileListSpc
 */
 void ccAddRequestFileListSpc()
 {
-    char tempName[20];
-    EVENTAREA_INFO *info;
-    int evn;
-    int spcID;
     int i;
+    int spcID;
+    int evn;
+    EVENTAREA_INFO *info;
+    char tempName[20];
 
     for ( i = 0; i < 5; i++ )
     {
@@ -2149,9 +2149,9 @@ ccAddRequestFileListEquip
 */
 void ccAddRequestFileListEquip( int spcID )
 {
-    ccEquipmentParam *ep;
-    int id;
     ccEquipment *param;
+    int id;
+    ccEquipmentParam *ep;
 
     param = &ccGetCharParam( spcID )->equipment;
     id = param->weapon;

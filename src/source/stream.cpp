@@ -323,8 +323,8 @@ ccStreamLoadPlay::GzipDecodeThread
 */
 void ccStreamLoadPlay::GzipDecodeThread( ccTscb *tsm )
 {
-    int rest;
     int rnum;
+    int rest;
 
     rnum = 0;
     ungzip.SetBuffer( &reader2, &reader );
@@ -369,11 +369,11 @@ ccStreamLoadPlay::DecodeThread
 void ccStreamLoadPlay::DecodeThread( ccTscb *tsm )
 {
     int i;
-    ccStream *ccsadrs;
-    char name[32];
-    unsigned int sceneFlag;
-    ccTscb *t;
     int onmem;
+    ccTscb *t;
+    unsigned int sceneFlag;
+    char name[32];
+    ccStream *ccsadrs;
 
     tsm->mask |= 0x10;
     onmem = 0;
@@ -807,13 +807,13 @@ ccStreamLoadPlay::ccLoadStreamOnMem
 */
 void ccStreamLoadPlay::ccLoadStreamOnMem( STREAMDATA *sd, int *param )
 {
+    ccTscb *tsm1;
+    ccTscb *tsm2;
+    unsigned int buffsize;
+    unsigned int buffnum;
+    unsigned int blnum;
     unsigned int bsize;
     ccStreamLoadOnmTbl *onm;
-    unsigned int blnum;
-    unsigned int buffnum;
-    unsigned int buffsize;
-    ccTscb *tsm2;
-    ccTscb *tsm1;
 
     buffsize = 0x8000;
     buffnum = 4;

@@ -236,8 +236,8 @@ ccSprite::SendPacket
 */
 void ccSprite::SendPacket()
 {
-    ccDma *p;
     ccLayer *l;
+    ccDma *p;
 
     if ( flipFlag )
     {
@@ -309,12 +309,12 @@ ccSprite::MakePacketStr
 */
 void ccSprite::MakePacketStr( char *str, int t )
 {
-    int i;
-    int nl;
-    unsigned long a;
-    ccDma *p;
     ccLayer *l;
+    ccDma *p;
     S *s;
+    unsigned long a;
+    int nl;
+    int i;
 
     if ( flipFlag )
     {
@@ -842,9 +842,9 @@ ccSprite::SetTex
 */
 void ccSprite::SetTex( char *ccs, char *chunk, int tr )
 {
-    ccClutChunk *cc;
-    ccTexChunk *tc;
     ccStream *ccsc;
+    ccTexChunk *tc;
+    ccClutChunk *cc;
 
     ccsc = ccStream::GetCCSAdrs( ccs );
     tc = (ccTexChunk *)ccsc->GetChunk( chunk );

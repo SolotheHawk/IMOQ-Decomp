@@ -474,11 +474,11 @@ ccAnimateObject::AnimateSpeed
 */
 int ccAnimateObject::AnimateSpeed()
 {
-    int i;
+    int allEnd;
     float sv[4];
     float ev[4];
     float v[4];
-    int allEnd;
+    int i;
 
     allEnd = 1;
     if ( m_accelFlag )
@@ -526,11 +526,11 @@ ccAnimateObject::AnimatePos
 */
 int ccAnimateObject::AnimatePos()
 {
-    int i;
+    int allEnd;
     float spP[4];
     float epP[4];
     float posP[4];
-    int allEnd;
+    int i;
 
     allEnd = 1;
     if ( m_posFlag )
@@ -917,9 +917,9 @@ ccFallElement::Shock
 */
 void ccFallElement::Shock( float *pos )
 {
-    int attr;
     float r[4];
     float spd[4];
+    int attr;
 
     ccVu0ClearVector( r );
     r[0] = DEG2RAD( -16384 );
@@ -974,8 +974,8 @@ ccThunderFallElement::ccThunderFallElement
 */
 ccThunderFallElement::ccThunderFallElement( ccSkill *skillPtr, int level )
 {
-    int levelCount[4] = { 1, 2, 3, 8 };
     ELEMENT_T *elements;
+    int levelCount[4] = { 1, 2, 3, 8 };
     int i;
 
     m_skillPtr = skillPtr;
@@ -1137,9 +1137,9 @@ ccThunderFallElement::Shock
 */
 void ccThunderFallElement::Shock( float *pos )
 {
-    ccEffectElement *eff;
     float spd[4];
     float dirc[4];
+    ccEffectElement *eff;
 
     ccVu0ClearVector( dirc );
     ccVu0ClearVector( spd );
@@ -1169,6 +1169,7 @@ ccConvergenceElement::ccConvergenceElement
 ccConvergenceElement::ccConvergenceElement( ccSkill *skillPtr, int attr, int level )
 {
     int levelCount[4] = { 3, 6, 8, 24 };
+    ELEMENT_T *elements;
     float sp[4];
     float spP[4];
     float ep[4];
@@ -1180,7 +1181,6 @@ ccConvergenceElement::ccConvergenceElement( ccSkill *skillPtr, int attr, int lev
     float mat[4][4];
     float dirc[4];
     float v0[4];
-    ELEMENT_T *elements;
 
     m_skillPtr = skillPtr;
     m_target = skillPtr->target;
@@ -1355,8 +1355,8 @@ void ccConvergenceElement::Main()
     {
     case 3:
     {
-        float v[4];
         int i;
+        float v[4];
 
         for ( i = 0; i < elmNum; i++ )
         {
@@ -1458,9 +1458,9 @@ void ccConvergenceElement::Main()
         {
         case 0:
         {
+            int i;
             float v[4];
             int allCrash = 0; // the debug info records it; nothing reads it
-            int i;
 
             for ( i = 0; i < elmNum; i++ )
             {
@@ -1571,9 +1571,9 @@ void ccConvergenceElement::Main()
         }
         case 1:
         {
-            float p[4];
             ELEMENT_T *elements;
             int i;
+            float p[4];
 
             elements = m_elements;
             for ( i = 0; i < elmNum; i++ )
@@ -1671,8 +1671,8 @@ ccConvergenceElement::Shock3
 */
 void ccConvergenceElement::Shock3( float *_pos )
 {
-    float v;
     float r[4];
+    float v;
 
     ccVu0ClearVector( r );
     r[0] = DEG2RAD( -16384 );
@@ -1697,8 +1697,8 @@ ccConvergenceElement::Shock4
 */
 void ccConvergenceElement::Shock4( float *_pos )
 {
-    float v;
     float r[4];
+    float v;
 
     ccVu0ClearVector( r );
     r[0] = DEG2RAD( -16384 );
@@ -1754,9 +1754,9 @@ void ccConvergenceElement::Shock4( float *_pos )
     }
     case 0x40:
     {
-        float s;
-        float spd[4];
         ccEffectElement *eff;
+        float spd[4];
+        float s;
         ccParticleGeneratorParam *gen;
         ccParticleForceFieldParam *ff;
         ccParticleGenerator *gp;
@@ -2167,10 +2167,10 @@ ccIceUpheavalMngrElement::Delete
 */
 void ccIceUpheavalMngrElement::Delete()
 {
-    float v;
     float d[4];
-    float s[4];
+    float v;
     ccEffect *eff;
+    float s[4];
 
     v = 45.0f;
     ccVu0ClearVector( s );
@@ -2359,9 +2359,9 @@ void ccIceUpheavalMngrElement::_Level4()
         }
         else if ( count == 15 )
         {
+            ccParticleGenerator *gp;
             ccParticleGeneratorParam *gen;
             ccParticleForceFieldParam *ff;
-            ccParticleGenerator *gp;
 
             gen = &effElementGeneratorTbl[10];
             ff = &effElementFFTbl[18];
@@ -2431,8 +2431,8 @@ ccIceUpheavalMngrElement::_Entry
 */
 int ccIceUpheavalMngrElement::_Entry( int elmMax, int cnt )
 {
-    ELEMENT_T *elements;
     int index;
+    ELEMENT_T *elements;
     int i;
 
     index = -1;
@@ -4472,10 +4472,10 @@ ccTreeSummonsElement::ccTreeSummonsElement( ccSkill *skillPtr, int level )
         effSummonRingElement( m_pos, dirc, 164 );
     }
 
-    float gpos[4];
     ccParticleGenerator *gp;
     ccParticleGeneratorParam *gen;
     ccParticleForceFieldParam *ff;
+    float gpos[4];
 
     sceVu0CopyVector( gpos, m_pos );
     gpos[2] += 400.0f;
@@ -4576,10 +4576,10 @@ ccTreeSummonsElement::Main
 */
 void ccTreeSummonsElement::Main()
 {
-    ROOTS_T *rootsTbl;
     ccClump *tree;
     ccAnm *roots;
     float transparency;
+    ROOTS_T *rootsTbl;
     float scale[4];
     int i;
 
@@ -5173,12 +5173,11 @@ ccMagicCircleElement::ccMagicCircleElement
 */
 ccMagicCircleElement::ccMagicCircleElement( int attr )
 {
-    ccClutChunk *cltOld;
-    char *name;
-    ccClutChunk *clt;
-
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
     char *cltTbl[7] = { "CLT_x031c1", "CLT_x031c2", "CLT_x031c3", "CLT_x031c4", "CLT_x031c5", "CLT_x031c6", "CLT_x031" };
+    ccClutChunk *clt;
+    char *name;
+    ccClutChunk *cltOld;
 
     m_attr = attr & 0xfc;
     m_cmpCircle = new ccClump( ccsc, "CMP_x031" );
@@ -5242,9 +5241,9 @@ ccMagicCircleElement::Draw
 */
 void ccMagicCircleElement::Draw()
 {
+    ccClump *cmp;
     float s;
     float t;
-    ccClump *cmp;
 
     cmp = m_cmpCircle;
     cmp->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
@@ -5314,9 +5313,9 @@ ccLightBallElement::Init
 */
 void ccLightBallElement::Init( float *pos, short attr )
 {
+    short tex;
     ccParticleGeneratorParam *gen;
     ccParticleForceFieldParam *ff;
-    short tex;
 
     SetPos( pos );
     sceVu0CopyVector( m_sp, pos );
@@ -5555,10 +5554,10 @@ ccFireElement::Draw
 */
 void ccFireElement::Draw()
 {
-    float mat[4][4];
-    int anmEnd;
     ccAnm *fire;
     ccClump *kasa;
+    int anmEnd;
+    float mat[4][4];
 
     fire = m_anmFire;
     kasa = m_cmpKasa;
@@ -5637,9 +5636,9 @@ ccStarElement::ccStarElement
 */
 ccStarElement::ccStarElement()
 {
+    ccStream *ccsc;
     ccParticleGeneratorParam *gen;
     ccParticleForceFieldParam *ff;
-    ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "particle" );
     m_star.Init( (ccEffChunk *)ccsc->GetChunk( "EFF_x018" ), 1 );
@@ -5674,8 +5673,8 @@ ccStarElement::Draw
 */
 void ccStarElement::Draw()
 {
-    float rot;
     ccEff *eff;
+    float rot;
 
     eff = &m_star;
     eff->scaleX = eff->scaleY = m_scale[0];
@@ -5735,8 +5734,8 @@ ccDarkElement::ccDarkElement
 */
 ccDarkElement::ccDarkElement()
 {
-    int i;
     ccStream *ccsc;
+    int i;
 
     ccsc = ccStream::GetCCSAdrs( "particle" );
     m_cmpDark = new ccClump( ccsc, "CMP_x604" );
@@ -5763,8 +5762,8 @@ ccDarkElement::Draw
 */
 void ccDarkElement::Draw()
 {
-    int i;
     ccClump *cmp;
+    int i;
 
     cmp = m_cmpDark;
     cmp->SetMatrix_PosRotZYXScale( m_pos, m_dirc, m_scale );
@@ -5787,8 +5786,8 @@ ccThunderElement::ccThunderElement
 */
 ccThunderElement::ccThunderElement()
 {
-    CONNECTION_T *co = m_connection; // the debug info records it; nothing reads it
     ccStream *ccscPtcl;
+    CONNECTION_T *co = m_connection; // the debug info records it; nothing reads it
 
     ccscPtcl = ccStream::GetCCSAdrs( "particle" );
     m_bow = new ccClump( ccscPtcl, "CMP_x012" );
@@ -5829,8 +5828,8 @@ void ccThunderElement::Draw()
     float tposP[4];
     float posP[4];
     float tan;
-    float transparency;
     int anmIndex;
+    float transparency;
 
     co = m_connection;
     nco = &co[1];
@@ -6174,9 +6173,9 @@ ccRingElement::ccRingElement
 */
 ccRingElement::ccRingElement( float *VP, float *VR, float *VS, int Mode )
 {
-    ccClutChunk *old;
-    ccClutChunk *tempChunk;
     int ClutFlg = 0; // the debug info records it; nothing reads it
+    ccClutChunk *tempChunk;
+    ccClutChunk *old;
 
     EnyFlg = 0;
     Flg = 0;
@@ -6261,8 +6260,8 @@ ccFireBallElement::Draw
 */
 void ccFireBallElement::Draw()
 {
-    int anmEnd;
     ccAnm *anm;
+    int anmEnd;
 
     anm = m_anmBall;
     anmEnd = anm->AnimateForward();
@@ -6615,8 +6614,8 @@ ccDarkBatElement::Draw
 */
 void ccDarkBatElement::Draw()
 {
-    int anmEnd;
     ccAnm *anm;
+    int anmEnd;
 
     anm = m_anmBat;
     anmEnd = anm->AnimateForward();
@@ -6702,8 +6701,8 @@ ccExplodeElement::Draw
 */
 void ccExplodeElement::Draw()
 {
-    int anmEnd;
     ccAnm *anm;
+    int anmEnd;
 
     anm = m_anm;
     anmEnd = anm->AnimateForward();
@@ -7390,8 +7389,8 @@ effSummonRingElement
 */
 void effSummonRingElement( float *pos, float *dirc, int type )
 {
-    ccRingElement *eff;
     float s[4];
+    ccRingElement *eff;
 
     s[0] = s[1] = s[2] = 1.0f;
     s[3] = 1.0f;
@@ -7423,8 +7422,8 @@ effExplode3
 */
 ccEffectElement *effExplode3( float *pos, float *spd, float scale, int attr )
 {
-    int attrTbl[6] = { 0x10, 8, 0x40, 0x20, 0x80, 4 };
     ccEffectElement *eff;
+    int attrTbl[6] = { 0x10, 8, 0x40, 0x20, 0x80, 4 };
 
     if ( attr < 0 || attr > 5 )
     {
@@ -7449,13 +7448,13 @@ effThunderShock
 */
 void effThunderShock( float *pos, int type )
 {
-    ccEffectElement *eff;
-    ccParticleGenerator *gp;
-    ccParticleGeneratorParam *gen;
-    ccParticleForceFieldParam *ff;
-    int ringTex = 0; // the debug info records it; nothing reads it
     float spd[4];
     float dirc[4];
+    int ringTex = 0; // the debug info records it; nothing reads it
+    ccParticleGeneratorParam *gen;
+    ccParticleForceFieldParam *ff;
+    ccParticleGenerator *gp;
+    ccEffectElement *eff;
 
     // retail compares type with 0 and 3 and nothing uses the result
     if ( type < 0 || type > 2 )
@@ -7485,8 +7484,8 @@ ccSummonsElementGenerate
 */
 ccEffectElement *ccSummonsElementGenerate( ccSkill *skillPtr, int attr, int level )
 {
-    float pos[4];
     ccSummonsSystemElement *eff;
+    float pos[4];
 
     eff = new ccSummonsSystemElement( skillPtr, attr, level );
     ccEffectElementManager::Instance()->Entry( eff );

@@ -259,8 +259,8 @@ static inline void ccSetCursolOff( ccMenuCtrl *menu, int off )
 
 void ccBossKyvia04::Action()
 {
-    int Note;
     float dmyX;
+    int Note;
     int HPcount = 0;  // the debug info records it; nothing reads it
 
     dmyX = 0.0f;
@@ -633,9 +633,9 @@ ccBossKyvia04::DeadKyviaRipus
 */
 void ccBossKyvia04::DeadKyviaRipus()
 {
+    ccParticleGenerator *gp;
     float OffSet[4];
     float GpPos[4];
-    ccParticleGenerator *gp;
 
     if ( actCount == 30 )
     {
@@ -722,8 +722,8 @@ ccBossKyvia04::Main
 */
 void ccBossKyvia04::Main()
 {
-    int i;
     ccChar *ch;
+    int i;
 
     if ( !exit )
     {
@@ -876,9 +876,9 @@ ccBossKyvia04::InitWallGpStart
 */
 void ccBossKyvia04::InitWallGpStart()
 {
-    int Num;
     float Setpos[4];
     float Offset[4];
+    int Num;
 
     Num = 0;
     // retail stores this before the loop; the loop's first statement clears the vector
@@ -1275,8 +1275,8 @@ int ccBossKyvia04::KyviaScene()
     }
     if ( WaitDiscCount == 155 )
     {
-        ccParticleGenerator *gp;
         ccDummyPosChunk *dmy;
+        ccParticleGenerator *gp;
 
         ccVu0ClearVector( OffSetPos );
         ccVu0ClearVector( dummypos );
@@ -1309,10 +1309,10 @@ ccBossKyvia04::CheckDmgSmokeEff
 */
 int ccBossKyvia04::CheckDmgSmokeEff()
 {
+    int dmyProccess;
     float mat[4][4];
     float DmgOffset[4];
     float dmy[4];
-    int dmyProccess;
 
     dmyProccess = HpProccess + 1;
     if ( DiscLV != DiscMaxLV )
@@ -1357,11 +1357,11 @@ ccBossKyvia04::KyviaRndTarget
 ccChar *ccBossKyvia04::KyviaRndTarget()
 {
     ccChar *target;
-    int CharFlg;
     int Retake;
-    int n;
-    ccChar *pc;
     int num;
+    int CharFlg;
+    ccChar *pc;
+    int n;
 
     Retake = 0;
     num = 0;
@@ -1494,6 +1494,7 @@ ccBossKyvia04::TogetherCharPos
 */
 void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
 {
+    ccChar *ch;
     float Offset[4];
     float TogetPos[4];
     float TempPos[4];
@@ -1501,7 +1502,6 @@ void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
     float rot;
     unsigned char OnFlg = 0; // the debug info records it; nothing reads it
     int i;
-    ccChar *ch;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -1540,9 +1540,9 @@ ccBossKyvia04::KyviaMagicDamage
 */
 int ccBossKyvia04::KyviaMagicDamage( float * )
 {
-    int i;
-    ccChar *ch;
     int flg = 0; // the debug info records it; nothing reads it
+    ccChar *ch;
+    int i;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -1590,9 +1590,9 @@ ccBossKyvia04::Kyvia_HellE_Damage
 */
 void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 {
-    int i;
-    int Damage;
     ccChar *ch;
+    int Damage;
+    int i;
 
     for ( i = 0; i < 3; i++ )
     {
@@ -1659,10 +1659,10 @@ ccBossKyvia04::HandAtk
 void ccBossKyvia04::HandAtk()
 {
     int view;
-    int i;
-    ccChar *ch;
     float tmpPOS[4];
     float mat[4][4];
+    ccChar *ch;
+    int i;
 
     switch ( actProccess )
     {
@@ -1855,12 +1855,12 @@ ccBossKyvia04::LightAtk
 */
 void ccBossKyvia04::LightAtk()
 {
+    float vec[4];
+    float TogetPos[4];
+    ccChar *ch;
     int charNum;
     int Rnd;
     int i;
-    ccChar *ch;
-    float vec[4];
-    float TogetPos[4];
 
     switch ( actProccess )
     {
@@ -1986,9 +1986,9 @@ void ccBossKyvia04::LightAtk()
         break;
     case 3:
     {
-        ccParticleGenerator *gp;
-        float TogetPos[4];
         float xrot = 0.35f;
+        float TogetPos[4];
+        ccParticleGenerator *gp;
 
         bossCam->QuakeCam( QuakeVector );
         if ( actCount++ == 40 )
@@ -2009,10 +2009,10 @@ void ccBossKyvia04::LightAtk()
     }
     case 4:
     {
-        float dmyview[4];
+        float Len;
         int ff = 2000;
         int Zmove = 450;
-        float Len;
+        float dmyview[4];
 
         Len = ff - fabs( MoveTransfer[1] );
         if ( Len > 8.0f )
@@ -2511,9 +2511,9 @@ ccBossKyvia04::ThunderboltAtk
 */
 void ccBossKyvia04::ThunderboltAtk()
 {
+    ccChar *ch;
     int i;
     ccParticleGenerator *Gp;
-    ccChar *ch;
 
     switch ( actProccess )
     {
@@ -2681,15 +2681,15 @@ void ccBossKyvia04::ThunderboltAtk()
         break;
     case 50:
     {
-        int bossNo;
-        ccBossEffThunderbolt *bolt;
         float Ltemp[4];
         float Ltview[4];
         float Lpos[4];
         float Lrot[4];
         float dmy[4];
         float mat[4][4];
+        ccBossEffThunderbolt *bolt;
         float boltvec[4];
+        int bossNo;
 
         cameraGetPos( Ltemp, camID );
         cameraGetView( Ltview, camID );
@@ -2719,10 +2719,10 @@ void ccBossKyvia04::ThunderboltAtk()
     }
     case 2:
     {
-        int bossNo;
+        ccBossEffThunderbolt *bolt;
         float boltvec[4];
         float boltpos[4];
-        ccBossEffThunderbolt *bolt;
+        int bossNo;
 
         ccVu0ClearVector( boltvec );
         boltvec[2] = 500.0f;

@@ -29,9 +29,9 @@ ccSetHitData
 */
 void ccSetHitData( HIT_POLYGON *hit, float (*vt)[4], int , unsigned int attlibute )
 {
-    unsigned int nd;
-    unsigned short d;
     float t[4];
+    unsigned short d;
+    unsigned int nd;
 
     sceVu0CopyVector( hit->vp1, vt[0] );
     sceVu0CopyVector( hit->vp2, vt[1] );
@@ -165,8 +165,8 @@ void ccStream::DecodeIndexSection()
     unsigned int l_chunkIndexNum;
     ccCpathIndex *l_cpathIndex;
     ccChunkIndex *l_chunkIndex;
-    int n;
     int i;
+    int n;
 
     l_cpathIndexNum = readBuff->ReadU32();
     l_chunkIndexNum = readBuff->ReadU32();
@@ -227,8 +227,8 @@ ccStream::DecodeSetupSection
 */
 void ccStream::DecodeSetupSection()
 {
-    unsigned short ccstag;
     unsigned int dp;
+    unsigned short ccstag;
 
     section = 1;
     while ( section == 1 )
@@ -353,9 +353,9 @@ ccStream::Decode_FBPage
 */
 void ccStream::Decode_FBPage()
 {
-    int i;
     CCSTRM_FB_PAGE s0[1];
     CCSTRM_FB_PAGE_INFO s1[1];
+    int i;
 
     readBuff->ReadStruct( s0, sizeof( CCSTRM_FB_PAGE ) );
     ccSetIndexTag( chunkIndex[s0->myID], 0x1200 );
@@ -392,8 +392,8 @@ ccStream::Decode_BltGrp
 */
 void ccStream::Decode_BltGrp()
 {
-    int i;
     CCSTRM_BLT_GRP s0[1];
+    int i;
 
     readBuff->ReadStruct( s0, sizeof( CCSTRM_BLT_GRP ) );
     ccSetBltGrpIndex( chunkIndex[s0->myID] );
@@ -428,8 +428,8 @@ ccStream::Decode_Bbox
 */
 void ccStream::Decode_Bbox()
 {
-    ccBboxChunk *chunk;
     CCSTRM_BBOX s[1];
+    ccBboxChunk *chunk;
 
     readBuff->ReadStruct( s, sizeof( CCSTRM_BBOX ) );
     ccChunkIndex *index = GetIndex( s->myID );
@@ -870,8 +870,8 @@ ccStream::Decode_Mmat01
 */
 void ccStream::Decode_Mmat01( ccModelChunk *, ccMmatChunk *mmat, unsigned short type, ccVertexMinMum &vmm )
 {
-    int i;
     unsigned int size;
+    int i;
 
     if ( type & 2 )
     {
@@ -1119,12 +1119,11 @@ ccStream::Decode_Anime
 */
 void ccStream::Decode_Anime()
 {
-    unsigned int *data;
+    ccAnmChunk *chunk;
+    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
     unsigned int size;
     unsigned int frameMax;
-    ccAnmChunk *chunk;
-
-    ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    unsigned int *data;
     frameMax = readBuff->ReadU32();
     size = readBuff->ReadU32();
     chunk = (ccAnmChunk *)ccMalloc( sizeof( ccAnmChunk ) + size * 4 );
@@ -1192,8 +1191,8 @@ ccStream::Decode_Particle
 */
 void ccStream::Decode_Particle()
 {
-    ccPartChunk *chunk;
     CCSTRM_PARTICLE s[1];
+    ccPartChunk *chunk;
 
     readBuff->ReadStruct( s, sizeof( CCSTRM_PARTICLE ) );
     ccChunkIndex *index = GetIndex( s->myID );
@@ -1729,13 +1728,12 @@ ccStream::Decode_Material
 */
 void ccStream::Decode_Material()
 {
-    ccMaterialChunk *chunk;
-    unsigned short cropU;
-    unsigned short cropV;
     float transparency;
-
     ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
     ccChunkIndex *texIndex = GetIndex( readBuff->ReadU32() );
+    unsigned short cropU;
+    unsigned short cropV;
+    ccMaterialChunk *chunk;
     transparency = readBuff->ReadFloat();
     cropU = readBuff->ReadU16();
     cropV = readBuff->ReadU16();
@@ -1779,10 +1777,9 @@ ccStream::Decode_Light
 */
 void ccStream::Decode_Light()
 {
-    ccLightChunk *chunk;
     short type;
-
     ccChunkIndex *index = GetIndex( readBuff->ReadU32() );
+    ccLightChunk *chunk;
     type = readBuff->ReadS16();
     readBuff->ReadPadding( 4 );
     chunk = (ccLightChunk *)ccMalloc( sizeof( ccLightChunk ) );
@@ -1801,8 +1798,8 @@ ccStream::Decode_DummyPos
 */
 void ccStream::Decode_DummyPos()
 {
-    ccDummyPosChunk *chunk;
     CCSTRM_DUMMY_POS s[1];
+    ccDummyPosChunk *chunk;
 
     readBuff->ReadStruct( s, sizeof( CCSTRM_DUMMY_POS ) );
     ccChunkIndex *index = GetIndex( s->myID );
@@ -1828,8 +1825,8 @@ ccStream::Decode_DummyPosRot
 */
 void ccStream::Decode_DummyPosRot()
 {
-    ccDummyPosRotChunk *chunk;
     CCSTRM_DUMMY_POSROT s[1];
+    ccDummyPosRotChunk *chunk;
 
     readBuff->ReadStruct( s, sizeof( CCSTRM_DUMMY_POSROT ) );
     ccChunkIndex *index = GetIndex( s->myID );
@@ -1880,11 +1877,11 @@ ccStream::Decode_Clut
 */
 void ccStream::Decode_Clut()
 {
-    unsigned int alpha;
-    unsigned int d;
-    int f;
-    unsigned int i;
     ccChunkIndex *bltIndex;
+    unsigned int i;
+    int f;
+    unsigned int d;
+    unsigned int alpha;
     struct S
     {
         ccBltData *bltData;
@@ -2146,9 +2143,9 @@ ccStream::Decode_Pcm
 */
 void ccStream::Decode_Pcm()
 {
-    unsigned int *adrs;
     int i;
     int j;
+    unsigned int *adrs;
     struct S
     {
         CCSTRM_PCM setPcm;
@@ -2192,9 +2189,9 @@ ccStream::DecodeFrameSection
 */
 void ccStream::DecodeFrameSection()
 {
-    int add;
-    unsigned int decf;
     unsigned int nowf;
+    unsigned int decf;
+    int add;
 
     noteRoot->DelAll();
     noteRoot = 0;
@@ -2609,11 +2606,11 @@ ccStream::DecodeF_Obj
 */
 void ccStream::DecodeF_Obj()
 {
-    ccEffObj *eff;
-    ccObj *obj;
-    ccCoord *coord;
     S2 s2[1];
     CCSTRM_FSET_OBJ s[1];
+    ccCoord *coord;
+    ccObj *obj;
+    ccEffObj *eff;
 
     readBuff->ReadStruct( s, sizeof( CCSTRM_FSET_OBJ ) );
     coord = (ccCoord *)GetAnmSubst( s->myID );
@@ -2695,11 +2692,11 @@ ccStream::DecodeF_Camera
 */
 void ccStream::DecodeF_Camera()
 {
+    ccCam *cam;
+    unsigned int myID;
+    unsigned int flag;
     float pos[4];
     float rot[4];
-    unsigned int flag;
-    unsigned int myID;
-    ccCam *cam;
 
     myID = readBuff->ReadU32();
     flag = readBuff->ReadU32();
@@ -3230,8 +3227,8 @@ ccAnm::~ccAnm
 */
 ccAnm::~ccAnm()
 {
-    ccAnmClumpList *next;
     ccAnmClumpList *now;
+    ccAnmClumpList *next;
 
     if ( anmChunk )
     {
@@ -3524,11 +3521,11 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     {
     case 0x102:
     {
-        ccPart *part;
-        ccEffObj *eff;
-        ccObj *obj;
-        ccAnmObjCtrl *ctrl;
         S0 *s;
+        ccAnmObjCtrl *ctrl;
+        ccObj *obj;
+        ccEffObj *eff;
+        ccPart *part;
 
         s = (S0 *)ccSpadAlloc( sizeof( S0 ) );
         ctrl = (ccAnmObjCtrl *)wp->ctrl;
@@ -3599,9 +3596,9 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     }
     case 0x603:
     {
+        SLightWork *s0;
         ccDistantLight *light0;
         ccAnmDistantLightCtrl *ctrl0;
-        SLightWork *s0;
 
         s0 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light0 = (ccDistantLight *)wp->anmIndex->subst;
@@ -3617,9 +3614,9 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     }
     case 0x605:
     {
+        SLightWork *s1;
         ccDirectLight *light1;
         ccAnmDirectLightCtrl *ctrl1;
-        SLightWork *s1;
 
         s1 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light1 = (ccDirectLight *)wp->anmIndex->subst;
@@ -3645,9 +3642,9 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     }
     case 0x607:
     {
+        SLightWork *s2;
         ccSpotLight *light2;
         ccAnmSpotLightCtrl *ctrl2;
-        SLightWork *s2;
 
         s2 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light2 = (ccSpotLight *)wp->anmIndex->subst;
@@ -3673,9 +3670,9 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     }
     case 0x609:
     {
+        SLightWork *s3;
         ccOmniLight *light3;
         ccAnmOmniLightCtrl *ctrl3;
-        SLightWork *s3;
 
         s3 = (SLightWork *)ccSpadAlloc( sizeof( SLightWork ) );
         light3 = (ccOmniLight *)wp->anmIndex->subst;
@@ -4028,8 +4025,8 @@ ccAnm::GetSubstAdrs
 */
 void ccAnm::GetSubstAdrs( char const *name, ccSubstSearchResult *result )
 {
-    int i;
     ccSearchChunkName tmp;
+    int i;
 
     ccSetSearchChunkName( tmp, name );
     for ( i = 0; i < anmChunk->indexNum; i++ )
@@ -4048,8 +4045,8 @@ ccAnm::GetSubstAdrsF
 */
 void *ccAnm::GetSubstAdrsF( char const *name, bool f )
 {
-    int i;
     ccSearchChunkName tmp;
+    int i;
 
     ccSetSearchChunkName( tmp, name );
     for ( i = 0; i < anmChunk->indexNum; i++ )
@@ -4253,8 +4250,8 @@ int ccAnm::_AnimateFrame( unsigned int frame )
 {
     ccAnmCtrlWork *now;
     void (*funcSave)(ccAnmNote *);
-    unsigned int f;
     unsigned int fn;
+    unsigned int f;
 
     if ( anmIndex == 0 )
     {

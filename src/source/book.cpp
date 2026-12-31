@@ -1069,11 +1069,11 @@ BOOK::GetBook01Item
 */
 void BOOK::GetBook01Item( BOOKITEM *itemtbl, int , int type, int sel, int num )
 {
+    int hour;
+    int min;
+    int sec;
     char s0[128];
     char s1[128];
-    int sec;
-    int min;
-    int hour;
 
     if ( saveData->hyProccess[type][sel] < num )
     {
@@ -1490,6 +1490,12 @@ BOOK::Disp01
 */
 void BOOK::Disp01()
 {
+    int x;
+    int y;
+    int num;
+    int hour;
+    int min;
+    int sec;
     char s0[128];
     char s1[128];
     char s2[128];
@@ -1497,12 +1503,6 @@ void BOOK::Disp01()
     char time[128];
     char help[128];
     char str[128];
-    int x;
-    int y;
-    int num;
-    int hour;
-    int min;
-    int sec;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -2550,13 +2550,13 @@ BOOK::Disp02
 */
 void BOOK::Disp02()
 {
+    int x;
+    int y;
+    int num;
     char s0[128];
     char s1[128];
     char help[128];
     char str[128];
-    int x;
-    int y;
-    int num;
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3363,12 +3363,6 @@ BOOK::Disp05
 */
 void BOOK::Disp05()
 {
-    char s0[128];
-    char s1[128];
-    char s2[128];
-    char s3[128];
-    char s4[128];
-    char time[128];
     int i;
     int x;
     int y;
@@ -3377,6 +3371,12 @@ void BOOK::Disp05()
     int min;
     int sec;
     int money = 0;
+    char s0[128];
+    char s1[128];
+    char s2[128];
+    char s3[128];
+    char s4[128];
+    char time[128];
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3522,12 +3522,12 @@ BOOK::Disp06
 */
 void BOOK::Disp06()
 {
-    char s0[128];
-    char s1[128];
-    char help[128];
     int x;
     int y;
     int num;
+    char s0[128];
+    char s1[128];
+    char help[128];
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3726,12 +3726,12 @@ BOOK::Disp07
 */
 void BOOK::Disp07()
 {
-    char s0[128];
-    char s1[128];
-    char help[128];
     int x;
     int y;
     int num;
+    char s0[128];
+    char s1[128];
+    char help[128];
 
     memset( s0, 0, sizeof( s0 ) );
     memset( s1, 0, sizeof( s1 ) );
@@ -3925,14 +3925,14 @@ BOOK::Disp08
 */
 void BOOK::Disp08()
 {
-    char s0[128];
-    char s1[128];
-    char s2[128];
     int i;
     int x;
     int y;
     int num;
     int foodTotal;
+    char s0[128];
+    char s1[128];
+    char s2[128];
     ccNpcParam *inu;
 
     memset( s0, 0, sizeof( s0 ) );

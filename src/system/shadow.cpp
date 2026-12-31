@@ -112,8 +112,8 @@ SetShadowNormal2
 */
 static int SetShadowNormal2( Spad00 *s )
 {
-    float f;
     int i;
+    float f;
 
     // written out, not -=, which loads the operands in the other order
     s->iv2[0] = s->iv2[0] - s->iv1[0];
@@ -688,9 +688,9 @@ ccShadowPacket::SetShadowGSReg
 void ccShadowPacket::SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, short tpsm, unsigned char tw,
                                      unsigned char th )
 {
+    gss_Packet *pk;
     short h;
     short tbw0;
-    gss_Packet *pk;
 
     pk = (gss_Packet *)layer->packetCtrl.GetWork( sizeof( gss_Packet ) );
     if ( pk )
@@ -818,9 +818,9 @@ FillTexBuffer
 static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char tw, unsigned char th,
                            unsigned int color, int alpha, unsigned int mask )
 {
+    ftb_Packet *pk;
     short h;
     short tbw0;
-    ftb_Packet *pk;
 
     pk = (ftb_Packet *)layer->packetCtrl.GetWork( sizeof( ftb_Packet ) );
     if ( pk )
@@ -1066,8 +1066,8 @@ static inline int ccShadowNeedAlpha( ccShadowPacket *shd )
 
 void ccShadowPacket::SetShadowPacket()
 {
-    ccShadowPacketList *pl;
     Spad01 *s;
+    ccShadowPacketList *pl;
 
     if ( plistRoot )
     {
@@ -1253,8 +1253,8 @@ ccShadowPacket::~ccShadowPacket
 */
 ccShadowPacket::~ccShadowPacket()
 {
-    ccShadowPacket *shd;
     ccShadowPacket *old = 0;
+    ccShadowPacket *shd;
 
     for ( shd = root; shd; shd = shd->next )
     {

@@ -134,13 +134,13 @@ ccChar::Draw
 */
 int ccChar::Draw()
 {
+    int result;
+    float rate;
+    short conCol = 0;
+    int near;
+    float limit = 0.0f;
     float amb[4];
     float ambs[4];
-    float limit = 0.0f;
-    int near;
-    short conCol = 0;
-    float rate;
-    int result;
 
     result = 0;
     worldman->SetActiveLayer( 5 );
@@ -370,13 +370,13 @@ ccChar::CalcReal
 */
 void ccChar::CalcReal( int flag )
 {
-    int siz;
-    ccBossParamData *dt;
     ccBossParam *b;
-    ccCharParamElement *tune;
+    ccEquipmentParam *eq;
     ccCharParamElement *elm;
     ccCharParamElement *real;
-    ccEquipmentParam *eq;
+    ccCharParamElement *tune;
+    ccBossParamData *dt;
+    int siz;
 
     if ( GetType() & 0x7 )
     {
@@ -410,8 +410,8 @@ void ccChar::CalcReal( int flag )
     }
     else if ( GetType() & 0x60 )
     {
-        ccEnemyParamData *dt;
         ccEnemyParam *b;
+        ccEnemyParamData *dt;
 
         dt = ccGetEnemyParam( base->id );
         b = ccGetEnemyParam( this );
@@ -486,11 +486,11 @@ ccChar::ConditionTimeCount
 */
 void ccChar::ConditionTimeCount()
 {
-    int sv;
-    ccBossParam *b;
-    int t;
     ccCharParamElement *temp;
     ccCharParamElement *time;
+    int t;
+    ccBossParam *b;
+    int sv;
 
     t = GetType() & 0x7;
     if ( t )
@@ -869,9 +869,9 @@ ccChar::ConditionBattleEffect
 */
 void ccChar::ConditionBattleEffect()
 {
+    int t;
     ccEquipment *eq;
     ccEquipmentParam *eqp;
-    int t;
 
     condition.drainHP = 0;
     condition.drainSP = 0;
@@ -989,9 +989,9 @@ ccStoreSpcCondition
 */
 void ccStoreSpcCondition()
 {
-    ccChar *ch;
-    int id;
     int i;
+    int id;
+    ccChar *ch;
 
     for ( i = 0; i < 18; i++ )
     {
@@ -1014,9 +1014,9 @@ ccStoreSpcConditionOne
 */
 void ccStoreSpcConditionOne( ccChar *ch )
 {
-    int i;
-    ccSpcParam *param;
     ccStoreCondition *con;
+    ccSpcParam *param;
+    int i;
 
     con = storeCondition;
     param = ccGetSpcParam( ch );
@@ -1038,9 +1038,9 @@ ccRestoreSpcCondition
 */
 void ccRestoreSpcCondition( ccChar *ch )
 {
-    ccSpcParam *param;
-    ccStoreCondition *con;
     int i;
+    ccStoreCondition *con;
+    ccSpcParam *param;
 
     if ( !( game->area == 1 && game->GetField() == 13 && saveData->eventStatus[39] == 1 )
         && game->area != 0 && game->areaPrev != -1 )
@@ -1067,10 +1067,10 @@ ccClearSpcCondition
 void ccClearSpcCondition()
 {
     int i;
-    int df;
+    int id;
     ccSpcChar *ch;
     ccCondition *con;
-    int id;
+    int df;
 
     ccSpcConditionEffectOFF();
     for ( i = 0; i < 18; i++ )
@@ -1166,12 +1166,12 @@ ccChar::LevelDown
 */
 void ccChar::LevelDown()
 {
-    ccTolerance tol;
-    ccAttribute atr;
-    ccBattleAbility ba;
     ccLevelUpTbl *tbl;
     ccSpcParam *p;
     ccCharParamElement *elm;
+    ccBattleAbility ba;
+    ccAttribute atr;
+    ccTolerance tol;
 
     base->level--;
     if ( base->level <= 0 )
@@ -2219,12 +2219,12 @@ ccChar::DispConditionEffect
 */
 void ccChar::DispConditionEffect()
 {
-    ccBossParam *enemyP;
-    ccSpcParam *spcP;
     int selectEffect;
     ccConditionEffect *cep;
     ccCharParamElement *temp;
     ccCharParamElement *time;
+    ccSpcParam *spcP;
+    ccBossParam *enemyP;
 
     selectEffect = -1;
     cep = (ccConditionEffect *)conditionEffect;
@@ -3198,9 +3198,9 @@ ccGetItemParam
 */
 ccItemParam *ccGetItemParam( int i )
 {
+    int hi;
     int low;
     ccItemParam *it;
-    int hi;
 
     hi = i >> 16;
     low = i & 0xffff;
@@ -3379,8 +3379,8 @@ ccGetEquipParam
 */
 ccEquipmentParam *ccGetEquipParam( int i )
 {
-    int low;
     int hi;
+    int low;
 
     hi = i >> 16;
     low = i & 0xffff;
@@ -3481,10 +3481,10 @@ ccExpDistributor
 */
 void ccExpDistributor( short lv )
 {
-    int n;
-    int i;
-    ccSpcParam *sp;
     ccChar *pc;
+    ccSpcParam *sp;
+    int i;
+    int n;
 
     ccSubErosion( saveData, ccSys->count % 3 + 2 );
     for ( i = 0; i < 18; i++ )
@@ -3546,11 +3546,11 @@ ccHitMarkDisp
 */
 void ccHitMarkDisp( ccChar *v, ccChar *p )
 {
-    short flip;
     float pos[4];
     float rot[4];
     float a[4];
     float b[4];
+    short flip;
 
     if ( !v || !ccCheckTarget( v ) )
     {
@@ -3713,11 +3713,11 @@ ccSetLevelParam
 */
 void ccSetLevelParam( ccSpcParam *p, int lvs )
 {
+    ccCharBaseParam *base;
     ccCharParamElement *elm;
     ccLevelUpTbl *tbl;
     int lv;
     int i;
-    ccCharBaseParam *base;
     ccBattleAbility ba;
     ccAttribute atr;
     ccTolerance tol;

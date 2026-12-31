@@ -959,11 +959,11 @@ ccOpening_Control::PlayOpeningStream
 */
 void ccOpening_Control::PlayOpeningStream()
 {
-    int MaxFlame;
-    int fn;
-    int FlashFlg;
-    ccStream *ccs;
     ccTscb *tsmStrm;
+    int MaxFlame;
+    ccStream *ccs;
+    int FlashFlg;
+    int fn;
 
     tsmStrm = ccStartStreamThread( 33, 0x1000 );
     switch ( m_NowVol )
@@ -1503,10 +1503,10 @@ ccOpening_Control::SetBootMemCard
 */
 void ccOpening_Control::SetBootMemCard()
 {
-    int no;
     float Pos[4];
     float Rot[4];
     float Sca[4];
+    int no;
 
     ccLayer::active = &sysLayer;
     ccVu0ClearVector( Pos );
@@ -1797,10 +1797,10 @@ ccOpening_Control::SetDataLoad
 */
 void ccOpening_Control::SetDataLoad()
 {
-    int MaxNum = 4;
-    int n;
     char *TestChar[5];
     char *TestChar2[5];
+    int MaxNum = 4;
+    int n;
 
     m_Trans_Wait = 0;
     switch ( m_DatAct )
@@ -2005,10 +2005,10 @@ ccOpening_Control::SetOption
 */
 void ccOpening_Control::SetOption( int mode )
 {
-    int MaxNum = 4;
-    int n;
     char *TestChar[5];
     char *TestChar2[5];
+    int MaxNum = 4;
+    int n;
 
     m_Trans_Wait = 0;
     m_OptSW = 0;
@@ -2214,10 +2214,10 @@ ccOpening_Control::SetNextData
 */
 void ccOpening_Control::SetNextData( int mode )
 {
-    int MaxNum = 4;
-    int n;
     char *TestChar[5];
     char *TestChar2[5];
+    int MaxNum = 4;
+    int n;
 
     m_Trans_Wait = 0;
     m_OptSW = 0;

@@ -163,8 +163,8 @@ FIREFLY::Init
 */
 void FIREFLY::Init( ccStream *c, char *name, char *name2, int l )
 {
-    float scale = 0.6f;
     int i;
+    float scale = 0.6f;
 
     ccs = c;
     eff = new ccEff( ccs, name, 1 );
@@ -228,9 +228,9 @@ FIREFLY::Init
 */
 void FIREFLY::Init( ccStream *c, int l )
 {
-    float tp = 1.0f;
-    float scale = 2.4f;
     int i;
+    float scale = 2.4f;
+    float tp = 1.0f;
 
     hack = 1;
     ccs = c;
@@ -300,14 +300,14 @@ FIREFLY::Move
 */
 void FIREFLY::Move()
 {
+    int i;
+    int j;
+    int r;
+    float l;
+    float x;
+    float y;
     float lp[4];
     float vec[4];
-    float y;
-    float x;
-    float l;
-    int r;
-    int j;
-    int i;
 
     if ( t < 1.0f )
     {
@@ -754,9 +754,9 @@ FIREFLY2::SetBasePosition2
 */
 void FIREFLY2::SetBasePosition2( float *b )
 {
+    int r;
     float camDirc[4];
     float m[4][4];
-    int r;
 
     sceVu0CopyVector( base, b );
     if ( type == 0 )
@@ -869,14 +869,14 @@ FIREFLY2::Move
 */
 void FIREFLY2::Move()
 {
+    int i;
+    int j;
+    int r;
+    float l;
+    float x;
+    float y;
     float lp[4];
     float iVec[4];
-    float y;
-    float x;
-    float l;
-    int r;
-    int j;
-    int i;
 
     cameraGetPos( lp, camID );
     l = ccGetDist( lp, pos[0] );

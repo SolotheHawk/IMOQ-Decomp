@@ -511,8 +511,8 @@ ccEffectCtrl::Main
 */
 void ccEffectCtrl::Main()
 {
-    ccLayer *alp = 0; // the debug info records it; nothing reads it
     int i;
+    ccLayer *alp = 0; // the debug info records it; nothing reads it
     worldman->SetActiveLayer( 3 );
     for ( i = 0; i < 500; i++ )
     {
@@ -546,8 +546,8 @@ ccEffectCtrl::MainStr
 */
 void ccEffectCtrl::MainStr()
 {
-    ccLayer *alp;
     int i;
+    ccLayer *alp;
 
     alp = ccLayer::GetActive();
     for ( i = 0; i < 50; i++ )
@@ -581,9 +581,9 @@ ccEffect::InitEffect
 */
 void ccEffect::InitEffect( int effectID, int sw )
 {
-    int i;
-    ccEffectCtrl *cp;
     int t;
+    ccEffectCtrl *cp;
+    int i;
     ccVu0ZeroVector( offset );
     ccVu0ZeroVector( rot );
     ccVu0ZeroVector( speed );
@@ -3681,13 +3681,13 @@ effAttributeGuard
 */
 ccEffect *effAttributeGuard( ccChar *target, ccChar *attacker )
 {
+    ccEffect *eff;
+    float size;
     float pos[4];
     float rot[4];
     float a[4];
     float b[4];
     float scale[4];
-    float size;
-    ccEffect *eff;
 
     if ( !ccCheckTarget( target ) )
     {
@@ -3747,9 +3747,9 @@ effAttributeCritical
 */
 ccEffect *effAttributeCritical( ccChar *target )
 {
-    float pos[4];
-    int col1;
     ccEffect *eff;
+    int col1;
+    float pos[4];
 
     eff = effc->NewEffect( 169 );
     if ( eff )
@@ -3812,8 +3812,8 @@ effHeal
 */
 ccEffect *effHeal( ccChar *target, int level )
 {
-    float p[4];
     ccEffect *eff;
+    float p[4];
 
     eff = effc->NewEffect( 130 );
     if ( eff )
@@ -3931,8 +3931,8 @@ effStackRangeRing
 */
 ccEffect *effStackRangeRing( float *pos, int range )
 {
-    int life;
     ccEffect *eff;
+    int life;
 
     eff = 0;
     life = 9;
@@ -3983,8 +3983,8 @@ effAfterDrain
 */
 ccEffect *effAfterDrain( ccChar *target, int size )
 {
-    int t;
     ccEffect *eff;
+    int t;
 
     if ( size == -1 )
     {
@@ -4150,11 +4150,11 @@ ccEffect *effSmokeRock( float *p, float *r, float v, int, int n, int c )
     ccEffect *eff;
     float a[4];
     float m[4][4];
-    float x;
     int rn;
     int i;
     int ts;
     int tf;
+    float x;
 
     for ( i = 0; i < n; i++ )
     {
@@ -4237,8 +4237,8 @@ effTransferRing
 */
 ccEffect *effTransferRing( ccChar *t, float offZ )
 {
-    float p[4];
     ccEffect *eff;
+    float p[4];
 
     eff = effc->NewEffect( 3 );
     if ( eff )
@@ -4262,8 +4262,8 @@ effTransfer
 */
 ccEffect *effTransfer( ccChar *t )
 {
-    float p[4];
     ccEffect *eff;
+    float p[4];
 
     eff = StartEffect( 4 );
     if ( eff )
@@ -4284,8 +4284,8 @@ effWarpTransfer
 */
 ccEffect *effWarpTransfer( ccChar *t )
 {
-    float p[4];
     ccEffect *eff;
+    float p[4];
 
     eff = StartEffect( -25 );
     if ( eff )
@@ -4325,8 +4325,8 @@ effSmoke
 */
 int effSmoke( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out )
 {
-    int rn;
     ccParticle *pp;
+    int rn;
 
     rn = rand() >> 3;
     pp = ccParticleSetup( id, pos, (int)( life - 0.5f * life * ( rn % 101 ) / 100.0f ), 0, &ccpgSmoke );
@@ -4450,9 +4450,9 @@ ccEffect *effIceRock( float *p, float *r, float v, float s, int n )
     float a[4];
     float scale[4];
     float m[4][4];
-    float x;
     int rn;
     int i;
+    float x;
 
     scale[0] = scale[1] = scale[2] = s;
     scale[3] = 1.0f;
@@ -4510,9 +4510,9 @@ effResurrect
 */
 ccEffect *effResurrect( ccChar *tp )
 {
-    float pos[4];
-    ccParticleGenerator *gp;
     ccEffect *eff;
+    ccParticleGenerator *gp;
+    float pos[4];
 
     eff = effc->NewEffect( -1 );
     if ( eff )
@@ -4537,9 +4537,9 @@ effCure
 */
 ccEffect *effCure( ccChar *tp )
 {
-    float pos[4];
-    ccParticleGenerator *gp;
     ccEffect *eff;
+    ccParticleGenerator *gp;
+    float pos[4];
 
     eff = effc->NewEffect( -2 );
     if ( eff )
@@ -4564,9 +4564,9 @@ effSanity
 */
 ccEffect *effSanity( ccChar *tp )
 {
-    float pos[4];
-    ccParticleGenerator *gp;
     ccEffect *eff;
+    ccParticleGenerator *gp;
+    float pos[4];
 
     eff = effc->NewEffect( -3 );
     if ( eff )
@@ -4591,8 +4591,8 @@ effProtect
 */
 ccEffect *effProtect( ccChar *target, int sw, int size )
 {
-    int t;
     ccEffect *eff;
+    int t;
 
     if ( size == -1 )
     {
@@ -4958,11 +4958,11 @@ effOpenTrapBox
 */
 ccEffect *effOpenTrapBox( float *p, int bc, int sc )
 {
+    ccEffect *eff;
     float pp[4];
     float tt[4];
-    ccEffect *eff;
-    int m;
     int n = 15;
+    int m;
     float r = 50.0f;
     float v = 18.0f;
 
@@ -4994,10 +4994,10 @@ effRemoveTrap
 */
 ccEffect *effRemoveTrap( float *p, int t1, int t2 )
 {
-    ccParticleGenerator *gp;
-    ccEffect *eff;
     int tx1 = 101;
     int tx2 = 118;
+    ccEffect *eff;
+    ccParticleGenerator *gp;
 
     if ( t1 != -1 )
     {
@@ -5067,8 +5067,8 @@ effDungeonEntrance
 */
 int effDungeonEntrance( float *p, int *sw, int col )
 {
-    int tx;
     ccParticleGenerator *gp;
+    int tx;
 
     gp = new ccParticleGenerator( &particleGeneratorTbl[238], 0, 0, 0, 0 );
     if ( gp )
@@ -5144,8 +5144,8 @@ effGrowPG
 */
 int effGrowPG( ccChar *tp )
 {
-    float p[4];
     ccParticleGenerator *gp;
+    float p[4];
 
     gp = new ccParticleGenerator( &particleGeneratorTbl[129], 0, 0, 0, 0 );
     sceVu0CopyVector( p, tp->pos );
@@ -5164,8 +5164,8 @@ int effMagicAttackSign( ccChar *tp, int atr )
 {
     ccParticleGenerator *gp;
     float pp[4];
-    int p2;
     int p1;
+    int p2;
 
     switch ( atr )
     {
@@ -5453,8 +5453,8 @@ effSummonsElement
 */
 ccEffect *effSummonsElement( float *p, float ofs, float dd, int atr, int sp )
 {
-    float pos[4];
     ccEffect *eff;
+    float pos[4];
     int p2;
 
     switch ( atr )
@@ -7506,10 +7506,10 @@ ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
     float p[4];
     float q[4];
     float mat[4][4];
+    int en;
+    int tn;
     int rn;
     int i;
-    int tn;
-    int en;
     float f;
     float sc;
 
@@ -8019,8 +8019,8 @@ void ccEffect::MainStr()
     }
     case -2:
     {
-        float p[4];
         ccParticleGenerator *gp;
+        float p[4];
 
         if ( cnt == 0 || cnt == 3 || cnt == 6 )
         {

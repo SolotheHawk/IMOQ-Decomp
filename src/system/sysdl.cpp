@@ -101,10 +101,10 @@ ccDrawPacket::UnifyFreeWorkAll
 */
 void ccDrawPacket::UnifyFreeWorkAll()
 {
-    ccDrawPacket *now;
-    ccDrawPacketTag *ntag;
     int i;
     int delNum;
+    ccDrawPacketTag *ntag;
+    ccDrawPacket *now;
 
     delNum = delGrpNum;
     for ( i = 0; i < delNum; i++ )

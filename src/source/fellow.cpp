@@ -210,8 +210,8 @@ ccFellow::Main
 */
 void ccFellow::Main()
 {
-    float dc[4];
     int p;
+    float dc[4];
 
     nowFellowPtr = this;
     switch ( weaponChangeSW )
@@ -355,9 +355,9 @@ ccFellow::Move
 */
 void ccFellow::Move()
 {
+    float ff;
     float sp;
     float pow;
-    float ff;
 
     ccTransPosW2P( posP, pos );
     if ( condition.dead == 2 || condition.dead == 3 )
@@ -397,10 +397,10 @@ ccFellow::Influence
 */
 void ccFellow::Influence()
 {
+    ccCondition *cd;
+    short p0;
     short hp;
     short sp;
-    short p0;
-    ccCondition *cd;
 
     hp = GetHP();
     sp = GetSP();
@@ -632,8 +632,8 @@ ccFellow::Action
 */
 void ccFellow::Action()
 {
-    int st;
     int mt;
+    int st;
 
     if ( skillID == 1 && targetChar && ccCheckTarget( targetChar ) )
     {
@@ -922,8 +922,8 @@ void ccFellow::Action()
         {
         case 10:
         {
-            int FO_TIME = 50;
             float t;
+            int FO_TIME = 50;
 
             if ( cnt < FO_TIME )
             {
@@ -955,8 +955,8 @@ void ccFellow::Action()
         case 6:
             if ( condition.dead == 4 && ghostFlag == 0 )
             {
-                int FI_TIME = 30;
                 float t;
+                int FI_TIME = 30;
 
                 if ( cnt < FI_TIME )
                 {
@@ -982,9 +982,9 @@ void ccFellow::Action()
     }
     if ( condition.dead == 5 )
     {
+        float t;
         int FI_WAIT = 18;
         int FI_TIME = 60;
-        float t;
 
         if ( cnt < FI_WAIT )
         {
@@ -1305,11 +1305,11 @@ ccFellow::Attack
 */
 int ccFellow::Attack( ccChar *tp, int  )
 {
-    float dist;
+    int n;
+    int a = 0; // the debug info records it; nothing reads it
     int result;
     int itemUse;
-    int a = 0; // the debug info records it; nothing reads it
-    int n;
+    float dist;
 
     result = 1;
     itemUse = 0;

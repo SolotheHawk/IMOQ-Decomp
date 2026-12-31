@@ -189,11 +189,11 @@ ccUngzip::Decode
 */
 unsigned int ccUngzip::Decode( unsigned int )
 {
-    int res;
-    unsigned char buf[16];
-    int n;
-    unsigned int orig_len;
     unsigned int orig_crc;
+    unsigned int orig_len;
+    int n;
+    unsigned char buf[16];
+    int res;
 
     bytes_out = 0;
     exit_code = 0;
@@ -281,9 +281,9 @@ ccUngzip::GetMethod
 int ccUngzip::GetMethod( int )
 {
     char magic[2];
-    char c;
-    unsigned int len;
     unsigned int stamp;
+    unsigned int len;
+    char c;
 
     method = -1;
     magic[0] = (char)GetByte();
@@ -571,8 +571,8 @@ ccUngzip::huft_free
 */
 int ccUngzip::huft_free( ccUngzip::huft *t )
 {
-    huft *q;
     huft *p;
+    huft *q;
 
     p = t;
     while ( p != 0 )
@@ -962,9 +962,9 @@ ccUngzip::inflate_block
 */
 int ccUngzip::inflate_block( int *e )
 {
+    unsigned int t;
     unsigned int b;
     unsigned int k;
-    unsigned int t;
 
     b = bb;
     k = bk;
@@ -998,9 +998,9 @@ ccUngzip::inflate
 */
 int ccUngzip::inflate()
 {
-    unsigned int h;
-    int r;
     int e;
+    int r;
+    unsigned int h;
 
     outcnt = 0;
     bk = 0;

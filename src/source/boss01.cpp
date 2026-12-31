@@ -647,8 +647,8 @@ ccBoss01::OnThinkEpitaphWave
 */
 void ccBoss01::OnThinkEpitaphWave()
 {
-    float v[4];
     int aws;
+    float v[4];
 
     switch ( actProccess )
     {
@@ -1160,8 +1160,8 @@ ccBoss01::OnWaveAtk
 */
 void ccBoss01::OnWaveAtk()
 {
-    int aws;
     float v[4];
+    int aws;
 
     switch ( actProccess )
     {
@@ -1213,8 +1213,8 @@ ccBoss01::OnDataDrainAtk
 */
 void ccBoss01::OnDataDrainAtk()
 {
-    int pn;
     int count;
+    int pn;
 
     count = actCount++;
     switch ( actProccess )

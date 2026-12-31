@@ -747,9 +747,9 @@ void ccBoss04::OnThinkPrediction()
     case 4:
         if ( cnt == 0 )
         {
+            ccChar *ch;
             int idTbl[4] = { 171, 170, 173, 169 };
             int i;
-            ccChar *ch;
 
             for ( i = 0; i < 3; i++ )
             {
@@ -834,12 +834,12 @@ ccBoss04::OnThinkExecPrediction
 */
 void ccBoss04::OnThinkExecPrediction()
 {
-    float t;
-    int bEnd;
     int count;
     float vp[4];
     float cp[4];
     int cnt;
+    int bEnd;
+    float t;
 
     count = actCount++;
     switch ( actProccess )
@@ -1185,11 +1185,11 @@ ccBoss04::OnThunderStorm
 */
 int ccBoss04::OnThunderStorm()
 {
+    int id;
     float tpos[4];
     float vp[4];
     float d[4];
     float offset[4];
-    int id;
 
     sceVu0CopyVector( tpos, targetPos );
     switch ( actSubProccess )
@@ -1237,13 +1237,13 @@ ccBoss04::OnGroundQuake
 */
 int ccBoss04::OnGroundQuake()
 {
+    int id;
     float tpos[4];
     float cp[4];
     float vp[4];
     float d[4];
     float offset[4];
     float v[4];
-    int id;
 
     sceVu0CopyVector( tpos, targetPos );
     switch ( actSubProccess )
@@ -1581,8 +1581,8 @@ ccBoss04::OnThinkTransfer
 */
 void ccBoss04::OnThinkTransfer()
 {
-    float rotZ;
     float t;
+    float rotZ;
     float rot;
 
     switch ( actProccess )
@@ -1642,13 +1642,13 @@ void ccBoss04::OnThinkTransfer()
     }
     case 3:
     {
-        float d[4];
         float v;
         float genR;
         float outR;
         int num;
         int life;
         int type;
+        float d[4];
 
         ccVu0ClearVector( d );
         d[0] = 1.5707964f;
@@ -1983,11 +1983,11 @@ ccBoss04::OnThinkMagic
 */
 void ccBoss04::OnThinkMagic()
 {
+    int cnt;
     float vp[4];
     float d[4];
     float offset[4];
     float height;
-    int cnt;
     int wt;
 
     cnt = actCount++;

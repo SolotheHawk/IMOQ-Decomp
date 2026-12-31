@@ -56,14 +56,14 @@ ccThGameOver
 */
 void ccThGameOver( ccTscb *tscb )
 {
-    ccLayer *OverLay;
-    ccStream *ccsc;
-    ccAnm *over;
-    int Wait;
-    int AnmSW;
-    unsigned char MainSW;
-    int br;
     ccGameOverNoise *GOnoiz;
+    int br;
+    unsigned char MainSW;
+    int AnmSW;
+    int Wait;
+    ccAnm *over;
+    ccStream *ccsc;
+    ccLayer *OverLay;
 
     tscb->SetName( "GAME OVER" );
     tscb->mask |= 3;

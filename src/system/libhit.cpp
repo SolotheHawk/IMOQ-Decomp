@@ -222,11 +222,11 @@ ccCharHit::CollisionDetection
 int ccCharHit::CollisionDetection()
 {
     float tp[4] __attribute__( ( aligned( 16 ) ) );
-    ccCharHit *pp;
-    int result;
-    float dd;
     // the debug info records cnt; nothing reads it
     int cnt = 0;
+    float dd;
+    int result;
+    ccCharHit *pp;
 
     result = 0;
     sceVu0CopyVector( offset, FloatZeroVector );
@@ -536,10 +536,10 @@ setNearest
 */
 static void setNearest()
 {
-    float d;
-    int hitNum;
     int i;
     int j;
+    int hitNum;
+    float d;
 
     d = hitResult[0].dist;
     hitNum = hitResultNum < 32 ? hitResultNum : 32;
@@ -1041,13 +1041,13 @@ int ccHitResultGrouping()
         float t[4] __attribute__( ( aligned( 16 ) ) );
     };
     float tp[4] __attribute__( ( aligned( 16 ) ) );
-    int hitNum;
-    int result;
-    float f;
-    int k;
-    int i;
     SP *sp;
+    int i;
     int j;
+    int k;
+    float f;
+    int result;
+    int hitNum;
 
     result = 0;
     sp = (SP *)ccSpadAlloc( sizeof( SP ) );
@@ -1150,11 +1150,11 @@ float ccModelHitCheckQ( float *offset, float *pos, float radius, unsigned int ma
     {
         float t[4] __attribute__( ( aligned( 16 ) ) );
     };
-    float d;
-    int hitNum;
-    int i;
     SP *sp;
+    int i;
     int j;
+    int hitNum;
+    float d;
 
     sp = (SP *)ccSpadAlloc( sizeof( SP ) );
     sceVu0CopyVector( sp->t, pos );
@@ -1191,11 +1191,11 @@ float ccModelHitCheckQZ( float *offset, float *pos, float radius, unsigned int m
     {
         float t[4] __attribute__( ( aligned( 16 ) ) );
     };
-    float d;
-    int hitNum;
-    int i;
     SP *sp;
+    int i;
     int j;
+    int hitNum;
+    float d;
 
     sp = (SP *)ccSpadAlloc( sizeof( SP ) );
     sceVu0CopyVector( sp->t, pos );

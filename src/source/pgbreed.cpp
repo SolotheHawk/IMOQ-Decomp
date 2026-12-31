@@ -483,8 +483,8 @@ ccRegisterInu
 */
 void ccRegisterInu()
 {
-    int i;
     GROWTH_PARAM *gp;
+    int i;
 
     gp = GetTownGrowth( saveData, game->GetTown() );
     switch ( game->town )
@@ -702,8 +702,8 @@ ccPGuso::ccPGuso
 */
 ccPGuso::ccPGuso( ccEntry *ent )
 {
-    ccDummyPosChunk *dmy;
     ccEntryParam *lep;
+    ccDummyPosChunk *dmy;
 
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
@@ -1121,14 +1121,14 @@ ccPGuso::move
 */
 void ccPGuso::move()
 {
+    ccDummyPosChunk *dmy;
+    int randpos;
+    int i;
     float ds;
     float deg;
     unsigned short deg0;
     unsigned short deg1;
     float tp[4];
-    int randpos;
-    int i;
-    ccDummyPosChunk *dmy;
 
     ds = ccGetDist3D( pos, nextPos );
     deg = ccGetDirc( pos, nextPos );
@@ -1487,8 +1487,8 @@ ccPGuso::evoActPon1
 */
 void ccPGuso::evoActPon1()
 {
-    short deg;
     float pos1[4];
+    short deg;
 
     switch ( evonum )
     {
@@ -1868,12 +1868,12 @@ ccPGuso::evoActAdult
 */
 void ccPGuso::evoActAdult()
 {
-    unsigned short deg2;
-    unsigned short deg1;
-    unsigned short deg0;
-    float deg;
-    int pgItemMsg[9] = { 14, 11, 13, 11, 12, 13, 11, 11, 16 };
     ccAnm *anmNow;
+    int pgItemMsg[9] = { 14, 11, 13, 11, 12, 13, 11, 11, 16 };
+    float deg;
+    unsigned short deg0;
+    unsigned short deg1;
+    unsigned short deg2;
 
     switch ( evonum )
     {
@@ -2191,11 +2191,11 @@ ccPGuso::runAway
 */
 void ccPGuso::runAway()
 {
-    unsigned short deg1;
-    unsigned short deg0;
-    float deg3;
-    float deg;
     float ds;
+    float deg;
+    float deg3;
+    unsigned short deg0;
+    unsigned short deg1;
 
     // the debug info records ds and deg3; nothing reads them
     deg3 = 0.0f;
@@ -2383,8 +2383,8 @@ ccSetChibiGuso
 */
 void ccSetChibiGuso()
 {
-    int i;
     GROWTH_PARAM *gp;
+    int i;
 
     if ( game->area != 0 )
     {
@@ -3034,8 +3034,8 @@ ccPgAdultCheck
 */
 int ccPgAdultCheck( int townNum, int pgType )
 {
-    int result = -1;
     GROWTH_PARAM *gp;
+    int result = -1;
 
     if ( townNum == 0 )
     {

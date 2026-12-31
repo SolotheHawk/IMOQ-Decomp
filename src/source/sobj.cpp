@@ -19,9 +19,9 @@ STATICOBJECT::STATICOBJECT
 */
 STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info )
 {
-    ccDummyPosRotChunk *dmy2;
-    ccDummyPosChunk *dmy;
     int i;
+    ccDummyPosChunk *dmy;
+    ccDummyPosRotChunk *dmy2;
 
     clump = 0;
     anm = 0;
@@ -73,9 +73,9 @@ STATICOBJECT::STATICOBJECT
 */
 STATICOBJECT::STATICOBJECT( ccStream *ccs, STATIC_OBJ_INFO *info, int )
 {
-    ccDummyPosRotChunk *dmy2;
-    ccDummyPosChunk *dmy;
     int i;
+    ccDummyPosChunk *dmy;
+    ccDummyPosRotChunk *dmy2;
 
     clump = 0;
     anm = 0;
@@ -192,9 +192,9 @@ STATICMODEL::STATICMODEL
 */
 STATICMODEL::STATICMODEL( ccStream *ccs, STATIC_MODEL_INFO *info )
 {
-    ccDummyPosRotChunk *dmy2;
-    ccDummyPosChunk *dmy;
     int i;
+    ccDummyPosChunk *dmy;
+    ccDummyPosRotChunk *dmy2;
 
     model = 0;
     for ( i = 0; i < 3; i++ )
@@ -263,10 +263,10 @@ STATICMODEL::Draw
 */
 void STATICMODEL::Draw()
 {
-    S *s;
     float lp[4];
     float camPos[4];
     float l;
+    S *s;
 
     cameraGetPos( camPos, camID );
     sceVu0SubVector( lp, camPos, pos );
@@ -293,9 +293,9 @@ STATICMODEL::DrawWithOutFog
 */
 void STATICMODEL::DrawWithOutFog()
 {
-    S *s;
-    float l;
     float lp[4];
+    float l;
+    S *s;
 
     ccTransPosW2P( lp, pos );
     l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );

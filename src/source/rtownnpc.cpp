@@ -1282,9 +1282,9 @@ ccRtownPC::normalMode
 int ccRtownPC::normalMode()
 {
     float farDist;
+    float ds;
     float pos2[4];
     char **chatTbl;
-    float ds;
     farDist = 4400.0f;
     switch ( actNum )
     {
@@ -1719,10 +1719,10 @@ ccRtownPC::whatShop
 */
 int ccRtownPC::whatShop()
 {
+    int i;
     char posnum[64];
     ccDummyPosChunk *dmy;
     float p[4];
-    int i;
     for ( i = 0; i < 5; i++ )
     {
         if ( targetNum == merchanNum[game->GetTown()][i] )
@@ -1765,8 +1765,8 @@ ccRtownPC::changeRoute
 */
 void ccRtownPC::changeRoute( int changetype )
 {
-    unsigned int randomize;
     float pos2[4];
+    unsigned int randomize;
     navi.finishFlag = 1;
     do
     {
@@ -1791,9 +1791,9 @@ ccRtownPC::returnRoute
 */
 void ccRtownPC::returnRoute()
 {
-    int markNum;
-    int step;
     float pos2[4];
+    int step;
+    int markNum;
     navi.finishFlag = 1;
     ccNaviGetLandmarkPos( pos2, targetNumStart );
     if ( navi.landmark < 2 )

@@ -766,10 +766,10 @@ strFileOpen
 */
 int strFileOpen( StrFile *file, char *filename )
 {
-    sceCdRMode mode;
+    int ret = 0;                             // recorded in the debug info; nothing reads it
     char fn[256];
     char fn2[128];
-    int ret = 0;                             // recorded in the debug info; nothing reads it
+    sceCdRMode mode;
     file->isOnCD = 1;
     strcpy( fn2, filename );
     strupr( fn2 );
@@ -846,8 +846,8 @@ strFileRead
 */
 int strFileRead( StrFile *file, void *buff, int size )
 {
-    sceCdRMode mode;
     int count;
+    sceCdRMode mode;
     if ( file->isOnCD )
     {
         mode.trycount = 0;
@@ -948,9 +948,9 @@ viBufBeginPut
 void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * *ptr1, int *len1 )
 {
     int es;
-    int fn;
-    int fs;
     int en;
+    int fs;
+    int fn;
     WaitSema( f->sema );
     fn = ( f->dmaStart + f->dmaN ) << 11;
     fs = ( f->n - 2 - f->dmaN ) << 11;
@@ -1064,12 +1064,12 @@ viBufRestartDMA
 */
 int viBufRestartDMA( ViBuf *f )
 {
-    unsigned int d4tadr_next;
     int bp;
     int fp;
     int ifc;
     unsigned int d4madr_next;
     unsigned int d4qwc_next;
+    unsigned int d4tadr_next;
     unsigned int d4chcr_next;
     int index;
     int index_next;
@@ -1387,11 +1387,11 @@ int videoDecFlush( VideoDec *vd )
 {
     unsigned char *pd0;
     unsigned char *pd1;
+    unsigned char *pd0Unc;
+    unsigned char *pd1Unc;
     unsigned char seq_end_code[4] = { 0x00, 0x00, 0x01, 0xb7 };
     int d0;
     int d1;
-    unsigned char *pd0Unc;
-    unsigned char *pd1Unc;
     int len;
     viBufBeginPut( &vd->vibuf, &pd0, &d0, &pd1, &d1 );
     if ( d0 + d1 < 4 )
@@ -1445,14 +1445,14 @@ decBs0
 */
 int decBs0( VideoDec *vd )
 {
+    VoData *voData;
+    sceIpuRGB32 *rgb32;
+    int ret;
+    int status;
+    sceMpeg *mp;
     int i;
     int image_w;
     int image_h;
-    sceMpeg *mp;
-    int status;
-    int ret;
-    sceIpuRGB32 *rgb32;
-    VoData *voData;
     mp = &vd->mpeg;
     status = 1;
     while ( !sceMpegIsEnd( mp ) )
@@ -1727,17 +1727,17 @@ audioDecSendToIOP
 */
 int audioDecSendToIOP( AudioDec *ad )
 {
-    int pos;
-    int countAdj;
-    int count_sent;
-    int s1;
-    int s0;
-    unsigned char *ps1;
-    unsigned char *ps0;
     int pd0;
     int pd1;
     int d0;
     int d1;
+    unsigned char *ps0;
+    unsigned char *ps1;
+    int s0;
+    int s1;
+    int count_sent;
+    int countAdj;
+    int pos;
     count_sent = 0;
     switch ( ad->state )
     {
@@ -1848,8 +1848,8 @@ sendToIOP
 */
 static int sendToIOP( int dst, unsigned char *src, int size )
 {
-    int did;
     sceSifDmaData transData;
+    int did;
     if ( size <= 0 )
     {
         return 0;

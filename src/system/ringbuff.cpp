@@ -97,8 +97,8 @@ ccRingBufferTh::OpenBufferData
 */
 void ccRingBufferTh::OpenBufferData( void *adrs, unsigned int size, unsigned int bsize )
 {
-    unsigned int brest;
     unsigned int bnum;
+    unsigned int brest;
 
     brest = size + bsize - 1;
     bnum = brest / bsize;
@@ -243,8 +243,8 @@ ccRingBufferTh::CheckWriteBlock
 */
 unsigned int ccRingBufferTh::CheckWriteBlock( char * *wadrs )
 {
-    unsigned int wsize;
     int f;
+    unsigned int wsize;
 
     f = DIntr();
     if ( wbend )
@@ -379,8 +379,8 @@ ccRingBufferTh::CheckReadBlock
 */
 unsigned int ccRingBufferTh::CheckReadBlock( char * *radrs )
 {
-    unsigned int rsize;
     int f;
+    unsigned int rsize;
 
     f = DIntr();
     if ( rbend )
@@ -553,9 +553,9 @@ ccRingBufferTh::ReadStruct
 */
 void ccRingBufferTh::ReadStruct( void *data, unsigned int size )
 {
-    unsigned int i;
-    unsigned int size1;
     unsigned int rsize;
+    unsigned int size1;
+    unsigned int i;
 
     while ( size )
     {

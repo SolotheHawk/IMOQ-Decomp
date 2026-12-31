@@ -28,11 +28,11 @@ ccSymFire::fade
 */
 void ccSymFire::fade( int act, int var )
 {
-    int a;
+    unsigned int lcol;
     int r;
     int g;
     int b;
-    unsigned int lcol;
+    int a;
 
     lcol = eff->color;
     r = lcol & 0xff;
@@ -268,8 +268,8 @@ ccGimSymbol::deleteFire
 */
 void ccGimSymbol::deleteFire()
 {
-    int i;
     ccSymFire *fr;
+    int i;
 
     for ( i = 0; i < 40; i++ )
     {

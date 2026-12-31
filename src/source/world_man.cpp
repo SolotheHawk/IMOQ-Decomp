@@ -594,8 +594,8 @@ WORLD_MAN::RequestCCS
 */
 void WORLD_MAN::RequestCCS( int f )
 {
-    EVENTAREACCS *evarea;
     EVENTAREA_INFO *info;
+    EVENTAREACCS *evarea;
 
     ccAddFileListName( 0, "xallow0.ccs" );
     switch ( f )
@@ -769,8 +769,8 @@ WORLD_MAN::Enter
 */
 void WORLD_MAN::Enter( float *pos )
 {
-    int n;
     EVENTAREA_INFO *info;
+    int n;
 
     warpFlag = 0;
     switch ( flag )
@@ -1074,13 +1074,13 @@ static inline int LimitWeather( int fieldType, int weather )
 
 void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
 {
-    EVENTAREA_INFO *areaInfo;
-    WORDPARAM tmpparam[3];
-    WORDPARAM *tmp;
-    WORDPARAM *paramsort[3];
-    int root;
-    int j;
     int i;
+    int j;
+    int root;
+    WORDPARAM *paramsort[3];
+    WORDPARAM *tmp;
+    WORDPARAM tmpparam[3];
+    EVENTAREA_INFO *areaInfo;
 
     A = w0;
     B = w1;
@@ -1446,8 +1446,8 @@ WORLD_MAN::SetDungeonTexClut
 // shipped as is: the event area is looked up and never read
 void WORLD_MAN::SetDungeonTexClut()
 {
-    EVENTAREA_INFO *info;
     int flag;
+    EVENTAREA_INFO *info;
 
     flag = 2;
     texType = 0;
@@ -1665,10 +1665,10 @@ WORLD_MAN::GO
 */
 void WORLD_MAN::GO( int f )
 {
-    int dseed;
-    EVENTAREA_INFO *info;
-    int i;
     static int fogflag = 0; // the debug info records it; nothing reads it
+    int i;
+    EVENTAREA_INFO *info;
+    int dseed;
 
     mapAlpha = 1.0f;
     dof->ox = 0.0f;
@@ -2900,11 +2900,11 @@ WORLD_MAN::GetWordParamFromEvCode
 */
 WORDPARAM *WORLD_MAN::GetWordParamFromEvCode( int evcode, int part )
 {
-    EVENTAREA_INFO *info;
     WORDPARAM *res;
     WORDPARAM *top;
     int i;
     int num;
+    EVENTAREA_INFO *info;
 
     info = SearchEventAreaInfo( evcode );
 
@@ -3759,8 +3759,8 @@ ccGetEventAreaInfo
 */
 EVENTAREA_INFO *ccGetEventAreaInfo( int num )
 {
-    int i;
     EVENTAREA_INFO *ret;
+    int i;
 
     ret = 0;
     for ( i = 0; i < eventAreaInfoNum; i++ )
