@@ -182,6 +182,26 @@ static inline void ccResumeParticle( ccParticleGenerator *g )
     g->pauseFlag = 0;
 }
 
+inline void ccLeafMark::Pause()
+{
+    if ( m_bInitAtOnce )
+    {
+        m_forbid = 1;
+        ccPauseParticle( m_gpSmoke );
+        ccPauseParticle( m_gpSmoke2 );
+    }
+}
+
+inline void ccLeafMark::Resume()
+{
+    if ( m_bInitAtOnce )
+    {
+        m_forbid = 0;
+        ccResumeParticle( m_gpSmoke );
+        ccResumeParticle( m_gpSmoke2 );
+    }
+}
+
 // invented name: shifts a leaf sideways in player space (the side by its slave
 // ID) and stores the shifted player-space position in posP
 static inline void _ShiftLeafPos( ccBoss *ch )
@@ -2732,12 +2752,7 @@ void ccBoss03Leaf::OnThinkDie()
         m_exitAlpha = 1.0f;
         actProccess++;
         ccDeleteCmnd( this );
-        if ( m_leafMarker.m_bInitAtOnce )
-        {
-            m_leafMarker.m_forbid = 1;
-            ccPauseParticle( m_leafMarker.m_gpSmoke );
-            ccPauseParticle( m_leafMarker.m_gpSmoke2 );
-        }
+        m_leafMarker.Pause();
         ClearCondition();
         DeadEffect();
         break;
@@ -2823,12 +2838,7 @@ void ccBoss03Leaf::OnThinkDrop()
         }
         ccEnemyEffDust( p, 30, 4.0f );
         ccSeOn3DNote( 56, pos, 72 );
-        if ( m_leafMarker.m_bInitAtOnce )
-        {
-            m_leafMarker.m_forbid = 0;
-            ccResumeParticle( m_leafMarker.m_gpSmoke );
-            ccResumeParticle( m_leafMarker.m_gpSmoke2 );
-        }
+        m_leafMarker.Resume();
         ccEntryCmnd( this );
     }
 }
@@ -3004,12 +3014,7 @@ void ccBoss03Leaf::PrepareExplode()
     m_fShockScale = 1.0f;
     m_effExp->Init( (ccEffChunk *)ccscEff->GetChunk( "EFF_ex31exp2" ) );
     m_exp.Init();
-    if ( m_leafMarker.m_bInitAtOnce )
-    {
-        m_leafMarker.m_forbid = 1;
-        ccPauseParticle( m_leafMarker.m_gpSmoke );
-        ccPauseParticle( m_leafMarker.m_gpSmoke2 );
-    }
+    m_leafMarker.Pause();
     ClearCondition();
 }
 
@@ -3062,12 +3067,7 @@ void ccBoss03Leaf::Order( int n )
             m_charge->ParticleKill();
             m_charge = 0;
         }
-        if ( m_leafMarker.m_bInitAtOnce )
-        {
-            m_leafMarker.m_forbid = 1;
-            ccPauseParticle( m_leafMarker.m_gpSmoke );
-            ccPauseParticle( m_leafMarker.m_gpSmoke2 );
-        }
+        m_leafMarker.Pause();
         OnExit();
         break;
     case 28:

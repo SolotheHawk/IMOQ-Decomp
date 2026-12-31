@@ -26,6 +26,9 @@ class ccLeafMark : public ccAnimateObject
 {   // size 0x140
 public:
     void InitAtOnce();
+    // invented names: hold and release the marker's smoke (retail calls them on one line)
+    void Pause();
+    void Resume();
     ~ccLeafMark();
     void Draw();
     ccLeafMark();
