@@ -936,7 +936,8 @@ void ccBoss08::OnThinkEscape()
     moveSpd = 20.0f;
     if ( ( cnt & 31 ) == 0 )
     {
-        if ( (float)fabs( targetDirc - centerDirc ) < PI / 2 )
+        d = fabs( targetDirc - centerDirc );
+        if ( d < PI / 2 )
         {
             md = targetDirc - PI / 2;
         }

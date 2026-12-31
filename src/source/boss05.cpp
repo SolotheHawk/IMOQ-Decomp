@@ -925,7 +925,8 @@ void ccBoss05::OnThinkEscape()
     cnt = actCount++;
     if ( ( cnt & 31 ) == 0 )
     {
-        if ( (float)fabs( targetDirc - centerDirc ) < PI / 2 )
+        d = fabs( targetDirc - centerDirc );
+        if ( d < PI / 2 )
         {
             md = targetDirc - PI / 2;
         }
