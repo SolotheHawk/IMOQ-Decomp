@@ -13,7 +13,7 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `ccTscb::GetLink()`, `SetLink()` as members (the file's static SetLink removed): seven `tscb` records; Vol. 2 the same code.
 - `~ccTscb()` inline: retail's line 695 holds TerminateThread, DeleteThread, ccFree and the delete; `StepDelete()`: line 674 holds the
   count and the test. `ccSpadAlloc` in GoThread (record of `t`). Whole project and the other games unchanged.
-- Kept: `&&` conditions over two lines (ccDeleteThread, ccDeleteAllThread, ccSleepThread): wrapped or nested, the evidence doesn't say.
+- The `&&` conditions over two lines (ccDeleteThread, ccDeleteAllThread, ccSleepThread) are nested `if`s: see "Conditions and statements".
 
 ## A thread started with a function that takes its ccTscb (thread.h, all units)
 - `inline ccTscb *ccStartThread( void (*func)( ccTscb * ), int pri, int size )`, an overload that casts and calls the real one. It clears
@@ -193,3 +193,17 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   EVENTAREA02::ChangeBlock, EVENTAREA07::ChangeBlock and the EVENTAREA06 constructor match with it and didn't before: their compiler
   tells the two apart. **For the orchestrator:** the other units still write the 0 (areab0 37 sites, effect 9, bosses, kyvia, gm*, merchan, fellow, skill, menu):
   `sed -E 's/GetChunkAdrsF\( (NAME), 0 \)/GetChunk( \1 )/'`, then `port` for the gains.
+- Tried the same way and left, since no build tells them apart: `GetSubst( name )` for `GetSubstAdrsF( name, 0 )` (86 sites; ccStream would need its own), `GetObj( name )` for
+  `GetObjAdrsF( name, 0, 0 )` (rtownnpc, 12 sites).
+- Vol. 2 by site: no GetChunk site of ROOTTOWN03's constructor changes its count.
+
+## Last `S` and `J` rows
+- GetFreeWork: `while` loops with the step as a statement; the tag after the found one is worked out once, into `stag`. EigenVector: `f = fabs( f );` on its own
+  line. DrawBoneType: `matOld = matNow;` stands after `dp++`. changeRoute: `randomize %= 4;` (with `& 3` the mask moves to the next statement).
+- ccModelDmaTag_SetVertex, SetColor (`dp += sk2;`): `dp = dp + sk2`, `&dp[sk2]` and the step in the `for` keep the row, one sum is 16 unpaired. ccClump::Init 4877 (the
+  store of `new`'s result on the next line): wrapping before or after `new` keeps it; no local is recorded. ccSetMaterialPacket 5982: only the load of
+  `clutChunk`, four lines before its test (what a dropped test leaves; which one isn't known).
+- Macros of assembly keep one row for each instruction (ccVu0*, _ccCheckBoundingBoxEx, ccSetLoadImageDL, ccSetBuffTransUV); ccModelDmaTag_GetUseSize and
+  ccSetModelPacket: a wrapped sum and a wrapped argument.
+- ccObjPartCreate0580::Ctrl 3243: `return ++time < timeEnd ? 0 : 1;` 3, `return ++time >= timeEnd;` 10 unpaired: statements on one line, as in the other `J` rows left (dungeon,
+  field, opening, stfroll, world, CompleteChunk 2865, ccObj::Draw).
