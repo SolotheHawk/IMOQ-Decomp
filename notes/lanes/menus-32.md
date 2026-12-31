@@ -27,3 +27,11 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   first and `ins` second (declared after the first loop), and sets `strI` on a line of its own. `BuyMenu` limits `gold`
   itself (three retail lines): the helper `ccMakeGoldStr` is removed. The money is read with `ccGetGold`. The `(char *)"GP"`
   call is still needed (`ccMakeFontStr`: 5 words).
+- The list windows (`SkillMenuDisp`, `ItemMenuDisp`, `ItemDrawMenuDisp`, `ImportantItemMenuDisp`, `Disp`): `n0`, `n1` (39 and
+  96, the window's place), `x`, `y` and `my` (the text's) restored; every place is an offset from them, set with
+  `SetPosInt`. Evidence: the recorded locals, free lines at each of the settings, constant differences that repeat from
+  function to function, and the code stays exact (a plain `SetPos` of the sums loads the sprite too late). The helper
+  `SetSpritePosXF` is no longer needed and is removed. `Disp`: `n0`'s record.
+- Same functions: `in` counts the character's items and `ins` the bank's (they were swapped; order of declaration).
+  `ItemMenuDisp`: `sid` and the sorted list's `while` loop on lines of their own; `ccGetSortRoot()` is gamectrl.cpp's
+  helper, repeated in menu.cpp because gamectrl.h isn't the lane's: it should move there.
