@@ -2010,17 +2010,17 @@ void ccBossKyvia04::LightAtk()
     case 4:
     {
         float dmyview[4];
-        int Zmove = 2000;
-        int ff = 450;
+        int ff = 2000;
+        int Zmove = 450;
         float Len;
 
-        Len = Zmove - fabs( MoveTransfer[1] );
+        Len = ff - fabs( MoveTransfer[1] );
         if ( Len > 8.0f )
         {
             MoveTransfer[1] += Len / 4.0f * -1.0f;
         }
         sceVu0CopyVector( dmyview, LOffset );
-        dmyview[2] -= ff;
+        dmyview[2] -= Zmove;
         sceVu0ApplyMatrix( vec, Atk_mat, MoveTransfer );
         sceVu0AddVector( vec, vec, Atk_vec );
         sceVu0AddVector( vec, LOffset, vec );
@@ -3295,16 +3295,16 @@ ccBossKyvia04::Slave
 */
 void ccBossKyvia04::Slave()
 {
-    int sn;
-    kyviaCore *slv;
     int i;
+    kyviaCore *slv;
+    int sn;
 
-    for ( sn = 0; sn < 1; sn++ )
+    for ( i = 0; i < 1; i++ )
     {
-        if ( slaveNum[sn] != 0 )
+        if ( slaveNum[i] != 0 )
         {
-            slv = (kyviaCore *)slaveCtrl[sn];
-            for ( i = 0; i < slaveNum[sn]; i++ )
+            slv = (kyviaCore *)slaveCtrl[i];
+            for ( sn = 0; sn < slaveNum[i]; sn++ )
             {
                 slv->Main();
                 slv++;

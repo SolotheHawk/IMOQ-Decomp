@@ -1842,16 +1842,16 @@ kyviaCore::Slave
 */
 void kyviaCore::Slave()
 {
-    int sn;
-    kyviaGomora *slv;
     int i;
+    kyviaGomora *slv;
+    int sn;
 
-    for ( sn = 0; sn < 4; sn++ )
+    for ( i = 0; i < 4; i++ )
     {
-        if ( slaveNum[sn] != 0 )
+        if ( slaveNum[i] != 0 )
         {
-            slv = (kyviaGomora *)slaveCtrl[sn];
-            for ( i = 0; i < slaveNum[sn]; i++ )
+            slv = (kyviaGomora *)slaveCtrl[i];
+            for ( sn = 0; sn < slaveNum[i]; sn++ )
             {
                 slv->Main();
                 slv++;

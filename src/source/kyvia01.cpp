@@ -1484,16 +1484,16 @@ ccBossKyvia01::Slave
 */
 void ccBossKyvia01::Slave()
 {
-    int sn;
-    kyviaCore *slv;
     int i;
+    kyviaCore *slv;
+    int sn;
 
-    for ( sn = 0; sn < 1; sn++ )
+    for ( i = 0; i < 1; i++ )
     {
-        if ( slaveNum[sn] != 0 )
+        if ( slaveNum[i] != 0 )
         {
-            slv = (kyviaCore *)slaveCtrl[sn];
-            for ( i = 0; i < slaveNum[sn]; i++ )
+            slv = (kyviaCore *)slaveCtrl[i];
+            for ( sn = 0; sn < slaveNum[i]; sn++ )
             {
                 slv->Main();
                 slv++;
