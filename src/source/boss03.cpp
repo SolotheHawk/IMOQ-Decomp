@@ -1842,6 +1842,105 @@ void ccBoss03::OnThinkDataDrainAtk()
     }
 }
 
+#if GAME >= 2
+/*
+================
+ccBoss03MagicCamera
+================
+*/
+// invented name: puts the camera at offset (rotated by d) from the view point
+// and switches to it (retail inlines it into OnThinkMagic; compare
+// ccBoss07::OnMagicCamera)
+static inline void ccBoss03MagicCamera( float *vp, float *d, float *offset )
+{
+    float mat[4][4];
+    float cp[4];
+    float op[4];
+    float vpP[4];
+    float cpP[4];
+
+    sceVu0UnitMatrix( mat );
+    sceVu0RotMatrixZ( mat, mat, -1.5707964f );
+    sceVu0RotMatrixX( mat, mat, d[0] );
+    sceVu0RotMatrixY( mat, mat, d[1] );
+    sceVu0RotMatrixZ( mat, mat, d[2] );
+    sceVu0ApplyMatrix( op, mat, offset );
+    ccTransPosW2P( vpP, vp );
+    sceVu0AddVector( cpP, op, vpP );
+    ccTransPosP2W( cp, cpP );
+    changeCamera( 3 );
+    cameraSetPos( cp, 3 );
+    cameraSetView( vp, 3 );
+}
+
+/*
+================
+ccBoss03::OnThinkMagic
+================
+*/
+void ccBoss03::OnThinkMagic()
+{
+    int cnt;
+    float vp[4];
+    float d[4];
+    float offset[4];
+    float height;
+
+    cnt = actCount++;
+    switch ( actProccess )
+    {
+    case 0:
+        targetChar = SelectTarget( 0, 999999.0f );
+        if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
+        {
+            ExecPattern( 2, -1, 0, 0 );
+        }
+        else
+        {
+            CalcTargetInfo();
+            unk_52728 = BeginStageEffect( 0x64000000, 15, 15, 3000 );
+            LockPlayer( 1 );
+            _EraseCmndTarget();
+            height = 200.0f;
+            sceVu0CopyVector( vp, targetPos );
+            vp[2] = height;
+            ccVu0ClearVector( d );
+            d[2] = targetDirc;
+            ccVu0ClearVector( offset );
+            offset[0] = 1000.0f;
+            ccBoss03MagicCamera( vp, d, offset );
+            actProccess++;
+        }
+        break;
+    case 1:
+        if ( cnt == 15 )
+        {
+            ccItemSkillRequest( this, targetChar, 250, 1 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 2:
+        if ( cnt == 90 )
+        {
+            EndStageEffect( unk_52728, 0x64000000, 15 );
+            actCount = 0;
+            actProccess++;
+        }
+        break;
+    case 3:
+        if ( cnt == 15 )
+        {
+            _EntryCmndTarget();
+            UnlockPlayer();
+            changeCamera( 1 );
+            ChangeNextPattern();
+        }
+        break;
+    }
+}
+#endif
+
 /*
 ================
 ccBoss03::OnThinkNeedle
