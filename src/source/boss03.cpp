@@ -1507,7 +1507,7 @@ void ccBoss03::OnThinkChase()
     {
     case 0:
         SpdUp( 150.0f, 150.0f );
-        EraseCmndTarget();
+        _EraseCmndTarget();
         m_animateChase.SetFade( GetTransparency(), 0.5f, 15.0f );
         ccSeOn3D( 229, pos );
         actProccess++;
@@ -1551,7 +1551,7 @@ void ccBoss03::OnThinkChase()
     case 2:
     chaseEnd:
         setTransparency = 1.0f;
-        EntryCmndTarget();
+        _EntryCmndTarget();
         break;
     }
 }
@@ -1888,7 +1888,7 @@ void ccBoss03::OnThinkDash()
     switch ( actProccess )
     {
     case 0:
-        EraseCmndTarget();
+        _EraseCmndTarget();
         actProccess++;
         ccSeOn3D( 229, pos );
     case 1:
@@ -1918,7 +1918,7 @@ void ccBoss03::OnThinkDash()
         }
         break;
     case 2:
-        EntryCmndTarget();
+        _EntryCmndTarget();
         ChangeNextPattern();
         setTransparency = 1.0f;
         break;
@@ -1938,13 +1938,7 @@ void ccBoss03::OnThinkEscape()
     cnt = actCount++;
     if ( cnt > 120 )
     {
-        EntryCmndTarget();
-#if GAME >= 2
-        if ( ccMenu )
-        {
-            ccMenu->cursolOff = 0;
-        }
-#endif
+        _EntryCmndTarget();
         ChangeNextPattern();
         return;
     }
@@ -2241,7 +2235,7 @@ void ccBoss03::OnThinkLaser()
         if ( actCount++ == 0 )
         {
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             changeCamera( 3 );
             m_camID = 3;
             ccVu0ClearVector( moveVector );
@@ -2311,7 +2305,7 @@ void ccBoss03::OnThinkLaser()
             m_camID = 1;
             changeCamera( 1 );
             UnlockPlayer();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             ChangeAction( 0, 3, 4 );
             actProccess++;
         }
@@ -2366,7 +2360,7 @@ void ccBoss03::OnThinkRise()
             ccVu0ClearVector( moveVector );
             moveSpd = 0;
             LockPlayer( 1 );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             ccSeOnNote( 61, 36 );
         }
         moveVector[2] = 250.0f;
@@ -2448,7 +2442,7 @@ void ccBoss03::OnThinkFall()
         changeCamera( 1 );
         m_camID = 1;
         UnlockPlayer();
-        EntryCmndTarget();
+        _EntryCmndTarget();
         pos[2] = 0;
         leaf = GetLeaves();
         if ( _CountDroppedLeaves( leaf ) == 12 )

@@ -978,13 +978,7 @@ void ccBoss02::ResetData()
         if ( m_bEraseTarget )
         {
             OnBodyHit();
-            EntryCmndTarget();
-#if GAME >= 2
-            if ( ccMenu )
-            {
-                ccMenu->cursolOff = 0;
-            }
-#endif
+            _EntryCmndTarget();
             EntryFlg = 0;
         }
     }
@@ -1480,13 +1474,7 @@ void ccBoss02::Pattern03( int time )
     if ( m_bEraseTarget )
     {
         OnBodyHit();
-        EntryCmndTarget();
-#if GAME >= 2
-        if ( ccMenu )
-        {
-            ccMenu->cursolOff = 0;
-        }
-#endif
+        _EntryCmndTarget();
         EntryFlg = 0;
     }
     if ( time < cou )
@@ -1740,13 +1728,13 @@ void ccBoss02::Pattern10()
         if ( !ExSpinBackFlg )
         {
             OnBodyHit();
-            EntryCmndTarget();
+            _EntryCmndTarget();
             cou = 0;
         }
         else
         {
             cou = WaitCount;
-            EraseCmndTarget();
+            _EraseCmndTarget();
         }
         break;
     case 1:
@@ -1809,7 +1797,7 @@ void ccBoss02::Pattern10()
             EscapeActCou = 4;
             cou = WaitCount - 10;
             OnBodyHit();
-            EntryCmndTarget();
+            _EntryCmndTarget();
         }
         break;
     case 4:
@@ -1924,7 +1912,7 @@ void ccBoss02::SkillAttack()
     {
         UnlockPlayer();
         ResetData();
-        EntryCmndTarget();
+        _EntryCmndTarget();
     }
     else
     {
@@ -1935,7 +1923,7 @@ void ccBoss02::SkillAttack()
             bossCam->Xrot = 0;
             UnlockPlayer();
             ResetData();
-            EntryCmndTarget();
+            _EntryCmndTarget();
         }
         else if ( cou == 60 )
         {
@@ -1976,7 +1964,7 @@ void ccBoss02::SkillAttack()
             sceVu0ApplyMatrix( tempPos, CamMat, ZoomVec );
             sceVu0AddVector( tempPos, targetPos, tempPos );
             bossCam->SetFreeCamPosView( tempPos, tempView );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             switch ( EPITAPH_FLG )
             {
             case 0:
@@ -2323,7 +2311,7 @@ void ccBoss02::MagicSquare()
         if ( !EnyFlg )
         {
             ccSetBossBlurColor( bossBlur, DefaultARGB );
-            EraseCmndTarget();
+            _EraseCmndTarget();
             Enyint = abs( ccRand() % 3 );
             ccBossEffMagicSquareCreate( pos, Enyint );
             THIS = this;
@@ -2538,13 +2526,7 @@ void ccBoss02::AllAttack()
             QuakeVector[1] = 5.0f;
             QuakeVector[2] = 5.0f;
             OnBodyHit();
-            EntryCmndTarget();
-#if GAME >= 2
-            if ( ccMenu )
-            {
-                ccMenu->cursolOff = 0;
-            }
-#endif
+            _EntryCmndTarget();
             if ( EPITAPH_FLG == 0 )
             {
                 ChangeAction( 0, 0, 4 );

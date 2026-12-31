@@ -10,6 +10,9 @@
 
 #include "source/common.h"
 #include "source/gamectrl.h"
+#if GAME >= 2
+#include "source/menu.h"
+#endif
 #include "source/player.h"
 #include "system/font.h"
 #include "sdk/sce.h"
@@ -201,6 +204,28 @@ public:
     void ReleaseAfterImage();
     ccBossAfterImageEx *EntryAfterImageAnm( ccAnm *a, float *p, float *d, ENTRYAFTERIMAGE_T *eai );
     void EntryCmndTarget();
+    // invented names: the two above with the later games' lock of the menu's
+    // cursor (retail has each call and its store on one line)
+    void _EraseCmndTarget()
+    {
+        EraseCmndTarget();
+#if GAME >= 2
+        if ( ccMenu )
+        {
+            ccMenu->cursolOff = 1;
+        }
+#endif
+    }
+    void _EntryCmndTarget()
+    {
+        EntryCmndTarget();
+#if GAME >= 2
+        if ( ccMenu )
+        {
+            ccMenu->cursolOff = 0;
+        }
+#endif
+    }
     // invented name: whether the command target was taken off (ccBossSkillDamage puts it back afterwards)
     int GetEraseTarget() { return m_bEraseTarget; }
     // invented name: the speed it moves at (the Move functions record a local set from it in f20)

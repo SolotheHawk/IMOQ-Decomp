@@ -68,6 +68,11 @@ public:
         return m_brotherP;
     }
 
+    // invented names: both brothers off the command targets and back (retail has
+    // the two calls on one line)
+    void _EraseBrotherTargets();
+    void _EntryBrotherTargets();
+
     ccBoss05Brother *m_brotherP;                 // 0x29350
     ccBoss05Brother *m_brotherM;                 // 0x29354
     ccClump *clumpx;                             // 0x29358
@@ -140,5 +145,29 @@ public:
     int m_bTransInvOffset;                       // 0x294d4
 };
 void ccThBoss05( ccTscb *tscb );
+
+inline void ccBoss05::_EraseBrotherTargets()
+{
+    m_brotherP->EraseCmndTarget();
+    m_brotherM->EraseCmndTarget();
+#if GAME >= 2
+    if ( ccMenu )
+    {
+        ccMenu->cursolOff = 1;
+    }
+#endif
+}
+
+inline void ccBoss05::_EntryBrotherTargets()
+{
+    m_brotherP->EntryCmndTarget();
+    m_brotherM->EntryCmndTarget();
+#if GAME >= 2
+    if ( ccMenu )
+    {
+        ccMenu->cursolOff = 0;
+    }
+#endif
+}
 
 #endif // BOSS05_H
