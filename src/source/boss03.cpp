@@ -2185,6 +2185,9 @@ void ccBoss03::OnThinkLeafGrow()
     }
     if ( actCount++ == 0 )
     {
+#if GAME >= 2
+        anm->frameSpd = 51;
+#endif
         m_growInterval = 0;
     }
     if ( anmStatus )
@@ -2196,6 +2199,9 @@ void ccBoss03::OnThinkLeafGrow()
         for ( i = 0; i < 12; i++ )
         {
             leaf->Order( 30 );
+#if GAME >= 2
+            leaf->m_bDrop = 0;
+#endif
             leaf++;
         }
         m_bDropping = 0;
@@ -2204,6 +2210,9 @@ void ccBoss03::OnThinkLeafGrow()
             ccSeOffLoop( 230, m_leafGrowSE );
         }
         m_leafGrowSE = -1;
+#if GAME >= 2
+        anm->frameSpd = 256;
+#endif
         ChangeAction( 0, 3, 4 );
     }
 }
