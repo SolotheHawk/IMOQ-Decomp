@@ -47,6 +47,17 @@ EVENTAREA_INFO eventAreaInfo3 = { 47, "Merciless", "Grieving", "Furnace", 2, 1, 
 static int eventAreaInfoNum = 126;
 #endif
 
+#if GAME >= 2
+// the event map of area 126, which only the later games have: a unit of its own that our source
+// lacks (its constructor and destructor follow area03.cpp's); the class's name is invented
+class EVENTAREA08 : public EVENTAREA
+{
+public:
+    EVENTAREA08();
+    ~EVENTAREA08();
+};
+#endif
+
 WORLD_MAN *worldman = new WORLD_MAN;
 
 /*
@@ -1466,6 +1477,11 @@ void WORLD_MAN::DeleteEvent()
     case 43:
         delete (EVENTAREA03 *)eventmap;
         break;
+#if GAME >= 2
+    case 126:
+        delete (EVENTAREA08 *)eventmap;
+        break;
+#endif
     }
 }
 
