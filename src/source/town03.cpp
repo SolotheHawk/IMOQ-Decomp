@@ -757,11 +757,13 @@ void ROOTTOWN03::DrawMap()
                 {
                     if ( i == 3 )
                     {
-                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccFlipIconY( ccIconMapY( i ) - cy - addy - 59.0f + 14.0f ) );
+                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f,
+                                        ccFlipIconY( ccIconMapY( i ) - cy - addy - 59.0f + 14.0f ) );
                     }
                     else
                     {
-                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
+                        map[1]->SetPos( 340.0f + RT03ICONPOS[i].x + 15.0f - 54.0f + 6.0f,
+                                        ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     }
                     RT03ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
                     RT03ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;

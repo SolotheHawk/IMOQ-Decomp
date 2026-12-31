@@ -30,18 +30,6 @@
 
 #include <string.h>
 
-// invented name: opens an information window of one line (retail loads the line before the message)
-static inline void ccOpenInfoLine( char *line )
-{
-    ccMsg->OpenInfo( line, 0, 0, 0, -1, -1 );
-}
-
-// invented name: opens an information window of three lines
-static inline void ccOpenInfoLines( char *m0, char *m1, char *m2 )
-{
-    ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
-}
-
 static void ccEpitaphMsg( char **estr0, int mn );
 
 /*
@@ -642,7 +630,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
                 ccMenu->Disp();
                 ccBreathThread( 1 );
             }
-            ccOpenInfoLine( trapDischargeStr );
+            ccOpenInfo( trapDischargeStr );
             ccMenu->SetPanelStatus( 3 );
             ccMenu->SetBgStatus( 1 );
             ccSleepAllThread();
@@ -687,7 +675,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
                 ccMenu->Disp();
                 ccBreathThread( 1 );
             }
-            ccOpenInfoLine( showMapInfo );
+            ccOpenInfo( showMapInfo );
             for ( cnt = 0; cnt < 7; cnt++ )
             {
                 ccMenu->Disp();
@@ -853,7 +841,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
         case 61:
         case 69:
         {
-            ccOpenInfoLines( ccKanjiStrSeparate( installWarnStr, 0 ), ccKanjiStrSeparate( installWarnStr, 1 ),
+            ccOpenInfo( ccKanjiStrSeparate( installWarnStr, 0 ), ccKanjiStrSeparate( installWarnStr, 1 ),
                              ccKanjiStrSeparate( installWarnStr, 2 ) );
             for ( int i = 0; i < 8; i++ )
             {

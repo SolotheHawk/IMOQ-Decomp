@@ -93,8 +93,6 @@ public:
     void OnMagicCamera( ccChar *tp );
     void OnThinkDmg();
     void SetPatternMode( int m ); // invented: inline, boss04.cpp
-    void _CopyPos( ccChar *ch ); // invented: inline, boss04.cpp
-    void _CopyDirc( ccChar *ch ); // invented: inline, boss04.cpp
 
     ccClump *clumpx;                             // 0x29350
     ccClump *clumpw;                             // 0x29354

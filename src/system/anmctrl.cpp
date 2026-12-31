@@ -127,7 +127,8 @@ void ccAnmCtrlColor_Set( float *val, char * &work, unsigned int time, unsigned i
 ccAnmCtrlColor_SetCtrl
 ================
 */
-void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
+void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag,
+                              unsigned int frameMax )
 {
     unsigned int i;
     void *fix;
@@ -152,7 +153,8 @@ void *ccAnmCtrlColor_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         time = readPtr->GetU32() << 8;
         val = readPtr->GetU32();
         tf = time ? 1 : 0;
-        liner = (ccAnmCtrlColorLiner *)ccMalloc( sizeof( ccAnmCtrlColorLiner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlColorLinerKey ) );
+        liner = (ccAnmCtrlColorLiner *)ccMalloc( sizeof( ccAnmCtrlColorLiner )
+                                                 + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlColorLinerKey ) );
         key = liner->keyTbl;
         key->time = 0;
         key->val = val;
@@ -283,7 +285,8 @@ void ccAnmCtrlFloat_Set( float &val, char * &work, unsigned int time, unsigned i
 ccAnmCtrlFloat_SetCtrl
 ================
 */
-void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
+void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag,
+                              unsigned int frameMax )
 {
     unsigned int i;
     void *fix;
@@ -308,7 +311,8 @@ void *ccAnmCtrlFloat_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         time = readPtr->GetU32() << 8;
         val = readPtr->GetFloat();
         tf = time ? 1 : 0;
-        liner = (ccAnmCtrlFloatLiner *)ccMalloc( sizeof( ccAnmCtrlFloatLiner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlFloatLinerKey ) );
+        liner = (ccAnmCtrlFloatLiner *)ccMalloc( sizeof( ccAnmCtrlFloatLiner )
+                                                 + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlFloatLinerKey ) );
         key = liner->keyTbl;
         key->time = 0;
         key->val = val;
@@ -526,7 +530,8 @@ void ccAnmCtrlFVec3_Set( float (*m1)[4], char * &work, unsigned int time, unsign
 ccAnmCtrlFVec3_SetCtrl
 ================
 */
-void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
+void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag,
+                              unsigned int frameMax )
 {
     unsigned int i;
     void *fix;
@@ -554,7 +559,8 @@ void *ccAnmCtrlFVec3_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
         val[1] = readPtr->GetFloat();
         val[2] = readPtr->GetFloat();
         tf = time ? 1 : 0;
-        liner = (ccAnmCtrlFVec3Liner *)ccMalloc( sizeof( ccAnmCtrlFVec3Liner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlFVec3LinerKey ) );
+        liner = (ccAnmCtrlFVec3Liner *)ccMalloc( sizeof( ccAnmCtrlFVec3Liner )
+                                                 + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlFVec3LinerKey ) );
         key = liner->keyTbl;
         key->time = 0;
         key->x = val[0];
@@ -731,7 +737,8 @@ static inline float DegToRad( float deg )
 ccAnmCtrlRot_SetCtrl
 ================
 */
-void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag, unsigned int frameMax )
+void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, unsigned int flag,
+                            unsigned int frameMax )
 {
     unsigned int i;
     unsigned int keyNum;
@@ -758,7 +765,8 @@ void *ccAnmCtrlRot_SetCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, u
         keyNum = readPtr->GetU32() - 1;
         t1 = readPtr->GetU32() << 8;
         tf = t1 ? 1 : 0;
-        liner = (ccAnmCtrlRotLiner *)ccMalloc( sizeof( ccAnmCtrlRotLiner ) + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlRotLinerKey ) );
+        liner = (ccAnmCtrlRotLiner *)ccMalloc( sizeof( ccAnmCtrlRotLiner )
+                                               + ( keyNum + tf + 1 ) * sizeof( ccAnmCtrlRotLinerKey ) );
         if ( tf )
         {
             liner->keyTbl[0].time = t1;

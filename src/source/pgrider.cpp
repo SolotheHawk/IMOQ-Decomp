@@ -451,7 +451,7 @@ int ccPucciguso::ControlMove()
     float dd;
     float pow;
     float pow2;
-    short xx = 0;                            // recorded, nothing reads it
+    short xx = 0;                            // the debug info records it; nothing reads it
     short yy;
     short jd;
     short cd;
@@ -846,7 +846,7 @@ ccPucciguso::DrawPG
 void ccPucciguso::DrawPG()
 {
     float rate;
-    short conCol = 0;                        // recorded, nothing reads it
+    short conCol = 0;                        // the debug info records it; nothing reads it
     int near;
     float limit = 0.05f;
     float amb[4];

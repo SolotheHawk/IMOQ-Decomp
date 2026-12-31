@@ -2337,7 +2337,7 @@ static void setDog( int id )
     ccEntryParam ep;
     ccDummyPosRotChunk *dmy;
     char **markPos;
-    GROWTH_PARAM *gp = 0;    // the debug info records it and nothing reads it
+    GROWTH_PARAM *gp = 0;    // the debug info records it; nothing reads it
     int townNum;
     float deg[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     int inuID;

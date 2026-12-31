@@ -546,7 +546,7 @@ int ccPlayer::ControlMove()
     float sp;
     float dd;
     float pow;
-    short xx = 0;                            // recorded, nothing reads it
+    short xx = 0;                            // the debug info records it; nothing reads it
     short yy;
     short jd;
     short cd;
@@ -816,7 +816,8 @@ void ccPlayer::AnimCtrl()
                     runFlag = 0;
                     SetTargetDirc();
                     SetArmsEffectColor( skillID );
-                    ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                    ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                     ccSkillDamageValue( this, targetChar, 1 ), targetChar );
                 }
                 break;
             default:
@@ -864,7 +865,8 @@ void ccPlayer::AnimCtrl()
                     st = ccSkillCheckType( skillID );
                     if ( st == 0 || st == 1 )
                     {
-                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, skillID ), targetChar );
+                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                         ccSkillDamageValue( this, targetChar, skillID ), targetChar );
                     }
                 }
                 break;
@@ -927,7 +929,8 @@ void ccPlayer::AnimCtrl()
                             trajectorySW = 1;
                             attack = 2;
                             SetTargetDirc();
-                            ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                            ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                             ccSkillDamageValue( this, targetChar, 1 ), targetChar );
                         }
                     }
                 }
@@ -950,7 +953,8 @@ void ccPlayer::AnimCtrl()
     {
         atkAnmCnt++;
     }
-    if ( checkCameraType() != 1 && !ai->manualSW && condition.hold == 0 && condition.sleep == 0 && condition.paralysis == 0 && condition.dead == 0 && actNum < 4 && game->inBattle != 1 )
+    if ( checkCameraType() != 1 && !ai->manualSW && condition.hold == 0 && condition.sleep == 0
+         && condition.paralysis == 0 && condition.dead == 0 && actNum < 4 && game->inBattle != 1 )
     {
         if ( ++reactCnt > 450 )
         {
@@ -2178,11 +2182,14 @@ counted:
     ai->atkTargetCnt++;
     if ( itemUse )
     {
-        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, ccGetItemParam( result )->skillID ), targetChar );
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                         ccSkillDamageValue( this, targetChar,
+                                             ccGetItemParam( result )->skillID ), targetChar );
     }
     else if ( result != 1 )
     {
-        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, result ), targetChar );
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                         ccSkillDamageValue( this, targetChar, result ), targetChar );
     }
     return 1;
 }

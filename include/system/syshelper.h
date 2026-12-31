@@ -44,7 +44,8 @@ public:
 ccChunkIndex *ccGetExternalCCSIndex( ccChunkIndex const *index );
 void ccRotate( float &rot, float rad );
 int ccMatchStr( char const *sp, char const *p0 );
-void ccSetViewScreenClipMatrix( float (*m)[4], float (*mc)[4], float (*mcs)[4], float scrz, float ax, float ay, float cx, float cy, float zmin, float zmax, float nearz, float farz );
+void ccSetViewScreenClipMatrix( float (*m)[4], float (*mc)[4], float (*mcs)[4], float scrz, float ax,
+                                float ay, float cx, float cy, float zmin, float zmax, float nearz, float farz );
 int ccCmpChunkPathName( char const *cpath, char const *cname, ccChunkIndex *index, int flag );
 ccChunkIndex *ccMatchIndex( ccSearchChunkName const &match, ccChunkIndex const *index );
 int ccCmpChunkName( char const *name1, char const *name2 );

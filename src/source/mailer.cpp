@@ -1290,7 +1290,8 @@ int MailList_control::ResWindow_Control( ccMailData *mail )
         }
         break;
     }
-    if ( ( ccSys->pad[0].unpush & ( saveData->assignPADok | saveData->assignPADcancel ) ) && dtMenu->CheckMenuType() == -1 )
+    if ( ( ccSys->pad[0].unpush & ( saveData->assignPADok | saveData->assignPADcancel ) )
+         && dtMenu->CheckMenuType() == -1 )
     {
         lock = 2;
     }

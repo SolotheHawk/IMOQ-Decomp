@@ -71,28 +71,6 @@ static int boss04EpitaphActTbl[31] =
 
 /*
 ================
-ccBoss04::_CopyPos
-================
-*/
-// invented name: takes a character's position
-inline void ccBoss04::_CopyPos( ccChar *ch )
-{
-    sceVu0CopyVector( pos, ch->pos );
-}
-
-/*
-================
-ccBoss04::_CopyDirc
-================
-*/
-// invented name: takes a character's direction
-inline void ccBoss04::_CopyDirc( ccChar *ch )
-{
-    sceVu0CopyVector( dirc, ch->dirc );
-}
-
-/*
-================
 PRED_TEXT::PRED_TEXT
 ================
 */
@@ -996,7 +974,7 @@ ccBoss04::OnMeteoSworm
 */
 int ccBoss04::OnMeteoSworm()
 {
-    float t = 0.0f; // recorded by the debug info; nothing reads it
+    float t = 0.0f; // the debug info records it; nothing reads it
     int effId;
     float sp[4];
     float ep[4];

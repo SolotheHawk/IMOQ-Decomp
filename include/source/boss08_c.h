@@ -35,9 +35,6 @@ public:
     void OnThinkGenerate();
     void OnThinkBodyPress();
     void Generate();
-    // invented names: take a character's position and direction (retail inlines them)
-    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
-    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
     void _SetShotMove( float *r, float v, int rnd ); // invented: inline, boss08_c.cpp
     void _SetActTbl(); // invented: inline, boss08_c.cpp
 
@@ -112,9 +109,6 @@ public:
     void OnThinkDmg();
     void SetupSlave();
     void EntryKiller( int  );
-    // invented names: take a character's position and direction (retail inlines them)
-    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
-    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
     // invented name: which slave the next slave attack uses (retail finishes the index step before the store)
     void _SetAttackSlave( int n ) { m_attackSlave = n; }
     int GetAttackSlave() { return m_attackSlave; } // invented name

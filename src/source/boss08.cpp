@@ -35,28 +35,6 @@
 
 /*
 ================
-ccBoss08::_CopyPos
-================
-*/
-// invented name: takes a character's position
-inline void ccBoss08::_CopyPos( ccChar *ch )
-{
-    sceVu0CopyVector( pos, ch->pos );
-}
-
-/*
-================
-ccBoss08::_CopyDirc
-================
-*/
-// invented name: takes a character's direction
-inline void ccBoss08::_CopyDirc( ccChar *ch )
-{
-    sceVu0CopyVector( dirc, ch->dirc );
-}
-
-/*
-================
 ccBoss08::_SetEntrySeedNum
 ================
 */

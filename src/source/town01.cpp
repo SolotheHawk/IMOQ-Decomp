@@ -64,10 +64,8 @@ STATIC_OBJ_INFO RT_OBJTABLE00[11] =
     { 3, "CMP_sr1sim2_00", "ANM_sr1sim2_a", 0, 0, 5500.0f },
     { 3, "CMP_sr1sim3_00", "ANM_sr1sim3_a", 0, 0, 5500.0f },
     { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_01pos", 5500.0f },
-    { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_02pos", 5500.0f },
-    { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_03pos", 5500.0f },
-    { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_04pos", 5500.0f },
-    { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_05pos", 5500.0f },
+    { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_02pos", 5500.0f }, { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_03pos", 5500.0f },
+    { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_04pos", 5500.0f }, { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_05pos", 5500.0f },
     { 3, 0, "ANM_sr1fla1_a", 2, "DMY_sr1fla1_06pos", 5500.0f },
     { 0, 0, "ANM_sr1shi1_a", 2, "DMY_sr1shi01", 7500.0f },
     { 0, 0, "ANM_sr1shi1_a", 2, "DMY_sr1shi02", 7500.0f },
@@ -638,7 +636,8 @@ void ROOTTOWN01::DrawMap()
                 }
                 else
                 {
-                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f,
+                                    ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT01ICONPOS[i].tmpx2 = 340.0f + RT01ICONPOS[i].x + 15.0f - 54.0f + 6.0f;
                     RT01ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }

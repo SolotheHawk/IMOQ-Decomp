@@ -36,7 +36,8 @@ public:
     void flush_window();
     int inflate_fixed();
     int GetMethod( int  );
-    int huft_build( unsigned int *b, unsigned int n, unsigned int s, unsigned short *d, unsigned short *e, ccUngzip::huft * *, int * );
+    int huft_build( unsigned int *b, unsigned int n, unsigned int s, unsigned short *d, unsigned short *e,
+                    ccUngzip::huft * *, int * );
     int inflate_block( int *e );
     int inflate_stored();
     int huft_free( ccUngzip::huft * );

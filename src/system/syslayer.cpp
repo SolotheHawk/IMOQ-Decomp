@@ -499,7 +499,8 @@ iFuncBuffSampling0
 */
 static void iFuncBuffSampling0( bsPacket0 *pk0 )
 {
-    *(unsigned long *)&pk0->bs0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( *(int *)&pk0->bs0.texflush + 1 ), 8, 0, 9, 9,
+    *(unsigned long *)&pk0->bs0.tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( *(int *)&pk0->bs0.texflush + 1 ),
+                                                        8, 0, 9, 9,
                                                         0, 0, 0, 0, 0, 0, 0 );
 }
 
@@ -1168,7 +1169,8 @@ static void iFuncDrawBuffTrans( BuffTransPacket *pk )
 ccMakePacketDrawBuffTrans
 ================
 */
-void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer )
+void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw,
+                                 unsigned int texh, int *wpos, ccLayer *layer )
 {
     BuffTransPacket *pk;
 

@@ -148,6 +148,7 @@ static inline void ccSetLoadImageDL( ccLoadImageDL *dl, ccBltData *blt )
     dl->dmaTag2.id = 0x20;
 }
 
+// invented name: links the tag list headTag..tailTag in behind tag
 static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 {
     if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )

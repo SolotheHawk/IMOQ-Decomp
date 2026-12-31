@@ -117,10 +117,6 @@ public:
         ccEntryFlyFontNum( 20, num, pos, 1.4f, 1.5f, -20 );
     }
 
-    // invented names: take another character's position and direction
-    // (retail loads the other one before this)
-    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
-    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
 
     ccAnm *anmw;                                 // 0x29350
     ccAnm *m_anmBarrier;                         // 0x29354

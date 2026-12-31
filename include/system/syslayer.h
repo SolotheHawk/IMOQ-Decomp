@@ -70,7 +70,8 @@ public:
     static ccLayer *GetActive() { return active; }
     // invented name: adds a packet to the active layer's sort list (retail evaluates z before reading active,
     // as a call through a static helper does)
-    static void AddActive( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag ) { active->sort.Add( z, headTag, tailTag ); }
+    static void AddActive( float z, _sceDmaTag *headTag,
+                           _sceDmaTag *tailTag ) { active->sort.Add( z, headTag, tailTag ); }
     // invented name: adds a packet ahead of the layer's others. ccModel::DrawBoneType is one instruction longer
     // without it; ccScFade::SendPacket calls the packet controller itself, and is longer with it
     void AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag ) { packetCtrl.AddPacketFront( headTag, tailTag ); }
@@ -166,7 +167,8 @@ public:
     void MakePacket();
 
 };
-void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw, unsigned int texh, int *wpos, ccLayer *layer );
+void *ccMakePacketDrawBuffTrans( unsigned int tbp0, unsigned int tbw, unsigned int tpsm, unsigned int texw,
+                                 unsigned int texh, int *wpos, ccLayer *layer );
 
 // invented name: one less reason to keep a layer hidden (retail takes the layer's address before the decrement and
 // clamps through it)

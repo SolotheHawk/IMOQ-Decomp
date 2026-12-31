@@ -1339,7 +1339,8 @@ ccChar *ccSearchNearPerson( ccChar *ch, int type, int dcon, float lim )
             {
                 if ( ( type & cmnd->base->type ) && cmnd != ch )
                 {
-                    if ( dcon == 6 || ( dcon == 0 && !cmnd->condition.dead ) || ( dcon == 2 && cmnd->condition.dead == 2 ) )
+                    if ( dcon == 6 || ( dcon == 0 && !cmnd->condition.dead )
+                         || ( dcon == 2 && cmnd->condition.dead == 2 ) )
                     {
                         sceVu0CopyVector( s->pos1, cmnd->posP );
                         sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
@@ -1478,7 +1479,8 @@ static int ccCheckInAreaCmnd( ccChar *ch, int type, int dcon, float lim )
             {
                 if ( ( type & cmnd->base->type ) && cmnd != ch )
                 {
-                    if ( dcon == 6 || ( dcon == 0 && !cmnd->condition.dead ) || ( dcon == 2 && cmnd->condition.dead == 2 ) )
+                    if ( dcon == 6 || ( dcon == 0 && !cmnd->condition.dead )
+                         || ( dcon == 2 && cmnd->condition.dead == 2 ) )
                     {
                         sceVu0CopyVector( s->pos1, cmnd->posP );
                         s->pos1[0] -= s->pos0[0];

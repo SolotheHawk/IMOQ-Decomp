@@ -582,7 +582,8 @@ unsigned int checkHitResultAttlibute()
     // col has no value when no result passes the test (the shipped code never sets it)
     for ( i = 0; i < hitNum; i++ )
     {
-        if ( ( hitResult[i].face.attlibute & 0x40000 ) != 0x40000 && ( hitResult[i].face.attlibute & 0x00f0f0f0 ) != 0x00e000e0 )
+        if ( ( hitResult[i].face.attlibute & 0x40000 ) != 0x40000
+             && ( hitResult[i].face.attlibute & 0x00f0f0f0 ) != 0x00e000e0 )
         {
             if ( hitResult[i].dist < dist )
             {
@@ -627,7 +628,8 @@ float collisionLM( HIT_LINE *line, ccModelHit *mhit, int maskType )
     distMin = 999999.0f;
     sp = (SP *)ccSpadAlloc( sizeof( SP ) );
     model = mhit->data;
-    if ( line->xmin <= model->xmax && line->xmax >= model->xmin && line->ymin <= model->ymax && line->ymax >= model->ymin
+    if ( line->xmin <= model->xmax && line->xmax >= model->xmin && line->ymin <= model->ymax
+         && line->ymax >= model->ymin
         && line->zmin <= model->zmax && line->zmax >= model->zmin )
     {
         obj = (HIT_OBJECT *)( model + 1 );
@@ -635,7 +637,8 @@ float collisionLM( HIT_LINE *line, ccModelHit *mhit, int maskType )
         {
             if ( mhit->hitObjMask & ( 1 << i ) )
             {
-                if ( model->objectNum == 1 || line->xmin <= obj->xmax && line->xmax >= obj->xmin && line->ymin <= obj->ymax
+                if ( model->objectNum == 1 || line->xmin <= obj->xmax && line->xmax >= obj->xmin
+                     && line->ymin <= obj->ymax
                     && line->ymax >= obj->ymin && line->zmin <= obj->zmax && line->zmax >= obj->zmin )
                 {
                     poly = (HIT_POLYGON *)( obj + 1 );

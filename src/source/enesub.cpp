@@ -31,7 +31,8 @@ static unsigned int attrHsvTable[8] = { 0x0080ffff, 0x0080ffff, 0x001cffff, 0x00
 // GIF/DMA header templates, copied into each primitive packet
 static unsigned long cczGsPrimPoly[2] = { 0x4026400000008000, 0x5151 };
 static unsigned long cczGsPrimLine[2] = { 0x4024c00000008000, 0x5151 };
-static unsigned long cczEffGSprim[10] = { 0x1000000000000003, 0x0e, 0x73001, 0x47, 0x100000000, 0x4e, 0x44, 0x42, 0, 0 };
+static unsigned long cczEffGSprim[10] = { 0x1000000000000003, 0x0e, 0x73001, 0x47, 0x100000000, 0x4e, 0x44,
+                                          0x42, 0, 0 };
 
 // the gimmick box's radiate parameters (ccPrimRadInfo: type 4, 16 parts, the rest zero)
 static ccPrimRadInfo boxRadInfo[1] = { { 4, 16, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0 } };

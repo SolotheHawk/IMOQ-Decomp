@@ -909,7 +909,8 @@ void ccShadowPacket::TransShadowTex( int flag )
         pk->vif0Tag[0] = 0;
         pk->vif0Tag[1] = 0;
         pk->vif0Tag[2] = 0x13000000;
-        pk->vif0Tag[3] = 0x51000000 | ( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) - 32 ) >> 4 );
+        pk->vif0Tag[3] = 0x51000000 | ( ( sizeof( BuffTransShdPacket )
+                                          + num * sizeof( BuffTransShdGif00_Sprite ) - 32 ) >> 4 );
         w = 1 << buffTw;
         h = 1 << buffTh;
         tw = buffTw;
@@ -918,7 +919,8 @@ void ccShadowPacket::TransShadowTex( int flag )
         tbp0 = buffAdrs;
         layer.view->GetScreenClip( spos );
         ( (unsigned long *)&pk->gif0.f1Tag )[0] =
-            SCE_GIF_SET_TAG( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) - 48 ) >> 4, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 1, 0, 1, 0, 0 ), 0, 1 );
+            SCE_GIF_SET_TAG( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite )
+                               - 48 ) >> 4, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 1, 0, 1, 0, 0 ), 0, 1 );
         ( (unsigned long *)&pk->gif0.f1Tag )[1] = 0xeeeeeeeeeeeeeeeeUL;
         pk->gif0.f1.texflusha = 0x3f;
         pk->gif0.f1.texaa = 0x3b;

@@ -62,8 +62,6 @@ public:
     void OnThinkEscape();
     void OnThinkNeutral();
     void SetPatternMode( int m ); // invented: inline, boss01.cpp
-    void _CopyPos( ccChar *ch ); // invented: inline, boss01.cpp
-    void _CopyDirc( ccChar *ch ); // invented: inline, boss01.cpp
 
     ccClump *m_clumpx;                           // 0x29350
     ccClump *m_clumpw;                           // 0x29354

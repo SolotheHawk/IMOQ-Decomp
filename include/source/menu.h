@@ -121,7 +121,8 @@ public:
     void DataDrainSubMenu();
     void NorainuMenu();
     void ThrowItemMenu();
-    void ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too );
+    void ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr,
+                        ccAttribute *ato, ccTolerance *tor, ccTolerance *too );
     void ItemIdolMenu();
     void ItemBoxMenu();
     void SymbolMenu();
@@ -144,7 +145,8 @@ public:
     void RecorderMenu();
     void PcMenu();
     void ResetMenu();
-    void FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 );
+    void FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol,
+                        int fcol2 );
     void ChatMenu1();
     void GtNewMenu();
     void GateMenu();

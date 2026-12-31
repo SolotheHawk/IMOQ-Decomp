@@ -92,7 +92,8 @@ int ccSkillHold( ccChar *caster, float *tPos, int tType, ccSkillParam *skillPara
 int ccSkillCheck( ccChar *cp );
 int ccSkillHold( ccChar *attacker, ccChar *target, ccSkillParam *skillParam );
 int ccSkillRangeCheck( int id, float dist );
-int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, ccSkillParam *skillParam, short &acFlag, int sid );
+int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, ccSkillParam *skillParam,
+                    short &acFlag, int sid );
 int ccSkillCheckTypeAttribute( int type );
 int ccSkillAttributeCheck( ccSkillParam *param );
 int ccSkillHold( ccChar *attacker, ccChar *target, int skillID );

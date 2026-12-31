@@ -1013,7 +1013,8 @@ public:
     };
     virtual void Draw();
     virtual ~ccBossEffBrightMagicSquare();
-    ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR, float outR, int num, int life, int type );
+    ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR, float outR, int num,
+                                int life, int type );
 
     float m_cpos[4];                             // 0x10
     FOTON_T *m_tbl;                              // 0x20
@@ -1468,7 +1469,8 @@ public:
     float m_laserBlend;                          // 0x98
     int (*m_funcCB)(float *);                    // 0x9c
 };
-int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, float genR, float outR, int num, int life, int type );
+int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, float genR, float outR, int num,
+                                   int life, int type );
 int ccBossEffNeedleCreate( float *p, float l, float v, float a, int n, short t1, short t2, short t3 );
 int ccBossEffIceBreakCreate( float *tpos, float scale );
 int ccBossEffExplode2Create( float *pos );
@@ -1479,7 +1481,8 @@ int ccBossEffWaveCreate( float *pos, void (*func)(ccAnm *, float *) );
 void ccBoss03BlurParamCB( float *s, float *r, unsigned int *abgr );
 int ccBossEffDeadCreate( float *pos, float *ran, int time );
 int ccBossEffFinalPhotonFlashCreate( float *pos );
-int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *), ccBossCam *Cam );
+int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *),
+                                     ccBossCam *Cam );
 int ccBossEffPhantomCreate( float *pos, float dirc );
 int ccBossEffLightCreate( float *vec, int mode, int time, int delay );
 void ccBossEffGenerateEyeCreate( float *pos );

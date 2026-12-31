@@ -2189,7 +2189,8 @@ unsigned char ccEnemy::selectTarget()
 ccEnemy::actMove
 ================
 */
-void ccEnemy::actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce )
+void ccEnemy::actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd,
+                       float paramSpd, float paramReduce )
 {
     float rad0;
     float rad1;

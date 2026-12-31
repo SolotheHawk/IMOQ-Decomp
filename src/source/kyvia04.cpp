@@ -643,7 +643,8 @@ void ccBossKyvia04::DeadKyviaRipus()
         OffSet[1] = -700.0f;
         OffSet[2] = 1500.0f;
         sceVu0AddVector( GpPos, OffSet, pos );
-        gp = new ccParticleGenerator( &KyviaGenerator[12], &KyviaGeneratorForceField[21], &KyviaGeneratorForceField[20], 0, 0 );
+        gp = new ccParticleGenerator( &KyviaGenerator[12], &KyviaGeneratorForceField[21],
+                                      &KyviaGeneratorForceField[20], 0, 0 );
         sceVu0CopyVector( gp->pos, GpPos );
         gp->distSW = 0;
         startParticleGenerator( gp );
@@ -673,7 +674,8 @@ void ccBossKyvia04::DeadKyviaRipus()
         sceVu0CopyVector( gp->pos, GpPos );
         gp->distSW = 0;
         startParticleGenerator( gp );
-        gp = new ccParticleGenerator( &KyviaGenerator[16], &KyviaGeneratorForceField[21], &KyviaGeneratorForceField[20], 0, 0 );
+        gp = new ccParticleGenerator( &KyviaGenerator[16], &KyviaGeneratorForceField[21],
+                                      &KyviaGeneratorForceField[20], 0, 0 );
         sceVu0CopyVector( gp->pos, GpPos );
         gp->distSW = 0;
         startParticleGenerator( gp );
@@ -891,21 +893,24 @@ void ccBossKyvia04::InitWallGpStart()
         sceVu0CopyVector( CoreAppGp[Num]->pos, Setpos );
         CoreAppGp[Num]->SetDistSW( 0 );
         startParticleGenerator( CoreAppGp[Num] );
-        CoreAppGp2[Num] = new ccParticleGenerator( &KyviaGenerator[9], &KyviaGeneratorForceField[15], &KyviaGeneratorForceField[17], 0, 0 );
+        CoreAppGp2[Num] = new ccParticleGenerator( &KyviaGenerator[9], &KyviaGeneratorForceField[15],
+                                                   &KyviaGeneratorForceField[17], 0, 0 );
         sceVu0CopyVector( CoreAppGp2[Num]->pos, Setpos );
         CoreAppGp2[Num]->SetDistSW( 0 );
         startParticleGenerator( CoreAppGp2[Num] );
         WallGp[Num] = 0;
         WallGp2[Num] = 0;
         sceVu0AddVector( Setpos, WallPos[Num], Offset );
-        WallGp[Num] = new ccParticleGenerator( &KyviaGenerator[11], &KyviaGeneratorForceField[18], &KyviaGeneratorForceField[6], 0, 0 );
+        WallGp[Num] = new ccParticleGenerator( &KyviaGenerator[11], &KyviaGeneratorForceField[18],
+                                               &KyviaGeneratorForceField[6], 0, 0 );
         sceVu0CopyVector( WallGp[Num]->pos, WallPos[Num] );
         sceVu0CopyVector( WallGp[Num]->pos2, WallPos2[Num] );
         WallGp[Num]->SetDistSW( 0 );
         startParticleGenerator( WallGp[Num] );
         Offset[2] = 60.0f;
         sceVu0AddVector( Setpos, WallPos[Num], Offset );
-        WallGp2[Num] = new ccParticleGenerator( &KyviaGenerator[18], &KyviaGeneratorForceField[18], &KyviaGeneratorForceField[6], 0, 0 );
+        WallGp2[Num] = new ccParticleGenerator( &KyviaGenerator[18], &KyviaGeneratorForceField[18],
+                                                &KyviaGeneratorForceField[6], 0, 0 );
         WallGp2[Num]->SetDistSW( 0 );
         sceVu0CopyVector( WallGp2[Num]->pos, Setpos );
         sceVu0AddVector( Setpos, WallPos2[Num], Offset );
@@ -919,7 +924,8 @@ void ccBossKyvia04::InitWallGpStart()
     sceVu0CopyVector( CoreAppGp[Num]->pos, Setpos );
     CoreAppGp[Num]->SetDistSW( 0 );
     startParticleGenerator( CoreAppGp[Num] );
-    CoreAppGp2[Num] = new ccParticleGenerator( &KyviaGenerator[24], &KyviaGeneratorForceField[20], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[17], 0 );
+    CoreAppGp2[Num] = new ccParticleGenerator( &KyviaGenerator[24], &KyviaGeneratorForceField[20],
+                                               &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[17], 0 );
     sceVu0CopyVector( CoreAppGp2[Num]->pos, Setpos );
     CoreAppGp2[Num]->SetDistSW( 0 );
     startParticleGenerator( CoreAppGp2[Num] );
@@ -930,7 +936,8 @@ void ccBossKyvia04::InitWallGpStart()
     startParticleGenerator( WallGp[Num] );
     Offset[2] = 100.0f;
     sceVu0AddVector( Setpos, CoreAppearPos[3], Offset );
-    WallGp2[Num] = new ccParticleGenerator( &KyviaGenerator[26], &KyviaGeneratorForceField[20], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[9], 0 );
+    WallGp2[Num] = new ccParticleGenerator( &KyviaGenerator[26], &KyviaGeneratorForceField[20],
+                                            &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[9], 0 );
     WallGp2[Num]->SetDistSW( 0 );
     sceVu0CopyVector( WallGp2[Num]->pos, Setpos );
     sceVu0AddVector( Setpos, WallPos2[Num], Offset );
@@ -1299,7 +1306,8 @@ int ccBossKyvia04::KyviaScene()
         dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
         sceVu0AddVector( dummypos, dummypos, OffSetPos );
         dummypos[3] = 1.0f;
-        gp = new ccParticleGenerator( &KyviaGenerator[27], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[25], 0, 0 );
+        gp = new ccParticleGenerator( &KyviaGenerator[27], &KyviaGeneratorForceField[7],
+                                      &KyviaGeneratorForceField[25], 0, 0 );
         sceVu0CopyVector( gp->pos, dummypos );
         gp->distSW = 0;
         startParticleGenerator( gp );
@@ -1353,7 +1361,8 @@ int ccBossKyvia04::CheckDmgSmokeEff()
         DmgOffset[2] += 1200.0f;
         sceVu0AddVector( DmgOffset, DmgOffset, pos );
         sceVu0AddVector( DmgOffset, DmgOffset, dmy );
-        DmgGp[HpProccess] = new ccParticleGenerator( &KyviaDmgGenerator[0], &KyviaDmgGeneratorForceField[4], &KyviaDmgGeneratorForceField[1], 0, 0 );
+        DmgGp[HpProccess] = new ccParticleGenerator( &KyviaDmgGenerator[0], &KyviaDmgGeneratorForceField[4],
+                                                     &KyviaDmgGeneratorForceField[1], 0, 0 );
         sceVu0CopyVector( DmgGp[HpProccess]->pos, DmgOffset );
         startParticleGenerator( DmgGp[HpProccess] );
         HpProccess++;
@@ -2058,7 +2067,8 @@ void ccBossKyvia04::LightAtk()
             ccParticleGenerator *gp;
 
             actProccess++;
-            gp = new ccParticleGenerator( &KyviaGenerator[7], &KyviaGeneratorForceField[10], &KyviaGeneratorForceField[11], 0, 0 );
+            gp = new ccParticleGenerator( &KyviaGenerator[7], &KyviaGeneratorForceField[10],
+                                          &KyviaGeneratorForceField[11], 0, 0 );
             sceVu0CopyVector( gp->pos, LOffset );
             gp->SetDistSW( 0 );
             startParticleGenerator( gp );
@@ -2150,7 +2160,8 @@ void ccBossKyvia04::LightAtk()
                 {
                     if ( ch->HP > 0 )
                     {
-                        this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
+                        this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12],
+                                                            &KyviaGeneratorForceField[4], 0, 0 );
                         sceVu0CopyVector( this->gp->pos, LBpos[i] );
                         startParticleGenerator( this->gp );
                     }
@@ -2785,7 +2796,8 @@ void ccBossKyvia04::ThunderboltAtk()
                             MissileSmokeGenerator[17].gLife = ThunderTime;
                             MissileSmokeGenerator[17].gRadius = 50.0f;
                             MissileSmokeGenerator[17].pGenRate = 20.0f;
-                            Gp = new ccParticleGenerator( &MissileSmokeGenerator[17], &MissileSmokeForceField[9], 0, 0, 0 );
+                            Gp = new ccParticleGenerator( &MissileSmokeGenerator[17],
+                                                          &MissileSmokeForceField[9], 0, 0, 0 );
                             sceVu0CopyVector( Gp->pos, boltpos );
                             if ( Gp )
                             {
@@ -2971,11 +2983,13 @@ void ccBossKyvia04::BIGMegidFlame()
             startParticleGenerator( gp );
             GpPos[1] = -400.0f;
             GpPos[2] = 1800.0f;
-            gp = new ccParticleGenerator( &KyviaGenerator[21], &KyviaGeneratorForceField[22], &KyviaGeneratorForceField[26], &KyviaGeneratorForceField[27], 0 );
+            gp = new ccParticleGenerator( &KyviaGenerator[21], &KyviaGeneratorForceField[22],
+                                          &KyviaGeneratorForceField[26], &KyviaGeneratorForceField[27], 0 );
             sceVu0CopyVector( gp->pos, GpPos );
             gp->distSW = 0;
             startParticleGenerator( gp );
-            gp = new ccParticleGenerator( &KyviaGenerator[22], &KyviaGeneratorForceField[22], &KyviaGeneratorForceField[26], &KyviaGeneratorForceField[27], 0 );
+            gp = new ccParticleGenerator( &KyviaGenerator[22], &KyviaGeneratorForceField[22],
+                                          &KyviaGeneratorForceField[26], &KyviaGeneratorForceField[27], 0 );
             sceVu0CopyVector( gp->pos, GpPos );
             gp->distSW = 0;
             startParticleGenerator( gp );
@@ -3134,7 +3148,8 @@ void ccBossKyvia04::Skill_Atk()
         dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
         sceVu0AddVector( dummypos, dummypos, OffSetPos );
         dummypos[3] = 1.0f;
-        gp = new ccParticleGenerator( &MissileSmokeGenerator[29], &MissileSmokeForceField[10], &MissileSmokeForceField[21], 0, 0 );
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[29], &MissileSmokeForceField[10],
+                                      &MissileSmokeForceField[21], 0, 0 );
         sceVu0CopyVector( gp->pos, dummypos );
         gp->distSW = 0;
         startParticleGenerator( gp );

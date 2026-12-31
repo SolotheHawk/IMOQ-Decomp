@@ -169,28 +169,6 @@ static inline void ccBoss05DeadCamera( float *vp, float *d, float *offset )
 
 /*
 ================
-ccBoss05CopyPos
-================
-*/
-// invented name: takes a character's position
-static inline void ccBoss05CopyPos( ccBoss05 *b, ccChar *ch )
-{
-    sceVu0CopyVector( b->pos, ch->pos );
-}
-
-/*
-================
-ccBoss05CopyDirc
-================
-*/
-// invented name: takes a character's direction
-static inline void ccBoss05CopyDirc( ccBoss05 *b, ccChar *ch )
-{
-    sceVu0CopyVector( b->dirc, ch->dirc );
-}
-
-/*
-================
 ccThBoss05Delete
 ================
 */
@@ -240,8 +218,8 @@ ccBoss05::ccBoss05()
     OffExit();
     OnDraw();
     OnCheatHP();
-    ccBoss05CopyPos( this, plw.pw );
-    ccBoss05CopyDirc( this, plw.pw );
+    _CopyPos( plw.pw );
+    _CopyDirc( plw.pw );
     pos[1] -= 500.0f;
     OffBodyHit();
     sceVu0CopyVector( bodyHit.pos, pos );

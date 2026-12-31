@@ -1696,7 +1696,8 @@ unsigned int ccModelDmaColor_GetUseSize( unsigned int vertexNum );
 void ccBbox_SetBox( ccBbox *bbox, ccVertexMinMum *vmm, float scale );
 unsigned int ccModelDmaNormal_GetUseSize( unsigned int vertexNum );
 void ccModelDmaTag_SetColor( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaColor *colorData );
-void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaVertex *vertexData );
+void ccModelDmaTag_SetVertex( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
+                              ccModelDmaVertex *vertexData );
 _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param );
 void ccSetColor( float *vec, unsigned int col, float rate );
 
@@ -1704,7 +1705,8 @@ inline void ccOmniLight::SetColor( unsigned int col, float rate )
 {
     ccSetColor( color, col, rate );
 }
-void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type, ccModelDmaNormal *normalData );
+void ccModelDmaTag_SetNormal( _sceDmaTag *dp, unsigned int vertexNum, unsigned short type,
+                              ccModelDmaNormal *normalData );
 unsigned int ccModelDmaVertex_GetUseSize( unsigned int vertexNum );
 void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type );
 void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] );

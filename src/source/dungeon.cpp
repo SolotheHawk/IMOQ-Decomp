@@ -3685,7 +3685,8 @@ void DUNGEON::SetRoom( int lvl, int idx )
             amb[0] = fogParam[fogIndex * 9 + 6] / 255.0f;
             amb[1] = fogParam[fogIndex * 9 + 7] / 255.0f;
             amb[2] = fogParam[fogIndex * 9 + 8] / 255.0f;
-            cc3d->SetFog( fogParam[fogIndex * 9 + 3], fogParam[fogIndex * 9 + 4], 0.0f, fogParam[fogIndex * 9 + 5], fog );
+            cc3d->SetFog( fogParam[fogIndex * 9 + 3], fogParam[fogIndex * 9 + 4], 0.0f,
+                          fogParam[fogIndex * 9 + 5], fog );
             cc3d->SetAmbient( amb );
             room[lvl][idx]->SetAnm( (ccAnmChunk *)ccs->GetChunk( animIdx[lvl][idx].info[animIdx[lvl][idx].k].roomobj[animIdx[lvl][idx].r] ), 0 );
             ChangeDungeonClut( room[lvl][idx] );

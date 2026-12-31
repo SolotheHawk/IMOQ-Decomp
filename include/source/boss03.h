@@ -208,9 +208,6 @@ public:
     void OnThinkChase();
     void OnThinkLeafGrow();
     void OnThinkLeafDrop();
-    // invented names: take a character's position and direction
-    void _CopyPos( ccChar *ch );
-    void _CopyDirc( ccChar *ch );
     // invented name: clears the hold flag of every leaf
     void _ClearLeafHold();
     // invented name: orders the first leaf that has not dropped yet, returns its slave id

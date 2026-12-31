@@ -408,16 +408,19 @@ int ccAI::ActInField()
                                 {
                                     FollowPlayer();
                                 }
-                                if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
+                                if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f )
+                                     && plw.pw->moveFlag && bp->moveFlag &&
                                      bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                                 {
                                     ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
-                                    ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bodyPtr );
+                                    ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0,
+                                                     ( rand() >> 3 ) % 4 * 11, -1, bodyPtr );
                                 }
                             }
                             else
                             {
-                                if ( goBackFlag != 1 && !CheckBossEntry( 0 ) && game->area == 1 && !( distPl <= 3500.0f ) )
+                                if ( goBackFlag != 1 && !CheckBossEntry( 0 ) && game->area == 1
+                                     && !( distPl <= 3500.0f ) )
                                 {
                                     followSW = 1;
                                     goBackFlag = 1;
@@ -461,11 +464,13 @@ int ccAI::ActInField()
                             }
                             if ( !game->inBattle )
                             {
-                                if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
+                                if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f )
+                                     && plw.pw->moveFlag && bp->moveFlag &&
                                      bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                                 {
                                     ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
-                                    ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bodyPtr );
+                                    ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0,
+                                                     ( rand() >> 3 ) % 4 * 11, -1, bodyPtr );
                                 }
                             }
                         break;
@@ -848,11 +853,13 @@ int ccAI::ActInDungeon()
                                     }
                                 }
                             }
-                            if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
+                            if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag
+                                 && bp->moveFlag &&
                                  bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                             {
                                 ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
-                                ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bp );
+                                ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0,
+                                                 ( rand() >> 3 ) % 4 * 11, -1, bp );
                             }
                         }
                         else
@@ -951,11 +958,13 @@ int ccAI::ActInDungeon()
                         }
                         if ( !game->inBattle )
                         {
-                            if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag && bp->moveFlag &&
+                            if ( goBackFlag != -1 && !CountTargetInArea( 224, 3000.0f ) && plw.pw->moveFlag
+                                 && bp->moveFlag &&
                                  bp->walkRunCnt == checkPartyMenberNum( bp->GetID() ) * 45 + 80 )
                             {
                                 ccAISysMsgDeleteDelay( 0x10014, sysMsg.GetID(), sysMsg.GetID() );
-                                ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0, ( rand() >> 3 ) % 4 * 11, -1, bp );
+                                ccAISysMsgSendP( 0x10014, -1, sysMsg.GetID(), sysMsg.GetID(), 0,
+                                                 ( rand() >> 3 ) % 4 * 11, -1, bp );
                             }
                         }
                         break;
@@ -3446,7 +3455,8 @@ int ccAI::CureOtherSPC( int sid )
                                         nm2 |= 0x40000;
                                     }
                                 }
-                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(),
+                                                 op->CheckSysMsgID(), 0, 30,
                                                  checkSkillOtherSPCFlag, 0 );
                                 continue;
                             }
@@ -3573,7 +3583,8 @@ int ccAI::CureOnlyCharmConfusionOtherSPC()
                                         nm2 |= 0x40000;
                                     }
                                 }
-                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(),
+                                                 op->CheckSysMsgID(), 0, 30,
                                                  checkSkillOtherSPCFlag, 0 );
                                 continue;
                             }
@@ -3700,7 +3711,8 @@ int ccAI::CureOnlyParalysisSleepOtherSPC()
                                         nm2 |= 0x40000;
                                     }
                                 }
-                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                ccAISysMsgSendP( nm2, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(),
+                                                 op->CheckSysMsgID(), 0, 30,
                                                  checkSkillOtherSPCFlag, 0 );
                                 continue;
                             }
@@ -4425,7 +4437,8 @@ ccChar *ccAI::SearchTargetNear( int mask, int mode )
     {
         for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
-            if ( mask & cmnd->base->type && cmnd != bodyPtr && cmnd->condition.dead < 2 && ( (ccSpcChar *)cmnd )->partyFlag )
+            if ( mask & cmnd->base->type && cmnd != bodyPtr && cmnd->condition.dead < 2
+                 && ( (ccSpcChar *)cmnd )->partyFlag )
             {
                 if ( game->area == 2 )
                 {
@@ -4475,7 +4488,9 @@ ccChar *ccAI::SearchTargetNear( int mask, int mode )
                 s->posP1[2] = 0.0f;
                 s->posP1[3] = 1.0f;
                 s->dist = sqrtf( sceVu0InnerProduct( s->posP1, s->posP1 ) );
-                if ( CheckBossEntry( 0 ) || ( ( mode || s->dist < param->cautionRange ) && ( s->distm >= s->dist || s->distm < 0.0f ) ) )
+                if ( CheckBossEntry( 0 )
+                     || ( ( mode || s->dist < param->cautionRange )
+                          && ( s->distm >= s->dist || s->distm < 0.0f ) ) )
                 {
                     ret = cmnd;
                     s->distm = s->dist;
@@ -5241,7 +5256,9 @@ int ccAI::CheckItemList2( int itype )
                 }
                 break;
             case 3:
-                if ( !il[i].category && ( il[i].id == 21 || il[i].id == 22 || il[i].id == 18 || il[i].id == 19 || il[i].id == 20 ) )
+                if ( !il[i].category
+                     && ( il[i].id == 21 || il[i].id == 22 || il[i].id == 18 || il[i].id == 19
+                          || il[i].id == 20 ) )
                 {
                     result++;
                 }
@@ -5604,7 +5621,8 @@ int ccAI::UseItem( int iid, ccChar *target )
             {
                 if ( ccCheckTarget( target ) )
                 {
-                    if ( target->condition.dead <= 1 || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) )
+                    if ( target->condition.dead <= 1
+                         || ( target->condition.dead && ccGetItemParam( iid )->skillID == 180 ) )
                     {
                         ccUseItemRequest( bodyPtr, target, iid, 0 );
                         ConsumeItemList( iid );
@@ -6568,7 +6586,8 @@ int ccAI::ReadSysMsg()
                                 {
                                     ChatMessageNeutral();
                                 }
-                                ccAISysMsgSendP( 0x10015, -1, m->sender, m->receiver, 0, ( rand() >> 3 ) % 3 * 11 + 500, -1,
+                                ccAISysMsgSendP( 0x10015, -1, m->sender, m->receiver, 0,
+                                                 ( rand() >> 3 ) % 3 * 11 + 500, -1,
                                                  m->pointer );
                             }
                         }
@@ -7281,7 +7300,8 @@ int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message )
 ccAISysMsgSend
 ================
 */
-int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime )
+int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority,
+                    unsigned short delayTime )
 {
     ccAISysMsg *msg = ccAISys->GetFreeMessage();
 
@@ -7303,7 +7323,8 @@ int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short rece
 ccAISysMsgSendP
 ================
 */
-int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime, int param, void *ptr )
+int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short receiver,
+                     unsigned short priority, unsigned short delayTime, int param, void *ptr )
 {
     ccAISysMsg *msg = ccAISys->GetFreeMessage();
 
@@ -7972,7 +7993,8 @@ void ccAI::ChatMessageNeutral()
         {
             if ( !ccAISys->GetMessageByType( 0x10000, GetEntryID() ) )
             {
-                ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11, -1, bodyPtr );
+                ccAISysMsgSendP( 0x10016, 0, sysMsg.GetID(), sysMsg.GetID(), 0, ( ( rand() >> 3 ) % 4 ) * 11,
+                                 -1, bodyPtr );
             }
         }
         else if ( bp->HP > bp->HP / 2 || CheckSkillMask() & 4 )
@@ -8051,8 +8073,10 @@ void ccAI::ChatMessageNeutral()
                         tp = (ccSpcChar *)getPartyMenberChar( n );
                     }
 
-                    int mep = ccGetEquipParam( ( (ccSpcParam *)bp->personality )->job, ( (ccSpcParam *)bp->personality )->equipment.weapon )->price;
-                    int tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job, ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
+                    int mep = ccGetEquipParam( ( (ccSpcParam *)bp->personality )->job,
+                                               ( (ccSpcParam *)bp->personality )->equipment.weapon )->price;
+                    int tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job,
+                                               ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
 
                     if ( mep < tep )
                     {
@@ -8511,7 +8535,8 @@ void ccAI::ChatMessageAttributeFollow( int atype )
 
     if ( bp->partyFlag == 1 )
     {
-        ChatMessage( attributeFollowMessages[MessageIndex()], 0, getAttributeStr( atype, 0 ), getAttributeStr( atype, 1 ) );
+        ChatMessage( attributeFollowMessages[MessageIndex()], 0, getAttributeStr( atype, 0 ),
+                     getAttributeStr( atype, 1 ) );
     }
 }
 
@@ -8894,7 +8919,8 @@ void ccAI::ChatMessageWalkingTalk()
             tt = 0;
         talk:;
         }
-        ChatMessage( walkingTalkMessages[MessageIndex()][( rand() >> 3 ) % 3], getPartyMenberChar( tt )->GetName(), 0, 0 );
+        ChatMessage( walkingTalkMessages[MessageIndex()][( rand() >> 3 ) % 3],
+                     getPartyMenberChar( tt )->GetName(), 0, 0 );
     }
 }
 
@@ -9390,7 +9416,8 @@ int ccAI::SelectAttackSkill( ccChar *tp )
                             if ( !sp->sDmg[j] || sp->cSP <= sp->sSP[j] )
                             {
                             insert1:
-                                if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 || !param->mercy || sp->tHP >= sp->sDmg[j] ||
+                                if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 || !param->mercy
+                                     || sp->tHP >= sp->sDmg[j] ||
                                      sp->tHP >= sp->cDmg || firstTime )
                                 {
                                 k = 3;
@@ -10188,7 +10215,8 @@ int ccAI::ResurrectSPC()
                                 {
                                     nm |= 0x50000;
                                 }
-                                ccAISysMsgSendP( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(), op->CheckSysMsgID(), 0, 30,
+                                ccAISysMsgSendP( nm, -1, ( (ccSpcChar *)bodyPtr )->CheckSysMsgID(),
+                                                 op->CheckSysMsgID(), 0, 30,
                                                  checkSkillOtherSPCFlag, 0 );
                                 return 0;
                             }

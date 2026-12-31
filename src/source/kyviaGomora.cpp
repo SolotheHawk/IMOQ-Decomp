@@ -413,10 +413,12 @@ int kyviaGomora::StartInit()
         Departure[0] = n * 200;
         sceVu0ApplyMatrix( DpVec4, mat, Departure );
         sceVu0AddVector( DpVec4, DpVec4, *CorePos );
-        gp = new ccParticleGenerator( &GomoraGenerator[5], &GomoraGeneratorForceField[6], &GomoraGeneratorForceField[5], 0, 0 );
+        gp = new ccParticleGenerator( &GomoraGenerator[5], &GomoraGeneratorForceField[6],
+                                      &GomoraGeneratorForceField[5], 0, 0 );
         sceVu0CopyVector( gp->pos, DmyPos );
         startParticleGenerator( gp );
-        gp = new ccParticleGenerator( &GomoraGenerator[6], &GomoraGeneratorForceField[7], &GomoraGeneratorForceField[5], 0, 0 );
+        gp = new ccParticleGenerator( &GomoraGenerator[6], &GomoraGeneratorForceField[7],
+                                      &GomoraGeneratorForceField[5], 0, 0 );
         sceVu0CopyVector( gp->pos, DmyPos );
         startParticleGenerator( gp );
     }
@@ -694,7 +696,8 @@ void kyviaGomora::Action()
                     OffSet[2] = 60.0f;
                     AtkTmpFLg = 0;
                     sceVu0AddVector( OffSet, AtkVec4, OffSet );
-                    gp = new ccParticleGenerator( &GomoraGenerator[0], &GomoraGeneratorForceField[10], &GomoraGeneratorForceField[9], 0, 0 );
+                    gp = new ccParticleGenerator( &GomoraGenerator[0], &GomoraGeneratorForceField[10],
+                                                  &GomoraGeneratorForceField[9], 0, 0 );
                     sceVu0CopyVector( gp->pos, OffSet );
                     startParticleGenerator( gp );
                     if ( ccCheckTarget( targetChar ) )
@@ -786,7 +789,8 @@ void kyviaGomora::Action()
             LifeFlg = 0;
             StFlg = 0;
             actProccess++;
-            gp = new ccParticleGenerator( &GomoraGenerator[1], &GomoraGeneratorForceField[0], &GomoraGeneratorForceField[2], &GomoraGeneratorForceField[4], 0 );
+            gp = new ccParticleGenerator( &GomoraGenerator[1], &GomoraGeneratorForceField[0],
+                                          &GomoraGeneratorForceField[2], &GomoraGeneratorForceField[4], 0 );
             sceVu0CopyVector( gp->pos, DeadVec );
             startParticleGenerator( gp );
             state = 3;
@@ -800,7 +804,8 @@ void kyviaGomora::Action()
             {
                 Alpha = 1.0f;
                 actProccess++;
-                gp = new ccParticleGenerator( &GomoraGenerator[2], &GomoraGeneratorForceField[3], &GomoraGeneratorForceField[4], 0, 0 );
+                gp = new ccParticleGenerator( &GomoraGenerator[2], &GomoraGeneratorForceField[3],
+                                              &GomoraGeneratorForceField[4], 0, 0 );
                 sceVu0CopyVector( gp->pos, DeadVec );
                 startParticleGenerator( gp );
             }
@@ -1203,7 +1208,8 @@ void kyviaGomora::TimeAuraCount()
     if ( AtkTime * 0.3 > AtkWait && AuraLv == 2 )
     {
         MyAuraGp->ParticleKill();
-        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute], &GomoraAuraGeneratorForceField[2], 0, 0, 0 );
+        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute],
+                                            &GomoraAuraGeneratorForceField[2], 0, 0, 0 );
         MyAuraGp->SyncPos( AuraPos );
         startParticleGenerator( MyAuraGp );
         AuraLv++;
@@ -1211,14 +1217,16 @@ void kyviaGomora::TimeAuraCount()
     else if ( AtkTime * 0.5 > AtkWait && AuraLv == 1 )
     {
         MyAuraGp->ParticleKill();
-        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute], &GomoraAuraGeneratorForceField[1], 0, 0, 0 );
+        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute],
+                                            &GomoraAuraGeneratorForceField[1], 0, 0, 0 );
         MyAuraGp->SyncPos( AuraPos );
         startParticleGenerator( MyAuraGp );
         AuraLv++;
     }
     else if ( AtkTime * 0.8 > AtkWait && AuraLv == 0 )
     {
-        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+        MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[MyAttribute],
+                                            &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
         MyAuraGp->SyncPos( AuraPos );
         startParticleGenerator( MyAuraGp );
         AuraLv++;
@@ -1270,7 +1278,8 @@ void kyviaGomora::CheckCountAtkTime()
                         {
                         case 0:
                             MyAuraGp->ParticleKill();
-                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[4], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[4],
+                                                                &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
                             sceVu0CopyVector( MyAuraGp->pos, AuraPos );
                             startParticleGenerator( MyAuraGp );
                             AtkWait = AtkTime;
@@ -1286,7 +1295,8 @@ void kyviaGomora::CheckCountAtkTime()
                             AtkWait = AtkTime;
                             AuraLv = 0;
                             MyAuraGp = 0;
-                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[5], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[5],
+                                                                &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
                             sceVu0CopyVector( MyAuraGp->pos, AuraPos );
                             startParticleGenerator( MyAuraGp );
                             ccItemSkillRequest( this, targetChar, GetRndSkill( 1 ), 0 );
@@ -1299,7 +1309,8 @@ void kyviaGomora::CheckCountAtkTime()
                             AtkWait = AtkTime;
                             AuraLv = 0;
                             MyAuraGp = 0;
-                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[6], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[6],
+                                                                &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
                             sceVu0CopyVector( MyAuraGp->pos, AuraPos );
                             startParticleGenerator( MyAuraGp );
                             ccItemSkillRequest( this, targetChar, GetRndSkill( 2 ), 0 );
@@ -1308,7 +1319,8 @@ void kyviaGomora::CheckCountAtkTime()
                             break;
                         case 3:
                             MyAuraGp->ParticleKill();
-                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[7], &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
+                            MyAuraGp = new ccParticleGenerator( &GomoraAuraGenerator[7],
+                                                                &GomoraAuraGeneratorForceField[0], 0, 0, 0 );
                             sceVu0CopyVector( MyAuraGp->pos, AuraPos );
                             startParticleGenerator( MyAuraGp );
                             ChangeAction( 3, 0, 4 );

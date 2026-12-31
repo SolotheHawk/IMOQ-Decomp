@@ -52,24 +52,28 @@ static void spuInit();
 static int ccSetCSL();
 
 // invented name: inline helper over gCd (retail computes the buffer addresses before the client)
-static inline int ccSndCallRpc( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+static inline int ccSndCallRpc( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf,
+                                int recvSize )
 {
     return sceSifCallRpc( &gCd, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }
 
 // invented name: inline helper over gCd2 (retail computes the buffer addresses before the client)
-static inline int ccSndCallRpc2( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+static inline int ccSndCallRpc2( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf,
+                                 int recvSize )
 {
     return sceSifCallRpc( &gCd2, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }
 // invented name: inline helper over gCd3 (retail computes the buffer addresses before the client)
-static inline int ccSndCallRpc3( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+static inline int ccSndCallRpc3( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf,
+                                 int recvSize )
 {
     return sceSifCallRpc( &gCd3, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }
 
 // invented name: inline helper over gCd4 (retail computes the buffer addresses before the client)
-static inline int ccSndCallRpc4( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
+static inline int ccSndCallRpc4( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf,
+                                 int recvSize )
 {
     return sceSifCallRpc( &gCd4, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }

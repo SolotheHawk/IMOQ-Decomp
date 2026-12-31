@@ -288,7 +288,8 @@ void ccThStaffRollCtrl::ChangeStatus( int s )
 }
 
 // invented name: sets the frame of a layer's view (retail loads the frame last to first, the layer last)
-static inline void setLayerFrame( ccLayer *layer, float x, float y, float w, float h, float cx, float cy, float ax, float ay )
+static inline void setLayerFrame( ccLayer *layer, float x, float y, float w, float h, float cx, float cy,
+                                  float ax, float ay )
 {
     layer->view->SetFrame( x, y, w, h, cx, cy, ax, ay );
 }

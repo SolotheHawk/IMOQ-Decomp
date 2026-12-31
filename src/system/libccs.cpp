@@ -776,7 +776,8 @@ static inline float ccAnmCopyFloat( ccStreamReader *readPtr, unsigned char *&dst
 ConvALCNum_Obj
 ================
 */
-static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                            unsigned int &num )
 {
     unsigned int flag;
 
@@ -833,7 +834,8 @@ static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, c
 ConvALCNum_Camera
 ================
 */
-static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                               unsigned int &num )
 {
     unsigned int flag;
 
@@ -878,7 +880,8 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
 ConvALCNum_ModelVertex
 ================
 */
-static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                                    unsigned int &num )
 {
     unsigned int i;
     unsigned int j;
@@ -907,7 +910,8 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
 ConvALCNum_FsetMatCtrl
 ================
 */
-static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                                    unsigned int &num, unsigned int frameMax )
 {
     ccAnmMatCtrl *ctrl;
     unsigned int count;
@@ -942,7 +946,8 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
 
 // invented names: the object, material and light animation controllers a local controller number selects
 // (retail inlines them into ConvLCNum2ALCNum, none of which records a local)
-static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                                     unsigned int &num, unsigned int frameMax )
 {
     ccAnmObjCtrl *ctrl;
     unsigned int idx;
@@ -960,7 +965,8 @@ static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &d
     ctrl->tp = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, flag >> 9, frameMax );
 }
 
-static inline void ccAnmConvDistantLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+static inline void ccAnmConvDistantLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                              ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmDistantLightCtrl *ctrl;
     unsigned int idx;
@@ -975,7 +981,8 @@ static inline void ccAnmConvDistantLightCtrl( ccStreamReader *readPtr, unsigned 
     ctrl->intensity = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.intensity, frameMax );
 }
 
-static inline void ccAnmConvDirectLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+static inline void ccAnmConvDirectLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                             ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmDirectLightCtrl *ctrl;
     unsigned int idx;
@@ -995,7 +1002,8 @@ static inline void ccAnmConvDirectLightCtrl( ccStreamReader *readPtr, unsigned c
     ctrl->fallOff = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.fallOff, frameMax );
 }
 
-static inline void ccAnmConvSpotLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+static inline void ccAnmConvSpotLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                           ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmSpotLightCtrl *ctrl;
     unsigned int idx;
@@ -1015,7 +1023,8 @@ static inline void ccAnmConvSpotLightCtrl( ccStreamReader *readPtr, unsigned cha
     ctrl->fallOff = ccAnmCtrlFloat_SetCtrl( readPtr, dataPtr, ctrl->flag.fallOff, frameMax );
 }
 
-static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
+static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                           ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmOmniLightCtrl *ctrl;
     unsigned int idx;
@@ -1033,7 +1042,8 @@ static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned cha
 }
 
 // invented names: the pieces of ConvLCNum2ALCNum retail expands in place
-static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                                     unsigned int &num )
 {
     unsigned int n;
     unsigned int i;
@@ -1049,7 +1059,8 @@ static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &d
     }
 }
 
-static inline void ccAnmConvNestedList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvNestedList( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                        ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int i;
     unsigned int j;
@@ -1068,7 +1079,8 @@ static inline void ccAnmConvNestedList( ccStreamReader *readPtr, unsigned char *
     }
 }
 
-static inline void ccAnmConvFlagRecord( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvFlagRecord( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                        ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
 
@@ -1084,7 +1096,8 @@ static inline void ccAnmConvFlagRecord( ccStreamReader *readPtr, unsigned char *
     }
 }
 
-static inline void ccAnmConvDirectionalLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvDirectionalLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                                   ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     ccAnmCopyU32( readPtr, dataPtr );
@@ -1102,7 +1115,8 @@ static inline void ccAnmConvDirectionalLightFrame( ccStreamReader *readPtr, unsi
     ccAnmCopyFloat( readPtr, dataPtr );
 }
 
-static inline void ccAnmConvOmniLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvOmniLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                            ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     ccAnmCopyU32( readPtr, dataPtr );
@@ -1115,14 +1129,16 @@ static inline void ccAnmConvOmniLightFrame( ccStreamReader *readPtr, unsigned ch
     ccAnmCopyFloat( readPtr, dataPtr );
 }
 
-static inline void ccAnmConvObjColorFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvObjColorFrame( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                           ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     ccAnmCopyU32( readPtr, dataPtr );
     ccAnmCopyU32( readPtr, dataPtr );
 }
 
-static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &dataPtr,
+                                      ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
 
@@ -1143,7 +1159,8 @@ static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &
 ccAnmChunk::ConvLCNum2ALCNum
 ================
 */
-void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  )
+void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                                   unsigned int &num, unsigned short  )
 {
     unsigned int frame;
     unsigned short type;
@@ -1508,7 +1525,8 @@ parentFound:
                             if ( objIndex->ccstag == 0x0100 )
                             {
                                 modelIndex = ( (ccObjChunk *)objIndex->chunk )->modelIndex;
-                                if ( modelIndex->chunk && ( ( (ccModelChunk *)modelIndex->chunk )->type & CC_MODEL_SHADOW ) )
+                                if ( modelIndex->chunk
+                                     && ( ( (ccModelChunk *)modelIndex->chunk )->type & CC_MODEL_SHADOW ) )
                                 {
                                     parentObjIndex = ccGetExternalIndex( clumpChunk->objIndexTbl[ clumpChunk->parentTbl[ j ] ] );
                                     if ( parentObjIndex != 0 )
@@ -1832,56 +1850,6 @@ ccShadowChunk::ccShadowChunk()
     multi = 1;
     shift = 0;
     length = 1000.0f;
-}
-
-// invented name: a table of the materials the animation modifies, one set of up to 16 for each, in one block
-static inline ccAnmModifyMatAll *ccNewModifyMatAll( int num )
-{
-    ccAnmModifyMatAll *mma;
-    unsigned int i;
-
-    mma = (ccAnmModifyMatAll *)ccMalloc( sizeof( ccAnmModifyMatAll ) + num * ( sizeof( ccAnmModifyMat ) + 64 ) );
-    mma->modifyMatNum = num;
-    mma->matNum = 0;
-    mma->substTbl = (ccMaterial **)&mma->modifyMatTbl[num];
-    for ( i = 0; i < num; i++ )
-    {
-        mma->modifyMatTbl[i].substTbl = &mma->substTbl[i * 16];
-        mma->modifyMatTbl[i].substNum = 0;
-    }
-    return mma;
-}
-
-// invented name: records the name of the next material whose substitutes the table collects
-static inline void ccAddModifyName( ccAnmModifyMatAll *mma, char (*name)[30] )
-{
-    mma->modifyMatTbl[mma->matNum++].name = name;
-}
-
-// invented name: adds a material, once, to the set of the modified material that names it
-static inline void ccAddModifyMaterial( ccAnmModifyMatAll *mma, ccMaterial *material )
-{
-    int i;
-    int j;
-
-    for ( i = 0; i < mma->modifyMatNum; i++ )
-    {
-        if ( ccCmpChunkName( *mma->modifyMatTbl[i].name, material->chunk->index->name ) )
-        {
-            int num = mma->modifyMatTbl[i].substNum;
-            ccMaterial **tbl = mma->modifyMatTbl[i].substTbl;
-
-            for ( j = 0; j < num; j++ )
-            {
-                if ( tbl[j] == material )
-                {
-                    return;
-                }
-            }
-            mma->modifyMatTbl[i].substTbl[mma->modifyMatTbl[i].substNum++] = material;
-            return;
-        }
-    }
 }
 
 // invented name: a layer list's new draw object for a coordinate

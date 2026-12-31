@@ -19,7 +19,8 @@
 #include "sdk/sifrpc.h"
 #include <string.h>
 
-static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0,
+                      unsigned char *ps1, int s1 );
 // the stream header the decoder collects before the audio data: SpuStreamHeader, then SpuStreamBody
 #define AUDIO_HDR_SIZE ( sizeof( SpuStreamHeader ) + sizeof( SpuStreamBody ) )
 
@@ -38,7 +39,8 @@ static int sendToIOP( int dst, unsigned char *src, int size );
 static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos );
 static int sendToIOP2area( int pd0, int d0, int pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
 static void changeInputVolume( unsigned int val );
-static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 );
+static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0,
+                     unsigned char *ps1, int s1 );
 static void initAll( char *bsfilename );
 static void termAll();
 static int isAudioOK();
@@ -397,7 +399,8 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
         xdir = 0;
         sceGifPkCnt( &packet, 0, 0, 0 );
         sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
-        sceGifPkAddGsAD( &packet, 0x50, (unsigned long)dbp << 32 | (unsigned long)dbw << 48 | (unsigned long)dpsm << 56 );
+        sceGifPkAddGsAD( &packet, 0x50,
+                         (unsigned long)dbp << 32 | (unsigned long)dbw << 48 | (unsigned long)dpsm << 56 );
         sceGifPkAddGsAD( &packet, 0x52, (unsigned long)rrw | (unsigned long)rrh << 32 );
         sceGifPkCloseGifTag( &packet );
         for ( i = 0; i < mbx; i++ )
@@ -406,7 +409,8 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
             {
                 sceGifPkCnt( &packet, 0, 0, 0 );
                 sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
-                sceGifPkAddGsAD( &packet, 0x51, (unsigned long)( dsax + i * 16 ) << 32 | (unsigned long)( dsay + j * 16 ) << 48 | (unsigned long)dir << 59 );
+                sceGifPkAddGsAD( &packet, 0x51,
+                                 (unsigned long)( dsax + i * 16 ) << 32 | (unsigned long)( dsay + j * 16 ) << 48 | (unsigned long)dir << 59 );
                 sceGifPkAddGsAD( &packet, 0x53, xdir );
                 sceGifPkCloseGifTag( &packet );
                 tag = (unsigned long *)sceGifPkReserve( &packet, 4 );
@@ -652,7 +656,8 @@ int pcmCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 copy2area
 ================
 */
-static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 )
+static int copy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0,
+                      unsigned char *ps1, int s1 )
 {
     if ( d0 + d1 < s0 + s1 )
     {
@@ -1287,7 +1292,8 @@ static inline void viBufCreate( ViBuf *f, u_long128 *data, u_long128 *tag, int n
 videoDecCreate
 ================
 */
-int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize, TimeStamp *pts, int n_pts )
+int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag,
+                    int tagSize, TimeStamp *pts, int n_pts )
 {
     sceMpegCreate( &vd->mpeg, mpegWork, mpegWorkSize );
     sceMpegAddCallback( &vd->mpeg, sceMpegCbError, (sceMpegCallback)mpegError, 0 );
@@ -1577,7 +1583,8 @@ int mpegTS( sceMpeg *, sceMpegCbDataTimeStamp *cbts, void * )
 cpy2area
 ================
 */
-static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1 )
+static int cpy2area( unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0,
+                     unsigned char *ps1, int s1 )
 {
     if ( d0 + d1 < s0 + s1 )
     {

@@ -356,7 +356,8 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
         {
             sceVu0CopyVector( sp->tPos, tp->pos );
             sp->tType = tp->GetType();
-            if ( cp != tp && id != 1 && !( ccGetSkillParam( id )->type & 0x30000 ) && id != 178 && id != 179 && id != 180 &&
+            if ( cp != tp && id != 1 && !( ccGetSkillParam( id )->type & 0x30000 ) && id != 178 && id != 179
+                 && id != 180 &&
                  ( type == 0 || type == 2 ) )
             {
                 effSkillStart( tp, id, type == 2 ? 1 : 0, 1 );
@@ -596,7 +597,8 @@ int ccSkill::Main()
     {
         if ( ccCheckTarget( target ) )
         {
-            if ( target->condition.dead == 0 || ( ccGetSkillParam( ID )->type & 0x4000 ) || ID == 180 || nTrack || ID == 1 )
+            if ( target->condition.dead == 0 || ( ccGetSkillParam( ID )->type & 0x4000 ) || ID == 180
+                 || nTrack || ID == 1 )
             {
                 sceVu0CopyVector( tPos, target->pos );
             }
@@ -1305,7 +1307,8 @@ int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, sh
 ccSkillDamage2
 ================
 */
-int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, ccSkillParam *skillParam, short &acFlag, int sid )
+int ccSkillDamage2( ccChar *attacker, ccChar *target, float *tPos, int tType, ccSkillParam *skillParam,
+                    short &acFlag, int sid )
 {
     struct S
     {
@@ -3099,7 +3102,7 @@ void ccSkill::UpheavalSystem()
 {
     int START = 20, TC1 = START + 15, TC2 = TC1 + 20, TC3 = TC2 + 20, TC4 = TC3 + 20, TS = 2, TE = TS * 3 + 30;
     int s = 0;
-    int dmg = 0;    // recorded by the debug info; nothing reads it
+    int dmg = 0;    // the debug info records it; nothing reads it
     // invented name: the debug info has no such local, because its constant is loaded again at each use, so it had no
     // register to record; a literal 14 would be folded into the additions
     int HIT = 14;
@@ -3204,7 +3207,8 @@ void ccSkill::UpheavalSystem()
         float r;
         float pp[4];
         float rr[4];
-        short pillarDegTbl[16] = { 0, -32768, 16384, -16384, 24576, -8192, 8192, -24576, -16384, 16384, 0, -32768, 8192, -24576, 24576, -8192 };
+        short pillarDegTbl[16] = { 0, -32768, 16384, -16384, 24576, -8192, 8192, -24576, -16384, 16384, 0,
+                                   -32768, 8192, -24576, 24576, -8192 };
 
         switch ( param->type & 0xfc )
         {
@@ -3272,7 +3276,8 @@ void ccSkill::UpheavalSystem()
             creator->skillStatus = 0;
         }
     }
-    if ( ( level == 1 && count == TC1 + TE ) || ( level == 2 && count == TC2 + TE ) || ( level >= 3 && m_effElm && m_effElm->m_delFlag ) )
+    if ( ( level == 1 && count == TC1 + TE ) || ( level == 2 && count == TC2 + TE )
+         || ( level >= 3 && m_effElm && m_effElm->m_delFlag ) )
     {
         holdFlag = 0;
         endFlag = 1;

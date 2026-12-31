@@ -139,7 +139,8 @@ void cameraInit( int type )
     int allResetFlag;
 
     allResetFlag = 1;
-    if ( game->GetArea() == 2 && game->GetDungeon() == game->GetDungeonPrev() && game->GetFloor() == game->GetFloorPrev() )
+    if ( game->GetArea() == 2 && game->GetDungeon() == game->GetDungeonPrev()
+         && game->GetFloor() == game->GetFloorPrev() )
     {
         allResetFlag = 0;
     }

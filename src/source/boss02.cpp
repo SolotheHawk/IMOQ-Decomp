@@ -111,28 +111,6 @@ inline void ccBoss02::_HoldPartyInRange( int range )
 
 /*
 ================
-ccBoss02::_CopyPos
-================
-*/
-// invented name: takes a character's position
-inline void ccBoss02::_CopyPos( ccChar *ch )
-{
-    sceVu0CopyVector( pos, ch->pos );
-}
-
-/*
-================
-ccBoss02::_CopyDirc
-================
-*/
-// invented name: takes a character's direction
-inline void ccBoss02::_CopyDirc( ccChar *ch )
-{
-    sceVu0CopyVector( dirc, ch->dirc );
-}
-
-/*
-================
 ccThBoss02Delete
 ================
 */
@@ -1764,7 +1742,8 @@ void ccBoss02::Pattern10()
         if ( cou >= WaitCount )
         {
             EscapeActCou = 2;
-            gp = new ccParticleGenerator( &TornadoGenerator, TornadoForceField, &TornadoForceField[1], &TornadoForceField[2], 0 );
+            gp = new ccParticleGenerator( &TornadoGenerator, TornadoForceField, &TornadoForceField[1],
+                                          &TornadoForceField[2], 0 );
             sceVu0CopyVector( gp->pos, RotVec );
             if ( gp )
             {
@@ -1955,7 +1934,8 @@ void ccBoss02::SkillAttack()
             ccVu0ClearVector( ZoomVec );
             ZoomVec[2] += 250.0f;
             sceVu0AddVector( ZoomVec, ZoomVec, targetPos );
-            gp = new ccParticleGenerator( &InisFieldGenerator[4], &InisFieldForceField[3], &InisFieldForceField[1], 0, 0 );
+            gp = new ccParticleGenerator( &InisFieldGenerator[4], &InisFieldForceField[3],
+                                          &InisFieldForceField[1], 0, 0 );
             sceVu0CopyVector( gp->pos, ZoomVec );
             if ( gp )
             {

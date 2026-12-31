@@ -4203,7 +4203,8 @@ void ccModelDmaData_SetDmaTag( ccMmat *mmat, unsigned short type )
     ccModelDmaTag_SetST( mmat->dmaTagData, mmat->vertexNum, type, mmat->stData );
 }
 
-// invented name: the tag list headTag..tailTag linked in behind tag (the same helper as sysblt.cpp's)
+// invented name: the tag list headTag..tailTag linked in behind tag. sysblt.cpp's takes the tag first: ccLayer::AddAll
+// needs that order, ccModel::Draw and the packet functions here this one
 static inline void ccLinkPacketAfter( _sceDmaTag *headTag, _sceDmaTag *tailTag, _sceDmaTag *tag )
 {
     if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )

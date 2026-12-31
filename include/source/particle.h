@@ -26,7 +26,8 @@ public:
     void Main();
     ~ccParticleGenerator();
     void ParticleDelete();
-    ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 );
+    ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1,
+                         ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 );
     void *Generate();
     // invented name: ties the generator to a position (retail inlines it in kyviaCore::ActionStart)
     void SyncPos( float *p ) { syncPosType = 0; syncPos = p; }

@@ -449,19 +449,8 @@ static inline void ccRestartMsgFade( ccMessage *m )
     m->kanjiAlpha = -32;
 }
 
-// invented names: the one- or two-line help of the option menus (retail evaluates the
-// second line first, as the arguments of an inline function)
-static inline void ccOpenHelp( char *m0, char *m1 )
-{
-    ccMsg->OpenInfo( m0, m1, 0, 0, -1, -1 );
-}
-
-// invented names: the help with a third line, shown at once and changed
-static inline void ccOpenHelp( char *m0, char *m1, char *m2 )
-{
-    ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
-}
-
+// invented names: the help lines of the option menus, shown for a moment or changed (a new one: ccOpenInfo, message.h).
+// Retail evaluates the second line first, as the arguments of an inline function
 static inline void ccDispHelp( char *m0, char *m1 )
 {
     ccMsg->DispInfo( m0, m1, 0, 0 );
@@ -828,12 +817,9 @@ static inline void ccSetNoizAll( ccNoiz *noiz, int n )
 }
 
 static int virusCol[6][4][3] = {
-    { { 0, 192, 255 }, { 0, 128, 255 }, { 0, 160, 255 }, { 0, 160, 255 } },
-    { { 0, 255, 32 }, { 0, 255, 128 }, { 0, 255, 64 }, { 0, 255, 96 } },
-    { { 96, 255, 0 }, { 0, 255, 64 }, { 32, 255, 32 }, { 32, 255, 32 } },
-    { { 255, 64, 0 }, { 96, 255, 0 }, { 160, 128, 0 }, { 128, 160, 0 } },
-    { { 255, 32, 0 }, { 255, 192, 0 }, { 255, 128, 0 }, { 255, 160, 0 } },
-    { { 255, 0, 0 }, { 255, 64, 0 }, { 255, 0, 0 }, { 255, 32, 0 } },
+    { { 0, 192, 255 }, { 0, 128, 255 }, { 0, 160, 255 }, { 0, 160, 255 } }, { { 0, 255, 32 }, { 0, 255, 128 }, { 0, 255, 64 }, { 0, 255, 96 } },
+    { { 96, 255, 0 }, { 0, 255, 64 }, { 32, 255, 32 }, { 32, 255, 32 } }, { { 255, 64, 0 }, { 96, 255, 0 }, { 160, 128, 0 }, { 128, 160, 0 } },
+    { { 255, 32, 0 }, { 255, 192, 0 }, { 255, 128, 0 }, { 255, 160, 0 } }, { { 255, 0, 0 }, { 255, 64, 0 }, { 255, 0, 0 }, { 255, 32, 0 } },
 };
 static unsigned int panelFlashTbl[5] = { 0x2a2a2a, 0x3f3f3f, 0x545454,
                                          0x696969, 0x7f7f7f };
@@ -2925,7 +2911,8 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 ccMenuCtrl::FacePanelDisp
 ================
 */
-void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
+void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp,
+                                int fcol, int fcol2 )
 {
     int n0;
     float hsx;
@@ -3134,7 +3121,8 @@ void ccMenuCtrl::LevelDisp( float x, float y, int cnum, int wf )
 ccMenuCtrl::ParameterDisp
 ================
 */
-void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto, ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too )
+void ccMenuCtrl::ParameterDisp( float x, float y, ccBattleAbility *btr, ccBattleAbility *bto,
+                                ccAttribute *atr, ccAttribute *ato, ccTolerance *tor, ccTolerance *too )
 {
     int i;
     float xb;
@@ -5239,7 +5227,7 @@ void ccMenuCtrl::SystemMenu()
     case 2:
         if ( menuStatus == 0 )
         {
-            ccOpenHelp( deadInfo, 0 );
+            ccOpenInfo( deadInfo, 0 );
             proccess++;
         }
         break;
@@ -5356,7 +5344,7 @@ void ccMenuCtrl::ChatMenu()
         {
             menuStatus = 3;
             ml->disp = 4;
-            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
                         ccKanjiStrSeparate( partyMenuWarn[1], 1 ) );
             proccess = 50;
             break;
@@ -6297,11 +6285,11 @@ void ccMenuCtrl::ChatMenu1()
         {
             if ( waitCount == 0 )
             {
-                ccOpenHelp( ccKanjiStrSeparate( deadInfo, 0 ), 0 );
+                ccOpenInfo( ccKanjiStrSeparate( deadInfo, 0 ), 0 );
             }
             else
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( chatMenuWarn[waitCount], 0 ),
                     ccKanjiStrSeparate( chatMenuWarn[waitCount], 1 ) );
             }
@@ -6374,7 +6362,7 @@ void ccMenuCtrl::ChatMenu2()
             }
             if ( y <= 0 )
             {
-                ccOpenHelp( chatMenuWarn[0], 0 );
+                ccOpenInfo( chatMenuWarn[0], 0 );
                 proccess = 11;
             }
             else
@@ -6457,7 +6445,7 @@ void ccMenuCtrl::ChatMenu2()
     case 10:
         if ( menuStatus == 0 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ),
                         0 );
             proccess++;
         }
@@ -6580,7 +6568,7 @@ void ccMenuCtrl::ChatMenu3()
         ml->y = 0;
         if ( ml->my <= 0 )
         {
-            ccOpenHelp( targetMenuWarn, 0 );
+            ccOpenInfo( targetMenuWarn, 0 );
             proccess = 10;
             break;
         }
@@ -6872,13 +6860,13 @@ void ccMenuCtrl::SkillMenu()
         {
             if ( waitCount == 2 )
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ),
                     ccKanjiStrSeparate( skillMenuHelp[waitCount], 1 ) );
             }
             else
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( skillMenuHelp[waitCount], 0 ), 0 );
             }
             proccess++;
@@ -7241,12 +7229,12 @@ void ccMenuCtrl::ItemMenu()
             strT = ccKanjiStrSeparate( itemMenuHelp[waitCount], 1 );
             if ( *strT == 0 )
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( itemMenuHelp[waitCount], 0 ), 0 );
             }
             else
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( itemMenuHelp[waitCount], 0 ),
                     strT );
             }
@@ -7272,7 +7260,7 @@ void ccMenuCtrl::ItemMenu()
     case 10:
         if ( menuStatus == 0 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( itemMenuHelp[9], 0 ), 0 );
+            ccOpenInfo( ccKanjiStrSeparate( itemMenuHelp[9], 0 ), 0 );
             exceptionDisp = 0;
             reverseHead = 0;
             menuStatus = 1;
@@ -7891,7 +7879,7 @@ void ccMenuCtrl::ImportantItemMenu()
             }
             if ( pn < 0 )
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( puccigusoCallWarnStr, 0 ),
                     ccKanjiStrSeparate( puccigusoCallWarnStr, 1 ) );
                 waitCount = 0;
@@ -7926,12 +7914,12 @@ void ccMenuCtrl::ImportantItemMenu()
 
             if ( *strT == 0 )
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( itemMenuHelp[waitCount], 0 ), 0 );
             }
             else
             {
-                ccOpenHelp(
+                ccOpenInfo(
                     ccKanjiStrSeparate( itemMenuHelp[waitCount], 0 ),
                     strT );
             }
@@ -8287,7 +8275,7 @@ void ccMenuCtrl::ThrowItemMenu()
             strcat( str, " #G" );
             strcat( str, ccGetItemName( il->category, il->id ) );
             strcat( str, "#W." );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             exceptionDisp = 0;
             menuStatus = 1;
             ml->disp = 11;
@@ -8534,7 +8522,7 @@ void ccMenuCtrl::TargetMenu()
                              cmnd->condition.dead == 0 )
                         {
                             float pos[4];
-                            int i = 0;      // recorded in the debug info; nothing reads it
+                            int i = 0;      // the debug info records it; nothing reads it
 
                             sceVu0CopyVector( pos, cmnd->pos );
                             if ( ccCheckCameraDeg( pos, 5120 ) )
@@ -8592,12 +8580,12 @@ void ccMenuCtrl::TargetMenu()
             ml->disp = 4;
             if ( sid == 2 || sid == 3 || sid == 4 || sid == 5 )
             {
-                ccOpenHelp( ccKanjiStrSeparate( targetMenuDrainWarn, 0 ),
+                ccOpenInfo( ccKanjiStrSeparate( targetMenuDrainWarn, 0 ),
                             ccKanjiStrSeparate( targetMenuDrainWarn, 1 ) );
             }
             else
             {
-                ccOpenHelp( targetMenuWarn, 0 );
+                ccOpenInfo( targetMenuWarn, 0 );
             }
             proccess++;
             break;
@@ -8830,10 +8818,8 @@ void ccMenuCtrl::TargetMenu()
 
 // the item a data drain yields, by the erosion level and a roll of 16
 static int dataDrainErosionTbl[5][16] = {
-    { 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 23 },
-    { 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 21, 22, 24 },
-    { 0, 7, 8, 9, 10, 11, 12, 14, 15, 16, 15, 20, 19, 21, 22, 25 },
-    { 0, 8, 12, 15, 19, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 28 },
+    { 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 23 }, { 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 21, 22, 24 },
+    { 0, 7, 8, 9, 10, 11, 12, 14, 15, 16, 15, 20, 19, 21, 22, 25 }, { 0, 8, 12, 15, 19, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 28 },
     { 0, 14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 27, 28, 28, 29, 30 },
 };
 
@@ -9222,7 +9208,7 @@ void ccMenuCtrl::DataDrainMenu()
             ccBreathThread( 1 );
             Disp();
             ccBreathThread( 1 );
-            ccOpenHelp( ccKanjiStrSeparate( dataDrainWarn, 0 ), 0 );
+            ccOpenInfo( ccKanjiStrSeparate( dataDrainWarn, 0 ), 0 );
             bgStatus = 1;
             ccSleepAllThread();
             StillOn();
@@ -9813,7 +9799,7 @@ void ccMenuCtrl::DataDrainMenu()
             ccBreathThread( 1 );
             if ( ml->index != 29 )
             {
-                ccOpenHelp( ccKanjiStrSeparate( dataDrainWarn, 1 ),
+                ccOpenInfo( ccKanjiStrSeparate( dataDrainWarn, 1 ),
                             ccKanjiStrSeparate( dataDrainWarn,
                                                 ml->index + 2 ) );
             }
@@ -9825,13 +9811,13 @@ void ccMenuCtrl::DataDrainMenu()
                                             trapNum & 0xffff ) );
                 strcat( str, ccKanjiStrSeparate( dataDrainWarn,
                                                  ml->index + 2 ) );
-                ccOpenHelp( ccKanjiStrSeparate( dataDrainWarn, 1 ), str );
+                ccOpenInfo( ccKanjiStrSeparate( dataDrainWarn, 1 ), str );
                 ccSeOn( 79 );
                 menuFade->EntryFlash( 6, 0x8000ffff );
             }
             else
             {
-                ccOpenHelp( ccKanjiStrSeparate( dataDrainWarn, 1 ),
+                ccOpenInfo( ccKanjiStrSeparate( dataDrainWarn, 1 ),
                             ccKanjiStrSeparate( dataDrainWarn, 33 ) );
             }
             bgStatus = 1;
@@ -11305,7 +11291,7 @@ void ccMenuCtrl::EquipmentMenu()
             exceptionDisp = 0;
             char *strw = equipMenuWarn[waitCount];
 
-            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( strw, 0 ),
                         ccKanjiStrSeparate( strw, 1 ),
                         ccKanjiStrSeparate( strw, 2 ) );
             proccess++;
@@ -11687,13 +11673,14 @@ static void ccThEquipMenu( ccTscb *tscb )
 ccEquipChangeMenuSub
 ================
 */
-static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamElement *real, short *sklist, int ca, int sid )
+static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamElement *real, short *sklist,
+                                  int ca, int sid )
 {
     ccSpcParam *b = saveData->GetSpcParam( spcNum );
     ccEquipment eq = b->equipment;
     short *sl = ccGetSkillTable( saveData, spcNum );
     short sln[20];
-    int ix = 0;     // recorded in the debug info; nothing reads it
+    int ix = 0;     // the debug info records it; nothing reads it
 
     for ( int i = 0; i < 20; i++ )
     {
@@ -12243,7 +12230,7 @@ void ccMenuCtrl::PartyMenu()
         if ( game->area )
         {
             ml->disp = 4;
-            ccOpenHelp( partyMenuWarn[0], 0 );
+            ccOpenInfo( partyMenuWarn[0], 0 );
             proccess = 10;
             break;
         }
@@ -12337,7 +12324,7 @@ void ccMenuCtrl::PartyInMenu()
         ml->disp = 4;
         if ( ccPartyManager.num >= 3 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[2], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyMenuWarn[2], 0 ),
                         ccKanjiStrSeparate( partyMenuWarn[2], 1 ),
                         ccKanjiStrSeparate( partyMenuWarn[2], 2 ) );
             proccess = 10;
@@ -12354,7 +12341,7 @@ void ccMenuCtrl::PartyInMenu()
             }
             if ( ml->my == 0 )
             {
-                ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[3], 0 ),
+                ccOpenInfo( ccKanjiStrSeparate( partyMenuWarn[3], 0 ),
                             ccKanjiStrSeparate( partyMenuWarn[3], 1 ) );
                 proccess = 10;
             }
@@ -12436,7 +12423,7 @@ void ccMenuCtrl::PartyInMenu()
         strcpy( str, ccKanjiStrSeparate( partyInMenuInfo[0], 0 ) );
         strcat( str, saveData->GetSpcParam( faceNum )->base.name );
         strcat( str, ccKanjiStrSeparate( partyInMenuInfo[0], 1 ) );
-        ccOpenHelp( str, 0 );
+        ccOpenInfo( str, 0 );
         menuWindow->InitCursol( 1 );
         menuWindowPr->InitCursol( 1 );
         proccess++;
@@ -12505,7 +12492,7 @@ void ccMenuCtrl::PartyInMenu()
         {
             ml->x = 9;
             waitCount = 0;
-            ccOpenHelp( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
                         ccKanjiStrSeparate( partyInMenuInfo[1], 1 ) );
             proccess++;
         }
@@ -12549,7 +12536,7 @@ void ccMenuCtrl::PartyInMenu()
                     temp[0] = -1;
                 }
             }
-            ccOpenHelp( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
                         ccKanjiStrSeparate( partyInMenuInfo[1], 1 ) );
             waitCount = 0;
             tscb = ccStartThread( ccThPartyAdd, 34, 4096 );
@@ -12641,7 +12628,7 @@ void ccMenuCtrl::PartyInMenuDisp()
     ccMenuList *ml;
     char str[177];
     int i;
-    int cnum = 0;   // recorded in the debug info; nothing reads it
+    int cnum = 0;   // the debug info records it; nothing reads it
     int x;
     int y;
     char **strT;
@@ -12728,7 +12715,7 @@ void ccMenuCtrl::PartyOutMenu()
         ml->disp = 4;
         if ( ccPartyManager.num < 2 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
                         ccKanjiStrSeparate( partyMenuWarn[1], 1 ) );
             proccess = 10;
         }
@@ -12802,7 +12789,7 @@ void ccMenuCtrl::PartyOutMenu()
         strcpy( str, ccKanjiStrSeparate( partyOutMenuInfo[0], 0 ) );
         strcat( str, ccPartyManager.memberChar[ml->page]->base->name );
         strcat( str, ccKanjiStrSeparate( partyOutMenuInfo[0], 1 ) );
-        ccOpenHelp( str, 0 );
+        ccOpenInfo( str, 0 );
         menuWindow->InitCursol( 1 );
         menuWindowPr->InitCursol( 1 );
         proccess++;
@@ -12898,7 +12885,7 @@ void ccMenuCtrl::PartyDisbandMenu()
         ml->disp = 4;
         if ( ccPartyManager.num < 2 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyMenuWarn[1], 0 ),
                         ccKanjiStrSeparate( partyMenuWarn[1], 1 ) );
             proccess = 10;
         }
@@ -12906,7 +12893,7 @@ void ccMenuCtrl::PartyDisbandMenu()
         {
             panelStatus = 1;
             ml->disp = 11;
-            ccOpenHelp( ccKanjiStrSeparate( partyOutMenuInfo[1], 0 ), 0 );
+            ccOpenInfo( ccKanjiStrSeparate( partyOutMenuInfo[1], 0 ), 0 );
             ExtractKanji( dialogDefault );
             ml->select = 0;
             waitCount = 0;
@@ -13012,13 +12999,13 @@ void ccMenuCtrl::GateoutMenu()
         if ( game->inBattle )
         {
             ml->disp = 4;
-            ccOpenHelp( inBattleMenuWarn, 0 );
+            ccOpenInfo( inBattleMenuWarn, 0 );
             proccess = 10;
         }
         else
         {
             ml->disp = 11;
-            ccOpenHelp( gateoutMenuInfo, 0 );
+            ccOpenInfo( gateoutMenuInfo, 0 );
             ExtractKanji( dialogDefault );
             ml->select = 1;
             waitCount = 0;
@@ -13089,7 +13076,7 @@ void ccMenuCtrl::LogoutMenu()
     {
     case 0:
         ml->disp = 11;
-        ccOpenHelp( logoutMenuInfo, 0 );
+        ccOpenInfo( logoutMenuInfo, 0 );
         ExtractKanji( dialogDefault );
         ml->select = 1;
         waitCount = 0;
@@ -14020,7 +14007,7 @@ void ccMenuCtrl::ResetMenu()
         ExtractKanji( dialogDefault );
         ml->select = 1;
         waitCount = 0;
-        ccOpenHelp( resetMenuInfo[0], 0 );
+        ccOpenInfo( resetMenuInfo[0], 0 );
         proccess++;
         break;
     case 1:
@@ -14049,7 +14036,7 @@ void ccMenuCtrl::ResetMenu()
         if ( menuStatus == 0 )
         {
             menuStatus = 1;
-            ccOpenHelp( ccKanjiStrSeparate( resetMenuInfo[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( resetMenuInfo[1], 0 ),
                         ccKanjiStrSeparate( resetMenuInfo[1], 1 ) );
             ml->select = 1;
             waitCount = 0;
@@ -14105,7 +14092,7 @@ void ccMenuCtrl::DataDrainDemoMenu()
         {
             r = 1;
         }
-        ccOpenHelp( ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 0 ),
+        ccOpenInfo( ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 0 ),
                     ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 1 ) );
         exceptionDisp = 1;
         proccess++;
@@ -15099,7 +15086,7 @@ void ccMenuCtrl::GetItemMenu()
 {
     ccMenuList *ml;
     ccMenuList *mlPrev;
-    ccItemList *il = 0;     // recorded in the debug info; nothing reads it
+    ccItemList *il = 0;     // the debug info records it; nothing reads it
     char str[2][51];
     char *imp;
     int num;
@@ -15117,11 +15104,11 @@ void ccMenuCtrl::GetItemMenu()
         strcat( str[0], "#W!" );
         if ( ( itemNum >> 16 ) != 15 )
         {
-            ccOpenHelp( str[0], 0 );
+            ccOpenInfo( str[0], 0 );
         }
         else
         {
-            ccOpenHelp( str[0], ccKanjiStrSeparate( getItemMenuStr, 8 ) );
+            ccOpenInfo( str[0], ccKanjiStrSeparate( getItemMenuStr, 8 ) );
         }
         ccSeOn( 74 );
         waitCount = 0;
@@ -15484,7 +15471,7 @@ void ccMenuCtrl::ReplaceItemMenu()
             strcat( str[1], "#G" );
             strcat( str[1], ccGetItemName( trapNum >> 16, trapNum & 0xffff ) );
             strcat( str[1], "#W?" );
-            ccOpenHelp( str[0], str[1] );
+            ccOpenInfo( str[0], str[1] );
             menuWindow->InitCursol( 0 );
             menuWindowPr->InitCursol( 0 );
             exceptionDisp = 0;
@@ -15537,7 +15524,7 @@ void ccMenuCtrl::ReplaceItemMenu()
             strcat( str[1], "#G" );
             strcat( str[1], ccGetItemName( trapNum >> 16, trapNum & 0xffff ) );
             strcat( str[1], "#W!" );
-            ccOpenHelp( str[0], str[1] );
+            ccOpenInfo( str[0], str[1] );
             waitCount = 0;
             proccess++;
         }
@@ -15598,7 +15585,7 @@ void ccMenuCtrl::ReplaceItemMenu()
             strcat( str[0], "#G" );
             strcat( str[0], ccGetItemName( trapNum >> 16, trapNum & 0xffff ) );
             strcat( str[0], "#W?" );
-            ccOpenHelp( str[0], 0 );
+            ccOpenInfo( str[0], 0 );
             menuWindow->InitCursol( 0 );
             menuWindowPr->InitCursol( 0 );
             exceptionDisp = 0;
@@ -15933,7 +15920,7 @@ void ccMenuCtrl::TrapBoxMenu()
             proccess = 6;
             break;
         }
-        ccOpenHelp( ccKanjiStrSeparate( getTrapMenuStr, 0 ),
+        ccOpenInfo( ccKanjiStrSeparate( getTrapMenuStr, 0 ),
                     ccKanjiStrSeparate( getTrapMenuStr, tn ) );
         waitCount = 0;
         proccess++;
@@ -16239,7 +16226,7 @@ void ccMenuCtrl::TrapObjMenu()
             proccess = 4;
             break;
         }
-        ccOpenHelp( ccKanjiStrSeparate( getTrapMenuStr, 0 ),
+        ccOpenInfo( ccKanjiStrSeparate( getTrapMenuStr, 0 ),
                     ccKanjiStrSeparate( getTrapMenuStr, tn ) );
         waitCount = 0;
         proccess++;
@@ -16547,7 +16534,7 @@ void ccMenuCtrl::FountainMenu2()
         }
         else
         {
-            ccOpenHelp( ccKanjiStrSeparate( fountainMenuHelp[1], 0 ), 0 );
+            ccOpenInfo( ccKanjiStrSeparate( fountainMenuHelp[1], 0 ), 0 );
             proccess++;
         }
         break;
@@ -16639,7 +16626,7 @@ void ccMenuCtrl::FountainMenu3()
         strcpy( str, ccKanjiStrSeparate( fountainMenuHelp[2], 0 ) );
         strcat( str, ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
         strcat( str, "#W?" );
-        ccOpenHelp( str, 0 );
+        ccOpenInfo( str, 0 );
         proccess++;
         break;
     case 1:
@@ -16702,7 +16689,7 @@ void ccMenuCtrl::FountainMenu3()
         strcpy( str, "#G" );
         strcat( str, ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
         strcat( str, ccKanjiStrSeparate( fountainMenuHelp[3], 0 ) );
-        ccOpenHelp( str, 0 );
+        ccOpenInfo( str, 0 );
         proccess++;
         break;
     case 3:
@@ -17562,7 +17549,7 @@ void ccMenuCtrl::InuMenu()
     case 10:
         if ( menuStatus == 0 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( breedingMenuHelp[0], 0 ), 0 );
+            ccOpenInfo( ccKanjiStrSeparate( breedingMenuHelp[0], 0 ), 0 );
             proccess++;
         }
         break;
@@ -17819,7 +17806,7 @@ void ccMenuCtrl::BreedingMenu()
             strcat( str, " #G" );
             strcat( str, ccGetItemName( itemNum >> 16, itemNum & 0xffff ) );
             strcat( str, "#W." );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             ExtractKanji( dialogDefault );
             ml->x = 6;
             ml->y = 2;
@@ -17963,7 +17950,7 @@ void ccMenuCtrl::BreedingMenu()
             strcat( str, "#G" );
             strcat( str, ccGetItemName( 15, 49 ) );
             strcat( str, "#W!" );
-            ccOpenHelp( str, ccKanjiStrSeparate( getItemMenuStr, 8 ) );
+            ccOpenInfo( str, ccKanjiStrSeparate( getItemMenuStr, 8 ) );
             saveData->AddItem( 0, 15, 49, 1 );
             ccSeOn( 74 );
             proccess++;
@@ -18032,7 +18019,7 @@ void ccMenuCtrl::BreedingMenuDisp()
     int impi;
     int my;
     int dy;
-    int x = 0;      // recorded in the debug info; nothing reads it
+    int x = 0;      // the debug info records it; nothing reads it
     int y;
     int df;
     GROWTH_PARAM *g;
@@ -18581,7 +18568,7 @@ void ccMenuCtrl::TradeMenu()
                 drainItem[1] = -1;
                 drainItem[2] = -1;
                 drainItem[3] = -1;
-                ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[0], 0 ),
+                ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[0], 0 ),
                             ccKanjiStrSeparate( tradeMenuHelp[0], 1 ) );
             }
             bgStatus = 1;
@@ -18688,7 +18675,7 @@ void ccMenuCtrl::TradeMenu()
             ccSleepAllThread();
             StillOn();
         }
-        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
+        ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
         proccess++;
         break;
     case 21:
@@ -18705,7 +18692,7 @@ void ccMenuCtrl::TradeMenu()
             ccSleepAllThread();
             StillOn();
         }
-        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
+        ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
         proccess++;
         break;
     case 31:
@@ -18722,7 +18709,7 @@ void ccMenuCtrl::TradeMenu()
             ccSleepAllThread();
             StillOn();
         }
-        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[4], 0 ),
+        ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[4], 0 ),
                     ccKanjiStrSeparate( tradeMenuHelp[4], 1 ) );
         proccess++;
         break;
@@ -18865,7 +18852,7 @@ void ccMenuCtrl::TradeSubMenu()
         ml->disp = 4;
         if ( !ml->index )
         {
-            ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[1], 0 ),
                         ccKanjiStrSeparate( tradeMenuHelp[1], 1 ),
                         ccKanjiStrSeparate( tradeMenuHelp[1], 2 ) );
         }
@@ -19245,7 +19232,7 @@ void ccMenuCtrl::TradeSubMenu()
             ExtractKanji( dialogDefault );
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
-            ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[2], 0 ), 0 );
+            ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[2], 0 ), 0 );
             proccess++;
         }
         break;
@@ -19372,7 +19359,7 @@ void ccMenuCtrl::TradeSubMenu()
             strcat( str, ccGetItemName( drainItem[0] >> 16,
                                         drainItem[0] & 0xffff ) );
             strcat( str, "#W!" );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             proccess++;
         }
         break;
@@ -19419,7 +19406,7 @@ void ccMenuCtrl::TradeSubMenu()
                     strcat( str, ccGetItemName( drainItem[i] >> 16,
                                                 drainItem[i] & 0xffff ) );
                     strcat( str, "#W." );
-                    ccOpenHelp( str, 0 );
+                    ccOpenInfo( str, 0 );
                     ccSeOn( 92 );
                     drainItem[i] = -1;
                     proccess++;
@@ -19483,7 +19470,7 @@ void ccMenuCtrl::TradeSubMenu()
                 strcat( str, ccGetItemName( drainItem[ix] >> 16,
                                             drainItem[ix] & 0xffff ) );
                 strcat( str, "#W." );
-                ccOpenHelp( str, 0 );
+                ccOpenInfo( str, 0 );
                 drainItem[ix] = -1;
                 proccess++;
             }
@@ -19535,7 +19522,7 @@ void ccMenuCtrl::TradeSubMenu()
             ccSleepAllThread();
             StillOn();
         }
-        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
+        ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
         proccess++;
         break;
     case 21:
@@ -19552,7 +19539,7 @@ void ccMenuCtrl::TradeSubMenu()
             ccSleepAllThread();
             StillOn();
         }
-        ccOpenHelp( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
+        ccOpenInfo( ccKanjiStrSeparate( tradeMenuHelp[3], 0 ), 0 );
         proccess++;
         break;
     case 31:
@@ -19575,12 +19562,12 @@ void ccMenuCtrl::TradeSubMenu()
         strw = tradeMenuHelp[waitCount];
         if ( *ccKanjiStrSeparate( strw, 2 ) == 0 )
         {
-            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( strw, 0 ),
                         ccKanjiStrSeparate( strw, 1 ) );
         }
         else
         {
-            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( strw, 0 ),
                         ccKanjiStrSeparate( strw, 1 ),
                         ccKanjiStrSeparate( strw, 2 ) );
         }
@@ -20925,7 +20912,7 @@ void ccMenuCtrl::SellMenu()
             dec2sjis( i, strN, 16, 0 );
             strcat( str, strN );
             strcat( str, ccKanjiStrSeparate( sellMenuHelp[1], 2 ) );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             exceptionDisp = 0;
             menuStatus = 1;
             ml->disp = 11;
@@ -21318,7 +21305,7 @@ void ccMenuCtrl::BuyMenu()
             dec2sjis( gold, strN, 16, 0 );
             strcat( str, strN );
             strcat( str, ccKanjiStrSeparate( buyMenuHelp[1], 2 ) );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             exceptionDisp = 0;
             menuStatus = 1;
             ml->disp = 11;
@@ -21386,12 +21373,12 @@ void ccMenuCtrl::BuyMenu()
         {
             if ( temp[0] == 2 )
             {
-                ccOpenHelp( ccKanjiStrSeparate( buyMenuHelp[temp[0]], 0 ), 0 );
+                ccOpenInfo( ccKanjiStrSeparate( buyMenuHelp[temp[0]], 0 ), 0 );
             }
             else
             {
                 strw = buyMenuHelp[temp[0]];
-                ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+                ccOpenInfo( ccKanjiStrSeparate( strw, 0 ),
                             ccKanjiStrSeparate( strw, 1 ),
                             ccKanjiStrSeparate( strw, 2 ) );
             }
@@ -22348,7 +22335,7 @@ void ccMenuCtrl::ItemDepositMenu()
             strcat( str, " #G" );
             strcat( str, ccGetItemName( il->category, il->id ) );
             strcat( str, "#W." );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             exceptionDisp = 0;
             menuStatus = 1;
             ml->disp = 11;
@@ -22417,7 +22404,7 @@ void ccMenuCtrl::ItemDepositMenu()
         if ( menuStatus == 0 )
         {
             strw = itemDepositMenuHelp[waitCount];
-            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( strw, 0 ),
                         ccKanjiStrSeparate( strw, 1 ) );
             proccess++;
         }
@@ -22722,7 +22709,7 @@ void ccMenuCtrl::ItemDrawMenu()
             strcat( str, " #G" );
             strcat( str, ccGetItemName( il->category, il->id ) );
             strcat( str, "#W." );
-            ccOpenHelp( str, 0 );
+            ccOpenInfo( str, 0 );
             exceptionDisp = 0;
             menuStatus = 1;
             ml->disp = 11;
@@ -22796,7 +22783,7 @@ void ccMenuCtrl::ItemDrawMenu()
         if ( menuStatus == 0 )
         {
             strw = itemDrawMenuHelp[waitCount];
-            ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( strw, 0 ),
                         ccKanjiStrSeparate( strw, 1 ),
                         ccKanjiStrSeparate( strw, 2 ) );
             proccess++;
@@ -23279,7 +23266,7 @@ void ccMenuCtrl::GtRandomMenu()
         strcat( str, " " );
         wp = worldman->GetWordParamPtr( temp[2] );
         ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
-        ccOpenHelp( gtMenuInfo, str );
+        ccOpenInfo( gtMenuInfo, str );
         ccSetMessagePos( ccMsg, 39.0f, 444.0f );
         worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
         proccess++;
@@ -24439,7 +24426,7 @@ void ccMenuCtrl::GtListMenu()
         ml->disp = 4;
         if ( ml->my == 0 )
         {
-            ccOpenHelp( gtListMenuWarn, 0 );
+            ccOpenInfo( gtListMenuWarn, 0 );
             proccess = 10;
         }
         else
@@ -24524,7 +24511,7 @@ void ccMenuCtrl::GtListMenu()
             strcat( str, " " );
             wp = worldman->GetWordParamPtr( temp[2] );
             ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
-            ccOpenHelp( gtMenuInfo, str );
+            ccOpenInfo( gtMenuInfo, str );
             ccSetMessagePos( ccMsg, 39.0f, 444.0f );
             worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
             proccess++;
@@ -24752,7 +24739,7 @@ void ccMenuCtrl::GtRecordMenu()
         }
         if ( ml->my == 0 )
         {
-            ccOpenHelp( gtListMenuWarn, 0 );
+            ccOpenInfo( gtListMenuWarn, 0 );
             proccess = 10;
         }
         else
@@ -24839,7 +24826,7 @@ void ccMenuCtrl::GtRecordMenu()
             strcat( str, " " );
             wp = worldman->GetWordParamPtr( temp[2] );
             ccKanjiStrcat( str, wp->word, ccKanjiStrlen( wp->word ) );
-            ccOpenHelp( gtMenuInfo, str );
+            ccOpenInfo( gtMenuInfo, str );
             ccSetMessagePos( ccMsg, 39.0f, 444.0f );
             worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
             proccess++;
@@ -25076,7 +25063,7 @@ void ccMenuCtrl::GtTownMenu()
             }
             if ( ml->y == 0 )
             {
-                ccOpenHelp( gtTownMenuWarn, 0 );
+                ccOpenInfo( gtTownMenuWarn, 0 );
                 proccess = 1;
             }
             else
@@ -25160,7 +25147,7 @@ void ccMenuCtrl::GtTownMenu()
         strcpy( str, gtMenuInfo );
         strcat( str, ccKanjiStrSeparate( gtTownMenuStr, ml->index ) );
         strcat( str, "." );
-        ccOpenHelp( str, 0 );
+        ccOpenInfo( str, 0 );
         menuWindow->InitCursol( 1 );
         menuWindowPr->InitCursol( 1 );
         proccess++;
@@ -26183,7 +26170,7 @@ void ccMenuCtrl::PartyInMenuT()
         strcpy( str, ccKanjiStrSeparate( partyInMenuInfo[0], 0 ) );
         strcat( str, saveData->GetSpcParam( faceNum )->base.name );
         strcat( str, ccKanjiStrSeparate( partyInMenuInfo[0], 1 ) );
-        ccOpenHelp( str, 0 );
+        ccOpenInfo( str, 0 );
         menuWindow->InitCursol( 1 );
         menuWindowPr->InitCursol( 1 );
         proccess++;
@@ -26209,7 +26196,7 @@ void ccMenuCtrl::PartyInMenuT()
         if ( menuStatus == 0 )
         {
             ml->x = 9;
-            ccOpenHelp( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
+            ccOpenInfo( ccKanjiStrSeparate( partyInMenuInfo[1], 0 ),
                         ccKanjiStrSeparate( partyInMenuInfo[1], 1 ) );
             waitCount = 0;
             tscb = ccStartThread( ccThPartyAdd, 34, 4096 );
@@ -26441,7 +26428,7 @@ void ccMenuCtrl::GtNewMenuT()
         }
         reverseHead = 254;
         waitCount = 0;
-        ccOpenHelp( ccKanjiStrSeparate( em[35].str, 0 ),
+        ccOpenInfo( ccKanjiStrSeparate( em[35].str, 0 ),
                     ccKanjiStrSeparate( em[35].str, 1 ),
                     ccKanjiStrSeparate( em[35].str, 2 ) );
         ccSetHelpPos( ccMsg, 39.0f, 444.0f );

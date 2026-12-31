@@ -288,12 +288,6 @@ void kyviaCore::SetCoreBaseParam( int kLv, int attribute )
     KyviaLV = kLv;
 }
 
-// invented name: takes a character's position
-static inline void kyviaCoreCopyPos( kyviaCore *b, ccChar *ch )
-{
-    sceVu0CopyVector( b->pos, ch->pos );
-}
-
 /*
 ================
 kyviaCore::kyviaCore
@@ -303,7 +297,7 @@ kyviaCore::kyviaCore()
 {
     InitData();
     OffDraw();
-    kyviaCoreCopyPos( this, plw.pw );
+    _CopyPos( plw.pw );
     ccVu0ClearVector( dirc );
     clump = 0;
     bossCamSW = 0;

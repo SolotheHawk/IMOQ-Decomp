@@ -477,7 +477,8 @@ void ccFileExistCheck( int loadtype )
                     exist[i] = 0;
                     break;
                 }
-                if ( dbgList[i].category == sceneFileList[j].category && strcmp( dbgList[i].name, sceneFileList[j].name ) == 0 )
+                if ( dbgList[i].category == sceneFileList[j].category
+                     && strcmp( dbgList[i].name, sceneFileList[j].name ) == 0 )
                 {
                     exist[i] = 1;
                     num++;
@@ -756,7 +757,8 @@ static void ccFileListLoad( void *data )
         existFlag = 0;
         for ( j = 0; j < sceneFileListNumOld; j++ )
         {
-            if ( dbgList[j].category == sceneFileList[i].category && strcmp( dbgList[j].name, sceneFileList[i].name ) == 0 )
+            if ( dbgList[j].category == sceneFileList[i].category
+                 && strcmp( dbgList[j].name, sceneFileList[i].name ) == 0 )
             {
                 existFlag = 1;
                 ccsLoad[i] = (ccStream *)ccsPtr2[cmp];
@@ -1016,7 +1018,8 @@ static int loadCheck()
         loadCheckFlag = 0;
         for ( j = 0; j < sceneFileListNumOld; j++ )
         {
-            if ( dbgList[j].category == sceneFileList[i].category && strcmp( dbgList[j].name, sceneFileList[i].name ) == 0 )
+            if ( dbgList[j].category == sceneFileList[i].category
+                 && strcmp( dbgList[j].name, sceneFileList[i].name ) == 0 )
             {
                 loadCheckFlag = 1;
                 break;

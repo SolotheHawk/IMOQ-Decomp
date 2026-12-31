@@ -677,7 +677,8 @@ void ccFellow::Action()
                 runFlag = 0;
                 FaceTarget();
                 SetArmsEffectColor( skillID );
-                ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                 ccSkillDamageValue( this, targetChar, 1 ), targetChar );
             }
             break;
             default:
@@ -725,7 +726,8 @@ void ccFellow::Action()
                 st = ccSkillCheckType( skillID );
                 if ( st == 0 || st == 1 )
                 {
-                    ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, skillID ), targetChar );
+                    ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                     ccSkillDamageValue( this, targetChar, skillID ), targetChar );
                 }
             }
             break;
@@ -767,7 +769,8 @@ void ccFellow::Action()
                         {
                             moveFlag = 0;
                         }
-                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                         ccSkillDamageValue( this, targetChar, 1 ), targetChar );
                     }
                 }
                 else if ( actNum < 7 )
@@ -809,7 +812,8 @@ void ccFellow::Action()
                         {
                             moveFlag = 0;
                         }
-                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, 1 ), targetChar );
+                        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                                         ccSkillDamageValue( this, targetChar, 1 ), targetChar );
                     }
                 }
             }
@@ -836,7 +840,8 @@ void ccFellow::Action()
     {
         atkAnmCnt++;
     }
-    if ( !ai->manualSW && condition.hold == 0 && condition.sleep == 0 && condition.paralysis == 0 && condition.dead == 0 && actNum < 4 && game->inBattle != 1 )
+    if ( !ai->manualSW && condition.hold == 0 && condition.sleep == 0 && condition.paralysis == 0
+         && condition.dead == 0 && actNum < 4 && game->inBattle != 1 )
     {
         if ( ++reactCnt > 450 )
         {
@@ -1457,11 +1462,14 @@ counted:
     ai->atkTargetCnt++;
     if ( itemUse )
     {
-        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, ccGetItemParam( result )->skillID ), targetChar );
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                         ccSkillDamageValue( this, targetChar,
+                                             ccGetItemParam( result )->skillID ), targetChar );
     }
     else if ( result != 1 )
     {
-        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0, ccSkillDamageValue( this, targetChar, result ), targetChar );
+        ccAISysMsgSendP( 0x10008, -1, CheckSysMsgID(), CheckSysMsgID(), 0, 0,
+                         ccSkillDamageValue( this, targetChar, result ), targetChar );
     }
     return 1;
 }

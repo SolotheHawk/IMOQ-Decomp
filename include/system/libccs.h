@@ -29,7 +29,8 @@ struct ccAnmCtrlFVec3Fix;
 class ccAnmChunk : public ccChunkBasis
 {   // size 0x30
 public:
-    void ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  );
+    void ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl,
+                           unsigned int &num, unsigned short  );
     ~ccAnmChunk();
 
     ccAnmChunk *next;                            // 0x08

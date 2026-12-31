@@ -32,7 +32,8 @@ public:
     virtual void exclusive() {}
     virtual void note( ccAnmNote * ) {}
     void moveEnemy();
-    void actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd, float paramSpd, float paramReduce );
+    void actMove( float targetMd, float paramMd, float targetDd, float paramDd, float targetSpd,
+                  float paramSpd, float paramReduce );
     void noteEnemy();
     void setAct( int act );
     void actEscape( int escType, float escReduce );

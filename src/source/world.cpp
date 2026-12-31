@@ -64,7 +64,8 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
             minimap->SetAlpha( 64.0f * rate );
             circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
             circleY = MapCellPos( ypos, fobj2[i]->my );
-            minimap->SetPosInt( circleX - subx - KeyIconTBL[fieldType][fobj2[i]->idx].ofsx, circleY - suby - KeyIconTBL[fieldType][fobj2[i]->idx].ofsy );
+            minimap->SetPosInt( circleX - subx - KeyIconTBL[fieldType][fobj2[i]->idx].ofsx,
+                                circleY - suby - KeyIconTBL[fieldType][fobj2[i]->idx].ofsy );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
@@ -75,7 +76,8 @@ void WORLD::DrawKeyObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
             minimap->SetAlpha( 64.0f * rate );
             circleX = MapCellPos( xpos, 79 - fobj2[i]->mx );
             circleY = MapCellPos( ypos, fobj2[i]->my );
-            minimap->SetPosInt( circleX - subx - SubIconTBL[fieldType][fobj2[i]->idx].ofsx, circleY - suby - SubIconTBL[fieldType][fobj2[i]->idx].ofsy );
+            minimap->SetPosInt( circleX - subx - SubIconTBL[fieldType][fobj2[i]->idx].ofsx,
+                                circleY - suby - SubIconTBL[fieldType][fobj2[i]->idx].ofsy );
             minimap->SetCenter( 0.0f, 0.0f );
             minimap->MakePacket( 0, 1 );
         }
@@ -102,24 +104,31 @@ void WORLD::DrawSubObjectOnMiniMap( int subx, int suby, int *xpos, int *ypos, fl
             {
                 if ( fobj[i][j]->type == 3 )
                 {
-                    minimap->SetTexel( BaseIconTBL[fieldType][fobj[i][j]->idx].x, BaseIconTBL[fieldType][fobj[i][j]->idx].y );
-                    minimap->SetSize( BaseIconTBL[fieldType][fobj[i][j]->idx].w, BaseIconTBL[fieldType][fobj[i][j]->idx].h );
+                    minimap->SetTexel( BaseIconTBL[fieldType][fobj[i][j]->idx].x,
+                                       BaseIconTBL[fieldType][fobj[i][j]->idx].y );
+                    minimap->SetSize( BaseIconTBL[fieldType][fobj[i][j]->idx].w,
+                                      BaseIconTBL[fieldType][fobj[i][j]->idx].h );
                     minimap->SetAlpha( 64.0f * rate );
                     circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
                     circleY = MapCellPos( ypos, fobj[i][j]->my );
-                    minimap->SetPosInt( circleX - subx - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsx, circleY - suby - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    minimap->SetPosInt( circleX - subx - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsx,
+                                        circleY - suby - BaseIconTBL[fieldType][fobj[i][j]->idx].ofsy );
                     minimap->SetCenter( 0.0f, 0.0f );
                     minimap->MakePacket( 0, 1 );
                 }
                 else if ( fobj[i][j]->type == 4 )
                 {
-                    minimap->SetTexel( TreeIconTBL[fieldType][fobj[i][j]->idx].x, TreeIconTBL[fieldType][fobj[i][j]->idx].y );
-                    minimap->SetSize( TreeIconTBL[fieldType][fobj[i][j]->idx].w, TreeIconTBL[fieldType][fobj[i][j]->idx].h );
-                    minimap->SetCenter( TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx, TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    minimap->SetTexel( TreeIconTBL[fieldType][fobj[i][j]->idx].x,
+                                       TreeIconTBL[fieldType][fobj[i][j]->idx].y );
+                    minimap->SetSize( TreeIconTBL[fieldType][fobj[i][j]->idx].w,
+                                      TreeIconTBL[fieldType][fobj[i][j]->idx].h );
+                    minimap->SetCenter( TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx,
+                                        TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
                     minimap->SetAlpha( 64.0f * rate );
                     circleX = MapCellPos( xpos, 79 - fobj[i][j]->mx );
                     circleY = MapCellPos( ypos, fobj[i][j]->my );
-                    minimap->SetPosInt( circleX - subx - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx, circleY - suby - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
+                    minimap->SetPosInt( circleX - subx - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsx,
+                                        circleY - suby - TreeIconTBL[fieldType][fobj[i][j]->idx].ofsy );
                     minimap->SetCenter( 0.0f, 0.0f );
                     minimap->MakePacket( 0, 1 );
                 }
@@ -1907,7 +1916,7 @@ void WORLD::DrawEffect()
 {
     int i;
     int weather = worldman->GetWeather();
-    static int sleep = 0;                    // recorded; nothing reads it
+    static int sleep = 0;                    // the debug info records it; nothing reads it
     float dist;
     float tmp[4];
     float camPos[4];
@@ -2933,7 +2942,8 @@ void WORLD::SetCover()
                 }
                 z = GetHeight( xpos, ypos );
                 fc = new FCOVER;
-                fc->SetPosition( i, j, t, field, ccs, SmallMeshName[fieldType].p[fieldrand( SmallMeshName[fieldType].num )], z );
+                fc->SetPosition( i, j, t, field, ccs,
+                                 SmallMeshName[fieldType].p[fieldrand( SmallMeshName[fieldType].num )], z );
                 fcover[i][j] = fc;
                 field->SetSmallMESH( 2 * i + 1 + x, 2 * j + 1 + y, fcover[i][j]->model );
             }

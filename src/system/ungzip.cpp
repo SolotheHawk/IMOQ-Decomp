@@ -380,7 +380,8 @@ void ccUngzip::flush_window()
 ccUngzip::huft_build
 ================
 */
-int ccUngzip::huft_build( unsigned int *b, unsigned int n, unsigned int s, unsigned short *d, unsigned short *e, ccUngzip::huft **t, int *m )
+int ccUngzip::huft_build( unsigned int *b, unsigned int n, unsigned int s, unsigned short *d,
+                          unsigned short *e, ccUngzip::huft **t, int *m )
 {
     unsigned int a;
     unsigned int c[BMAX + 1];

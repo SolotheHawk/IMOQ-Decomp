@@ -205,6 +205,9 @@ public:
     int GetEraseTarget() { return m_bEraseTarget; }
     // invented name: the speed it moves at (the Move functions record a local set from it in f20)
     float GetMoveSpd() { return moveSpd; }
+    // invented names: take a character's position and direction (retail loads the character before `this`)
+    void _CopyPos( ccChar *ch ) { sceVu0CopyVector( pos, ch->pos ); }
+    void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
     void InitStageEffect();
     void InitBossEffect( int  );
     void InitCenterPos();

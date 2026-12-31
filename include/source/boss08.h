@@ -69,8 +69,6 @@ public:
     // a plain callback: no this
     static void WaveFuncCB( ccAnm *anm, float *pos );
     void OnThinkPollen();
-    void _CopyPos( ccChar *ch ); // invented: inline, boss08.cpp
-    void _CopyDirc( ccChar *ch ); // invented: inline, boss08.cpp
     void _SetEntrySeedNum( int num ); // invented: inline, boss08.cpp
     void _ShotSeed( int num ); // invented: inline, boss08.cpp
     void _EntrySeedTargets(); // invented: inline, boss08.cpp

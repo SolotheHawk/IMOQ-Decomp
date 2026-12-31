@@ -47,14 +47,10 @@ STATIC_MODEL_INFO RT_MODELTABLE02[20] =
 
 STATIC_OBJ_INFO RT_OBJTABLE02[9] =
 {
-    { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_1pos", 100000.0f },
-    { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_2pos", 100000.0f },
-    { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_3pos", 100000.0f },
-    { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_4pos", 100000.0f },
-    { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_1pos", 100000.0f },
-    { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_2pos", 100000.0f },
-    { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_3pos", 100000.0f },
-    { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_4pos", 100000.0f },
+    { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_1pos", 100000.0f }, { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_2pos", 100000.0f },
+    { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_3pos", 100000.0f }, { 2, 0, "ANM_sr2win1a", 2, "DMY_sr2win1_4pos", 100000.0f },
+    { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_1pos", 100000.0f }, { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_2pos", 100000.0f },
+    { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_3pos", 100000.0f }, { 2, 0, "ANM_sr2win2a", 2, "DMY_sr2win2_4pos", 100000.0f },
     { 3, "CMP_sr2bal1", "ANM_sr2bal1a", 0, 0, 100000.0f },
 };
 
@@ -572,7 +568,8 @@ void ROOTTOWN02::DrawMap()
                 }
                 else
                 {
-                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f,
+                                    ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT02ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
                     RT02ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }

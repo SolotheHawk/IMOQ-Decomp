@@ -379,18 +379,6 @@ inline void BOOK::ItemEffect()
 
 /*
 ================
-ccOpenInfo
-
-A message with no name (invented name; retail loads the lines before ccMsg).
-================
-*/
-static inline void ccOpenInfo( char *m0, char *m1, char *m2 = 0 )
-{
-    ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
-}
-
-/*
-================
 BOOK::HoldMsg
 
 Places the message window and keeps the book drawn until it is closed
@@ -2810,7 +2798,8 @@ void BOOK::Disp03()
             {
                 SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
             }
-            sprintf( s0, "%.2d:                       %2d", i + scrollInfo.pageTop + 1, charData[i + scrollInfo.pageTop].tradeNum );
+            sprintf( s0, "%.2d:                       %2d", i + scrollInfo.pageTop + 1,
+                     charData[i + scrollInfo.pageTop].tradeNum );
             ccCopyStr( s1, s0 );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
@@ -3135,7 +3124,8 @@ void BOOK::Disp04()
             {
                 SetSpriteColor( msg[i + scrollInfo.pageIndexNum], 16 );
             }
-            sprintf( s0, "%.3d:                      %2d", i + scrollInfo.pageTop, enemyData[i + scrollInfo.pageTop - 1].killCnt );
+            sprintf( s0, "%.3d:                      %2d", i + scrollInfo.pageTop,
+                     enemyData[i + scrollInfo.pageTop - 1].killCnt );
             ccCopyStr( s1, s0 );
             msg[i + scrollInfo.pageIndexNum]->SetKt( 1 );
             msg[i + scrollInfo.pageIndexNum]->Disp( s1, -1, 1.0f, 1.0f );
@@ -3310,7 +3300,8 @@ void BOOK::Disp04()
             num = ccGetEnemyItem( now, i );
             if ( num )
             {
-                msg[13 + i]->Disp( ccGetItemName( category = (int)( num & 0xffff0000 ) >> 16, ccGetCodeID( num ) ), -1, 1.0f, 1.0f );
+                msg[13 + i]->Disp( ccGetItemName( category = (int)( num & 0xffff0000 ) >> 16,
+                                                  ccGetCodeID( num ) ), -1, 1.0f, 1.0f );
             }
             else if ( !i )
             {

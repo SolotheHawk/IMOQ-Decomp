@@ -214,7 +214,8 @@ int audioDecCreate( AudioDec *ad, unsigned char *buff, int buffSize, int iopBuff
 int viBufReset( ViBuf *f );
 int mpegNodata( sceMpeg *, sceMpegCbData *, void * );
 int vblankHandler();
-int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag, int tagSize, TimeStamp *pts, int n_pts );
+int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_long128 *data, u_long128 *tag,
+                    int tagSize, TimeStamp *pts, int n_pts );
 int videoDecSetStream( VideoDec *vd, int strType, int ch, int (*cb)(sceMpeg *, sceMpegCbData *, void *), void *data );
 void endDisplay();
 void audioDecStart( AudioDec *ad );

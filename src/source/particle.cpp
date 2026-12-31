@@ -57,7 +57,7 @@ void ccThParticle( void *data )
 {
     ccTscb *tsm;
     ccParticleCtrl *pcp;
-    int num = 0;                             // recorded by the debug info; nothing reads it
+    int num = 0;                             // the debug info records it; nothing reads it
     int strFlag;
 
     tsm = (ccTscb *)data;
@@ -619,7 +619,8 @@ int ccParticleForceField::Calc( void *p )
 ccParticleGenerator::ccParticleGenerator
 ================
 */
-ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1, ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 )
+ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticleForceFieldParam *f1,
+                                          ccParticleForceFieldParam *f2, ccParticleForceFieldParam *f3, ccParticleForceFieldParam *f4 )
 {
     int i;
     ccParticleForceFieldParam *f;
@@ -1455,7 +1456,8 @@ retry:
         ( (ccClump *)pChar )->SetFogSw( 0 );
         if ( orgCLUT )
         {
-            ( (ccClump *)pChar )->ChangeClut( (ccClutChunk *)particleCcsAdrs[pTex], (ccClutChunk *)particleCcsAdrs[orgCLUT] );
+            ( (ccClump *)pChar )->ChangeClut( (ccClutChunk *)particleCcsAdrs[pTex],
+                                              (ccClutChunk *)particleCcsAdrs[orgCLUT] );
         }
         break;
     case 2:
@@ -1464,7 +1466,8 @@ retry:
         ( (ccAnm *)pChar )->SetFogSw( 0 );
         if ( orgCLUT )
         {
-            ( (ccAnm *)pChar )->ChangeClut( (ccClutChunk *)particleCcsAdrs[pTex], (ccClutChunk *)particleCcsAdrs[orgCLUT] );
+            ( (ccAnm *)pChar )->ChangeClut( (ccClutChunk *)particleCcsAdrs[pTex],
+                                            (ccClutChunk *)particleCcsAdrs[orgCLUT] );
         }
         break;
     }

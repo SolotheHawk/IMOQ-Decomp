@@ -860,7 +860,8 @@ void ccFallElement::Main()
 
             if ( m_attr != 8 )
             {
-                if ( count == DAMAGE[0] + 5 || count == DAMAGE[1] + 5 || count == DAMAGE[2] + 5 || count == DAMAGE[3] + 5 )
+                if ( count == DAMAGE[0] + 5 || count == DAMAGE[1] + 5 || count == DAMAGE[2] + 5
+                     || count == DAMAGE[3] + 5 )
                 {
                     if ( ccSkillEntryCheck( m_skillPtr ) )
                     {
@@ -2074,7 +2075,8 @@ ccEffectElement *ccDarkUpheavalMngrElement::_Entry( int s )
     float pp[4];
     float rr[4];
     int sc = 0; // the debug info records it; nothing reads it
-    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000, (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
+    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000,
+                               (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
 
     elm = new ccDarkHandElement;
     elm->m_life = 80;
@@ -2848,7 +2850,8 @@ ccEffectElement *ccTreeUpheavalMngrElement::_EntryLevel4( int s )
     float r;
     float pp[4];
     float rr[4];
-    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000, (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
+    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000,
+                               (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
 
     eff = new ccTreeUpheavalElement( -1 );
     if ( eff )
@@ -3093,7 +3096,8 @@ ccEffectElement *ccSoilUpheavalMngrElement::_Entry( int s )
     float sc;
     float pp[4];
     float rr[4];
-    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000, (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
+    short pillarDegTbl[16] = { 0x0000, (short)0x8000, 0x4000, (short)0xc000, 0x6000, (short)0xe000, 0x2000,
+                               (short)0xa000, (short)0xc000, 0x4000, 0x0000, (short)0x8000, 0x2000, (short)0xa000, 0x6000, (short)0xe000 };
 
     eff = new ccSoilUpheavalElement( -1 );
     if ( eff )
@@ -3407,9 +3411,9 @@ void ccWaterSummonsElement::Level4()
     ELEMENT_T *elements;
     int allEnd;
     float r[4];
-    float v = 0.0f;    // the debug info records it and nothing reads it
+    float v = 0.0f;    // the debug info records it; nothing reads it
     int elmNum;
-    int level = 0;     // the debug info records it and nothing reads it
+    int level = 0;     // the debug info records it; nothing reads it
     int i;
 
     elements = m_elements;
@@ -4037,7 +4041,7 @@ void ccDarkSummonsElement::Main()
         BALL_T *tbl;
         float Btime;
         ccLightBallElement *elm;
-        int deleteNum = 0;    // the debug info records it and nothing reads it
+        int deleteNum = 0;    // the debug info records it; nothing reads it
         int count;
         float nposP[4];
         int bAllEnd;
@@ -4351,8 +4355,8 @@ void ccSoilSummonsElement::Main()
     float posP[4];
     float epP[4];
     float mat[4][4];
-    int fadeEnd = 0;     // the debug info records it and nothing reads it
-    int scaleEnd = 0;    // the debug info records it and nothing reads it
+    int fadeEnd = 0;     // the debug info records it; nothing reads it
+    int scaleEnd = 0;    // the debug info records it; nothing reads it
     int allEnd;
     int i;
     float speed;
@@ -4967,7 +4971,7 @@ void ccGoblinSummonsElement::Main()
     {
     case 3:
     {
-        ccStarElement *elm = 0;    // the debug info records it and nothing reads it
+        ccStarElement *elm = 0;    // the debug info records it; nothing reads it
         STAR_T *star;
         int i;
         float v[4];
@@ -5180,7 +5184,8 @@ ccMagicCircleElement::ccMagicCircleElement
 ccMagicCircleElement::ccMagicCircleElement( int attr )
 {
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
-    char *cltTbl[7] = { "CLT_x031c1", "CLT_x031c2", "CLT_x031c3", "CLT_x031c4", "CLT_x031c5", "CLT_x031c6", "CLT_x031" };
+    char *cltTbl[7] = { "CLT_x031c1", "CLT_x031c2", "CLT_x031c3", "CLT_x031c4", "CLT_x031c5", "CLT_x031c6",
+                        "CLT_x031" };
     ccClutChunk *clt;
     char *name;
     ccClutChunk *cltOld;
@@ -5926,7 +5931,8 @@ ccIceElement::ccIceElement
 ccIceElement::ccIceElement( int type )
 {
     ccStream *ccsc = ccStream::GetCCSAdrs( "particle" );
-    char *nameTbl[9] = { "CMP_x201a", "CMP_x201b", "CMP_x201c", "CMP_x201d", "CMP_x202a", "CMP_x202b", "CMP_x202c", "CMP_x202d", "CMP_x203a" };
+    char *nameTbl[9] = { "CMP_x201a", "CMP_x201b", "CMP_x201c", "CMP_x201d", "CMP_x202a", "CMP_x202b",
+                         "CMP_x202c", "CMP_x202d", "CMP_x203a" };
 
     if ( type < 0 || type > 8 )
     {
@@ -7230,7 +7236,8 @@ void ccTornadeElement::_Level3()
         ccSeOn3D( sndcode[m_level - 1], p );
         _Rings( m_skillPtr->param, 2 );
     }
-    if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
+    if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6
+         || count == TC7 || count == TC8 || count == TC9 )
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
@@ -7354,7 +7361,8 @@ void ccTornadeElement::_Level4()
         ccSeOn3D( sndcode[level - 1], p );
         _Rings( m_skillPtr->param, level );
     }
-    if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6 || count == TC7 || count == TC8 || count == TC9 )
+    if ( count == TC1 || count == TC2 || count == TC3 || count == TC4 || count == TC5 || count == TC6
+         || count == TC7 || count == TC8 || count == TC9 )
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
@@ -7835,7 +7843,8 @@ void ccResistantShieldElement::Main()
     float offset[4];
     float mat[4][4];
 
-    if ( !( ccCheckTarget( m_targetChar ) && ( m_targetChar->condition.dead == 0 || m_targetChar->condition.dead == 1 ) ) )
+    if ( !( ccCheckTarget( m_targetChar )
+            && ( m_targetChar->condition.dead == 0 || m_targetChar->condition.dead == 1 ) ) )
     {
         m_delFlag = 1;
         return;

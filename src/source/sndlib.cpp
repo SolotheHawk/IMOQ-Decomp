@@ -749,7 +749,7 @@ static int calcPan( float *pos )
     short deg2;
     float x;
     float y;
-    float z = 0.0f;     // recorded in the debug info; nothing reads it
+    float z = 0.0f;     // the debug info records it; nothing reads it
     unsigned short cdeg;
     float degCam;
     short degCam2;
@@ -1618,7 +1618,7 @@ void bgmChurch()
     float dist;
     unsigned short vol;
     float per;
-    float xpos = 0.0f;          // recorded in the debug info; nothing reads it
+    float xpos = 0.0f;          // the debug info records it; nothing reads it
     int block;
     int volume;
 

@@ -48,28 +48,6 @@ inline void ccBoss07::_SpikeShotHit( ccChar *ch, float *pos, int index )
 
 /*
 ================
-ccBoss07::_CopyPos
-================
-*/
-// invented name: takes a character's position
-inline void ccBoss07::_CopyPos( ccChar *ch )
-{
-    sceVu0CopyVector( pos, ch->pos );
-}
-
-/*
-================
-ccBoss07::_CopyDirc
-================
-*/
-// invented name: takes a character's direction
-inline void ccBoss07::_CopyDirc( ccChar *ch )
-{
-    sceVu0CopyVector( dirc, ch->dirc );
-}
-
-/*
-================
 CalcSkillCameraPos
 ================
 */

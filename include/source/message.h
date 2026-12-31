@@ -121,6 +121,12 @@ extern ccMessage *ccMsg;          // message.cpp
 
 extern ccChatMsg *ccChat;
 
+// invented name: a message of up to three lines without a name (retail loads the lines before ccMsg)
+static inline void ccOpenInfo( char *m0, char *m1 = 0, char *m2 = 0 )
+{
+    ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
+}
+
 // invented name: retail evaluates the message before it loads ccChat (pgbreed.cpp, rtownnpc.cpp)
 static inline void ccOpenChat( ccChar *c, char *m )
 {

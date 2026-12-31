@@ -3689,56 +3689,6 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
     }
 }
 
-// invented name: a table of the materials the animation modifies, one set of up to 16 for each, in one block
-static inline ccAnmModifyMatAll *ccNewModifyMatAll( int num )
-{
-    ccAnmModifyMatAll *mma;
-    unsigned int i;
-
-    mma = (ccAnmModifyMatAll *)ccMalloc( sizeof( ccAnmModifyMatAll ) + num * ( sizeof( ccAnmModifyMat ) + 64 ) );
-    mma->modifyMatNum = num;
-    mma->matNum = 0;
-    mma->substTbl = (ccMaterial **)&mma->modifyMatTbl[num];
-    for ( i = 0; i < num; i++ )
-    {
-        mma->modifyMatTbl[i].substTbl = &mma->substTbl[i * 16];
-        mma->modifyMatTbl[i].substNum = 0;
-    }
-    return mma;
-}
-
-// invented name: gives the next modified material its name
-static inline void ccAddModifyName( ccAnmModifyMatAll *mma, char (*name)[30] )
-{
-    mma->modifyMatTbl[mma->matNum++].name = name;
-}
-
-// invented name: adds a material, once, to the set of the modified material that names it
-static inline void ccAddModifyMaterial( ccAnmModifyMatAll *mma, ccMaterial *material )
-{
-    int i;
-    int j;
-
-    for ( i = 0; i < mma->modifyMatNum; i++ )
-    {
-        if ( ccCmpChunkName( *mma->modifyMatTbl[i].name, material->chunk->index->name ) )
-        {
-            int num = mma->modifyMatTbl[i].substNum;
-            ccMaterial **tbl = mma->modifyMatTbl[i].substTbl;
-
-            for ( j = 0; j < num; j++ )
-            {
-                if ( tbl[j] == material )
-                {
-                    return;
-                }
-            }
-            mma->modifyMatTbl[i].substTbl[mma->modifyMatTbl[i].substNum++] = material;
-            return;
-        }
-    }
-}
-
 /*
 ================
 ccAnm::SetAnm

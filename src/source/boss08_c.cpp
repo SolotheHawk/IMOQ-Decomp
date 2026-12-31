@@ -1411,7 +1411,7 @@ void ccBoss08_c::OnThinkLaser()
     case 4:
         if ( count == 60 )
         {
-            // the debug info records this local; nothing reads it
+            // the debug info records it; nothing reads it
             ccBossBlur *blur = 0;
 
             m_genEnergy->ParticleKill();
@@ -1427,7 +1427,7 @@ void ccBoss08_c::OnThinkLaser()
         float sp[4];
         float ep[4];
         float eyeCenter[4];
-        // the debug info records this local; nothing reads it
+        // the debug info records it; nothing reads it
         int id = 0;
         ccChar *ch;
         ccIBossEff **effTbl;
@@ -1614,7 +1614,7 @@ void ccBoss08_c::SetupSlave()
     float mat[4][4];
     float offset[4];
     float dircY;
-    float len = 0.0f; // recorded by the debug info; nothing reads it
+    float len = 0.0f; // the debug info records it; nothing reads it
 
     ccTransPosW2P( posP, pos );
     eye = new ccBoss08Eye[16];
@@ -1654,7 +1654,7 @@ ccBoss08_c::EntryKiller
 void ccBoss08_c::EntryKiller( int  )
 {
     ccBoss08KillerEye *eye;
-    int alivedNum = 0; // recorded by the debug info; nothing reads it
+    int alivedNum = 0; // the debug info records it; nothing reads it
     int i;
 
     eye = GetKillerEyes();

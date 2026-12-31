@@ -646,7 +646,8 @@ void ccEffSamonRing::SetModel( int Mode )
         break;
     }
     CCSSTR = "particle";
-    if ( ( Mode >= 161 && Mode <= 167 ) || ( Mode >= 175 && Mode <= 181 ) || ( Mode >= 190 && Mode <= 196 ) || ( Mode >= 197 && Mode <= 203 ) )
+    if ( ( Mode >= 161 && Mode <= 167 ) || ( Mode >= 175 && Mode <= 181 ) || ( Mode >= 190 && Mode <= 196 )
+         || ( Mode >= 197 && Mode <= 203 ) )
     {
         CCSSTR = "xeffect";
     }
@@ -945,7 +946,8 @@ void ccBossEffIceMissile::Draw()
                 gp2->distSW = 0;
             }
             startParticleGenerator( gp2 );
-            gp3 = new ccParticleGenerator( &BurstSmokeGenerator[5], &BurstSmokeForceField[4], &BurstSmokeForceField[0], &BurstSmokeForceField[9], 0 );
+            gp3 = new ccParticleGenerator( &BurstSmokeGenerator[5], &BurstSmokeForceField[4],
+                                           &BurstSmokeForceField[0], &BurstSmokeForceField[9], 0 );
             offset[2] += 150.0f;
             sceVu0CopyVector( gp3->pos, offset );
             if ( gp3 )
@@ -1042,7 +1044,8 @@ ccBossEffLightningMissile::~ccBossEffLightningMissile()
 ccBossEffLightningMissile::ccBossEffLightningMissile
 ================
 */
-ccBossEffLightningMissile::ccBossEffLightningMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
+ccBossEffLightningMissile::ccBossEffLightningMissile( float (*vec)[4], int ModelFlg,
+                                                      int (*func)(float *, int), ccBossCam *Cam )
 {
     char *CMPSTR;
     char *ANMSTR = 0; // the debug info records it; nothing reads it
@@ -1103,7 +1106,7 @@ void ccBossEffLightningMissile::Draw()
     ccParticleGenerator *gp2;
     ccParticleGenerator *gp;
     float Tpoint;
-    float Spoint; // the debug info records it; nothing uses it
+    float Spoint; // the debug info records it; nothing reads it
     float PosP[4];
     float TPosP[4];
     float tempRot[4];
@@ -1469,14 +1472,16 @@ void ccBossEffBlazeMissile::Draw()
             offset[2] += 70.0f;
             sceVu0CopyVector( gp2->pos, offset );
             startParticleGenerator( gp2 );
-            gp3 = new ccParticleGenerator( &BurstSmokeGenerator[3], &BurstSmokeForceField[16], &BurstSmokeForceField[2], 0, 0 );
+            gp3 = new ccParticleGenerator( &BurstSmokeGenerator[3], &BurstSmokeForceField[16],
+                                           &BurstSmokeForceField[2], 0, 0 );
             if ( gp3 )
             {
                 gp3->distSW = 0;
             }
             sceVu0CopyVector( gp3->pos, offset );
             startParticleGenerator( gp3 );
-            gp4 = new ccParticleGenerator( &BurstSmokeGenerator[4], &BurstSmokeForceField[3], &BurstSmokeForceField[2], 0, 0 );
+            gp4 = new ccParticleGenerator( &BurstSmokeGenerator[4], &BurstSmokeForceField[3],
+                                           &BurstSmokeForceField[2], 0, 0 );
             offset[2] = 0.0f;
             sceVu0CopyVector( gp4->pos, offset );
             if ( gp4 )
@@ -1484,7 +1489,8 @@ void ccBossEffBlazeMissile::Draw()
                 gp4->distSW = 0;
             }
             startParticleGenerator( gp4 );
-            gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6], &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
+            gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6],
+                                           &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
             offset[2] += 90.0f;
             sceVu0CopyVector( gp5->pos, offset );
             if ( gp5 )
@@ -1581,7 +1587,8 @@ ccBossEffMeteoriteMissile::~ccBossEffMeteoriteMissile()
 ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile
 ================
 */
-ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile( float (*POS)[4], float range, int IN, int OUT, int (*func)(float *), ccBossCam *Cam )
+ccBossEffMeteoriteMissile::ccBossEffMeteoriteMissile( float (*POS)[4], float range, int IN, int OUT,
+                                                      int (*func)(float *), ccBossCam *Cam )
 {
     char *CMPSTR = 0; // the debug info records it; nothing reads it
     int no;
@@ -1737,14 +1744,16 @@ void ccBossEffMeteoriteMissile::Draw()
             ccSeOn3DNote( 0x23, Pos, 0x3c );
             if ( no == 0 )
             {
-                gp = new ccParticleGenerator( &BurstSmokeGenerator[8], &BurstSmokeForceField[11], &BurstSmokeForceField[12], &BurstSmokeForceField[13], 0 );
+                gp = new ccParticleGenerator( &BurstSmokeGenerator[8], &BurstSmokeForceField[11],
+                                              &BurstSmokeForceField[12], &BurstSmokeForceField[13], 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 if ( gp )
                 {
                     gp->distSW = 0;
                 }
                 startParticleGenerator( gp );
-                gp = new ccParticleGenerator( &BurstSmokeGenerator[9], &BurstSmokeForceField[11], &BurstSmokeForceField[12], &BurstSmokeForceField[14], 0 );
+                gp = new ccParticleGenerator( &BurstSmokeGenerator[9], &BurstSmokeForceField[11],
+                                              &BurstSmokeForceField[12], &BurstSmokeForceField[14], 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 if ( gp )
                 {
@@ -1753,7 +1762,8 @@ void ccBossEffMeteoriteMissile::Draw()
                 startParticleGenerator( gp );
                 ccVu0ClearVector( dmy );
                 dmy[2] = 120.0f;
-                gp = new ccParticleGenerator( &BurstSmokeGenerator[11], &BurstSmokeForceField[17], &BurstSmokeForceField[12], &BurstSmokeForceField[16], 0 );
+                gp = new ccParticleGenerator( &BurstSmokeGenerator[11], &BurstSmokeForceField[17],
+                                              &BurstSmokeForceField[12], &BurstSmokeForceField[16], 0 );
                 sceVu0AddVector( dmy, dmy, Pos );
                 sceVu0CopyVector( gp->pos, dmy );
                 if ( gp )
@@ -2483,27 +2493,31 @@ void ccBossEffMagicalBall::Draw()
                 Delay = 0;
                 MissileSmokeGenerator[12].gLife = 150;
                 MissileSmokeGenerator[10].gLife = 120;
-                gp = new ccParticleGenerator( &MissileSmokeGenerator[12], &MissileSmokeForceField[13], &MissileSmokeForceField[22], 0, 0 );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[12], &MissileSmokeForceField[13],
+                                              &MissileSmokeForceField[22], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
                 startParticleGenerator( gp );
-                gp = new ccParticleGenerator( &MissileSmokeGenerator[12], &MissileSmokeForceField[13], &MissileSmokeForceField[23], 0, 0 );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[12], &MissileSmokeForceField[13],
+                                              &MissileSmokeForceField[23], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
                 startParticleGenerator( gp );
                 for ( n = 0; n < NUM; n++ )
                 {
-                    Plasma_gp[n] = new ccParticleGenerator( &MissileSmokeGenerator[10], &MissileSmokeForceField[11], 0, 0, 0 );
+                    Plasma_gp[n] = new ccParticleGenerator( &MissileSmokeGenerator[10],
+                                                            &MissileSmokeForceField[11], 0, 0, 0 );
                     Plasma_gp[n]->SyncPos( PlaPos[n] );
                     Plasma_gp[n]->SetDistSW( 0 );
                     startParticleGenerator( Plasma_gp[n] );
-                    Plasma_gp2[n] = new ccParticleGenerator( &MissileSmokeGenerator[10], &MissileSmokeForceField[11], 0, 0, 0 );
+                    Plasma_gp2[n] = new ccParticleGenerator( &MissileSmokeGenerator[10],
+                                                             &MissileSmokeForceField[11], 0, 0, 0 );
                     Plasma_gp2[n]->SyncPos( PlaPos2[n] );
                     Plasma_gp2[n]->SetDistSW( 0 );
                     startParticleGenerator( Plasma_gp2[n] );
                 }
             }
-    
+
         break;
     case 2:
             Delay++;
@@ -2518,7 +2532,8 @@ void ccBossEffMagicalBall::Draw()
             if ( Delay == 120 )
             {
                 ccParticleGenerator *gp;
-                gp = new ccParticleGenerator( &MissileSmokeGenerator[14], &MissileSmokeForceField[14], &MissileSmokeForceField[22], 0, 0 );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[14], &MissileSmokeForceField[14],
+                                              &MissileSmokeForceField[22], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
                 startParticleGenerator( gp );
@@ -2529,7 +2544,7 @@ void ccBossEffMagicalBall::Draw()
                 Delay = 0;
                 BlurDelay = 80;
             }
-    
+
         break;
     case 3:
             if ( Delay++ == BlurDelay )
@@ -2600,11 +2615,13 @@ void ccBossEffMagicalBall::Draw()
                     ccSetBossBlurColor( blur, ABGR );
                 }
                 scFadeDef->EntryFlash( 5, 0x50ffffff );
-                gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15], &MissileSmokeForceField[22], 0, 0 );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15],
+                                              &MissileSmokeForceField[22], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
                 startParticleGenerator( gp );
-                gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15], &MissileSmokeForceField[23], 0, 0 );
+                gp = new ccParticleGenerator( &MissileSmokeGenerator[15], &MissileSmokeForceField[15],
+                                              &MissileSmokeForceField[23], 0, 0 );
                 sceVu0CopyVector( gp->pos, Pos );
                 gp->SetDistSW( 0 );
                 startParticleGenerator( gp );
@@ -2613,7 +2630,7 @@ void ccBossEffMagicalBall::Draw()
                 gp->SetDistSW( 0 );
                 startParticleGenerator( gp );
             }
-    
+
         break;
     }
     if ( EffAnm )
@@ -3008,11 +3025,13 @@ int HellSpecialExpress::HellStartScene()
         ccParticleGenerator *gp;
 
         ccVu0ClearVector( damy );
-        gp = new ccParticleGenerator( &MissileSmokeGenerator[26], &MissileSmokeForceField[19], &MissileSmokeForceField[20], 0, 0 );
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[26], &MissileSmokeForceField[19],
+                                      &MissileSmokeForceField[20], 0, 0 );
         sceVu0CopyVector( gp->pos, Spoint1 );
         gp->distSW = 0;
         startParticleGenerator( gp );
-        gp = new ccParticleGenerator( &MissileSmokeGenerator[27], &MissileSmokeForceField[10], &MissileSmokeForceField[21], 0, 0 );
+        gp = new ccParticleGenerator( &MissileSmokeGenerator[27], &MissileSmokeForceField[10],
+                                      &MissileSmokeForceField[21], 0, 0 );
         sceVu0CopyVector( gp->pos, Spoint1 );
         gp->distSW = 0;
         startParticleGenerator( gp );
@@ -3089,7 +3108,8 @@ void HellSpecialExpress::Draw()
                         if ( num == 0 )
                         {
                             ActProccess[num]++;
-                            gp = new ccParticleGenerator( &MissileSmokeGenerator[22], &MissileSmokeForceField[9], 0, 0, 0 );
+                            gp = new ccParticleGenerator( &MissileSmokeGenerator[22],
+                                                          &MissileSmokeForceField[9], 0, 0, 0 );
                             sceVu0CopyVector( gp->pos, Spoint4 );
                             gp->distSW = 0;
                             startParticleGenerator( gp );
@@ -3107,15 +3127,18 @@ void HellSpecialExpress::Draw()
                                 ccParticleGenerator *gp;
 
                                 BungStartFlg = 1;
-                                gp = new ccParticleGenerator( &MissileSmokeGenerator[23], &MissileSmokeForceField[9], &MissileSmokeForceField[17], 0, 0 );
+                                gp = new ccParticleGenerator( &MissileSmokeGenerator[23],
+                                                              &MissileSmokeForceField[9], &MissileSmokeForceField[17], 0, 0 );
                                 sceVu0CopyVector( gp->pos, Spoint4 );
                                 gp->distSW = 0;
                                 startParticleGenerator( gp );
-                                gp = new ccParticleGenerator( &MissileSmokeGenerator[24], &MissileSmokeForceField[13], &MissileSmokeForceField[18], 0, 0 );
+                                gp = new ccParticleGenerator( &MissileSmokeGenerator[24],
+                                                              &MissileSmokeForceField[13], &MissileSmokeForceField[18], 0, 0 );
                                 sceVu0CopyVector( gp->pos, Spoint4 );
                                 gp->distSW = 0;
                                 startParticleGenerator( gp );
-                                gp = new ccParticleGenerator( &MissileSmokeGenerator[25], &MissileSmokeForceField[17], 0, 0, 0 );
+                                gp = new ccParticleGenerator( &MissileSmokeGenerator[25],
+                                                              &MissileSmokeForceField[17], 0, 0, 0 );
                                 sceVu0CopyVector( gp->pos, Spoint4 );
                                 gp->distSW = 0;
                                 startParticleGenerator( gp );
@@ -3293,7 +3316,8 @@ void ccBossEffDead::Draw()
         if ( EffCount++ == 20 )
         {
             EffStep++;
-            Pgp = new ccParticleGenerator( &BossDeadGenerator[2], &BossDeadForceField[4], &BossDeadForceField[2], &BossDeadForceField[5], 0 );
+            Pgp = new ccParticleGenerator( &BossDeadGenerator[2], &BossDeadForceField[4],
+                                           &BossDeadForceField[2], &BossDeadForceField[5], 0 );
             Pos[2] += 20.0f;
             Pgp->SetDistSW( 0 );
             sceVu0CopyVector( Pgp->pos, Pos );
@@ -4561,7 +4585,8 @@ void ccBossEffThunderStorm::Draw()
 ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare
 ================
 */
-ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
+ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR,
+                                                        float outR, int num, int life, int type )
 {
     FOTON_T *foton;
     int n = 0; // the debug info records it; nothing reads it
@@ -4853,7 +4878,7 @@ void ccBossEffRockTower::Draw()
     tbl = m_towerTbl;
     tblNum = m_tblNum;
     bAllEnd = 1;
-    cnt = m_actCount++;                      // recorded; nothing reads it
+    cnt = m_actCount++;                      // the debug info records it; nothing reads it
     reserveSE1 = 0;
     while ( tblNum-- )
     {
@@ -5207,7 +5232,8 @@ void ccBossEffFinalPhotonFlash::Explode()
     offset[2] = 0.0f;
     sceVu0CopyVector( gp4->pos, offset );
     startParticleGenerator( gp4 );
-    gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6], &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
+    gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6],
+                                   &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
     offset[2] += 90.0f;
     sceVu0CopyVector( gp5->pos, offset );
     startParticleGenerator( gp5 );
@@ -6465,7 +6491,8 @@ void ccBossEffFlush::Draw()
 ccBossEffRefrectionLaser::ccBossEffRefrectionLaser
 ================
 */
-ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar * *refChar, int tpNum, void (*func)(ccChar *) )
+ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar * *refChar, int tpNum,
+                                                    void (*func)(ccChar *) )
 {
     int i;
     CONNECTION_T *co;
@@ -8373,7 +8400,8 @@ int ccBossEffBlazeMissileCreate( float (*Bdata)[4], int flg, int (*cbFunc)(float
 ccBossEffMeteoriteMissileCreate
 ================
 */
-int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *), ccBossCam *Cam )
+int ccBossEffMeteoriteMissileCreate( float (*Bdata)[4], float ren, int IN, int OUT, int (*cbFunc)(float *),
+                                     ccBossCam *Cam )
 {
     ccBossEffMeteoriteMissile *p = new ccBossEffMeteoriteMissile( Bdata, ren, IN, OUT, cbFunc, Cam );
     return ccBossEffEntry( p );
@@ -8464,8 +8492,10 @@ int ccBossEffMagicSquareCreate( float *pos, int Mode )
     case 0:
         ccSeOn3D( 228, POS );
         gp2 = new ccParticleGenerator( &MagicSquareGenerator[1], &MagicSquareForceField[2], 0, 0, 0 );
-        gp = new ccParticleGenerator( &MagicSquareGenerator[7], &MagicSquareForceField[10], &MagicSquareForceField[1], 0, 0 );
-        gp3 = new ccParticleGenerator( &MagicSquareGenerator[0], &MagicSquareForceField[0], &MagicSquareForceField[12], 0, 0 );
+        gp = new ccParticleGenerator( &MagicSquareGenerator[7], &MagicSquareForceField[10],
+                                      &MagicSquareForceField[1], 0, 0 );
+        gp3 = new ccParticleGenerator( &MagicSquareGenerator[0], &MagicSquareForceField[0],
+                                       &MagicSquareForceField[12], 0, 0 );
         if ( gp3 )
         {
             gp3->distSW = 0;
@@ -8490,7 +8520,8 @@ int ccBossEffMagicSquareCreate( float *pos, int Mode )
         {
             ccSeOn3DNote( 41, POS, 57 );
         }
-        gp = new ccParticleGenerator( &MagicSquareGenerator[2], &MagicSquareForceField[3], &MagicSquareForceField[4], 0, 0 );
+        gp = new ccParticleGenerator( &MagicSquareGenerator[2], &MagicSquareForceField[3],
+                                      &MagicSquareForceField[4], 0, 0 );
         POS[2] = 350.0f;
         if ( gp3 )
         {
@@ -8511,8 +8542,10 @@ int ccBossEffMagicSquareCreate( float *pos, int Mode )
         time = 80;
         delay = 10;
         ccSeOn3DNote( 35, POS, 48 );
-        gp2 = new ccParticleGenerator( &MagicSquareGenerator[6], &MagicSquareForceField[8], &MagicSquareForceField[7], 0, 0 );
-        gp = new ccParticleGenerator( &MagicSquareGenerator[5], &MagicSquareForceField[6], &MagicSquareForceField[10], &MagicSquareForceField[9], 0 );
+        gp2 = new ccParticleGenerator( &MagicSquareGenerator[6], &MagicSquareForceField[8],
+                                       &MagicSquareForceField[7], 0, 0 );
+        gp = new ccParticleGenerator( &MagicSquareGenerator[5], &MagicSquareForceField[6],
+                                      &MagicSquareForceField[10], &MagicSquareForceField[9], 0 );
         break;
     }
     if ( gp2 )
@@ -8605,7 +8638,8 @@ int ccBossEffLightCreate( float *vec, int mode, int time, int delay )
 }
 
 // invented: retail has no out-of-line copy; the Create function inlines it
-inline ccBossEffMagicalBall::ccBossEffMagicalBall( float ran, float *pos, ccBossBlur *blur, int (*cbFunc)(float *, int) )
+inline ccBossEffMagicalBall::ccBossEffMagicalBall( float ran, float *pos, ccBossBlur *blur,
+                                                   int (*cbFunc)(float *, int) )
 {
     m_bEnabled = 1;
     InitData( ran, pos, blur, cbFunc );
@@ -8660,7 +8694,8 @@ int ccBossEffRockTowerCreate( float *pos, int num )
 ccBossEffForceGeneratorCreate
 ================
 */
-int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
+int ccBossEffForceGeneratorCreate( float *pos, float *dirc, float velocity, float genR, float outR, int num,
+                                   int life, int type )
 {
     return ccBossEffEntry( new ccBossEffBrightMagicSquare( pos, dirc, velocity, genR, outR, num, life, type ) );
 }
@@ -8848,7 +8883,8 @@ int ccBossEffExplode2Create( float *pos )
     offset[2] = 0.0f;
     sceVu0CopyVector( gp4->pos, offset );
     startParticleGenerator( gp4 );
-    gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6], &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
+    gp5 = new ccParticleGenerator( &BurstSmokeGenerator[7], &BurstSmokeForceField[6],
+                                   &BurstSmokeForceField[7], &BurstSmokeForceField[8], 0 );
     offset[2] += 90.0f;
     sceVu0CopyVector( gp5->pos, offset );
     startParticleGenerator( gp5 );
@@ -8882,8 +8918,10 @@ int ccBossEffTransEffectCreate( float *pos )
         sceVu0CopyVector( gp->pos, pos );
         startParticleGenerator( gp );
     }
-    gp2 = new ccParticleGenerator( &MagicSquareGenerator[6], &MagicSquareForceField[8], &MagicSquareForceField[7], 0, 0 );
-    gp = new ccParticleGenerator( &MagicSquareGenerator[5], &MagicSquareForceField[6], &MagicSquareForceField[10], &MagicSquareForceField[9], 0 );
+    gp2 = new ccParticleGenerator( &MagicSquareGenerator[6], &MagicSquareForceField[8],
+                                   &MagicSquareForceField[7], 0, 0 );
+    gp = new ccParticleGenerator( &MagicSquareGenerator[5], &MagicSquareForceField[6],
+                                  &MagicSquareForceField[10], &MagicSquareForceField[9], 0 );
     if ( gp )
     {
         sceVu0CopyVector( gp->pos, pos );

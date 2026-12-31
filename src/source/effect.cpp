@@ -141,7 +141,8 @@ static inline void effCrushDust( float *p, int idx )
 }
 
 // invented name: effSmoke with the generator as a parameter (retail inlines this form in ccEffPawSmoke)
-static inline int effSmokeGen( float *pos, float *speed, float scale, int life, int id, unsigned short f_in, unsigned short f_out, ccParticleGenerator *gen )
+static inline int effSmokeGen( float *pos, float *speed, float scale, int life, int id, unsigned short f_in,
+                               unsigned short f_out, ccParticleGenerator *gen )
 {
     int rn;
     ccParticle *pp;
@@ -981,7 +982,7 @@ void ccEffect::Main()
             int WAIT = 27;
             int fadeInTime = 6;
             int fadeOutTime = 55;
-            float t = 0.0f;                          // in the debug info; nothing reads it
+            float t = 0.0f;                          // the debug info records it; nothing reads it
             sceVu0FVECTOR pp;
             sceVu0FMATRIX mm;
             int atr;
@@ -1145,7 +1146,7 @@ void ccEffect::Main()
             int fadeOutTime = 10;
             float sxy_lim;
             float sz_lim;
-            float t = 0.0f;                          // in the debug info; nothing reads it
+            float t = 0.0f;                          // the debug info records it; nothing reads it
 
             sxy_lim = SXY_S + ( level * ( SXY_E - SXY_S ) ) / 5.0f;
             sz_lim = SZ_S + ( level * ( SZ_E - SZ_S ) ) / 5.0f;
@@ -1340,11 +1341,16 @@ void ccEffect::Main()
             int anmTime = 30;
             int fadeInTime = 5;
             int fadeOutTime = 25;
-            float SXY_S[4][4] = { { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.6f, 0.6f, 1.0f, 1.0f } };
-            float SXY_E[4][4] = { { 0.525f, 0.05f, 6.0f, 8.0f }, { 0.8f, 0.6f, 6.4f, 6.2f }, { 1.05f, 0.524f, 6.0f, 6.0f }, { 1.0f, 0.524f, 7.0f, 7.0f } };
-            float SZ_S[4][4] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
-            float SZ_E[4][4] = { { 1.475f, 1.95f, 2.425f, 2.9f }, { 1.6f, 2.2f, 2.8f, 3.4f }, { 1.875f, 2.75f, 3.625f, 4.5f }, { 1.6f, 2.2f, 2.8f, 3.4f } };
-            float TRANS_Z[4][4] = { { 56.25f, 67.5f, 78.75f, 90.0f }, { 150.0f, 180.0f, 210.0f, 240.0f }, { 250.0f, 300.0f, 350.0f, 400.0f }, { 350.0f, 420.0f, 490.0f, 560.0f } };
+            float SXY_S[4][4] = { { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.1f, 0.1f, 1.0f, 1.0f },
+                                  { 0.1f, 0.1f, 1.0f, 1.0f }, { 0.6f, 0.6f, 1.0f, 1.0f } };
+            float SXY_E[4][4] = { { 0.525f, 0.05f, 6.0f, 8.0f }, { 0.8f, 0.6f, 6.4f, 6.2f },
+                                  { 1.05f, 0.524f, 6.0f, 6.0f }, { 1.0f, 0.524f, 7.0f, 7.0f } };
+            float SZ_S[4][4] = { { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f },
+                                 { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f } };
+            float SZ_E[4][4] = { { 1.475f, 1.95f, 2.425f, 2.9f }, { 1.6f, 2.2f, 2.8f, 3.4f },
+                                 { 1.875f, 2.75f, 3.625f, 4.5f }, { 1.6f, 2.2f, 2.8f, 3.4f } };
+            float TRANS_Z[4][4] = { { 56.25f, 67.5f, 78.75f, 90.0f }, { 150.0f, 180.0f, 210.0f, 240.0f },
+                                    { 250.0f, 300.0f, 350.0f, 400.0f }, { 350.0f, 420.0f, 490.0f, 560.0f } };
             short ROT_Z[4] = { 16384, -16384, 16384, -16384 };
 
             anmCnt = cnt;
@@ -2476,7 +2482,8 @@ void ccEffect::Main()
             ccParticleGenerator *gp;
             float pp[4];
 
-            if ( ccCheckTarget( targetPtr ) == 0 || ( targetPtr->condition.dead != 0 && targetPtr->condition.dead != 5 ) )
+            if ( ccCheckTarget( targetPtr ) == 0
+                 || ( targetPtr->condition.dead != 0 && targetPtr->condition.dead != 5 ) )
             {
                 endFlag = 1;
             }
@@ -3618,7 +3625,8 @@ ccEffect *effHitRing( float *pos, float *rot )
         sceVu0CopyVector( eff->rot, rot );
         eff->zyxFlag = 0;
         ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-        ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( 191 ), (ccClutChunk *)ccParticleAdrs( 190 ) );
+        ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( 191 ),
+                                                (ccClutChunk *)ccParticleAdrs( 190 ) );
     }
     return eff;
 }
@@ -3872,7 +3880,8 @@ ccEffect *effFlareRing( float *pos, int col )
                 clt = 196;
                 break;
             }
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( clt ), (ccClutChunk *)ccParticleAdrs( 190 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( clt ),
+                                                    (ccClutChunk *)ccParticleAdrs( 190 ) );
         }
     }
     return eff;
@@ -3917,7 +3926,8 @@ ccEffect *effHugeFlareRing( float *pos, int col )
                 clt = 196;
                 break;
             }
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( clt ), (ccClutChunk *)ccParticleAdrs( 190 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( clt ),
+                                                    (ccClutChunk *)ccParticleAdrs( 190 ) );
         }
     }
     return eff;
@@ -5278,7 +5288,8 @@ ccEffect *effUpheavalFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int n,
             }
             if ( atr == 3 )
             {
-                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( p3 ) );
+                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                      (ccClutChunk *)ccParticleAdrs( p3 ) );
             }
             x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
             sceVu0ScaleVector( eff->speed, a, v * x );
@@ -5370,7 +5381,8 @@ ccEffect *effUpheavalFlash( float *p, sceVu0FVECTOR r, float v, int n, int atr )
             ( (ccEff *)eff->effPtr )->patNum = ( rand() >> 3 ) % 4;
             if ( p2 != -1 )
             {
-                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( p3 ) );
+                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                      (ccClutChunk *)ccParticleAdrs( p3 ) );
             }
             x = ( 100.0f - (float)( ( rn >> 8 ) % 50 ) ) / 100.0f;
             sceVu0ScaleVector( eff->speed, a, v * x );
@@ -5436,7 +5448,8 @@ ccEffect *effSummonsRing( float *p, int atr, int lvl, int sw )
         if ( p2 )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 161 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                    (ccClutChunk *)ccParticleAdrs( 161 ) );
         }
         gp = new ccParticleGenerator( &particleGeneratorTbl[p1 + 150], 0, 0, 0, 0 );
         sceVu0CopyVector( gp->pos, p );
@@ -5550,7 +5563,8 @@ ccEffect *effSummonsShockWave( float *p, int atr, int lvl )
             if ( p2 )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                        (ccClutChunk *)ccParticleAdrs( 217 ) );
             }
         }
     }
@@ -5586,7 +5600,8 @@ ccEffect *effSummonsShockWave( float *p, int atr, int lvl )
         if ( p2 )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                    (ccClutChunk *)ccParticleAdrs( 210 ) );
         }
     }
     return eff;
@@ -5660,7 +5675,8 @@ ccEffect *effSmmonsFragment( sceVu0FVECTOR p, sceVu0FVECTOR r, float v, int num,
             sceVu0CopyVector( eff->pos, p );
             if ( t == 1 )
             {
-                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 154 ) );
+                ( (ccEff *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                      (ccClutChunk *)ccParticleAdrs( 154 ) );
             }
             if ( t == 2 )
             {
@@ -5785,7 +5801,8 @@ ccEffect *effPhysicalSkillHitShockWave( float *p, int atr )
                 if ( p1 )
                 {
                     ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p1 ), (ccClutChunk *)ccParticleAdrs( 161 ) );
+                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p1 ),
+                                                            (ccClutChunk *)ccParticleAdrs( 161 ) );
                 }
             }
             break;
@@ -5801,7 +5818,8 @@ ccEffect *effPhysicalSkillHitShockWave( float *p, int atr )
                 if ( p2 )
                 {
                     ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                            (ccClutChunk *)ccParticleAdrs( 217 ) );
                 }
             }
             break;
@@ -5817,7 +5835,8 @@ ccEffect *effPhysicalSkillHitShockWave( float *p, int atr )
                 if ( p3 )
                 {
                     ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p3 ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+                    ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p3 ),
+                                                            (ccClutChunk *)ccParticleAdrs( 210 ) );
                 }
             }
             break;
@@ -5870,7 +5889,8 @@ ccEffect *effSkillExecRing( ccChar *tp, float *ofst, int atr, int flag )
         if ( p2 )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 197 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                    (ccClutChunk *)ccParticleAdrs( 197 ) );
         }
     }
     return eff;
@@ -5919,7 +5939,8 @@ ccEffect *effSkillExecForceRing( ccChar *tp, int atr, int flag )
         if ( p2 )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 175 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                    (ccClutChunk *)ccParticleAdrs( 175 ) );
         }
     }
     return eff;
@@ -5968,7 +5989,8 @@ ccEffect *effSkillExecForceRing2( ccChar *tp, int atr, int flag )
         if ( p2 )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ), (ccClutChunk *)ccParticleAdrs( 161 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( p2 ),
+                                                    (ccClutChunk *)ccParticleAdrs( 161 ) );
         }
     }
     return eff;
@@ -6353,7 +6375,8 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, int atr, int level )
         if ( tx[0] )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[0] ), (ccClutChunk *)ccParticleAdrs( 175 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[0] ),
+                                                    (ccClutChunk *)ccParticleAdrs( 175 ) );
         }
     }
     for ( i = 0; i < 2; i++ )
@@ -6370,7 +6393,8 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, int atr, int level )
             if ( tx[1] )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[1] ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[1] ),
+                                                        (ccClutChunk *)ccParticleAdrs( 217 ) );
             }
         }
     }
@@ -6388,13 +6412,15 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, int atr, int level )
             if ( tx[2] )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[2] ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[2] ),
+                                                        (ccClutChunk *)ccParticleAdrs( 210 ) );
             }
         }
     }
     if ( level >= 2 )
     {
-        gp = new ccParticleGenerator( &particleGeneratorTbl[level + 191], &skillTornadeSmokePFF1[level - 1], &skillTornadeSmokePFF2[level - 1], &skillTornadeSmokePFF3[level - 1], 0 );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[level + 191], &skillTornadeSmokePFF1[level - 1],
+                                      &skillTornadeSmokePFF2[level - 1], &skillTornadeSmokePFF3[level - 1], 0 );
         sceVu0CopyVector( p, tpos );
         sceVu0CopyVector( gp->pos, p );
         gp->pTexMod = tx[3];
@@ -6469,7 +6495,8 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, float *offset, int atr, int leve
         if ( tx[0] )
         {
             ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[0] ), (ccClutChunk *)ccParticleAdrs( 175 ) );
+            ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[0] ),
+                                                    (ccClutChunk *)ccParticleAdrs( 175 ) );
         }
     }
     for ( i = 0; i < 2; i++ )
@@ -6487,7 +6514,8 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, float *offset, int atr, int leve
             if ( tx[1] )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[1] ), (ccClutChunk *)ccParticleAdrs( 217 ) );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[1] ),
+                                                        (ccClutChunk *)ccParticleAdrs( 217 ) );
             }
         }
     }
@@ -6506,7 +6534,8 @@ ccEffect *effSkillTornadeRingsPos( float *tpos, float *offset, int atr, int leve
             if ( tx[2] )
             {
                 ( (ccClump *)eff->effPtr )->Duplicate( 14336 );
-                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[2] ), (ccClutChunk *)ccParticleAdrs( 210 ) );
+                ( (ccClump *)eff->effPtr )->ChangeClut( (ccClutChunk *)ccParticleAdrs( tx[2] ),
+                                                        (ccClutChunk *)ccParticleAdrs( 210 ) );
             }
         }
     }

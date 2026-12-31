@@ -360,8 +360,10 @@ int ccEvent::CheckCurrentOpen( int grp )
         onum0++;
         sc = &currentOpen.scene;
         if ( sc->area == game->GetArea() && ( sc->town < 0 || sc->town == game->GetTown() )
-             && ( sc->field < 0 || sc->field == game->GetField() ) && ( sc->dungeon < 0 || sc->dungeon == game->GetDungeon() )
-             && ( sc->floor < 0 || sc->floor == game->GetFloor() ) && ( sc->block < 0 || sc->block == game->GetBlock() ) )
+             && ( sc->field < 0 || sc->field == game->GetField() ) && ( sc->dungeon < 0
+                                                                        || sc->dungeon == game->GetDungeon() )
+             && ( sc->floor < 0 || sc->floor == game->GetFloor() ) && ( sc->block < 0
+                                                                        || sc->block == game->GetBlock() ) )
         {
             onum1++;
         }
@@ -641,7 +643,8 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( game->GetArea() == 2 && eos->town == game->GetTown() && eos->field == game->GetField() && eos->dungeon == game->GetDungeon() )
+                    if ( game->GetArea() == 2 && eos->town == game->GetTown()
+                         && eos->field == game->GetField() && eos->dungeon == game->GetDungeon() )
                     {
                         onum1++;
                     }
@@ -4915,7 +4918,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             if ( lv > 0 )
             {
                 ccChar *spc;
-                if ( lv > 1 && eos->code != 0 && eos->category >= 0 && eos->category <= 9 && ( spc = (ccChar *)GetSpc( eos->code ) ) != 0 )
+                if ( lv > 1 && eos->code != 0 && eos->category >= 0 && eos->category <= 9
+                     && ( spc = (ccChar *)GetSpc( eos->code ) ) != 0 )
                 {
                     ccMenu->AddSpcItem( spc, eos->category, eos->id, eos->num, 0 );
                 }
@@ -5396,7 +5400,8 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         ccChar *ch = ccGetSpcChar( i );
                         if ( ch )
                         {
-                            ccEvSetAffectColor( ch, eos->r | ( ( eos->b << 16 ) | ( eos->g << 8 ) ), (short)(float)eos->rate );
+                            ccEvSetAffectColor( ch, eos->r | ( ( eos->b << 16 ) | ( eos->g << 8 ) ),
+                                                (short)(float)eos->rate );
                         }
                         break;
                     }
@@ -7355,7 +7360,8 @@ void ccEvent::CamzInpMain( ccEvCamz *lzp )
         i = (float)lnum;
         lper1 -= i;
         lper1 /= 3.0f;
-        eneSplineB( lzp->now, lzp->inpPos[lnum], lzp->inpPos[lnum + 1], lzp->inpPos[lnum + 2], lzp->inpPos[lnum + 3], lper1 );
+        eneSplineB( lzp->now, lzp->inpPos[lnum], lzp->inpPos[lnum + 1], lzp->inpPos[lnum + 2],
+                    lzp->inpPos[lnum + 3], lper1 );
         break;
     case 5:
     default:
@@ -7811,7 +7817,8 @@ void ccThEvent( ccTscb *tscb )
             if ( !saveData->parodyFlag )
             {
                 m = 1;
-                if ( ( saveData->eventFlag[100] & ( (long)1 << 62 ) ) && !( saveData->eventFlag[101] & ( (long)1 << 62 ) ) )
+                if ( ( saveData->eventFlag[100] & ( (long)1 << 62 ) )
+                     && !( saveData->eventFlag[101] & ( (long)1 << 62 ) ) )
                 {
                     m = 0;
                 }
@@ -7820,7 +7827,8 @@ void ccThEvent( ccTscb *tscb )
                 {
                     m = 0;
                 }
-                if ( ( saveData->eventFlag[203] & ( (long)1 << 62 ) ) && !( saveData->eventFlag[308] & ( (long)1 << 62 ) ) )
+                if ( ( saveData->eventFlag[203] & ( (long)1 << 62 ) )
+                     && !( saveData->eventFlag[308] & ( (long)1 << 62 ) ) )
                 {
                     m = 2;
                 }

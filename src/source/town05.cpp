@@ -454,7 +454,8 @@ void ROOTTOWN05::DrawMap()
                 }
                 else
                 {
-                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f, ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
+                    map[1]->SetPos( ccIconMapX( i ) + 15.0f - 54.0f + 6.0f,
+                                    ccIconMapY( i ) - cy - addy - 59.0f + 14.0f );
                     RT05ICONPOS[i].tmpx2 = ccIconMapX( i ) + 15.0f - 54.0f + 6.0f;
                     RT05ICONPOS[i].tmpy2 = ccIconMapY( i ) - cy - addy - 59.0f + 14.0f;
                 }

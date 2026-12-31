@@ -422,13 +422,15 @@ public:
 int ccAISysMsgReceiveTail( ccAIEntry *receiver, ccAISysMsg *message );
 int ccAISysMsgEntry( ccAI *a, ccAIEntry *p );
 void ccThAISystem( void *data );
-int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime, int param, void *ptr );
+int ccAISysMsgSendP( int name, short , unsigned short sender, unsigned short receiver,
+                     unsigned short priority, unsigned short delayTime, int param, void *ptr );
 void ccAISysMsgWithdrawal( int id );
 void ccThAISystemDelete( void * );
 ccChar *ccAISysMsgCheckEntryChar( int n );
 int ccSkillDamageValue( ccChar *cp, ccChar *tp, int sid );
 int ccAISysMsgDeleteDelay( unsigned int n, unsigned short s, unsigned short r );
-int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority, unsigned short delayTime );
+int ccAISysMsgSend( int name, short , unsigned short sender, unsigned short receiver, unsigned short priority,
+                    unsigned short delayTime );
 char *getAttributeStr( int atype, int sw );
 int ccAISysMsgReceiveTop( ccAIEntry *receiver, ccAISysMsg *message );
 
