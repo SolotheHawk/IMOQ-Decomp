@@ -320,12 +320,6 @@ static inline void ccSetStreamFogSw( ccStream *ccs, char **names, int sw )
     }
 }
 
-// invented name: a random number under n, 0 if n is 0
-static inline int ccRandInt( int n )
-{
-    return n ? rand() % n : 0;
-}
-
 // invented name: takes the latest of the queued notes and its parameter
 static inline ccAnmNote *ccGetEventExNote( unsigned int &param )
 {
@@ -1384,16 +1378,6 @@ int ccObjPart0580::Ctrl()
 ccObjPartCreate0580::Ctrl
 ================
 */
-inline void ccObjPartCreate0580::SetRock( ccObjPart0580 *op, float *scale )
-{
-    int n;
-
-    n = rand() % 3;
-    scale[0] = scale[1] = scale[2] = rockScaleTbl[n];
-    sceVu0CopyVector( op->scale, scale );
-    op->obj.Init( chunk[n], 0, 0 );
-}
-
 int ccObjPartCreate0580::Ctrl()
 {
     class S
@@ -1409,15 +1393,12 @@ int ccObjPartCreate0580::Ctrl()
     int num;
     S *s;
     ccObjPart0580 *op;
-    float opa = 0.0f; // the debug info records it; nothing reads it
+    float opa;
     int rnum;
 
     if ( coord && param )
     {
-        birthCnt1 = birthNum1 + ( birthCnt1 & 0xfff );
-        birthCnt2 = birthNum2 + ( birthCnt2 & 0xfff );
-        rnum = ccRandInt( birthCnt2 >> 12 );
-        num = ( birthCnt1 >> 12 ) + rnum;
+        num = GetBirthNum();
         for ( i = 0; i < num; i++ )
         {
             s = (S *)ccSpadAlloc( sizeof( S ) );
@@ -1428,7 +1409,8 @@ int ccObjPartCreate0580::Ctrl()
             ccVu0ZeroVector( s->v1 );
             ccVu0ZeroVector( s->v2 );
             sceVu0UnitMatrix( s->m0 );
-            sceVu0RotMatrixZ( s->m0, s->m0, PI * ( ccRandMax( 360.0f ) - 180.0f ) / 180.0f );
+            opa = PI * ( ccRandMax( 360.0f ) - 180.0f ) / 180.0f;
+            sceVu0RotMatrixZ( s->m0, s->m0, opa );
             s->v0[0] = ccRandMax( param->offsetPosR );
             s->v1[0] = ccRandMax( param->xyspd );
             s->v2[0] = ccRandMax( param->xyacl );
@@ -1449,7 +1431,10 @@ int ccObjPartCreate0580::Ctrl()
             s->v1[2] = PI * ( param->zrot + ccRandMax( param->zrot2 ) ) / 180.0f;
             sceVu0CopyVector( op->rot, s->v0 );
             sceVu0CopyVector( op->rotspd, s->v1 );
-            SetRock( op, s->v0 );
+            rnum = ccRandInt( 3 );
+            s->v0[0] = s->v0[1] = s->v0[2] = rockScaleTbl[rnum];
+            sceVu0CopyVector( op->scale, s->v0 );
+            op->obj.Init( chunk[rnum], 0, 0 );
             ccSys->spadAdrs = (unsigned int)s;
         }
     }
@@ -1502,7 +1487,7 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
     int num;
     int i;
     ccEffPart0580 *pt;
-    float opa = 0.0f; // the debug info records it; nothing reads it
+    float opa;
 
     if ( coord && param )
     {
@@ -1515,7 +1500,8 @@ void ccEffPart0580::Create( ccStrPartGrp *grp, ccEffChunk *chunk, ccCoord *coord
             coord->SetLWMatrix();
             ccVu0ZeroVector( s->v0 );
             sceVu0UnitMatrix( s->m0 );
-            sceVu0RotMatrixZ( s->m0, s->m0, PI * ( ccRandMax( param->offsetPosA ) - 180.0f ) / 180.0f );
+            opa = PI * ( ccRandMax( param->offsetPosA ) - 180.0f ) / 180.0f;
+            sceVu0RotMatrixZ( s->m0, s->m0, opa );
             s->v0[0] = ccRandMax( param->offsetPosR );
             sceVu0ApplyMatrix( s->v0, s->m0, s->v0 );
             sceVu0AddVector( s->v0, s->v0, coord->lwMatrix[3] );

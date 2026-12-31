@@ -1070,8 +1070,8 @@ static void changeTEX( ccEntry *ent, ccClump *clump )
     cp = ent->clut;
     if ( *cp )
     {
-        mater = (ccMaterialChunk *)ccsc->GetChunkAdrsF( "MAT_tex", 0 );
-        clut = (ccTexChunk *)ccsc->GetChunkAdrsF( cp, 0 );
+        mater = (ccMaterialChunk *)ccsc->GetChunk( "MAT_tex" );
+        clut = (ccTexChunk *)ccsc->GetChunk( cp );
         clump->Duplicate( 0x2000 );
         clump->ChangeTex( clut, mater );
     }

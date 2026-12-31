@@ -737,7 +737,7 @@ static inline void ccGetObjPos( ccObj *ob, float *p )
 }
 
 // invented name: the water surface nearest to a point, its position left in pos
-static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos )
+static inline void ccGetNearestObjPos( ccObj **obj, int num, float *center, float *pos )
 {
     int j;
     int n = 0;
@@ -754,7 +754,7 @@ static inline int ccNearestObj( ccObj **obj, int num, float *center, float *pos 
             min = dist;
         }
     }
-    return n;
+    ccGetObjPos( obj[n], pos );
 }
 
 /*
@@ -789,8 +789,7 @@ void ROOTTOWN01::Draw()
     cpos[0] = cx;
     cpos[1] = cy;
     cpos[2] = 0.0f;
-    i = ccNearestObj( waterObj, 1, cpos, pos );
-    ccGetObjPos( waterObj[i], pos );
+    ccGetNearestObjPos( waterObj, 1, cpos, pos );
     worldman->SetActiveLayer( 1 );
     for ( i = 0; i < sizeof( RT_OBJTABLE00 ) / sizeof( RT_OBJTABLE00[0] ); i++ )
     {

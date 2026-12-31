@@ -119,8 +119,6 @@ ccThStaffRoll
 */
 void ccThStaffRoll( void *data )
 {
-    ccThStaffRollCtrl *sr;
-    ccTscb *tsm = (ccTscb *)data;
     char *ccsNameTbl[4] =
     {
         "stfroll1",
@@ -128,10 +126,13 @@ void ccThStaffRoll( void *data )
         "stfroll3",
         "stfroll4",
     };
+    ccTscb *tsm;
+    ccThStaffRollCtrl *sr;
 
     SR_CCS_NAME = ccsNameTbl[volumeNum - 1];
     ccLoadFLAddOne( &stfRollFileList[volumeNum - 1] );
     sr = new ccThStaffRollCtrl;
+    tsm = (ccTscb *)data;
     tsm->SetName( "STAFF ROLL" );
     tsm->func = ccThStaffRollDelete;
     tsm->tmng = sr;
@@ -992,7 +993,6 @@ void ccThStaffRollLine::Except()
     viewBuffer = GetViewBuffer();
     link = GetLinkRoot();
     orgnStrBuffer = m_strBuild;
-    a = (unsigned char *)orgnStrBuffer;
     while ( link )
     {
         data = link->data;
@@ -1006,7 +1006,8 @@ void ccThStaffRollLine::Except()
             }
             for ( i = index; i < index + bytes; i++ )
             {
-                if ( a[i] != ' ' )
+                a = (unsigned char *)&orgnStrBuffer[i];
+                if ( *a != ' ' )
                 {
                     viewBuffer[i] = ' ';
                 }

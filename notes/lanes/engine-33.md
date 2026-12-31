@@ -39,3 +39,30 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - 29 `ccASSERT( condition )` have the test and the store on two lines of retail, one or two apart: written `if ( !condition ) { ccASSERT( 0 ); }`,
   as the 44 plain ones already are. The nine with one line (dungeon 1689, field 230 and 357, ungzip 137, system 546 and 548, libccs2 1215; not the
   lane's: effect, ccnavi) keep the condition in the macro.
+
+## The halt is assembly as a whole (system.h, ccASSERT)
+- `ccASSERT` was a C store to address 0 and an asm nop. In DUNGEON::MakeRoom retail (and every disc) tests `roomdata->index >= 15` and passes
+  `roomdata->index` again two lines later; with the C store our compiler loads `level` and `index` again after it (22 words), with
+  `asm( "sw $0,0($0)" ); asm( "nop" );` it doesn't, and the function is exact with no invented accessor (GetRoomIndex, GetRoomType gone).
+  `*(unsigned int *)0`, `float`, pointer, `volatile` stores: all 22 words off; `asm volatile`: 474 words. All 87 sites of the project stay exact.
+- So AGENTS.md's "a `ccASSERT` ends common subexpressions at its place" no longer holds with this macro.
+
+## dungeon.cpp
+- SetIDOL and SetItemBox: the item codes stood in the functions (six and nine statements on lines of their own), in an `int[4]` that is
+  kept in registers and so leaves no record: `id` is then in `a1` as recorded. MakeItemEditText and MakeBoxItemEditText are gone.
+- SetFogParam and DoorSe were never helpers: each site has its ten statements on their own lines.
+- Draw: `xp`, `yp` are the 12 of the map's place (two free lines before `tex`). MakeMiniMap: `ret`, `length`.
+- SetDoor and OpenDoor: `flag` isn't ccCheckActiveObject's result (that would be recorded in `v1`); it was probably set in the empty
+  loop over the edited dungeon's places, which has room for an `if` in retail's table. Not known, so a neutral 0.
+- MakeRoom: `rpos` is recorded by Vol. 2, `rpos[2] = 0.0f` still has its code there, and `idx` is set after it.
+
+## Small ones
+- `GetChunk( name )` for `GetChunkAdrsF( name, 0 )`: DrawLensFlare, LENSFLARE::Draw, changeTEX (three records and more).
+- calc: ccSetRadDisperse's AddRad was `nr += ccRandF( dsp )` and two tests (retail's three lines); ccSetDist `if ( d = td - *ndp )`: matches in Outbreak
+  and Quarantine too. common: ConditionTimeCount's `t = GetType()`.
+- strdemo: `ccPartCreate::GetBirthNum()` (26 words on one line; `num` in `v0`), `ccRandInt` with a `return` per branch (`rnum` in `v0`), SetRock
+  written out (four lines), `opa` is the angle: `sceVu0RotMatrixZ( m, m, opa )` on a line of its own, in two functions.
+- stfroll Except: `a = &orgnStrBuffer[i]` in the loop; ccThStaffRoll: `tsm` set after `new`. town01: the nearest surface's place is left by the helper itself.
+- message Disp: `line` counts the shown lines, `iy` is the other branch's. fractal: the ends' tangents use `localVal[i + 1] - localVal[i]`; FIREFLY2::Draw's `x`, `y` are squares.
+- dfcomplete Main: `xs = 0.0f; xo = xs;` has the right record but moves away from Vol. 2 (0 to 3 words, as every form that keeps `xs` in a
+  variable of its own does): Vol. 2 records it as retail does, so what stood there isn't found; left.

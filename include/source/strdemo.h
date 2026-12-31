@@ -544,9 +544,26 @@ struct ccStrMsgEasy
     int color;                                   // 0x14
 };
 
+// invented name: a random number under n, 0 if n is 0
+static inline int ccRandInt( int n )
+{
+    if ( n )
+    {
+        return rand() % n;
+    }
+    return 0;
+}
+
 class ccPartCreate
 {   // size 0x30
 public:
+    // invented name: how many parts to make now; the counts have 12 bits of fraction
+    int GetBirthNum()
+    {
+        birthCnt1 = birthNum1 + ( birthCnt1 & 0xfff );
+        birthCnt2 = birthNum2 + ( birthCnt2 & 0xfff );
+        return ( birthCnt1 >> 12 ) + ccRandInt( birthCnt2 >> 12 );
+    }
 
     ccPartList list;                             // 0x00
     int time;                                    // 0x08
@@ -623,8 +640,6 @@ class ccObjPartCreate0580 : public ccPartCreate
 {   // size 0x44
 public:
     virtual int Ctrl();
-    // invented name: gives a part one of the three rocks, at the rock's scale
-    void SetRock( ccObjPart0580 *op, float *scale );
     // invented name: starts a creator of rocks at a coordinate, as
     // ccEffPart0580::Create starts the effects
     static void Create( ccStrPartGrp *l_grp, ccObjChunk **l_chunk,
