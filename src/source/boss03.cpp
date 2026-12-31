@@ -1796,13 +1796,14 @@ void ccBoss03::OnThinkDie()
             {
                 m_effDead = 0;
                 actProccess++;
+#if GAME >= 2
+                OnExit();
+#endif
             }
         }
         break;
     case 2:
-#if GAME >= 2
-        OnExit();
-#else
+#if GAME < 2
         setTransparency = transparency = m_animateDead.m_transparency;
         fadeEnd = m_animateDead.AnimateFade();
         if ( fadeEnd )
