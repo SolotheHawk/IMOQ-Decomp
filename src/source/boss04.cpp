@@ -794,8 +794,14 @@ ccBoss04::OnThinkDrainAtk
 */
 void ccBoss04::OnThinkDrainAtk()
 {
+#if GAME >= 2
+    int count;
+#endif
     int pn;
 
+#if GAME >= 2
+    count = actCount++;
+#endif
     switch ( actProccess )
     {
     case 0:
@@ -815,12 +821,29 @@ void ccBoss04::OnThinkDrainAtk()
                 _g_bossEffManager->OnCinemaMode( -1 );
             }
 #endif
+#if GAME >= 2
+            actProccess++;
+            actCount = 0;
+#else
+            pn = ccPartyManager.CheckMemberID( targetChar->base->id );
+            ccRequestBossStream( ccMenu, 68, 1 << pn );
+            actProccess++;
+#endif
+        }
+        break;
+#if GAME >= 2
+    case 1:
+        if ( count == 45 )
+        {
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
             ccRequestBossStream( ccMenu, 68, 1 << pn );
             actProccess++;
         }
         break;
+    case 2:
+#else
     case 1:
+#endif
         if ( ccMenu->CheckMenuType() == -1 )
         {
             if ( ccCheckTarget( targetChar ) && targetChar->condition.dead == 0 )
