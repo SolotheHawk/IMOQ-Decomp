@@ -1297,7 +1297,7 @@ void ccEnemyL::animColor()
     int lfix;
     unsigned long *llp;
     unsigned int *lip;
-    float lf;             // recorded in the debug info (sp+64); nothing in the bytes reads it
+    float lf = 0.0f;      // the debug info records it (sp+64); nothing reads it
     ccModel *lmod;
 
     lmod = bobj0->GetModel();
