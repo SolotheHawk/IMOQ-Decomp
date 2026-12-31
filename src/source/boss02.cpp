@@ -1918,6 +1918,12 @@ void ccBoss02::SkillAttack()
     {
         if ( cou++ == 90 )
         {
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ccSetBossBlurColor( bossBlur, DefaultARGB );
             bossCam->SetMode( 6, 0.0f, 0, 0 );
             bossCam->Xrot = 0;
@@ -1949,6 +1955,12 @@ void ccBoss02::SkillAttack()
         else if ( cou == 1 )
         {
             LockPlayer( 0 );
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( 70 );
+            }
+#endif
             ccVu0ClearVector( ZoomVec );
             ccVu0ClearVector( ZoomView );
             sceVu0UnitMatrix( CamMat );
@@ -2313,6 +2325,29 @@ void ccBoss02::MagicSquare()
             ccSetBossBlurColor( bossBlur, DefaultARGB );
             _EraseCmndTarget();
             Enyint = abs( ccRand() % 3 );
+#if GAME >= 2
+            switch ( Enyint )
+            {
+            case 0:
+                if ( _g_bossEffManager )
+                {
+                    _g_bossEffManager->OnCinemaMode( 5 );
+                }
+                break;
+            case 1:
+                if ( _g_bossEffManager )
+                {
+                    _g_bossEffManager->OnCinemaMode( 6 );
+                }
+                break;
+            case 2:
+                if ( _g_bossEffManager )
+                {
+                    _g_bossEffManager->OnCinemaMode( 7 );
+                }
+                break;
+            }
+#endif
             ccBossEffMagicSquareCreate( pos, Enyint );
             THIS = this;
             Enyfloat = BeginStageEffect( 0x64000000, 15, 15, 32277 );

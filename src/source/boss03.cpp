@@ -2252,6 +2252,12 @@ void ccBoss03::OnThinkLaser()
         {
             LockPlayer( 1 );
             _EraseCmndTarget();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( 9 );
+            }
+#endif
             changeCamera( 3 );
             m_camID = 3;
             ccVu0ClearVector( moveVector );
@@ -2322,6 +2328,12 @@ void ccBoss03::OnThinkLaser()
             changeCamera( 1 );
             UnlockPlayer();
             _EntryCmndTarget();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeAction( 0, 3, 4 );
             actProccess++;
         }
@@ -2377,6 +2389,12 @@ void ccBoss03::OnThinkRise()
             moveSpd = 0;
             LockPlayer( 1 );
             _EraseCmndTarget();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( 10 );
+            }
+#endif
             ccSeOnNote( 61, 36 );
         }
         moveVector[2] = 250.0f;
@@ -2459,6 +2477,12 @@ void ccBoss03::OnThinkFall()
         m_camID = 1;
         UnlockPlayer();
         _EntryCmndTarget();
+#if GAME >= 2
+        if ( _g_bossEffManager )
+        {
+            _g_bossEffManager->OffCinemaMode();
+        }
+#endif
         pos[2] = 0;
         leaf = GetLeaves();
         if ( _CountDroppedLeaves( leaf ) == 12 )

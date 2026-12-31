@@ -698,6 +698,12 @@ void ccBoss04::OnThinkPrediction()
         }
         else if ( cnt >= 45 )
         {
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( 2 );
+            }
+#endif
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 30000 );
             m_predId = ccSys->count & 3;
@@ -781,6 +787,12 @@ void ccBoss04::OnThinkPrediction()
             _EntryCmndTarget();
             changeCamera( 2 );
             OffMagicCamera( 0 );
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeNextPattern();
         }
         break;
@@ -2010,6 +2022,12 @@ void ccBoss04::OnThinkSkill()
             UnlockPlayer();
             _EntryCmndTarget();
             changeCamera( 2 );
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeNextPattern();
         }
         break;
@@ -2097,6 +2115,12 @@ void ccBoss04::OnThinkMagic()
             UnlockPlayer();
             changeCamera( 2 );
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeNextPattern();
         }
         break;
