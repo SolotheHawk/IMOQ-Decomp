@@ -182,6 +182,46 @@ static inline void ccResumeParticle( ccParticleGenerator *g )
     g->pauseFlag = 0;
 }
 
+// invented name: starts the count down to the leaf's explosion
+inline void ccBoss03Leaf::StartCountDown()
+{
+    SetBlinkTime( 30 );
+    m_expCntr = 450;
+    m_expAlpha = 0;
+    m_expBaseAlpha = 0;
+    m_expAlphaSpd = 100.0f / m_expCntr;
+    m_actCnt = 0;
+    m_bPrepareExplode = 0;
+    m_expScale = 1.0f;
+    m_expScaleSpd = 1.0f / m_expCntr;
+    SetBlinkTime( 30 );
+    ChangeAction( 22, 3, 4 );
+}
+
+// invented name: what a leaf's explosion does to the boss
+inline void ccBoss03::OnLeafExplode()
+{
+    if ( CheckActNum() != 27 )
+    {
+        m_fPrevRise = pos[2];
+        if ( CheckActNum() == 4 )
+        {
+            m_bPrepareExplodeAll = 1;
+        }
+        else if ( stop || condition.hold )
+        {
+            m_bPrepareExplodeAll = 1;
+        }
+        else
+        {
+            m_bExplosion = 1;
+            moveSpd = 0;
+            ChangeAction( 27, 3, 4 );
+            m_bPrepareExplodeAll = 0;
+        }
+    }
+}
+
 inline void ccLeafMark::Pause()
 {
     if ( m_bInitAtOnce )
@@ -2814,17 +2854,7 @@ void ccBoss03Leaf::OnThinkDrop()
 
     if ( anmStatus )
     {
-        SetBlinkTime( 30 );
-        m_expCntr = 450;
-        m_expAlpha = 0;
-        m_expBaseAlpha = 0;
-        m_expAlphaSpd = 100.0f / m_expCntr;
-        m_actCnt = 0;
-        m_bPrepareExplode = 0;
-        m_expScale = 1.0f;
-        m_expScaleSpd = 1.0f / m_expCntr;
-        SetBlinkTime( 30 );
-        ChangeAction( 22, 3, 4 );
+        StartCountDown();
         _ShiftLeafPos( this );
         sceVu0CopyVector( bodyHit.pos, pos );
         sceVu0CopyVector( p, pos );
@@ -2927,25 +2957,7 @@ void ccBoss03Leaf::OnThinkCountDown()
         {
             m_expCntr = 0;
             PrepareExplode();
-            if ( parent->CheckActNum() != 27 )
-            {
-                parent->m_fPrevRise = parent->pos[2];
-                if ( parent->CheckActNum() == 4 )
-                {
-                    parent->m_bPrepareExplodeAll = 1;
-                }
-                else if ( parent->stop || parent->condition.hold )
-                {
-                    parent->m_bPrepareExplodeAll = 1;
-                }
-                else
-                {
-                    parent->m_bExplosion = 1;
-                    parent->moveSpd = 0;
-                    parent->ChangeAction( 27, 3, 4 );
-                    parent->m_bPrepareExplodeAll = 0;
-                }
-            }
+            parent->OnLeafExplode();
             ccDeleteCmnd( this );
         }
     }
@@ -3041,17 +3053,7 @@ void ccBoss03Leaf::Order( int n )
         setTransparency = transparency = 1.0f;
         break;
     case 25:
-        SetBlinkTime( 30 );
-        m_expCntr = 450;
-        m_expAlpha = 0;
-        m_expBaseAlpha = 0;
-        m_expAlphaSpd = 100.0f / m_expCntr;
-        m_actCnt = 0;
-        m_bPrepareExplode = 0;
-        m_expScale = 1.0f;
-        m_expScaleSpd = 1.0f / m_expCntr;
-        SetBlinkTime( 30 );
-        ChangeAction( 22, 3, 4 );
+        StartCountDown();
         break;
     case 26:
         m_actCnt = 0;

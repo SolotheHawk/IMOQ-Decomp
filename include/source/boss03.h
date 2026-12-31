@@ -87,6 +87,8 @@ public:
     void Init();
     void SetBlinkTime( unsigned int t );
     void PrepareExplode();
+    // invented name: see boss03.cpp
+    void StartCountDown();
     void OnThinkCountDown();
     void DeadEffect();
     void OnThinkFire();
@@ -151,6 +153,8 @@ public:
 class ccBoss03 : public ccBoss
 {   // size 0x52a60
 public:
+    // invented name: see boss03.cpp
+    void OnLeafExplode();
     virtual void PreDrawAnm();
     virtual ~ccBoss03();
     virtual void Main();
