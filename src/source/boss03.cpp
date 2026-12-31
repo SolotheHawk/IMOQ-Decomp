@@ -2714,7 +2714,11 @@ void ccBoss03Leaf::Affect()
     short hp;
     short p0;
 
+#if GAME >= 2
+    if ( !lockPlayer && actForbid != 2 )
+#else
     if ( !lockPlayer )
+#endif
     {
         mhp = GetMaxHP();
         hp = HP;
@@ -2723,7 +2727,11 @@ void ccBoss03Leaf::Affect()
         {
         case 1:
         case 3:
+#if GAME >= 2
+            _DispDamage( p0 );
+#else
             ccEntryFlyFontNum( 2, p0, pos, 1.4f, 1.5f, -20 );
+#endif
             if ( p0 >= 0 )
             {
                 if ( cheatHP )
