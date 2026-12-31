@@ -1335,6 +1335,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
 {
     int pcnum;
     ccChar *pc;
+    ccCondition *tcon = 0; // the debug info records it; nothing reads it
 
     pc = cmndPcRoot;
     pcnum = 0;
@@ -1385,7 +1386,6 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
     }
     else
     {
-        ccCondition *tcon = 0; // the debug info records it; nothing reads it
         ccChar *tt;
         ccChar *minChar;
         ccChar *maxChar;
@@ -1394,9 +1394,6 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
         ccBattleAbility *tba;
         ccCondition *cd;
         int i;
-        ccChar *ret;
-        float tposP[4];
-        float p[4];
 
         minV = 32767;
         maxV = -32768;
@@ -1578,6 +1575,10 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
             }
             tt = ccNextCmnd( tt );
         }
+        ccChar *ret;
+        float tposP[4];
+        float p[4];
+
         ret = 0;
         if ( minChar )
         {
@@ -1996,13 +1997,13 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    short damage;
-    float range;
-    int halfDmgFlag;
-    int result;
-    int rType;
-    ccChar *cmnd;
     S *s;
+    ccChar *cmnd;
+    int rType;
+    int result;
+    int halfDmgFlag;
+    float range;
+    short damage;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;

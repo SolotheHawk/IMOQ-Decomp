@@ -1811,11 +1811,6 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
     short mhp = br->GetMaxHP();
     short p0 = br->GetAffectParam( 0 );
     short atype = br->GetAffectType();
-    // the debug info records shp; nothing reads it
-    short shp = 0;
-    float hitOffset[4];
-    float vp[4];
-    float cp[4];
 
     switch ( msg )
     {
@@ -1926,6 +1921,9 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         break;
     case 1:
     {
+        // the debug info records shp; nothing reads it
+        short shp = 0;
+        float hitOffset[4];
         ccBoss05Brother *p;
 
         sceVu0CopyVector( hitOffset, br->bodyHit.offset );
@@ -1941,6 +1939,9 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         sceVu0CopyVector( p->m_invOffset, hitOffset );
         break;
     }
+        float vp[4];
+        float cp[4];
+
     case 5:
         if ( m_brotherP->GetMsgFlag( msg ) && m_brotherM->GetMsgFlag( msg ) )
         {

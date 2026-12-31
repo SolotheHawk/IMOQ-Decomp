@@ -325,7 +325,6 @@ ccBoss03::ccBoss03
 */
 ccBoss03::ccBoss03()
 {
-    ENTRYAFTERIMAGE_T *t;
     ccBoss03Leaf *slv;
     int i;
 
@@ -381,6 +380,7 @@ ccBoss03::ccBoss03()
     ccEntryCmnd( this );
     ChangeAction( 0, 3, 4 );
     ENTRYAFTERIMAGE_T ai;
+    ENTRYAFTERIMAGE_T *t;
 
     ai.color = 0xffffff;
     ai.colorAlpha = 100.0f;

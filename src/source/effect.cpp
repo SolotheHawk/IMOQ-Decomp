@@ -4039,10 +4039,10 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
     int p1;
     int p2;
     int p3;
-    int rn;
 
     p3 = p2 = p1 = -1;
     short et[4][3] = { { 185, 186, 187 }, { 87, 88, 89 }, { -1, -1, -1 }, { 188, -1, -1 } };
+    int rn;
     switch ( atr )
     {
     case 4:
