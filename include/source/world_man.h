@@ -232,7 +232,13 @@ extern WORDPARAM word_a4[24];
 extern WORDPARAM word_b4[26];
 extern WORDPARAM word_c4[25];
 extern DUNGEON_INFO dungeonData[11];
+#if GAME >= 2
+extern EVENTAREA_INFO eventAreaInfo[127];
+extern EVENTAREA_INFO eventAreaInfo2;    // area 71 once flag 62 of event group 217 is set
+extern EVENTAREA_INFO eventAreaInfo3;    // area 47 from volume 3 on
+#else
 extern EVENTAREA_INFO eventAreaInfo[126];
+#endif
 extern EVENTAREACCS eventAreaCCS[20];
 extern FIELD_INFO FIELDINFO[11];
 extern FIELD_INFO FIELDINFO2[11];

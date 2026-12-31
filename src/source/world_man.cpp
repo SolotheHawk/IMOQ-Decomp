@@ -39,6 +39,10 @@
 // size of eventAreaInfo, kept as a variable
 #if GAME >= 2
 static int eventAreaInfoNum = 127;
+
+// the records that stand for areas 71 and 47 in the later games (below)
+EVENTAREA_INFO eventAreaInfo2 = { 71, "Chatting", "Snaring", "Twins", 3, 1, 119, 119, 0, 3, 7, 2, 1, { 4, 2 } };
+EVENTAREA_INFO eventAreaInfo3 = { 47, "Merciless", "Grieving", "Furnace", 2, 1, 42, 122, 0, 3, 0, 3, 1 };
 #else
 static int eventAreaInfoNum = 126;
 #endif
@@ -55,6 +59,16 @@ static inline EVENTAREA_INFO *SearchEventAreaInfo( int code )
 {
     unsigned int i;
 
+#if GAME >= 2
+    if ( code == 71 && saveData->CheckEventFlag( 217, 62 ) )
+    {
+        return &eventAreaInfo2;
+    }
+    if ( code == 47 && volumeNum >= 3 )
+    {
+        return &eventAreaInfo3;
+    }
+#endif
     for ( i = 0; i < sizeof( eventAreaInfo ) / sizeof( eventAreaInfo[0] ); i++ )
     {
         if ( code == eventAreaInfo[i].code )
@@ -3781,6 +3795,16 @@ EVENTAREA_INFO *ccGetEventAreaInfo( int num )
     int i;
 
     ret = 0;
+#if GAME >= 2
+    if ( num == 71 && saveData->CheckEventFlag( 217, 62 ) )
+    {
+        return &eventAreaInfo2;
+    }
+    if ( num == 47 && volumeNum >= 3 )
+    {
+        return &eventAreaInfo3;
+    }
+#endif
     for ( i = 0; i < eventAreaInfoNum; i++ )
     {
         if ( num == eventAreaInfo[i].code )
