@@ -827,6 +827,12 @@ void ccSeOffLoop( int code, int id )
     SETBL *se;
 
     se = &seData[code];
+#if GAME >= 2
+    if ( se->progNo < 0 )
+    {
+        return;
+    }
+#endif
     hsMsg.d[0] = 0xfd;
     hsMsg.d[1] = 0x10;
     hsMsg.d[2] = se->ch;
@@ -1331,6 +1337,9 @@ void ccSndBgmCtrl()
     case 4:
         if ( !game->CheckSceneReplace() )
         {
+#if GAME >= 2
+            ccSnd->sqReadyFlag = 1;
+#endif
             return;
         }
     case 3:
@@ -1738,6 +1747,12 @@ void bgmBreed()
     float dist;
     ccDummyPosRotChunk *dmy;
 
+#if GAME >= 2
+    if ( ccSnd->pgRaceFlag )
+    {
+        return;
+    }
+#endif
     if ( ccSnd->free[3] == 0 )
     {
         dmy = (ccDummyPosRotChunk *)worldman->roottown->ccs->GetChunk( "DMY_merchant6" );
