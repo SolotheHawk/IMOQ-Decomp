@@ -41,6 +41,7 @@ static void Func_str0610( ccTscb *tscb );
 static void Func_str9003( ccTscb *tscb );
 static void Func_str0770( ccTscb *tscb );
 static void Func_str0780( ccTscb *tscb );
+static void Func_str0820( ccTscb *tscb );
 static void Func_str0821( ccTscb *tscb );
 static void Func_str0880( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
@@ -78,6 +79,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
 #if GAME >= 2
     { "str0770", Func_str0770 },
     { "str0780", Func_str0780 },
+    { "str0820", Func_str0820 },
     { "str0821", Func_str0821 },
     { "str0880", Func_str0880 },
     { "str0885", Func_str0880 },
@@ -2700,6 +2702,81 @@ static void Func_str0780( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str0820
+================
+*/
+static void Func_str0820( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn, br and sd; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    fd->Fade( 1, 0x80ffffff, 0x80ffffff );
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 500:
+                ccTransferStrNote( eventExNote, 0, strEffLayer );
+                break;
+            case 510:
+                ccTransferStrNote( eventExNote, 15, strEffLayer );
+                break;
+            case 900:
+                fd->Fade( 20, 0x80ffffff, 0xffffff );
+                break;
+            case 999:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0xffffff, 0x80ffffff );
+                break;
+            case 5:
+                fd->Fade( 10, 0x80c0c0c0, 0xc0c0c0 );
+                bs->Reflex( 1.01f, 0x34808080 );
+                break;
+            case 15:
+            case 25:
+                bs->Reflex( 1.01f, 0x50808080 );
+                bs->SetFadeOut( 20 );
+                break;
+            case 6:
+            case 16:
+            case 26:
+                bs->StartFadeOut();
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 
 #if GAME >= 2
 /*
