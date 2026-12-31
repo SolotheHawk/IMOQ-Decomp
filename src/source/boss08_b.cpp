@@ -1192,7 +1192,8 @@ void ccBoss08_b::OnThinkBodyPress()
             {
                 float t;
 
-                t = elm->transparency - 1.0f / 30.0f;
+                t = elm->transparency;
+                t -= 1.0f / 30.0f;
                 if ( t < 0.0f )
                 {
                     t = 0.0f;

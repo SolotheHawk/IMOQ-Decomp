@@ -4728,7 +4728,8 @@ void ccBossEffBrightMagicSquare::Draw()
             }
             foton->dirc[2] = dirc;
             subR = outR - genR;
-            radius = foton->radius + subR / maxLife;
+            radius = foton->radius;
+            radius += subR / maxLife;
             if ( subR >= 0.0f )
             {
                 if ( radius > outR )
@@ -5376,7 +5377,8 @@ void ccBossEffSpikeRain::Draw()
         }
         else if ( tbl->status == 2 )
         {
-            t = tbl->transparency - 0.066666667f;
+            t = tbl->transparency;
+            t -= 0.066666667f;
             if ( t < 0.0f )
             {
                 t = 0.0f;
@@ -5523,7 +5525,8 @@ void ccBossEffLightBallShock::Draw()
     m_dome->SetTransparency( m_transparency );
     m_dome->Draw();
     m_scale += 10.0f / 3.0f;
-    t = m_transparency - 1.0f / 30.0f;
+    t = m_transparency;
+    t -= 1.0f / 30.0f;
     if ( t < 0.0f )
     {
         m_bEnabled = 0;
@@ -5916,7 +5919,8 @@ void ccBossEffStarDustFlash::_CameraDown()
     float camRot[4];
     float rot;
 
-    h = m_camPos[2] + m_camV;
+    h = m_camPos[2];
+    h += m_camV;
     if ( h < 200.0f )
     {
         m_actProccess++;

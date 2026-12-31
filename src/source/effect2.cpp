@@ -5255,7 +5255,8 @@ void ccMagicCircleElement::Draw()
     cmp->Draw();
     if ( m_scaleSpd != 0.0f )
     {
-        s = m_scale[0] + m_scaleSpd;
+        s = m_scale[0];
+        s += m_scaleSpd;
         if ( m_scaleSpd > 0.0f )
         {
             if ( s >= m_scaleLimit )
