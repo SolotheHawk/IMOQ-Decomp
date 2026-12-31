@@ -2,9 +2,10 @@
  * port.c -- the other games of the series, whose discs carry no symbols, debug info or relocations.
  *
  *   port table ELF PRGDIR DONOR...            find and name the game's functions; DONOR is ELF:PRGDIR:FUNCTIONS.TSV:XREF.TSV
- *   port check [-v] [-s SYMBOL] [-m FILE] [-N FILE] ELF PRGDIR TABLE OBJ...
+ *   port check [-v] [-s SYMBOL] [-m FILE] [-N FILE] [-D FILE] ELF PRGDIR TABLE OBJ...
  *                                             compare compiled functions with the game's (-m: write the address of every name;
- *                                             -N: such a file from a whole run, for a run on one unit alone)
+ *                                             -N: such a file from a whole run, for a run on one unit alone;
+ *                                             -D: compare the data too, and write one line an object to FILE)
  *   port check -w SYMBOL ELF PRGDIR TABLE OBJ  one function word by word, in fcheck -v's format (`uninit -g`): without -N the
  *                                             verdict doesn't cover whether its names lead where other units' uses do
  *   port check -n SYMBOL -N FILE ELF PRGDIR TABLE   what each word of the game's function refers to, one line a word, as
@@ -22,6 +23,11 @@
  * lead to one address: a function's is the table's, any other name's the one most of its uses give, and a use that
  * disagrees is a difference. An anonymous literal is compared by its bytes, a switch table by the places it points to.
  * A name that one function alone uses can't be cross-checked; the last line counts the matches that rest on such names.
+ *
+ * data (-D). An initialized object that a matching function uses has an address; its bytes there must be the game's. A pointer in
+ * it must lead to the named function or object, or to a literal of the same bytes; a named object without an address gets
+ * it from such a pointer. FILE: SAME, DIFF or UNKNOWN (no matching function leads to it: unused, or its users are open), unit,
+ * overlay, address, size, name, the first difference. The pointers to names without an address are counted, not judged.
  */
 #include <elf.h>
 #include <stdint.h>
@@ -939,6 +945,192 @@ static int Unpaired( const Game *g, const Cand *c )
     return res;
 }
 
+/* ------------------------------------------------------------------ data */
+
+typedef struct { Obj *ob; const Elf32_Sym *s; int o; uint32_t addr; } Place;     /* an object of ours in the game */
+
+static Place *g_place; static int g_nplace, g_maxPlace, g_blind;
+static Obj *g_obj; static int g_nobj;
+
+static int IsData( const Obj *ob, const Elf32_Sym *s )
+{
+    const Elf32_Shdr *h;
+    if ( ELF32_ST_TYPE( s->st_info ) != STT_OBJECT || !s->st_size || !s->st_shndx || s->st_shndx >= ob->nsh || Anonymous( ob, s ) ) return 0;
+    h = &ob->sh[s->st_shndx];
+    return h->sh_type != SHT_NOBITS && h->sh_flags & SHF_ALLOC && ob->str[s->st_name] != '.';
+}
+
+static void AddPlace( Obj *ob, const Elf32_Sym *s, int o, uint32_t addr )
+{
+    int i;
+    for ( i = 0; i < g_nplace; i++ )
+    {
+        const Place *p = &g_place[i];
+        if ( p->addr != addr || strcmp( p->ob->str + p->s->st_name, ob->str + s->st_name ) ) continue;
+        /* a global several objects hold (a vtable) is one */
+        if ( p->s == s || ELF32_ST_BIND( s->st_info ) != STB_LOCAL ) return;
+    }
+    if ( g_nplace == g_maxPlace ) g_place = realloc( g_place, ( g_maxPlace = g_maxPlace * 2 + 4096 ) * sizeof( Place ) );
+    g_place[g_nplace].ob = ob; g_place[g_nplace].s = s; g_place[g_nplace].o = o; g_place[g_nplace++].addr = addr;
+}
+
+/* the address the matching functions give a symbol in overlay o, 0 without one */
+static uint32_t AddrOf( const Obj *ob, const Elf32_Sym *s, int o )
+{
+    char key[700];
+    const Name *n;
+    int local = ELF32_ST_BIND( s->st_info ) == STB_LOCAL;
+    snprintf( key, sizeof key, "%s%s%s@%s", ob->str + s->st_name, local ? ":" : "", local ? ob->unit : "", g_ov[o] );
+    return ( n = FindName( key ) ) ? n->addr : 0;
+}
+
+/* does the game have this function of ours at addr; -1: its table doesn't know the name */
+static int FunctionAt( const Game *g, const char *sym, int o, uint32_t addr )
+{
+    int i, seen = 0;
+    for ( i = 0; i < g->nfn; i++ )
+    {
+        if ( ( g->fn[i].o != o && g->fn[i].o ) || strcmp( g->fn[i].sym, sym ) ) continue;
+        if ( g->fn[i].addr == addr ) return 1;
+        seen = 1;
+    }
+    return seen ? 0 : -1;
+}
+
+/* up to 40 bytes of a text, a zero as \0, another control byte as a dot */
+static const char *Shown( const uint8_t *s, uint32_t n, char *out )
+{
+    char *d = out;
+    for ( ; n-- && d - out < 40; s++ ) if ( *s ) *d++ = *s < ' ' ? '.' : *s; else { *d++ = '\\'; *d++ = '0'; }
+    *d = 0;
+    return out;
+}
+
+/* our bytes [at, at+len) of a section against the game's at addr; 0 with the first difference in why */
+static int SameBytes( const Game *g, Obj *ob, int sec, uint32_t at, uint32_t len, int o, uint32_t addr, int depth, char *why, size_t max )
+{
+    const uint8_t *p = ob->b + ob->sh[sec].sh_offset + at, *q = At( g, o, addr, len );
+    uint32_t k;
+    if ( !q ) { snprintf( why, max, "outside the image" ); return 0; }
+    for ( k = 0; k < len; k++ )
+    {
+        Elf32_Rel *r = !( ( at + k ) & 3 ) && k + 4 <= len ? RelAt( ob, sec, at + k, NULL ) : NULL;
+        const Elf32_Sym *t;
+        const char *nm;
+        uint32_t add, to, a;
+        int i, f;
+        if ( !r )
+        {
+            if ( p[k] == q[k] ) continue;
+            if ( !( at & 3 ) && ( k & ~3u ) + 4 <= len && !RelAt( ob, sec, ( at + k ) & ~3u, NULL ) )
+                snprintf( why, max, "+0x%x 0x%x, the game's 0x%x", k & ~3u, rd32( p + ( k & ~3u ) ), rd32( q + ( k & ~3u ) ) );
+            else snprintf( why, max, "+0x%x byte 0x%x, the game's 0x%x", k, p[k], q[k] );
+            return 0;
+        }
+        t = &ob->sym[ELF32_R_SYM( r->r_info )]; nm = ob->str + t->st_name; add = rd32( p + k ); to = rd32( q + k );
+        if ( Anonymous( ob, t ) )
+        {
+            const Elf32_Shdr *h = &ob->sh[t->st_shndx];
+            uint32_t from = t->st_value + add, n;
+            /* a place in a function (a switch table), or data that isn't in the file: nothing to read */
+            if ( h->sh_type == SHT_NOBITS || h->sh_flags & SHF_EXECINSTR || depth > 3 ) g_blind++;
+            else
+            {
+                const uint8_t *lit = ob->b + h->sh_offset + from;
+                char in[300];
+                if ( t->st_size > add ) n = t->st_size - add;
+                else { for ( n = 0; from + n < h->sh_size && lit[n]; n++ ) ; n += from + n < h->sh_size; }
+                if ( !SameBytes( g, ob, t->st_shndx, from, n, o, to, depth + 1, in, sizeof in ) )
+                {
+                    const char *s = (const char *)At( g, o, to, 1 );
+                    int text = s && n > 1 && !lit[n - 1] && lit[0] >= ' ' && lit[0] < 127;
+                    if ( text )
+                    {
+                        uint32_t c = 0, w = 0;                         /* from the word that differs */
+                        char x[2][60];
+                        for ( ; c + 1 < n && (uint8_t)s[c] == lit[c]; c++ ) if ( lit[c] <= ' ' ) w = c + 1;
+                        if ( c - w > 30 ) w = c - 30;
+                        snprintf( why, max, "+0x%x text at %u: \"%s\", the game's \"%s\"", k, w, Shown( lit + w, n - w, x[0] ), Shown( (const uint8_t *)s + w, n - w, x[1] ) );
+                    }
+                    else snprintf( why, max, "+0x%x leads to other data: %s", k, in );
+                    return 0;
+                }
+            }
+        }
+        else if ( ( f = FunctionAt( g, nm, o, to - add ) ) >= 0 )
+        {
+            if ( !f )
+            {
+                uint32_t base;
+                snprintf( why, max, "+0x%x %s, the game's 0x%x %s", k, nm, to, NameAt( g, o, to, &base ) );
+                return 0;
+            }
+        }
+        else if ( ( a = AddrOf( ob, t, o ) ) || ( a = AddrOf( ob, t, 0 ) ) )
+        {
+            if ( a + add != to ) { snprintf( why, max, "+0x%x %s is at 0x%x, the game's points to 0x%x", k, nm, a + add, to ); return 0; }
+        }
+        else if ( IsData( ob, t ) ) AddPlace( ob, t, o, to - add );
+        else
+        {
+            /* another unit's */
+            Obj *d = NULL;
+            const Elf32_Sym *ds = NULL;
+            int j;
+            for ( i = 0; i < g_nobj && !d && !t->st_shndx; i++ ) for ( j = 0; j < g_obj[i].nsym; j++ )
+            {
+                const Elf32_Sym *u = &g_obj[i].sym[j];
+                if ( ELF32_ST_BIND( u->st_info ) != STB_LOCAL && IsData( &g_obj[i], u ) && !strcmp( g_obj[i].str + u->st_name, nm ) ) { d = &g_obj[i]; ds = u; break; }
+            }
+            if ( d ) AddPlace( d, ds, o, to - add ); else g_blind++;
+        }
+        k += 3;
+    }
+    return 1;
+}
+
+static void Data( const Game *g, const char *path )
+{
+    FILE *f = fopen( path, "w" );
+    int i, j, o, same = 0, differ = 0, unknown = 0;
+    if ( !f ) die( "can't write", path );
+    for ( i = 0; i < g_nobj; i++ )
+    {
+        Obj *ob = &g_obj[i];
+        int in[NOV] = { 0 }, any = 0;
+        for ( j = 0; j < g->nfn; j++ ) if ( UnitIs( ob, g->fn[j].unit ) ) in[g->fn[j].o] = any = 1;
+        for ( j = 0; j < ob->nsym; j++ ) if ( IsData( ob, &ob->sym[j] ) ) for ( o = 0; o < NOV; o++ )
+        {
+            uint32_t a = AddrOf( ob, &ob->sym[j], o );
+            const Img *m = &g->img[0];
+            /* an overlay has a global of its own only where the unit is linked into it */
+            if ( a && ( !any || in[o] || ( a >= m->base && a - m->base < m->len ) ) ) AddPlace( ob, &ob->sym[j], o, a );
+        }
+    }
+    for ( i = 0; i < g_nplace; i++ )                                    /* grows while it runs */
+    {
+        Place p = g_place[i];
+        char why[300] = "";
+        int ok = SameBytes( g, p.ob, p.s->st_shndx, p.s->st_value, p.s->st_size, p.o, p.addr, 0, why, sizeof why );
+        ok ? same++ : differ++;
+        fprintf( f, "%s\t%s\t%s\t%08x\t%u\t%s\t%s\n", ok ? "SAME" : "DIFF", p.ob->unit, g_ov[p.o], p.addr, p.s->st_size, p.ob->str + p.s->st_name, why );
+    }
+    for ( i = 0; i < g_nobj; i++ ) for ( j = 0; j < g_obj[i].nsym; j++ )
+    {
+        const Elf32_Sym *s = &g_obj[i].sym[j];
+        const char *nm = g_obj[i].str + s->st_name;
+        int k;
+        if ( !IsData( &g_obj[i], s ) ) continue;
+        for ( k = 0; k < g_nplace; k++ )
+            if ( g_place[k].s == s || ( ELF32_ST_BIND( s->st_info ) != STB_LOCAL && !strcmp( g_place[k].ob->str + g_place[k].s->st_name, nm ) ) ) break;
+        if ( k < g_nplace ) continue;
+        unknown++;
+        fprintf( f, "UNKNOWN\t%s\t-\t-\t%u\t%s\t\n", g_obj[i].unit, s->st_size, nm );
+    }
+    fclose( f );
+    printf( "port: data: %d objects the same, %d differ, %d no matching function leads to; %d pointers not judged\n", same, differ, unknown, g_blind );
+}
+
 typedef struct { const char *name; uint32_t size; } Sized;
 static int CmpSized( const void *a, const void *b ) { return strcmp( ( (const Sized *)a )->name, ( (const Sized *)b )->name ); }
 
@@ -946,7 +1138,7 @@ static int Check( int argc, char **argv )
 {
     static Game g;
     int verbose = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
-    const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL, *target = NULL;
+    const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL, *target = NULL, *data = NULL;
     Sized *sized = NULL;
     int nsized = 0, maxSized = 0;
     for ( ; a < argc && argv[a][0] == '-'; a++ )
@@ -958,6 +1150,7 @@ static int Check( int argc, char **argv )
         else if ( !strcmp( argv[a], "-t" ) && a + 1 < argc ) target = argv[++a];
         else if ( !strcmp( argv[a], "-N" ) && a + 1 < argc ) LoadNames( argv[++a] );
         else if ( !strcmp( argv[a], "-m" ) && a + 1 < argc ) mapTo = argv[++a];
+        else if ( !strcmp( argv[a], "-D" ) && a + 1 < argc ) data = argv[++a];
         else die( "unknown option", argv[a] );
     }
     if ( argc - a < ( refs ? 3 : 4 ) ) die( "usage", "port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ..." );
@@ -982,9 +1175,10 @@ static int Check( int argc, char **argv )
         return 0;
     }
     g_cand = calloc( MAXFN * 4, sizeof( Cand ) );
+    g_obj = calloc( argc, sizeof( Obj ) );
     for ( i = a + 3; i < argc; i++ )
     {
-        Obj *ob = calloc( 1, sizeof( Obj ) );
+        Obj *ob = &g_obj[g_nobj++];
         LoadObj( ob, argv[i] );
         for ( j = 0; j < ob->nsym; j++ )
         {
@@ -1070,6 +1264,7 @@ static int Check( int argc, char **argv )
         for ( i = 0; i < g_nname; i++ ) fprintf( f, "%s\t%08x\t%d\t%u\n", g_name[i].key, g_name[i].addr, g_name[i].fns, g_name[i].size );
         fclose( f );
     }
+    if ( data ) Data( &g, data );
     return 0;
 }
 

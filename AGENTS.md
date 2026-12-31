@@ -60,7 +60,8 @@ the volume. Their program files are in `iso/<game>/`.
   reached through `ccSaveData`'s accessors; and a dungeon of 15 levels, so `DUNGEON` makes its tables per level (`LEVEL_NUM`). Use those names, not the numbers.
 - They are stripped: `port -t GAME` names their functions by likeness, into `config/<game>/functions.tsv` (generated). A name is a deduction.
   Our names for functions no disc names are in `config/<game>/names.tsv`, by hand.
-  A match means that every word agrees and every use of a name leads to one address in the whole game; data and images aren't compared.
+  A match means that every word agrees and every use of a name leads to one address in the whole game. **It says nothing about the tables the function reads:**
+  `port` lists the data objects that differ on `DATA` lines, and `lane merge` refuses a new one. An array the game made longer isn't noticed.
 - **Evidence for a function of Mutation's:** Vol. 3's debug info: `sister -l jp3 SYMBOL` (locals, blocks, line spacing), `DISC=jp3 disasm SYMBOL`. Where Vol. 3 has the
   same size, its source is most likely the same too, texts apart. An open function stays in the default build, where Infection needs it; its measured note goes in the findings file, not in a park note.
 - Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a
@@ -142,7 +143,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `locals` | `locals UNIT SYMBOL`: each local's register or slot, retail beside ours. `-m`, `-v`: functions with an accessor too few or too many; `-o`: declaration order |
 | `regs` | `regs UNIT SYMBOL [NAME=REG...]`: why the registers differ, and which local has to move |
 | `sister` | `sister [-d] jp1\|jp2\|jp3 SYMBOL`: the same function on a Japanese disc. `-c UNIT SYMBOL`: our source by the older compiler; `-m`: matched functions it disagrees with |
-| `port` | `port GAME [UNIT...]`: another game built from our source, a unit's open functions with their words unpaired; `port -s SYMBOL GAME`: one function; `port -d [-r] [-a \| -c N] SYMBOL GAME`: its code beside ours, as `diff` shows it (a round of the stall limit) |
+| `port` | `port GAME [UNIT...]`: another game built from our source, a unit's open functions with their words unpaired, and the data that differs; `port -s SYMBOL GAME`: one function; `port -d [-r] [-a \| -c N] SYMBOL GAME`: its code beside ours, as `diff` shows it (a round of the stall limit) |
 | `clones` | `clones [-m MIN%] [UNIT...]`: unmatched functions that nearly repeat another one |
 | `helpers` | `helpers WORD...`: the inline helpers that exist (search before inventing one); `-d`: the same body in several files |
 | `decompile` | `decompile SYMBOL...`, `decompile -u`: Ghidra's draft, never source (Repository hygiene) |

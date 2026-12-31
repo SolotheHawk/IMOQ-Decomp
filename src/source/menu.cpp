@@ -83,7 +83,11 @@ static char *hackCrystalOff[16] = {
     "OBJ_xdhoff01", "OBJ_xdhoff02", "OBJ_xdhoff03", "OBJ_xdhoff04",
 };
 // a face sprite's ccs file and texture chunk, per character
+#if GAME >= 2
+static char *menuFaceCcsList[44] =
+#else
 static char *menuFaceCcsList[38] =
+#endif
 {
     "xwin_f00", "TEX_xwin_f00",
     "xwin_f00", "TEX_xwin_f01",
@@ -103,7 +107,14 @@ static char *menuFaceCcsList[38] =
     "xwin_f00", "TEX_xwin_f15",
     "xwin_f00", "TEX_xwin_f16",
     "xwin_f00", "TEX_xwin_f17",
+#if GAME >= 2
+    "xwin_f00", "TEX_xwin_f19",
+    "xwin_f00", "TEX_xwin_f20",
+    "xwin_f00", "TEX_xwin_f21",
     "xwin_f00", "TEX_xwin_f18"
+#else
+    "xwin_f00", "TEX_xwin_f18"
+#endif
 };
 static ccMenuList menuList[MENU_NUM];
 

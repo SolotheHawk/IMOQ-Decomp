@@ -195,6 +195,10 @@ merge)
     lost=$(awk -F'\t' -v acc="$accept" '$1 != "MATCH" { next } FNR == NR { h[$3 "\t" $6]; next } !(($3 "\t" $6) in h) && !index(acc, " " $6 " ") { print "  " $6 "  " $2 }' "$S/build/$g/port.tsv" "build/$g/port.tsv")
     echo "$g: $(grep -m1 'functions match' "$S/build/port-$g.txt")"
     [ -z "$lost" ] || { echo "$lost"; die "$g loses these matches: fix the source (#if GAME) or name them with --accept"; }
+    # data: none may start to differ. In Mutation, the current work, that includes a table a new match leads to for the first time
+    wrong=$(LC_ALL=C awk -F'\t' -v acc="$accept" -v g="$g" 'FNR == NR { was[$2 "\t" $3 "\t" $6] = $1; next }
+      $1 != "DIFF" || index(acc, " " $6 " ") { next } { w = was[$2 "\t" $3 "\t" $6] } w == "SAME" || (g == "mutation" && w != "DIFF") { print "  " $6 "  " $2 "  " $7 }' "build/$g/data.tsv" "$S/build/$g/data.tsv")
+    [ -z "$wrong" ] || { echo "$wrong"; die "$g: this data differs from the image: correct it (#if GAME) or name it with --accept"; }
   done
   # the lane's stall record, for the merge review: every lead claimed must be a real one
   echo "== stall: $(grep -c . "$S/build/stall.tsv" 2>/dev/null || echo 0) tracked, limit $(cat "$S/build/stall.limit" 2>/dev/null || echo 6)"

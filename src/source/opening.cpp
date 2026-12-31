@@ -106,7 +106,15 @@ ccOpening_Control::LogoMain
 int ccOpening_Control::LogoMain()
 {
     int br;
+#if GAME == 2
+    static char openingFile[13] = "opening2.pss";
+#elif GAME == 3
+    static char openingFile[13] = "opening3.pss";
+#elif GAME == 4
+    static char openingFile[13] = "opening4.pss";
+#else
     static char openingFile[12] = "opening.pss";
+#endif
 
     switch ( m_LogoAct )
     {

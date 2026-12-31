@@ -160,8 +160,13 @@ static char *evVoiceFileE[20] = {
     "cdrom0:\\VOICE_E\\EVVOL1_E.BIN",
     "cdrom0:\\VOICE_E\\EVVOL1SE.BIN",
     "cdrom0:\\VOICE_E\\EVVOL1P.BIN",
+#if GAME >= 2
+    "cdrom0:\\VOICE_E\\EVVOL2_E.BIN",
+    "cdrom0:\\VOICE_E\\EVVOL2SE.BIN",
+#else
     "cdrom0:\\VOICE_E\\EVVOL2.BIN",
     "cdrom0:\\VOICE_E\\EVVOL2S.BIN",
+#endif
     "cdrom0:\\VOICE_E\\EVVOL2P.BIN",
     "cdrom0:\\VOICE_E\\EVVOL3.BIN",
     "cdrom0:\\VOICE_E\\EVVOL3S.BIN",

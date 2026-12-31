@@ -50,7 +50,11 @@ static char *saveSysMsgMEMFULL =
     "PlayStation%E2).\0\0";
 static char *saveSysMsgMEMFULL2 =
     "To save this game, at least\0"
+#if GAME >= 2
+    "706KB is needed.\0\0\0";
+#else
     "685KB is needed.\0\0\0";
+#endif
 static char *saveSysMsgNOFORMAT =
     "This memory card (8MB) (for\0"
     "PlayStation%E2) is not formatted.\0\0\0";
@@ -195,12 +199,20 @@ static char *saveSysMsgNODIR_40_LD =
 static char *saveSysMsgDATA_BRK = "Data is corrupted.\0\0\0\0";
 static char *saveSysMsgNOCARD_Boot =
     "memory card (8MB) (for PlayStation%E2) is not\0"
+#if GAME >= 2
+    "inserted. At least 706KB is needed to\0"
+#else
     "inserted. At least 685KB is needed to\0"
+#endif
     "save this game.\0"
     "Start the game anyway?\0";
 static char *saveSysMsgMEMFULL_Boot =
     "There is not enough space in this memory card\0"
+#if GAME >= 2
+    "(8MB) (for PlayStation%E2). At least 706KB\0"
+#else
     "(8MB) (for PlayStation%E2). At least 685KB\0"
+#endif
     "is needed to save this game.\0"
     "Start the game anyway?\0";
 
@@ -2628,8 +2640,13 @@ void ccChangeEquipment( ccEquipment *eq, short *sl, int type, int e, ccSpcParam 
 static short addItemCategoryTbl[15][2] =
 {
     { 10, 24 }, { 13, 3 }, { 11, 72 }, { 12, 34 }, { 14, 22 },
+#if GAME >= 2
+    { 0, 83 }, { 1, 77 }, { 2, 97 }, { 3, 76 }, { 4, 74 },
+    { 5, 77 }, { 6, 69 }, { 7, 68 }, { 8, 67 }, { 9, 68 }
+#else
     { 0, 82 }, { 1, 77 }, { 2, 97 }, { 3, 75 }, { 4, 74 },
     { 5, 76 }, { 6, 69 }, { 7, 68 }, { 8, 67 }, { 9, 68 }
+#endif
 };
 
 /*

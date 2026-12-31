@@ -1,6 +1,8 @@
 #!/bin/bash
 # port GAME [UNIT...]      another game of the series (mutation, outbreak, quarantine) built from our source: functions that match, and with a UNIT its
-#                          functions that don't, with the words unpaired and the first difference, then those it lacks; without one, the units with the most open code
+#                          functions that don't, with the words unpaired and the first difference, then those it lacks; without one, the units with the most open code.
+#                          Then the data objects that differ (of the UNITs), wherever a matching function leads to one: a function can match while its table
+#                          is still Infection's. An array the game has more elements in isn't noticed: look at what follows it in the image
 # port -s SYMBOL GAME      one function
 # port -d [-r] [-a | -c N] SYMBOL GAME
 #                          one function side by side, the game left, ours right, lined up by content (tools/src/align.c: *, <, >, ~, and -r, -c, -a as in
@@ -12,7 +14,8 @@
 # functions are found and named by their likeness to Infection's and to the Japanese Vol. 2's and 3's (iso/jp2, iso/jp3), which have them.
 # Mutation, which Infection's compiler built, has tables of its own beside Infection's (config/GAME/uninit/, config/GAME/helper-regs.tsv: `uninit -g`,
 # `helperregs -g`). The last lines say how many matches have a row in one, and name the game's own rows whose function doesn't match
-# build/GAME/port.tsv: every compiled function (last column: the words unpaired); build/GAME/names.tsv: the address of every name the matches use
+# build/GAME/port.tsv: every compiled function (last column: the words unpaired); build/GAME/names.tsv: the address of every name the matches use;
+# build/GAME/data.tsv: SAME, DIFF or UNKNOWN (no matching function leads to it), unit, overlay, address, size, name, the difference, for every data object
 source "$(dirname "$0")/common.sh"
 usage="usage: port [-s SYMBOL | -d [-r] [-a | -c N] SYMBOL] GAME [UNIT...] | port -t GAME"
 only=; table=; side=; ctx=3; regs=
@@ -38,7 +41,7 @@ fi
 # -k: a unit this game's compiler refuses is named, and its functions count as open
 make -k -s GAME="$g" -j"$(nproc)" > "build/$g.log" 2>&1 || grep -E "^make: \*\*\* .*Error" "build/$g.log" | sed -E "s,.*obj/([^]]*)\.o\].*,port: \1 doesn't compile for this game (build/$g.log),"
 out=build/$g/port.tsv
-tools/build/port check -v -m "build/$g/names.tsv" "$elf" "iso/$g/DATA" "$T" $(find "build/$g/obj" -name '*.o' | sort) > "$out" || { cat "$out"; exit 2; }
+tools/build/port check -v -m "build/$g/names.tsv" -D "build/$g/data.tsv" "$elf" "iso/$g/DATA" "$T" $(find "build/$g/obj" -name '*.o' | sort) > "$out" || { cat "$out"; exit 2; }
 if [ -n "$side" ]; then
   IFS=$'\t' read -r _ u ov a sz _ < <(awk -F'\t' -v s="$only" '$2 != "?" && $6 == s' "$out"); [ -n "$a" ] || { echo "$only: not compiled, or not in the table"; exit 1; }
   o=build/$g/obj/$(host_of "$u"); o=${o%.*}.o
@@ -67,6 +70,8 @@ if [ $# = 0 ]; then
   awk -F'\t' 'FNR == NR { if ($1 == "MATCH") ok[$4 $3] = 1; next } ($5 == "game" || $5 == "inline") && !(($2 $1) in ok) { n[$4]++; b[$4] += $3 } END { for (u in n) printf "%5d %7d  %s\n", n[u], b[u], u }' "$out" "$T" | sort -k2,2nr | head -15
 fi
 grep '^port:' "$out" | sed 's/^port: //'
+LC_ALL=C awk -F'\t' -v us="$*" 'BEGIN { n = split(us, a, " "); for (i = 1; i <= n; i++) { sub(/\.[A-Za-z]+$/, "", a[i]); want[a[i]] = 1 } }
+  $1 == "DIFF" && (!n || $2 in want) { printf "  DATA %s  (%s, %s bytes at %s)  %s\n", $6, $2, $5, $4, $7 }' "build/$g/data.tsv"
 if [ -d "config/$g/uninit" ]; then
   awk -F'\t' -v g="$g" '
     FILENAME == ARGV[ARGC-1] { if ($1 != "MATCH") next; u = $2; sub(/\.[A-Za-z]+$/, "", u); ok[$6] = 1; if ((u, $6) in own) { if (own[u, $6] != "-") n++ } else if ((u, $6) in inf) n++; if ((u, $6) in reg) h++; next }

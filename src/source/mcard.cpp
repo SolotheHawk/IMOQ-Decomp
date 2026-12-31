@@ -13,8 +13,13 @@
 // the save directory of each volume. const, which the debug info drops: retail
 // forms the destination of a strcpy from it first (and so for iconName)
 static const char *mcDirName[4] = {
+#if GAME >= 2
+    "/BASLUS-20267DOTHACK", "/BASLUS-20562DOTHACK",
+    "/BASLUS-20563DOTHACK", "/BASLUS-20564DOTHACK"
+#else
     "/BASLUS-20267DOTHACK", "/BASLUS-00001DOTHACK",
     "/BASLUS-00002DOTHACK", "/BASLUS-00003DOTHACK"
+#endif
 };
 // the icon's title of each volume, in Shift-JIS: .hack//INFECTION, MUTATION,
 // OUTBREAK and QUARANTINE
@@ -41,10 +46,17 @@ static int iconBinTbl[12][2] = {
 };
 // the names the icons take on the card: list, copy and delete views
 static const char *iconName[12] = {
+#if GAME >= 2
+    "icon10.icn", "icon11.icn", "icon12.icn",
+    "icon20.icn", "icon21.icn", "icon22.icn",
+    "icon30.icn", "icon31.icn", "icon32.icn",
+    "icon40.icn", "icon41.icn", "icon42.icn"
+#else
     "icon10.ico", "icon11.ico", "icon12.ico",
     "icon20.ico", "icon21.ico", "icon22.ico",
     "icon30.ico", "icon31.ico", "icon32.ico",
     "icon40.ico", "icon41.ico", "icon42.ico"
+#endif
 };
 // the icon's background and lights, as icon.sys holds them
 static int bgcolor[4][4] = {

@@ -103,7 +103,7 @@ static char *STR_ENTER2 = "";
 static char *STR_ALLNAME_RESET = "Start from previous field.\0\0";
 static char *STR_AFFIRMATION2 = "Registering name.\0Proceed?\0";
 static char *STR_ENTRY_NAME = "Your Name\0\0";
-static char *STR_ENTRY_GAME_NAME = "Character Name\0\0";
+static char *STR_ENTRY_GAME_NAME = "Character Name\0";
 
 // the three titles of the name preview, the current field's one highlighted
 static char *NameInfoBlock[3] =

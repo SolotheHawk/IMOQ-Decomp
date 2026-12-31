@@ -20,11 +20,21 @@ static ccFileList stfRollFileList[4] =
     { 3, "stfroll3" },
     { 3, "stfroll4" },
 };
+#if GAME == 2 || GAME == 3
+static int SR_RND_FADEIN_TIME = 55;
+static int SR_RND_FADEOUT_TIME = 45;
+#else
 static int SR_RND_FADEIN_TIME = 66;
 static int SR_RND_FADEOUT_TIME = 50;
+#endif
 static int SR_BG_FIX_TIME = 110;
+#if GAME == 2 || GAME == 3
+static int SR_BG_FADEIN_TIME = 45;
+static int SR_BG_FADEOUT_TIME = 25;
+#else
 static int SR_BG_FADEIN_TIME = 50;
 static int SR_BG_FADEOUT_TIME = 30;
+#endif
 static int SR_ONLYBG_FADEIN_TIME = 60;
 static int SR_ONLYBG_FADEOUT_TIME = 96;
 static int SR_ONLYBG_FIX_TIME = 90;

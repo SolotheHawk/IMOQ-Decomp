@@ -37,7 +37,11 @@
 #include "system/thread.h"
 
 // size of eventAreaInfo, kept as a variable
+#if GAME >= 2
+static int eventAreaInfoNum = 127;
+#else
 static int eventAreaInfoNum = 126;
+#endif
 
 WORLD_MAN *worldman = new WORLD_MAN;
 
