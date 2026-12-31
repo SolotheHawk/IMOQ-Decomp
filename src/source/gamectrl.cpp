@@ -327,10 +327,13 @@ void ccThGameCtrl( ccTscb *tsm )
             {
                 if ( ccMenu->forbidChatExcept )
                 {
-                    if ( ( ccSys->pad[0].push & saveData->assignPADchat ) && eventMng->CheckOperate( 10, 0 ) )
+                    if ( ccSys->pad[0].push & saveData->assignPADchat )
                     {
-                        cmndNum = 2;
-                        ccMenu->OpenRequest( 3, 0 );
+                        if ( eventMng->CheckOperate( 10, 0 ) )
+                        {
+                            cmndNum = 2;
+                            ccMenu->OpenRequest( 3, 0 );
+                        }
                     }
                 }
                 break;

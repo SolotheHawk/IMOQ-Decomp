@@ -207,3 +207,4 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   ccSetModelPacket: a wrapped sum and a wrapped argument.
 - ccObjPartCreate0580::Ctrl 3243: `return ++time < timeEnd ? 0 : 1;` 3, `return ++time >= timeEnd;` 10 unpaired: statements on one line, as in the other `J` rows left (dungeon,
   field, opening, stfroll, world, CompleteChunk 2865, ccObj::Draw).
+- ccSysMenu::MenuFunc 1138/1141: the call (expanded) and the test of its result, three lines apart. No local is recorded and the function has none; left.
