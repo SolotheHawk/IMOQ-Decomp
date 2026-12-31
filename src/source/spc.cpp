@@ -1577,11 +1577,12 @@ void ccSPC::SetParty()
 {
     int i;
     int j;
-    int n = 0;  // the debug info records it; nothing reads it
+    int n;
 
     for ( i = 0; i < 3; i++ )
     {
-        if ( ccPartyManager.memberID[i] != -1 )
+        n = ccPartyManager.memberID[i];
+        if ( n != -1 )
         {
             for ( j = 0; j < 5; j++ )
             {

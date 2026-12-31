@@ -560,16 +560,20 @@ void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
         {
             if ( i )
             {
-                uc1[id1++] = 101;
+                uc1[id1] = 101;
+                id1++;
                 uc2[id2++] = 6;
-                uc2[id2++] = 1;
+                uc2[id2] = 1;
+                id2++;
                 id3++;
             }
             else
             {
-                uc1[id1++] = 100;
+                uc1[id1] = 100;
+                id1++;
                 uc2[id2++] = 6;
-                uc2[id2++] = 1;
+                uc2[id2] = 1;
+                id2++;
                 id3++;
             }
         }
@@ -577,14 +581,18 @@ void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
         {
             if ( i )
             {
-                uc1[id1++] = 101;
-                uc2[id2++] = 111;
+                uc1[id1] = 101;
+                id1++;
+                uc2[id2] = 111;
+                id2++;
                 id3++;
             }
             else
             {
-                uc1[id1++] = 100;
-                uc2[id2++] = 111;
+                uc1[id1] = 100;
+                id1++;
+                uc2[id2] = 111;
+                id2++;
                 id3++;
             }
             uc1[id1++] = 102;
@@ -594,29 +602,37 @@ void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
             id3 += sn;
             if ( i != m - 1 )
             {
-                uc1[id1++] = 103;
-                uc2[id2++] = 113;
+                uc1[id1] = 103;
+                id1++;
+                uc2[id2] = 113;
+                id2++;
                 id3++;
             }
             else
             {
-                uc1[id1++] = 104;
-                uc2[id2++] = 113;
+                uc1[id1] = 104;
+                id1++;
+                uc2[id2] = 113;
+                id2++;
                 id3++;
             }
         }
         else if ( i == m - 1 )
         {
-            uc1[id1++] = 104;
+            uc1[id1] = 104;
+            id1++;
             uc2[id2++] = 6;
-            uc2[id2++] = 1;
+            uc2[id2] = 1;
+            id2++;
             id3++;
         }
         else if ( i < m - 1 )
         {
-            uc1[id1++] = 103;
+            uc1[id1] = 103;
+            id1++;
             uc2[id2++] = 6;
-            uc2[id2++] = 1;
+            uc2[id2] = 1;
+            id2++;
             id3++;
         }
     }

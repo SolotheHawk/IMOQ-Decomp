@@ -749,7 +749,7 @@ static int calcPan( float *pos )
     short deg2;
     float x;
     float y;
-    float z = 0.0f;             // recorded in the debug info; nothing reads it
+    float z;
     unsigned short cdeg;
     float degCam;
     short degCam2;
@@ -764,9 +764,7 @@ static int calcPan( float *pos )
     }
     sceVu0CopyVector( cpos, activeCamPtr->pos );
     sceVu0CopyVector( viewPos, activeCamPtr->view );
-    y = pos[1] - cpos[1];
-    x = pos[0] - cpos[0];
-    deg = atan2f( y, x );
+    deg = atan2f( pos[1] - cpos[1], pos[0] - cpos[0] );
     if ( deg == 0.0f && checkCameraType() == 1 )
     {
         return 0x3f0000;
@@ -774,6 +772,7 @@ static int calcPan( float *pos )
     deg2 = RAD2DEG( deg );
     x = viewPos[0] - cpos[0];
     y = viewPos[1] - cpos[1];
+    z = viewPos[2] - cpos[2];
     degCam = atan2f( y, x );
     degCam2 = RAD2DEG( degCam );
     cdeg = deg2 - degCam2;

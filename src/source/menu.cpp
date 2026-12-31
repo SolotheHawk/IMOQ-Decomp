@@ -11693,7 +11693,8 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
                     break;
                 }
             }
-            if ( ++sn >= 20 )
+            sn++;
+            if ( sn >= 20 )
             {
                 break;
             }
@@ -11717,7 +11718,8 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
             {
                 sklist[sn * 2] = sln[i];
                 sklist[sn * 2 + 1] = 20;
-                if ( ++sn >= 20 )
+                sn++;
+                if ( sn >= 20 )
                 {
                     break;
                 }

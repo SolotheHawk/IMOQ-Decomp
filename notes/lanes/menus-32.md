@@ -161,3 +161,18 @@ By function:
 - `ccSpcChar::HitCheck`: `dd` takes the ceiling test's result (a retail line of its own, three times), the length is tested directly; `spd` by `if`/`else` (record). `msk` needs a
   getter for `ccCharHit::mask` (tried in libhit.h, `GetMask()`: record right, unit exact). Not the lane's header: open.
 - `disbandSpc`: `ccGetSpcChar( listNum )`; `ccAddRequestFileListSpc`: `ccSpcManager.GetID( i )` (records). `_Normal`: `GetCommand()` (invented); `_ChangeMode`: order.
+
+### Locals nothing read (`build/lane-unread.txt`)
+
+A matched function's `S` rows in `lines` (one of our statements over two retail lines) name them. Explained this way, all exact:
+
+- `ActInTown`, `ManualControl`: `dd = MoveP2P( ... ); if ( dd < ... )` (7 places; Vol. 1 keeps `dd` in f20 there). `PreviewMail`: `breakRemit = PrePos` (as its sister `PreviewRes` has)
+  and `check = saveData->GetMailState( ... )`. `SubReplyMail`: `breakRemit`. `strFileOpen`: `ret` is the last `sceLseek`'s result. `SetParty`: `n = ccPartyManager.memberID[i]`.
+- `calcPan`: the first angle is one line without locals; `x`, `y` and then `z = viewPos[2] - cpos[2]` for the view: the free line after `y`, in Vol. 1 too. The compiler drops `z`.
+- `bbs.cpp`, `readMpeg`, `ccSeSetParamPC`, menu.cpp's: in their own entries.
+- `KanjiDraw`, `ccEquipChangeMenuSub`, `DispSquareTag`: the increments are statements of their own (a retail line each).
+
+One look each (retail's lines, Vol. 1's register and code), nothing found: `counter` in the four `WriteList`/`WriteStrList` functions, `Null`/`flg`/`checkListNo` (`Audio_control`'s
+constructor), `fn` (`ChooseMode`), `n` (`NextVertex`), `damymail`, `n`, `point`, `remitpos` (mailer), `na` (`ResWindow`), `errCode`, `i` (mcard), `MenuFlg`, `AffName` (NameEntry), `j` (`CheckHealHpSkill`,
+`CheckHealParty`), `i` (`UseItem`, `getAttributeStr`, `ccStrRangeCopy`), `waitCnt` (`sewordCmd2`), `x`, `y` (`DispSquareTag`), `bp` of `ccSeSetParamPC` and `ccSeSetParamInu`. Vol. 1
+records each of them in v0 (or as a folded float) as well, so its compiler dropped them too.

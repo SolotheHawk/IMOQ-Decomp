@@ -1051,7 +1051,8 @@ void NameEntry_Control::KanjiDraw()
                     strcpy( TempList, HiraBlock[n] );
                 }
                 m_List[n].Disp( TempList, -1, 1.0f, 1.0f );
-                if ( ++pointY > 5 )
+                pointY++;
+                if ( pointY > 5 )
                 {
                     pointY = 0;
                 }
@@ -1075,7 +1076,8 @@ void NameEntry_Control::KanjiDraw()
                     strcpy( TempList, HiraBlock[n] );
                 }
                 m_DamyList[n].Disp( TempList, -1, 1.0f, 1.0f );
-                if ( ++pointY > 5 )
+                pointY++;
+                if ( pointY > 5 )
                 {
                     pointY = 0;
                 }
@@ -1103,7 +1105,8 @@ void NameEntry_Control::KanjiDraw()
                     strcpy( TempList, KanaBlock[n] );
                 }
                 m_List[n].Disp( TempList, -1, 1.0f, 1.0f );
-                if ( ++pointY > 5 )
+                pointY++;
+                if ( pointY > 5 )
                 {
                     pointY = 0;
                 }
@@ -1127,7 +1130,8 @@ void NameEntry_Control::KanjiDraw()
                     strcpy( TempList, KanaBlock[n] );
                 }
                 m_DamyList[n].Disp( TempList, -1, 1.0f, 1.0f );
-                if ( ++pointY > 5 )
+                pointY++;
+                if ( pointY > 5 )
                 {
                     pointY = 0;
                 }
@@ -1155,7 +1159,8 @@ void NameEntry_Control::KanjiDraw()
                 strcpy( TempList, EigoBlock[n] );
             }
             mlist[n].Disp( TempList, -1, 1.0f, 1.0f );
-            if ( ++pointX > 2 )
+            pointX++;
+            if ( pointX > 2 )
             {
                 pointX = 0;
             }
@@ -1182,7 +1187,8 @@ void NameEntry_Control::KanjiDraw()
                     strcpy( TempList, KigouBlock[n] );
                 }
                 m_List[n].Disp( TempList, -1, 1.0f, 1.0f );
-                if ( ++pointX > 2 )
+                pointX++;
+                if ( pointX > 2 )
                 {
                     pointX = 0;
                 }
@@ -1206,7 +1212,8 @@ void NameEntry_Control::KanjiDraw()
                     strcpy( TempList, KigouBlock[n] );
                 }
                 m_DamyList[n].Disp( TempList, -1, 1.0f, 1.0f );
-                if ( ++pointX > 2 )
+                pointX++;
+                if ( pointX > 2 )
                 {
                     pointX = 0;
                 }
@@ -1236,7 +1243,8 @@ void NameEntry_Control::KanjiDraw()
                         strcpy( TempList, KanjiBlock[n] );
                     }
                     m_List[n].Disp( TempList, -1, 1.0f, 1.0f );
-                    if ( ++pointY > 4 )
+                    pointY++;
+                    if ( pointY > 4 )
                     {
                         pointY = 0;
                     }
@@ -1260,7 +1268,8 @@ void NameEntry_Control::KanjiDraw()
                         strcpy( TempList, KanjiBlock[n] );
                     }
                     m_DamyList[n].Disp( TempList, -1, 1.0f, 1.0f );
-                    if ( ++pointY > 4 )
+                    pointY++;
+                    if ( pointY > 4 )
                     {
                         pointY = 0;
                     }
