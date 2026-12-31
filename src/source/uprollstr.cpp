@@ -27,14 +27,6 @@ static inline void ScaleFont( ccFont *f, float sx, float sy )
 
 /*
 ================
-SetFontAlpha
-
-invented name: sets the font's first vertex alpha
-(retail inlines it; it belongs to ccSprite)
-================
-*/
-/*
-================
 ccUprollStr::ccUprollStr
 ================
 */
@@ -175,9 +167,10 @@ void ccUprollStr::Ctrl()
         displine = 0;
         for ( i = 0; i < lnum; i++ )
         {
-            if ( now->addly != 0 )
+            yd = now->addly;
+            if ( yd != 0 )
             {
-                yd = now->addly >> 2;
+                yd >>= 2;
                 if ( yd == 0 )
                 {
                     yd = 1;
@@ -241,7 +234,7 @@ void ccDamUprStr::ResetAll()
     for ( nowl = root.next; nowl != &root; nowl = nextl )
     {
         nextl = nowl->next;
-        delete (ccDamUprStr *)nowl;
+        delete GetEntry( nowl );
     }
 }
 
@@ -254,6 +247,7 @@ void ccDamUprStr::CtrlAll()
 {
     ccList2 *nowl;
     ccList2 *nextl;
+    ccDamUprStr *damupr;
     float vec[4];
     float vec2[4];
     int ivec[4];
@@ -263,12 +257,11 @@ void ccDamUprStr::CtrlAll()
     int meterOfsY;
     int n;
     int n1;
-    ccDamUprStr *damupr;
 
     for ( nowl = root.next; nowl != &root; nowl = nextl )
     {
         nextl = nowl->next;
-        damupr = (ccDamUprStr *)nowl;
+        damupr = GetEntry( nowl );
         if ( damupr->ch )
         {
             if ( ccCheckTarget( damupr->ch ) == 0 )
@@ -303,44 +296,32 @@ void ccDamUprStr::CtrlAll()
                     vec[2] += 0.9f * damupr->ch->base->height;
                     meterOfsY = 16;
                 }
+                f = 0;
+                ccVu0ClearVector( vec2 );
+                vec2[2] = 160.0f;
+                if ( ccCalcTagPosChar( damupr->ch, ivec, vec2, 1 ) == 1 )
                 {
-                    f = 0;
-                    ccVu0ClearVector( vec2 );
-                    vec2[2] = 160.0f;
-                    if ( ccCalcTagPosChar( damupr->ch, ivec, vec2, 1 ) == 1 )
+                    ccCalcTagPos( vec, ivec, FZeroVector );
+                    if ( ivec[0] < 26 )
                     {
-                        sceVu0AddVector( vec, vec, FZeroVector );
-                        vec[3] = 1.0f;
-                        sceVu0RotTransPers( ivec, sysLayer.view->world_screen, vec, 0 );
-                        if ( (unsigned int)ivec[2] < 0x0fffffff && ivec[2] > 0 )
-                        {
-                            ivec[0] = (int)( (float)ivec[0] - 28672.0f );
-                            ivec[0] /= 16;
-                            ivec[1] -= 32768;
-                            ivec[1] += 3584;
-                            ivec[1] /= 16;
-                        }
-                        if ( ivec[0] < 26 )
-                        {
-                            ivec[0] = 26;
-                        }
-                        else if ( ivec[0] > 486 )
-                        {
-                            ivec[0] = 486;
-                        }
-                        if ( ivec[1] < 90 )
-                        {
-                            ivec[1] = 90;
-                        }
-                        else if ( ivec[1] > 436 )
-                        {
-                            ivec[1] = 436;
-                        }
-                        damupr->uproll.SetPos( ivec[0], ivec[1] + meterOfsY );
-                        f = 1;
+                        ivec[0] = 26;
                     }
-                    damupr->uproll.dispSw = f != 0;
+                    else if ( ivec[0] > 486 )
+                    {
+                        ivec[0] = 486;
+                    }
+                    if ( ivec[1] < 90 )
+                    {
+                        ivec[1] = 90;
+                    }
+                    else if ( ivec[1] > 436 )
+                    {
+                        ivec[1] = 436;
+                    }
+                    damupr->uproll.SetPos( ivec[0], ivec[1] + meterOfsY );
+                    f = 1;
                 }
+                damupr->uproll.dispSw = f != 0;
             }
 ctrl:
             damupr->uproll.Ctrl();
@@ -360,7 +341,7 @@ void ccDamUprStr::DrawAll()
 
     for ( nowl = root.next; nowl != &root; nowl = nowl->next )
     {
-        damupr = (ccDamUprStr *)nowl;
+        damupr = GetEntry( nowl );
         damupr->uproll.Draw();
     }
 }
@@ -413,19 +394,19 @@ int ccConditionIconNum( ccChar *cmnd )
     n1 = cmnd->GetType();
     if ( n1 & 7 )
     {
-        sprm = (ccSpcParam *)cmnd->personality;
+        sprm = ccGetSpcParam( cmnd );
         bta = &sprm->temp.battleAbility;
         atr = &sprm->temp.attribute;
     }
     else if ( n1 & 0x60 )
     {
-        eprm = (ccEnemyParam *)cmnd->personality;
+        eprm = ccGetEnemyParam( cmnd );
         bta = &eprm->temp.battleAbility;
         atr = &eprm->temp.attribute;
     }
     else if ( n1 & 0x80 )
     {
-        bprm = (ccBossParam *)cmnd->personality;
+        bprm = ccGetBossParam( cmnd );
         bta = &bprm->temp.battleAbility;
         atr = &bprm->temp.attribute;
     }

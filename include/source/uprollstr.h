@@ -54,12 +54,14 @@ public:
         root.next = &list;
         ch = 0;
     }
+    // invented name: the entry a node of the list belongs to
+    static ccDamUprStr *GetEntry( ccList2 *l ) { return (ccDamUprStr *)l; }
     // invented name: the entry of a character, 0 without one (retail inlines the search into AddStr)
     static ccDamUprStr *Find( ccChar *ch )
     {
         ccDamUprStr *damupr;
 
-        for ( damupr = (ccDamUprStr *)root.next; &damupr->list != &root; damupr = (ccDamUprStr *)damupr->list.next )
+        for ( damupr = GetEntry( root.next ); &damupr->list != &root; damupr = GetEntry( damupr->list.next ) )
         {
             if ( damupr->ch == ch )
             {
