@@ -18,8 +18,8 @@ This repository holds no game data. To build or check anything you need your own
 |---|---|---|
 | **Infection** (Vol. 1) | 4,462 of 4,462 | 100% |
 | **Mutation** (Vol. 2) | 4,031 of 4,615 | 70% |
-| **Outbreak** (Vol. 3) | 3,200 of 4,688 | 42% |
-| **Quarantine** (Vol. 4) | 3,133 of 4,736 | 40% |
+| **Outbreak** (Vol. 3) | 3,278 of 4,688 | 44% |
+| **Quarantine** (Vol. 4) | 3,207 of 4,736 | 43% |
 <!-- figures:end series -->
 
 Work on Mutation has begun, with its class layouts and the functions that nearly matched. Nobody has worked on Outbreak or Quarantine yet: their figures are what
