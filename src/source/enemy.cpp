@@ -43,6 +43,8 @@ struct S1
     short pdef;                                  // 0x0a
     short matk;                                  // 0x0c
     short mdef;                                  // 0x0e
+    // invented name: the distance (selectTarget records fart at sp+144, as set from an inline)
+    float GetDist() { return dist; }
 };
 
 struct S0
@@ -517,13 +519,13 @@ ccEnemy::routineEnemy
 */
 void ccEnemy::routineEnemy()
 {
-    // recorded in the debug info (sp+32); nothing in the bytes reads it
     float lmh;
     float lhp;
 
     CalcReal( 0 );
-    lhp = HP;
-    lifeRate = lhp / maxHP;
+    lhp = GetHP();
+    lmh = GetMaxHP();
+    lifeRate = lhp / lmh;
     maxSpd = mycon->speedValue * ( tParam->maxSpd * hitSpd );
     if ( atkDellay > 0 )
     {
@@ -585,7 +587,7 @@ unsigned char ccEnemy::affectEnemy()
         DispHitMark( affectPerson );
         if ( afp >= 0 )
         {
-            afc = affectPerson;
+            afc = GetAffectPerson();
             if ( ( afc->base->type & 4 ) && !( (ccSpcChar *)afc )->partyFlag )
             {
                 afp = 0;
@@ -2071,7 +2073,7 @@ unsigned char ccEnemy::selectTarget( int lttype )
         for ( index = 0; index < pcnum; index++ )
         {
             sw = &s0->s1[index];
-            fart = sw->dist;
+            fart = sw->GetDist();
             if ( fart && fart < fmin )
             {
                 fmin = fart;
