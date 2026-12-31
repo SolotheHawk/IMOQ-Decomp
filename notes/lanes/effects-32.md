@@ -94,3 +94,11 @@ condition effect's tx3, tx4, ffp0-ffp3.
 _ccSkillRequest `ii`, NoteEventAffect `p1`-`p3`, ccGetArmsEffectAttribute `n`, FallSystem `LAG`/`TC2`/`TC3`,
 UpheavalSystem `dmg`: unexplained. Vol. 1 records every one without storage too (`sister -l jp1`) and uses none
 (UpheavalSystem's TC constants are used, FallSystem's only TC1). No record to go by. Left.
+
+## kyvia records (34 to 2, all matches kept)
+Fixed by accessors: `ch` in 23 functions (ccGetPartyChar, party.h); CheckDiscMove `nowFrame` in 01-03
+(ccKyviaAnmFrame, invented, kyviaCore.h; its home is ccAnm in libccs2.h); BIGMegidFlame `abgr`
+(ccGetBossBlurColor); Core/Gomora Affect `mhp`, `p0` (GetMaxHP, GetAffectParam); StepGomoraList `slv`
+(GetGomoras, invented). Open: Move `spd` (kyvia04, kyviaGomora): a ccBoss getter of moveSpd would be the
+right one, and boss.h is not the lane's. kyvia04 Action `HPcount`: retail v1, ours v0; tried by `locals`:
+plain declaration, `= 0` as a statement either side of `dmyX`, `= HP`.
