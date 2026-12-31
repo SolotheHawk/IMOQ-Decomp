@@ -126,8 +126,6 @@ ccBoss08_b::ccBoss08_b
 ccBoss08_b::ccBoss08_b()
 {
     ENTRYAFTERIMAGE_T *t;
-    ccBoss08Root *roots;
-    int i;
 
     SetBaseParam( ccGetBossParam( 8 ), &param );
     actAnmTbl = boss08bAnmTbl;
@@ -176,6 +174,8 @@ ccBoss08_b::ccBoss08_b()
     t->transparency = 1.0f;
     t->transSpd = -0.05f;
     ENTRYAFTERIMAGE_T &eai = m_eaiBodyPress;
+    ccBoss08Root *roots;
+    int i;
     eai.maxFrame = 60.0f;
     eai.color = -1;
     eai.colorSpd = 0;
@@ -934,6 +934,8 @@ ccBoss08_b::OnThinkStarDust
 */
 void ccBoss08_b::OnThinkStarDust()
 {
+    int id;
+
     switch ( actProccess )
     {
     case 0:
@@ -967,7 +969,6 @@ void ccBoss08_b::OnThinkStarDust()
         if ( actCount++ == 15 )
         {
             float tpos[4];
-            int id;
 
             sceVu0CopyVector( tpos, targetPos );
             id = ccBossEffStarDustFlashCreate( pos, tpos );
@@ -1459,6 +1460,7 @@ ccBoss08_b::OnThinkRandomDrive
 */
 void ccBoss08_b::OnThinkRandomDrive()
 {
+    float next;
     float mat[4][4];
     float offset[4];
     float tposP[4];
@@ -1472,7 +1474,6 @@ void ccBoss08_b::OnThinkRandomDrive()
     switch ( actProccess )
     {
     case 0:
-        float next;
 
         if ( bossCam )
         {

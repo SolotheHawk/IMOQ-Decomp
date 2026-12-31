@@ -2546,7 +2546,6 @@ void ccBoss08KillerEye::OnThinkGenerate()
 {
     int count;
     float t;
-    float r[4];
 
     count = actCount++;
     switch ( actProccess )
@@ -2572,6 +2571,7 @@ void ccBoss08KillerEye::OnThinkGenerate()
             float oddsTbl[3] = { -1.0f, 0.0f, 1.0f };
             float d;
             float odds;
+            float r[4];
 
             odds = oddsTbl[slaveID % 3];
             d = dirc[2] - PI / 2 + PI / 4 * odds;
