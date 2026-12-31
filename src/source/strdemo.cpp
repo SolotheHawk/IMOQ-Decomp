@@ -2631,7 +2631,7 @@ static void Func_str0770( ccTscb *tscb )
     br = ectrl->br;
     sd = ectrl->sd;
     ccs->drawEnv->SetFog( 0.0f, 4000.0f, 0.0f, 50.0f, 0x8c5000 );
-    sd->Start( 64, 310.0f, 2.0f );
+    sd->Start( 64, 310.0f, 2.0f, 8, 2 );
     while ( !tscb->param[1] )
     {
         while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
@@ -2678,17 +2678,17 @@ static void Func_str0780( ccTscb *tscb )
     br = ectrl->br;
     sd = ectrl->sd;
     ccs->drawEnv->SetFog( 0.0f, 4000.0f, 0.0f, 50.0f, 0x8c5000 );
-    sd->Start( 64, 1000.0f, 3.0f );
+    sd->Start( 64, 1000.0f, 3.0f, 8, 2 );
     while ( !tscb->param[1] )
     {
         switch ( ccs->frameNow )
         {
         case 287:
         case 2540:
-            sd->Start( 64, 310.0f, 2.0f );
+            sd->Start( 64, 310.0f, 2.0f, 8, 2 );
             break;
         case 2469:
-            sd->Start( 64, 800.0f, 2.0f );
+            sd->Start( 64, 800.0f, 2.0f, 8, 2 );
             break;
         }
         while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )

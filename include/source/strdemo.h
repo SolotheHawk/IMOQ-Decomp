@@ -593,7 +593,7 @@ public:
 struct ccStrPartGrp
 {   // size 0x10
     // deletes what is still linked in: the creators, then the parts
-    ~ccStrPartGrp()
+    void Clear()
     {
         ccPartList *p;
         ccPartList *next;
@@ -609,6 +609,7 @@ struct ccStrPartGrp
             delete (ccStrPart *)p;
         }
     }
+    ~ccStrPartGrp() { Clear(); }
 
     // invented name: one frame of the creators and of the parts; one that
     // does not return 0 is deleted
@@ -735,17 +736,17 @@ struct ccBufferShade_sc
     }
     void Stop() { flag = 0; }
 #if GAME >= 2
-    // invented name: shades the first two buffers over the screen, at depths
+    // invented name: shades the first num buffers over the screen, at depths
     // rate times apart
-    void Start( int l_alpha, float z, float rate )
+    void Start( int l_alpha, float z, float rate, int size, int num )
     {
         int th;
         int tw;
         int i;
 
-        tw = th = 8;
+        tw = th = size;
         alpha = l_alpha;
-        for ( i = 0; i < 2; i++ )
+        for ( i = 0; i < num; i++ )
         {
             bs[i].SetShade( 0, 896, 0, tw, th, z, ( l_alpha << 24 ) + 0x808080 );
             bs[i].sx = 1.0f;
@@ -754,7 +755,7 @@ struct ccBufferShade_sc
             tw--;
             th--;
         }
-        flag = 2;
+        flag = num;
     }
     // invented name: steps the shade to an alpha over time frames
     void SetAlphaFade( int end, int time )
