@@ -6899,12 +6899,12 @@ retry:
 ccAISystem::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, a guessed statement, for PROVISIONAL-STATEMENT to decide. Exact, with retail's locals, registers and line table. Retail loads m->sender before the test of the time and files the load under the line of int result = 0;: a test of the sender whose block left no code gives just that (a dozen wordings do), a plain read, an empty if with one condition or a local doesn't. Vol. 1 lacks the load and four of the lines before the test of the time
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
     int result = 0;
 
+    // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccAISystem::SendMessage (AGENTS.md; to be revisited)
     // retail loads the sender before the test of the time, on no line of its own: a test of it stood here whose block left no
     // code, in four lines that Vol. 1 of the Japanese discs lacks. What it tested besides, and did, isn't known
     if ( m->sender == 0xffff && m->receiver == 0xffff )
@@ -6978,7 +6978,6 @@ int ccAISystem::SendMessage( ccAISysMsg *m )
     m->state = 0;
     return result;
 }
-#endif
 
 /*
 ================

@@ -1,8 +1,10 @@
 # .hack//Infection Decompilation
 
 A matching decompilation of **.hack//Infection Part 1** (PlayStation 2, NTSC-U, `SLUS_202.67`, CyberConnect2 /
-Bandai, 2002). The goal is C++ source that reads like the original team's and that the original compiler turns back
-into the retail game's code, byte for byte.
+Bandai, 2002): C++ source that the original compiler turns back into the retail game's code, byte for byte.
+
+**Every function of the game's own code is matched.** The work goes on, to bring the source closer to what the original
+team wrote (see [What is left](#what-is-left)).
 
 This repository holds no game data. To build or check anything you need your own copy of the game.
 
@@ -11,38 +13,41 @@ This repository holds no game data. To build or check anything you need your own
 ![Progress](docs/progress.svg)
 
 <!-- figures:begin status -->
-| state | functions |
-|---|---|
-| **matched** | **4,461 of 4,462 (99.98%)**, 99.97% of the code bytes |
-| byte-exact, but held back by the code rules | 1 |
-| written, not matching yet | 0 |
-
-With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays
-are identical to retail's. So are all 2,322 data objects defined so far.
 <!-- figures:end status -->
 
-The total covers the game's own code. Sony's SDK and Metrowerks' runtime library are vendor code and aren't
-decompiled. The images are rebuilt by this project's tools, not yet by a linker, so link order and where the data sits
-aren't proven.
+- **What the total covers:** the game and its engine, in the main executable and four overlays. Sony's SDK and Metrowerks'
+  runtime library are vendor code and aren't decompiled. One function that was written in assembly is left out of the
+  count.
+- **What the build makes:** compiled objects, which the project's own tools place into copies of the retail images and
+  compare. It doesn't link a game you can run, so link order and where the data sits aren't proven.
 
 ## What counts as matched
 
 Identical bytes are not enough. A function also has to read as genuine source: no code that exists only to steer the
-compiler, no assembly except where the original evidently had it, and the same local variables that retail's debug info
-records. Functions that are byte-exact but fail one of these are held back and not counted.
+compiler, no assembly except where the original evidently had it, and no local variable that retail's debug info lacks.
 
-Two things about the count are worth knowing:
+Two kinds of match need explaining:
 
-- **The compiler is patched.** Some of the original's output depends on state the compiler carried over from code it
-  had compiled earlier, which no source can express. The build uses a patched copy that sets that state from tables in
-  `config/`, one row per affected function or unit, and the source stays ordinary.
-- **A few matches are provisional.** Some need a `#pragma`, a `volatile` or a `goto` that fits the retail code, but that nothing
-  proves the original had. In others, retail shows that a statement stood somewhere but not which one, and the source has
-  a plain one that fits. All are marked in the source and will be looked at again.
+- **Matches that rest on a patched compiler.** Some of the original's output depends on state the compiler carried over
+  from code it had compiled earlier, which no source can express. The build uses a patched copy that sets that state from
+  tables in `config/`, one row per affected function or unit, and the source stays ordinary.
+- **Provisional matches.** These are byte-exact, but something in them isn't proven to be the original's:
+  - a `#pragma`, `volatile`, `goto` or cast that the retail code fits, but that nothing else confirms;
+  - a plain statement standing in for one that retail shows was there, but not how it was worded.
+
+  Each is marked `RULE-EXCEPTION` in the source with its evidence, and will be looked at again.
 
 <!-- figures:begin rest -->
-Today 180 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 27 are provisional.
 <!-- figures:end rest -->
+
+## What is left
+
+- **Closer to the original source.** Exact code can still come from source the original team didn't write. The game's debug
+  info records variables, their registers and the source line of each instruction, and many matched functions still
+  differ from it in small ways: two statements joined in one, a helper function written out, variables declared in another
+  order.
+- **The provisional matches:** find the original wording, or better evidence.
+- **Data and linking:** define the remaining data, and link the whole program from source.
 
 ## Setup
 
@@ -70,10 +75,14 @@ Confirm that you have the right compiler:
 tools/probe/pin_check.sh
 ```
 
-Compare one file with retail, function by function:
+Compare one file with retail, function by function, or list where its statements still differ from the original's:
 
 ```bash
 tools/scripts/match source/area01.cpp
+```
+
+```bash
+tools/scripts/lines -m source/area01.cpp
 ```
 
 Run every check (needs a committed tree):
@@ -91,8 +100,8 @@ tools/scripts/check
 | `config/` | the function table, compiler flags and compiler-state tables, each with its evidence |
 | `tools/` | the project's own tools: C programs in `src/`, the commands in `scripts/` |
 
-Unfinished functions stay in the source under `#ifdef NON_MATCHING`, with a note on what still differs. The default
-build leaves them out.
+A function that stops matching is kept under `#ifdef NON_MATCHING`, with a note on what differs, and the default build leaves
+it out. Today only the C version of the assembly function stands there.
 
 **[AGENTS.md](AGENTS.md) is the full guide:** every command, the workflow, the compiler's quirks and the project's
 rulings. Read it before changing anything.

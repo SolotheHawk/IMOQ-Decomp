@@ -10,9 +10,6 @@
 #include "source/field.h"
 #include "source/player.h"
 
-#ifdef NON_MATCHING
-#endif
-
 /*
 ================
 FOBJECT::FOBJECT

@@ -62,8 +62,8 @@ int main(int argc, char **argv) {
     long none = total - ok - pend - wtot + unw;
     char left[100] = "";
     if (none > 0) snprintf(left, sizeof left, "| not in the build yet: waits for a parked function | %ld |\n", none);
-    char a[32], b[32], g[32];
-    commas(total, a); commas(ok, b); commas(atol(argv[6]), g);
+    char a[32], b[32], g[32], bb[32];
+    commas(total, a); commas(bytes, bb); commas(ok, b); commas(atol(argv[6]), g);
 
     char m[4096], rs[1024];
     snprintf(m, sizeof m,
@@ -75,6 +75,10 @@ int main(int argc, char **argv) {
         "With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays\n"
         "are identical to retail's. So are all %s data objects defined so far.\n",
         b, a, 100.0 * ok / total, 100.0 * okb / bytes, pend + pp, walls, left, g);
+    if (ok == total) snprintf(m, sizeof m,   /* finished: no rows for what is open */
+        "**All %s functions of the game's own code are matched**, 100%% of its %s bytes.\n\n"
+        "With retail's own bytes for the vendor libraries and the data, the rebuilt executable and its four overlays are\n"
+        "identical to retail's. So are all %s data objects defined so far.\n", a, bb, g);
     snprintf(rs, sizeof rs, "Today %s matches rest on `config/uninit/`, %s on `config/helper-regs.tsv`, and %s are provisional.\n",
         argv[8], argv[9], word(atoi(argv[10])));
 

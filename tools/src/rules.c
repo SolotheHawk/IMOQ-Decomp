@@ -43,7 +43,8 @@ static const struct { const char *name; int on; const char *functions[24]; } g_p
     { "PROVISIONAL-STATEMENT", PROVISIONAL_STATEMENT,
       { "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream",
         "ccBoss03::_GetLeafIndex", "ccBoss06::ccBoss06", "ccFallElement::ccFallElement", "eventSub",
-        "ccEventFlagSet", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::DrawMiniMap", "BOOK::Disp04", "ccLattice::MakePacket" } },
+        "ccEventFlagSet", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::DrawMiniMap", "BOOK::Disp04", "ccLattice::MakePacket",
+        "ccAISystem::SendMessage" } },
     { "PROVISIONAL-NOINLINE", PROVISIONAL_NOINLINE, { "ccDLSortNode::StoreDLNode" } },
     { "PROVISIONAL-GOTO", PROVISIONAL_GOTO, { "Func_str9000" } },
     { "PROVISIONAL-CAST", PROVISIONAL_CAST,
@@ -596,7 +597,9 @@ static void CheckFile( const char *path )
             emptyIf = 0;
             if ( depth > 1 && !strcmp( s, "}" ) && !strcmp( before[0], "{" ) )
             {
-                if ( !strncmp( before[1], "if ", 3 ) || !strncmp( before[1], "if(", 3 ) || !strncmp( before[1], "else if", 7 ) ) emptyIf = ln;
+                /* an empty `if` can be the statement a counted PROVISIONAL-STATEMENT marker, just above, names: that one only */
+                if ( !strncmp( before[1], "if ", 3 ) && ln - provLine[P_STATEMENT] <= 6 ) provLine[P_STATEMENT] = -100;
+                else if ( !strncmp( before[1], "if ", 3 ) || !strncmp( before[1], "if(", 3 ) || !strncmp( before[1], "else if", 7 ) ) emptyIf = ln;
                 else if ( !strcmp( before[1], "else" ) || endsStmt ) Finding( path, ln, fn, "match", "R17", "empty block" );
             }
             /* does the line before a lone `{` end a statement: then the block has no head */
