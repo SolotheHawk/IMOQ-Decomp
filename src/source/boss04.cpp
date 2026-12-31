@@ -1602,7 +1602,6 @@ void ccBoss04::OnThinkTransfer()
 {
     float t;
     float rotZ;
-    float rot;
 
     switch ( actProccess )
     {
@@ -1685,6 +1684,7 @@ void ccBoss04::OnThinkTransfer()
     }
     case 4:
     {
+        float rot;
         float p[4];
 
         t = m_transparency;
@@ -2007,7 +2007,6 @@ void ccBoss04::OnThinkMagic()
     float d[4];
     float offset[4];
     float height;
-    int wt;
 
     cnt = actCount++;
     switch ( actProccess )
@@ -2048,6 +2047,8 @@ void ccBoss04::OnThinkMagic()
         }
         break;
     case 2:
+        int wt;
+
         switch ( m_skillID )
         {
         case 227:

@@ -1419,9 +1419,6 @@ ccBoss05::OnThinkSkill
 */
 void ccBoss05::OnThinkSkill()
 {
-    int id;
-    ccBoss *creator;
-    float height;
 
     ccSetDirc( &dirc[2], targetDirc, 256 );
     switch ( actProccess )
@@ -1437,6 +1434,8 @@ void ccBoss05::OnThinkSkill()
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
             int s[4] = { 157, 158, 159, 160 };
+            int id;
+            ccBoss *creator;
 
             id = abs( ccRand() & 3 );
             m_skillID = s[id];
@@ -1449,10 +1448,12 @@ void ccBoss05::OnThinkSkill()
                 creator = m_brotherM;
             }
             m_effStart = effSkillStart( creator, m_skillID, 0, 0 );
-            height = 200.0f;
             float vp[4];
             float d[4];
             float offset[4];
+            float height;
+
+            height = 200.0f;
             sceVu0CopyVector( vp, targetPos );
             vp[2] = height;
             ccVu0ClearVector( d );
@@ -2381,9 +2382,7 @@ ccBoss05Brother::OnThinkTornade
 */
 void ccBoss05Brother::OnThinkTornade()
 {
-    float rad;
     float mpP[4];
-    float mat[4][4];
     float distB;
     float dircB;
 
@@ -2448,6 +2447,9 @@ void ccBoss05Brother::OnThinkTornade()
         break;
     }
     case 2:
+        float mat[4][4];
+        float rad;
+
         if ( actCount++ < 211 )
         {
             sceVu0UnitMatrix( mat );
@@ -2753,8 +2755,8 @@ void ccBoss05Brother::Affect()
         {
         case 40:
         {
-            float v[4];
             ccEffectElement *eff;
+            float v[4];
 
             if ( ccSkillCheckType( affectParam[1] ) == 0 )
             {
@@ -2774,8 +2776,8 @@ void ccBoss05Brother::Affect()
         }
         case 41:
         {
-            float v[4];
             ccEffectElement *eff;
+            float v[4];
 
             if ( ccSkillCheckType( affectParam[1] ) == 1 )
             {

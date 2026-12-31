@@ -996,8 +996,6 @@ void ccBoss07::OnThinkMagic()
     int cnt;
     float vp[4];
     float cp[4];
-    int wt;
-    float v[4];
 
     cnt = actCount++;
     switch ( actProccess )
@@ -1035,6 +1033,9 @@ void ccBoss07::OnThinkMagic()
         }
         break;
     case 2:
+        int wt;
+        float v[4];
+
         switch ( m_skillID )
         {
         case 276:

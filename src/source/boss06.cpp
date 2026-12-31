@@ -1579,7 +1579,6 @@ ccBoss06::OnThinkMagic
 void ccBoss06::OnThinkMagic()
 {
     int cnt;
-    int wt;
     float vp[4];
     float d[4];
     float offset[4];
@@ -1624,6 +1623,8 @@ void ccBoss06::OnThinkMagic()
         }
         break;
     case 2:
+        int wt;
+
         switch ( m_skillID )
         {
         case 228:
