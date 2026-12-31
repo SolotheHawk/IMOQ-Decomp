@@ -82,6 +82,8 @@ public:
     virtual void ChangeNextPattern();
     virtual void Think();
     virtual void Slave();
+    // invented name: the five roots
+    ccBoss08Root *GetRoots() { return m_rootTbl; }
     int EntryRoot();
     void SetPatternMode( int m );
     void OnThinkWave();

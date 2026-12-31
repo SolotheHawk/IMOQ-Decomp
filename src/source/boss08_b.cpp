@@ -183,7 +183,7 @@ ccBoss08_b::ccBoss08_b()
     eai.transparency = 0;
     eai.transSpd = 0.05f;
     SetPatternMode( 0 );
-    roots = m_rootTbl;
+    roots = GetRoots();
     for ( i = 0; i < 5; i++ )
     {
         roots[i].SetMaster( this, i );
@@ -312,7 +312,7 @@ void ccBoss08_b::Slave()
     ccBoss08Root *roots;
     int i;
 
-    roots = m_rootTbl;
+    roots = GetRoots();
     for ( i = 0; i < 5; i++ )
     {
         roots->Main();
@@ -1967,7 +1967,7 @@ void ccBoss08_b::OnThinkRootDrain()
                     int i;
                     ccBoss08Root *roots;
 
-                    roots = m_rootTbl;
+                    roots = GetRoots();
                     for ( i = 0; i < 5; i++ )
                     {
                         roots[i].OnExit();
@@ -1995,7 +1995,7 @@ void ccBoss08_b::OnThinkRootDrain()
             float t;
             ccBoss08Root *roots;
 
-            roots = m_rootTbl;
+            roots = GetRoots();
             for ( i = 0; i < 5; i++ )
             {
                 t = roots[i].GetTransparency();
@@ -2083,7 +2083,7 @@ void ccBoss08_b::SetupRoot()
     sceVu0RotMatrixZ( mat, mat, -1.5707964f );
     sceVu0RotMatrixZ( mat, mat, targetDirc );
     sceVu0RotMatrixZ( mat2, mat, -1.5707964f );
-    roots = m_rootTbl;
+    roots = GetRoots();
     for ( i = 0; i < 5; i++ )
     {
         ccVu0ClearVector( offset );
@@ -2111,7 +2111,7 @@ int ccBoss08_b::EntryRoot()
     int i;
     ccBoss08Root *roots;
 
-    roots = m_rootTbl;
+    roots = GetRoots();
     index = -1;
     for ( i = 0; i < 5; i++ )
     {
