@@ -96,7 +96,11 @@ void ccFellow::Initialize( char * *mtbl )
     }
     sceVu0CopyVector( bodyHit.pos, pos );
     bodyHit.radius = ( (ccSpcParam *)personality )->base.width;
+#if GAME >= 2
+    bodyHit.height = ( (ccSpcParam *)personality )->base.height / 1.66f;
+#else
     bodyHit.height = ( (ccSpcParam *)personality )->base.height / 2.0f;
+#endif
     bodyHit.type = 6;
     bodyHit.mask2 = 0x40000001;
     bodyHit.HitDisable();
@@ -115,7 +119,11 @@ void ccFellow::Initialize( char * *mtbl )
         if ( game->areaPrev == 0 )
         {
             info = worldman->GetEventAreaInfo();
+#if GAME >= 2
+            if ( ccCheckGtHack() && gateHackingOutID != -1 )
+#else
             if ( ccCheckGtHack() && gateHackingOutID != -1 && volumeNum < 4 )
+#endif
             {
                 dispSW = 0;
                 dispWait = 65;
@@ -1344,7 +1352,7 @@ int ccFellow::UseSkill( int sid, ccChar *tp )
 ccFellow::Attack
 ================
 */
-int ccFellow::Attack( ccChar *tp, int  )
+int ccFellow::Attack( ccChar *tp, int strategy )
 {
     int n;
     int a = 0; // the debug info records it; nothing reads it
@@ -1358,7 +1366,11 @@ int ccFellow::Attack( ccChar *tp, int  )
     {
         return result;
     }
+#if GAME >= 2
+    if ( ai->firstTime || ( strategy == 6 ? cycle % 120 : cycle % 180 ) == 0 )
+#else
     if ( ai->firstTime || cycle % 180 == 0 )
+#endif
     {
         if ( condition.confusion == 0 && condition.charm == 0 )
         {
