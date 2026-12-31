@@ -30,8 +30,9 @@ int EigenVector( float *t, float *v0, float (*m)[4] )
     {
         for ( j = 0; j < 3; j++ )
         {
-            f = fabs( me[( i + 1 ) % 3][( j + 1 ) % 3] * me[( i + 2 ) % 3][( j + 2 ) % 3]
-                - me[( i + 1 ) % 3][( j + 2 ) % 3] * me[( i + 2 ) % 3][( j + 1 ) % 3] );
+            f = me[( i + 1 ) % 3][( j + 1 ) % 3] * me[( i + 2 ) % 3][( j + 2 ) % 3]
+                - me[( i + 1 ) % 3][( j + 2 ) % 3] * me[( i + 2 ) % 3][( j + 1 ) % 3];
+            f = fabs( f );
             if ( f > maxf )
             {
                 maxf = f;

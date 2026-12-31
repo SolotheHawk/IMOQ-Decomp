@@ -128,27 +128,31 @@ ccDrawPacketTag *ccDrawPacket::GetFreeWork( int size, ccDrawPacketTag * & )
     ccDrawPacketTag *tag;
     ccDrawPacketTag *stag;
 
-    stag = searchTop;
     ctag = checkTag;
-    for ( tag = stag; tag != workEnd; tag = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) )
+    stag = searchTop;
+    tag = stag;
+    while ( tag != workEnd )
     {
         if ( size < tag->size && !tag->grpRootPtr && tag != ctag )
         {
             goto found;
         }
+        tag = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size );
     }
-    for ( tag = workTop; tag != stag; tag = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) )
+    tag = workTop;
+    while ( tag != stag )
     {
         if ( size < tag->size && !tag->grpRootPtr && tag != ctag )
         {
             goto found;
         }
+        tag = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size );
     }
     return 0;
 
 found:
-    searchTop = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) == workEnd
-        ? (ccDrawPacketTag *)( (unsigned char *)tag + tag->size ) : workTop;
+    stag = (ccDrawPacketTag *)( (unsigned char *)tag + tag->size );
+    searchTop = stag == workEnd ? stag : workTop;
     return tag;
 }
 

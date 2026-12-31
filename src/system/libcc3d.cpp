@@ -5040,13 +5040,13 @@ void ccModel::DrawBoneType( ccDrawModelParam *param )
             dp[8].ul64[1] = 8;    // CLAMP_1
             dp += 9;
         }
-        matOld = matNow;
         dp->ul128 = 0;
         dp->dmaTag.id = 0x30;
         dp->dmaTag.next = (_sceDmaTag *)mmat[i].csBoneData;
         dp->dmaTag.qwc = mmat[i].csBoneSize;
         dp->ul32[2] = 0x11000000;
         dp++;
+        matOld = matNow;
     }
     dp->ul128 = 0;
     dp->dmaTag.id = 0x20;

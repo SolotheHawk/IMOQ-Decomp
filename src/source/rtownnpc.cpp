@@ -1772,7 +1772,7 @@ void ccRtownPC::changeRoute( int changetype )
     do
     {
         randomize = ccRand();
-        randomize &= 3;
+        randomize %= 4;
         targetNum = markPos[randomize];
     } while ( targetNum == targetNumOld );
     targetNumStart = targetNumOld;
