@@ -109,3 +109,15 @@ By function:
 - `CheckPort`: reading the directory is an inline function (one retail line, 43 words, and its result at sp+252, beside `ret` in v0): `ccMcGetSaveDir` (invented). `ret`
   takes the results of `sceMcChdir` and the second `sceMcGetDir` (two retail lines each).
 - `Audio_control`'s constructor, `ccMcard::Format`: order of the unread locals.
+
+### bbs
+
+- `DrawThreadPage`, `DrawMessagePage`, `ShowMessage`: the blinking arrow is one call (one retail line of 34 to 36 words): `ccScrollMark::Draw( y )` (invented)
+  instead of a mask helper and an open-coded counter. Reading `m_setMask` once is what retail does.
+- `DrawMessagePage`, `SelectMessage`: two retail lines, `m_MsgPage.Reset()` (invented, the constructor's too) and `InitThreadPage()`. `i` is then unread.
+  **For the orchestrator:** `ReturnToThreadPage` in bbs.h is `InitThreadPage` expanded by `-inline auto`. With the flags `-O2,p -inline auto` (levels 2 to 6 alike), that helper
+  removed and `InitThreadPage()` called in both places, all 35 functions match (without `auto` the two differ, 55 words unpaired; `flags source/bbs.cpp`). `config/flags.tsv`
+  isn't the lane's, so the helper stays until the row is changed.
+- `ShowMessage`, `DrawWritingMsgPage`: `rmax`, `maxline`, `sentence` hold their expressions (each on a retail line of its own); `dateY = 216` beside `dateX` (free
+  line, as `DrawMessagePage` has the pair). `startLine` through a getter (register). Unexplained: `x`, `y`, `copySize`; `i`, `tx`, `ty`, `rmin`; `i`, `tx`, `vlx`, `vly`, `mx`, `y`.
+- `CheckNewMessage`, `CreateViewTbl`: a `?:` (record). `SetSaveState`: `GetIndex()` of the thread and the message (records).

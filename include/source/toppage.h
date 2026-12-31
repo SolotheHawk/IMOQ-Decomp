@@ -104,6 +104,8 @@ struct ccWriteMsgPage
 
 struct ccScrollMark
 {   // size 0x10
+    void Draw( float y );                        // invented name
+
     int m_blinkFlag;                             // 0x00
     int m_blinkInterval;                         // 0x04
     int m_count;                                 // 0x08

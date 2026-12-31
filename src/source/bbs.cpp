@@ -238,18 +238,10 @@ ccThBBSCtrl::CheckNewMessage
 */
 int ccThBBSCtrl::CheckNewMessage()
 {
+    ccBBSThreadList *thList = saveData->parodyFlag ? bbsThreadTblP : bbsThreadTbl;
     int i;
     int k;
-    ccBBSThreadList *thList;
 
-    if ( saveData->parodyFlag )
-    {
-        thList = bbsThreadTblP;
-    }
-    else
-    {
-        thList = bbsThreadTbl;
-    }
     for ( i = 0; i < 63; i++ )
     {
         for ( k = 0; k < thList[i].msgNum; k++ )
@@ -328,6 +320,8 @@ ccThBBSCtrl::DrawWritingMsgPage
 */
 void ccThBBSCtrl::DrawWritingMsgPage()
 {
+    int x = 0;      // x, y and copySize: recorded in the debug info; nothing reads them
+    int y = 0;
     int my;
     int line;
     int start;
@@ -339,17 +333,14 @@ void ccThBBSCtrl::DrawWritingMsgPage()
     int lineIndex;
     int noColLength;
     int bDrawEnd;
-    char strbuff[128];
-    ccKanji *kanjiTmp;
     int dateX;
-    // the debug info records these; nothing reads them
-    char *sentence = 0;
-    int maxline = 0;
-    int x = 0;
-    int y = 0;
+    int dateY;
+    int rmax;
+    ccKanji *kanjiTmp;
+    int maxline;
     int copySize = 0;
-    int dateY = 0;
-    int rmax = 0;
+    char strbuff[128];
+    char *sentence;
 
     my = 216;
     pmsg = m_WriteMsgPage.msgObj;
@@ -379,13 +370,15 @@ void ccThBBSCtrl::DrawWritingMsgPage()
     if ( start == 0 )
     {
         dateX = strlen( pmsg->m_msgList->title ) * 8 + 54;
+        dateY = 216;
         m_maskBbs->SetUV( 512, pmsg->m_msgList->dateindex * 16 );
         m_maskBbs->SetSrcSize( 64, 16 );
         m_maskBbs->SetDrawSize( 64.0f, 16.0f );
-        m_maskBbs->SetPosInt( dateX, 216 );
+        m_maskBbs->SetPosInt( dateX, dateY );
         m_maskBbs->MakePacket( 0, 1 );
     }
-    m_MsgPage.m_sbLow.SetRange( 0, pmsg->m_msgList->maxLines + 3 );
+    rmax = pmsg->m_msgList->maxLines + 3;
+    m_MsgPage.m_sbLow.SetRange( 0, rmax );
     m_MsgPage.m_sbLow.SetPos( start );
     m_maskBbs->SetUV( 256, 16 );
     m_maskBbs->SetSrcSize( 8, 5 );
@@ -402,12 +395,17 @@ void ccThBBSCtrl::DrawWritingMsgPage()
             kanjiTmp->Disp( pmsg->m_sentenceTbl[line], -1, 1.0f, 1.0f );
         }
     }
-    if ( lineIndex < pmsg->m_msgList->maxLines + 3 && pmsg->m_sentenceTbl[lineIndex] )
+    maxline = pmsg->m_msgList->maxLines + 3;
+    if ( lineIndex < maxline )
     {
-        ccStrRangeCopy( strbuff, pmsg->m_sentenceTbl[lineIndex], 0, strCnt );
-        kanjiTmp = m_MsgPage.m_kMsgTbl[nkanji];
-        kanjiTmp->SetPos( 40.0f, my );
-        kanjiTmp->Disp( strbuff, -1, 1.0f, 1.0f );
+        sentence = pmsg->m_sentenceTbl[lineIndex];
+        if ( sentence )
+        {
+            ccStrRangeCopy( strbuff, sentence, 0, strCnt );
+            kanjiTmp = m_MsgPage.m_kMsgTbl[nkanji];
+            kanjiTmp->SetPos( 40.0f, my );
+            kanjiTmp->Disp( strbuff, -1, 1.0f, 1.0f );
+        }
     }
     frameCnt++;
     if ( frameCnt > 5 )
@@ -569,15 +567,7 @@ void ccThBBSCtrl::DrawThreadPage()
     m_maskBbs->MakePacket( 0, 1 );
     if ( m_thNum - maxLine > 0 )
     {
-        if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
-        {
-            DrawScrollMarkMask( m_scrollMark.m_setMask, 390.0f );
-        }
-        if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
-        {
-            m_scrollMark.m_blinkFlag ^= 1;
-            m_scrollMark.m_count = 0;
-        }
+        m_scrollMark.Draw( 390.0f );
     }
     if ( ( ccSys->pad[0].push & saveData->assignPADok ) && dtMenu->CheckMenuType() == -1 )
     {
@@ -628,8 +618,12 @@ ccThBBSCtrl::DrawMessagePage
 */
 void ccThBBSCtrl::DrawMessagePage()
 {
-    int i;
+    int i = 0;      // i to vly, mx and y: recorded in the debug info; nothing reads them
+    int tx = 0;
     int ty;
+    int vlx = 0;
+    int vly = 0;
+    int mx = 0;
     int my;
     int dateX;
     int dateY;
@@ -639,6 +633,7 @@ void ccThBBSCtrl::DrawMessagePage()
     int startLine;
     int maxLine;
     int extraLines;
+    int y = 0;
     ccKanji *kanjiTmp;
     int thLine;
 
@@ -653,25 +648,8 @@ void ccThBBSCtrl::DrawMessagePage()
         if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
         {
             ccSeOn( 7 );
-            m_MsgPage.thStart = 0;
-            m_MsgPage.thExtra = 0;
-            m_MsgPage.index = 0;
-            m_MsgPage.iDrawState = 0;
-            m_MsgPage.msgStart = 0;
-            m_MsgPage.msgLast = 0;
-            if ( m_WriteMsgPage.bWrite )
-            {
-                InitWritingMsgPage();
-                m_WriteMsgPage.bWrite = 0;
-            }
-            else
-            {
-                m_iDrawState = 0;
-                for ( i = 0; i < m_thNum; i++ )
-                {
-                    m_ThreadTbl[i]->m_read = m_ThreadTbl[i]->BbsCheck();
-                }
-            }
+            m_MsgPage.Reset();
+            ReturnToThreadPage();
             return;
         }
         return;
@@ -788,15 +766,7 @@ void ccThBBSCtrl::DrawMessagePage()
     case 0:
         if ( pth->m_maxVisibles - maxLine > 0 )
         {
-            if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
-            {
-                DrawScrollMarkMask( m_scrollMark.m_setMask, 195.0f );
-            }
-            if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
-            {
-                m_scrollMark.m_blinkFlag ^= 1;
-                m_scrollMark.m_count = 0;
-            }
+            m_scrollMark.Draw( 195.0f );
         }
         SelectMessage();
         break;
@@ -860,6 +830,7 @@ void ccThBBSCtrl::SelectMessage()
     else if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
     {
         ccSeOn( 7 );
+        m_MsgPage.Reset();
         ReturnToThreadPage();
     }
 }
@@ -873,17 +844,16 @@ void ccThBBSCtrl::ShowMessage()
 {
     ccBBSThreadObj *pth;
     ccBBSMsgObj *pmsg;
+    int i = 0;      // i to rmin: recorded in the debug info; nothing reads them
+    int tx = 0;
+    int ty = 0;
+    int rmin = 0;
+    int rmax;
+    int startLine;
     int lastLine;
     int msgLine;
     int my;
-    int startLine;
     ccKanji *kanjiTmp;
-    // the debug info records these; nothing reads them
-    int tx = 0;
-    int ty = 0;
-    int i = 0;
-    int rmin = 0;
-    int rmax = 0;
 
     pth = m_ThreadTbl[m_ThreadPage.index];
     pmsg = pth->m_msgTbl[m_MsgPage.index];
@@ -900,7 +870,8 @@ void ccThBBSCtrl::ShowMessage()
     {
         m_MsgPage.msgLast = pmsg->m_msgList->maxLines + 3;
     }
-    m_MsgPage.m_sbLow.SetRange( 0, pmsg->m_msgList->maxLines + 3 );
+    rmax = pmsg->m_msgList->maxLines + 3;
+    m_MsgPage.m_sbLow.SetRange( 0, rmax );
     m_MsgPage.m_sbLow.SetPos( m_MsgPage.msgStart );
     m_maskBbs->SetUV( 256, 16 );
     m_maskBbs->SetSrcSize( 8, 5 );
@@ -909,15 +880,7 @@ void ccThBBSCtrl::ShowMessage()
     m_maskBbs->MakePacket( 0, 1 );
     if ( pmsg->m_msgList->maxLines + 3 - m_MsgPage.msgLast > 0 )
     {
-        if ( m_scrollMark.m_blinkFlag && m_scrollMark.m_setMask )
-        {
-            DrawScrollMarkMask( m_scrollMark.m_setMask, 395.0f );
-        }
-        if ( m_scrollMark.m_count++ > m_scrollMark.m_blinkInterval )
-        {
-            m_scrollMark.m_blinkFlag ^= 1;
-            m_scrollMark.m_count = 0;
-        }
+        m_scrollMark.Draw( 395.0f );
     }
     if ( m_MsgPage.msgStart == 0 )
     {
@@ -928,7 +891,7 @@ void ccThBBSCtrl::ShowMessage()
         m_maskBbs->MakePacket( 0, 1 );
     }
     my = 216;
-    startLine = m_MsgPage.msgStart;
+    startLine = m_MsgPage.GetMsgStart();
     lastLine = m_MsgPage.msgLast;
     msgLine = 0;
     for ( ; startLine < lastLine; my += 18, startLine++ )
@@ -1034,10 +997,7 @@ void ccBBSThreadObj::CreateViewTbl()
         state = saveData->GetBbsState( m_logicalindex, i );
         if ( state )
         {
-            if ( state == 7 )
-            {
-                state = 1;
-            }
+            state = state == 7 ? 1 : state;
             p = new ccBBSMsgObj;
             p->Init( this, i, &m_thList->msgList[i], state );
             m_msgTbl[m_maxVisibles] = p;
@@ -1247,8 +1207,8 @@ ccBBSMsgObj::SetSaveState
 */
 void ccBBSMsgObj::SetSaveState( int state )
 {
-    int thNum = m_lpParent->m_logicalindex;
-    int msgNum = m_logicalindex;
+    int thNum = m_lpParent->GetIndex();
+    int msgNum = GetIndex();
 
     m_read = state;
     switch ( state )

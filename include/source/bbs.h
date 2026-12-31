@@ -114,6 +114,12 @@ struct ccMsgPage
         {
             m_kMsgTbl[i] = 0;
         }
+        Reset();
+    }
+    int GetMsgStart() { return msgStart; }       // invented name
+    // invented name: back to the first message (one retail line where a page is cancelled)
+    void Reset()
+    {
         thStart = 0;
         thExtra = 0;
         index = 0;
@@ -158,7 +164,7 @@ public:
     void SelectMessage();
     // invented name: the thread of this logical index, or 0 (retail expands the search wherever a page opens one)
     ccBBSThreadObj *GetThreadObj( int logic );
-    // invented name: leaves the message page for the thread page (retail expands it where a page is cancelled)
+    // invented name: InitThreadPage's body, which retail expands where a page is cancelled
     void ReturnToThreadPage();
 
     ccThreadPage m_ThreadPage;                   // 0x00
@@ -175,14 +181,27 @@ public:
     int m_exit;                                  // 0x840
 } __attribute__( ( aligned( 16 ) ) ); // alignment from the retail layout
 
-// invented name: the scroll mark's blinking arrow (retail expands it in both page drawers)
-static inline void DrawScrollMarkMask( ccMask *mask, float y )
+// the blinking arrow below a page that goes on (each page drawer has it on one retail line)
+inline void ccScrollMark::Draw( float y )
 {
-    mask->SetUV( 0, 64 );
-    mask->SetSrcSize( 16, 16 );
-    mask->SetDrawSize( 16.0f, 16.0f );
-    mask->SetPos( 240.0f, y );
-    mask->MakePacket( 0, 1 );
+    if ( m_blinkFlag )
+    {
+        ccMask *mask = m_setMask;
+
+        if ( mask )
+        {
+            mask->SetUV( 0, 64 );
+            mask->SetSrcSize( 16, 16 );
+            mask->SetDrawSize( 16.0f, 16.0f );
+            mask->SetPos( 240.0f, y );
+            mask->MakePacket( 0, 1 );
+        }
+    }
+    if ( m_count++ > m_blinkInterval )
+    {
+        m_blinkFlag ^= 1;
+        m_count = 0;
+    }
 }
 
 inline ccBBSMsgObj *ccBBSThreadObj::GetMsgObj( int logic )
@@ -211,12 +230,6 @@ inline ccBBSThreadObj *ccThBBSCtrl::GetThreadObj( int logic )
 
 inline void ccThBBSCtrl::ReturnToThreadPage()
 {
-    m_MsgPage.thStart = 0;
-    m_MsgPage.thExtra = 0;
-    m_MsgPage.index = 0;
-    m_MsgPage.iDrawState = 0;
-    m_MsgPage.msgStart = 0;
-    m_MsgPage.msgLast = 0;
     if ( m_WriteMsgPage.bWrite )
     {
         InitWritingMsgPage();
