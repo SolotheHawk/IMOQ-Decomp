@@ -841,8 +841,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     float pos[4];
                     float posP[4];
                     float posPl[4];
-                    float dist;
-                    float bounds;
+
                     switch ( game->GetArea() )
                     {
                     case 0:
@@ -866,6 +865,8 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         break;
                     }
                     }
+                    float dist;
+                    float bounds;
                     ccTransPosW2P( posP, pos );
                     sceVu0CopyVector( posPl, plw.pw->posP );
                     dist = ccGetDist( posP, posPl );
@@ -3270,6 +3271,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
         case 45:
         {
             ccChar *ch = 0;
+            ccEntryParam param;
             ccEvRadiator *eos = (ccEvRadiator *)eot;
             eot = (short *)( eos + 1 );
             if ( lv > 1 )
@@ -3298,7 +3300,6 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 {
                     ch = 0;
                 }
-                ccEntryParam param;
                 ccEntryParamClear( &param );
                 param.pos[0] = 10.0f * (float)eos->px;
                 param.pos[1] = 10.0f * (float)eos->py;
@@ -3334,6 +3335,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
         {
             ccEvBossSmoke *eos = (ccEvBossSmoke *)eot;
             eot = (short *)( eos + 1 );
+            ccEntryParam param;
             if ( lv > 1 )
             {
                 ccEntryObj *lobj = g_entCtrl->gimHead;
@@ -3345,7 +3347,6 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     }
                     lobj = lobj->next;
                 }
-                ccEntryParam param;
                 ccEntryParamClear( &param );
                 param.pos[0] = 10.0f * (float)eos->px;
                 param.pos[1] = 10.0f * (float)eos->py;
