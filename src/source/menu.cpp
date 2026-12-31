@@ -3865,7 +3865,8 @@ int ccMenuCtrl::SelectScr( int pn, int lim, int ofs )
             ml->select = 0;
         }
     }
-    sel = ml->select - ofs;
+    sel = ml->select;
+    sel -= ofs;
     if ( sel < 0 )
     {
         sel = 0;
@@ -25067,7 +25068,8 @@ void ccMenuCtrl::GtTownMenu()
         {
             if ( saveData->GetTownMove( i ) && i != game->town )
             {
-                townList[y++] = i;
+                townList[y] = i;
+                y++;
             }
         }
         Select( 0, 0, 0 );
@@ -25207,7 +25209,8 @@ void ccMenuCtrl::GtTownMenuDisp()
     {
         if ( saveData->GetTownMove( i ) && i != game->town )
         {
-            townList[ty++] = i;
+            townList[ty] = i;
+            ty++;
         }
     }
     for ( i = 0; i < ty; i++ )
