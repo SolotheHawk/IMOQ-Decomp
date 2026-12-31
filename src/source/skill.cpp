@@ -994,22 +994,28 @@ ccGetArmsEffectAttribute
 */
 int ccGetArmsEffectAttribute( int a )
 {
-    int n = 0; // the debug info records it; nothing reads it
+    int n = 0;
 
     switch ( a )
     {
     case 2:
-        return 40;
+        n = 40;
+        return n;
     case 3:
-        return 41;
+        n = 41;
+        return n;
     case 4:
-        return 42;
+        n = 42;
+        return n;
     case 5:
-        return 43;
+        n = 43;
+        return n;
     case 6:
-        return 44;
+        n = 44;
+        return n;
     case 7:
-        return 45;
+        n = 45;
+        return n;
     default:
         return 0;
     }
