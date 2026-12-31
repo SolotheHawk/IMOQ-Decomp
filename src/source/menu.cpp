@@ -10101,16 +10101,9 @@ void ccMenuCtrl::StatusMenu()
 {
     ccMenuList *ml;
     int cf;
-    int y;
-    int pn;
-    char *str;
-    short *sl;
-    int cfn;
-    ccSkillParam *spm;
-    int i;
-    ccCondition *con;
-    ccMsgData m;
     ccChar *cmnd;
+    int y;
+
     ml = &menuList[menu];
     cf = 0;
     cmnd = 0;
@@ -10139,7 +10132,8 @@ void ccMenuCtrl::StatusMenu()
         cf = 1;
         proccess++;
     case 1:
-        pn = ccGetPartyNum();
+        int pn = ccGetPartyNum();
+
         if ( pn > 1 )
         {
             if ( ccSys->pad[0].repeat & PAD_L1 )
@@ -10380,7 +10374,7 @@ void ccMenuCtrl::StatusMenu()
                 switch ( ml->sy )
                 {
                 case 0:
-                    switch ( ( (ccSpcParam *)cmnd->personality )->job )
+                    switch ( ccGetSpcParam( cmnd )->job )
                     {
                     case 0:
                         itemNum = 0;
@@ -10401,22 +10395,22 @@ void ccMenuCtrl::StatusMenu()
                         itemNum = 0x50000;
                         break;
                     }
-                    itemNum |= ( (ccSpcParam *)cmnd->personality )->equipment.weapon;
+                    itemNum |= ccGetSpcParam( cmnd )->equipment.weapon;
                     break;
                 case 1:
-                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.head |
+                    itemNum = ccGetSpcParam( cmnd )->equipment.head |
                               0x60000;
                     break;
                 case 2:
-                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.body |
+                    itemNum = ccGetSpcParam( cmnd )->equipment.body |
                               0x70000;
                     break;
                 case 3:
-                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.arm |
+                    itemNum = ccGetSpcParam( cmnd )->equipment.arm |
                               0x80000;
                     break;
                 case 4:
-                    itemNum = ( (ccSpcParam *)cmnd->personality )->equipment.leg |
+                    itemNum = ccGetSpcParam( cmnd )->equipment.leg |
                               0x90000;
                     break;
                 }
@@ -10435,14 +10429,18 @@ void ccMenuCtrl::StatusMenu()
         }
         if ( cf )
         {
-            str = statusMenuHelp[ml->sx][ml->sy];
+            char *str = statusMenuHelp[ml->sx][ml->sy];
+
             if ( ml->sx > 0 && ml->sy < 11 )
             {
                 if ( ml->sy < 8 )
                 {
-                    sl = ccGetSkillTable( saveData, cmnd->base->id );
+                    short *sl = ccGetSkillTable( saveData, cmnd->base->id );
+
                     cf = -1;
-                    cfn = 0;
+
+                    int cfn = 0;
+
                     for ( int i = 0; i < 20; i++ )
                     {
                         if ( sl[i] >= 0 )
@@ -10457,15 +10455,17 @@ void ccMenuCtrl::StatusMenu()
                     }
                     if ( cf >= 0 )
                     {
-                        spm = ccGetSkillParam( cf );
+                        ccSkillParam *spm = ccGetSkillParam( cf );
+
                         str = spm->str;
                     }
                 }
                 else if ( ml->sy < 11 )
                 {
                     y = ml->sy - 8 + ( ml->sx - 1 ) * 3;
-                    i = 0;
-                    con = ccGetCondition( cmnd );
+                    int i = 0;
+                    ccCondition *con = ccGetCondition( cmnd );
+
                     if ( con->drainHP )
                     {
                         if ( y == i )
@@ -10507,6 +10507,9 @@ void ccMenuCtrl::StatusMenu()
                     }
                 }
             }
+
+            ccMsgData m;
+
             m.emode = 0x100;
             m.str[0] = 0;
             if ( ml->sx > 0 && ml->sy < 11 )
@@ -10805,24 +10808,13 @@ void ccMenuCtrl::EquipmentMenu()
     int ln;
     ccSpcChar *spc;
     ccSpcParam *b;
-    int cf;
-    char *strw;
-    ccCondition con;
-    ccCharParamElement real;
-    short sklist[20][2];
-    int sid;
-    char *str;
-    ccSkillParam *spm;
-    int y;
-    ccCondition *cono;
-    ccMsgData m;
-
+    int id;
 
     ml = &menuList[menu];
     il = saveData->GetItemList( equipSpcNum );
     elv = 0;
     ln = ccSpcManager.CheckSpc( equipSpcNum );
-    spc = ccSpcManager.registry[ln].charPtr;
+    spc = ccGetSpcChar( ln );
     b = saveData->GetSpcParam( equipSpcNum );
     switch ( b->job )
     {
@@ -10851,21 +10843,34 @@ void ccMenuCtrl::EquipmentMenu()
         elv = 1;
         break;
     }
-    ca = ml->page == 0 ? caw : ml->page + 5;
-    sid = saveData->GetEquipmentNum( equipSpcNum, ca );
+    if ( ml->page == 0 )
+    {
+        ca = caw;
+    }
+    else
+    {
+        ca = ml->page + 5;
+    }
+    id = saveData->GetEquipmentNum( equipSpcNum, ca );
     ml->my = 0;
     for ( i = 0; i < 40; i++ )
     {
         eid[i] = -1;
-        if ( il->category == ca && il->id != sid &&
-             ccGetEquipParam( ca, il->id )->level <= elv )
+        if ( il->category == ca && il->id != id )
         {
-            eid[ml->my] = il->id;
-            ml->my++;
+            ccEquipmentParam *eqp = ccGetEquipParam( ca, il->id );
+
+            if ( eqp->level <= elv )
+            {
+                eid[ml->my] = il->id;
+                ml->my++;
+            }
         }
         il++;
     }
-    cf = 0;
+
+    int cf = 0;
+
     switch ( proccess )
     {
     case 0:
@@ -10926,17 +10931,21 @@ void ccMenuCtrl::EquipmentMenu()
             ml->sx = 0;
             ml->sy = 0;
             ml->dy = 0;
-            sid = saveData->GetEquipmentNum( equipSpcNum, ca );
+            id = saveData->GetEquipmentNum( equipSpcNum, ca );
             ml->my = 0;
             il = saveData->GetItemList( equipSpcNum );
             for ( i = 0; i < 40; i++ )
             {
                 eid[i] = -1;
-                if ( il->category == ca && il->id != sid &&
-                     ccGetEquipParam( ca, il->id )->level <= elv )
+                if ( il->category == ca && il->id != id )
                 {
-                    eid[ml->my] = il->id;
-                    ml->my++;
+                    ccEquipmentParam *eqp = ccGetEquipParam( ca, il->id );
+
+                    if ( eqp->level <= elv )
+                    {
+                        eid[ml->my] = il->id;
+                        ml->my++;
+                    }
                 }
                 il++;
             }
@@ -11197,7 +11206,7 @@ void ccMenuCtrl::EquipmentMenu()
                 if ( eid[ml->select] >= 0 )
                 {
                     ccSeOn( 18 );
-                    if ( saveData->GetItemNum( equipSpcNum, ca, sid ) >= 99 )
+                    if ( saveData->GetItemNum( equipSpcNum, ca, id ) >= 99 )
                     {
                         menuStatus = 3;
                         waitCount = 1;
@@ -11205,7 +11214,7 @@ void ccMenuCtrl::EquipmentMenu()
                         break;
                     }
                     if ( saveData->GetItemSlot( equipSpcNum ) < 0 &&
-                         saveData->GetItemNum( equipSpcNum, ca, sid ) <= 0 &&
+                         saveData->GetItemNum( equipSpcNum, ca, id ) <= 0 &&
                          saveData->GetItemNum( equipSpcNum, ca,
                                                eid[ml->select] ) >= 2 )
                     {
@@ -11215,7 +11224,7 @@ void ccMenuCtrl::EquipmentMenu()
                         break;
                     }
                     saveData->DelItem( equipSpcNum, ca, eid[ml->select], 1 );
-                    saveData->AddItem( equipSpcNum, ca, sid, 1 );
+                    saveData->AddItem( equipSpcNum, ca, id, 1 );
                     saveData->ChangeEquipment( equipSpcNum, ca,
                                                eid[ml->select] );
                     spc->CalcReal( 1 );
@@ -11228,7 +11237,7 @@ void ccMenuCtrl::EquipmentMenu()
                     ml->index = 0;
                     ml->select = -1;
                     ml->dy = 0;
-                    sid = saveData->GetEquipmentNum( equipSpcNum, ca );
+                    id = saveData->GetEquipmentNum( equipSpcNum, ca );
                     cf++;
                     proccess++;
                 }
@@ -11238,7 +11247,7 @@ void ccMenuCtrl::EquipmentMenu()
         {
             if ( ml->index == 0 )
             {
-                itemNum = ( ca << 16 ) | sid;
+                itemNum = ( ca << 16 ) | id;
             }
             else if ( ml->index == 1 )
             {
@@ -11270,7 +11279,8 @@ void ccMenuCtrl::EquipmentMenu()
         if ( menuStatus == 0 )
         {
             exceptionDisp = 0;
-            strw = equipMenuWarn[waitCount];
+            char *strw = equipMenuWarn[waitCount];
+
             ccOpenHelp( ccKanjiStrSeparate( strw, 0 ),
                         ccKanjiStrSeparate( strw, 1 ),
                         ccKanjiStrSeparate( strw, 2 ) );
@@ -11289,27 +11299,43 @@ void ccMenuCtrl::EquipmentMenu()
     }
     if ( cf )
     {
-        sid = ml->select < 0 ? sid : eid[ml->select];
+        ccCondition con;
+        ccCharParamElement real;
+        short sklist[20][2];
+        int sid;
+
+        if ( ml->select < 0 )
+        {
+            sid = id;
+        }
+        else
+        {
+            sid = eid[ml->select];
+        }
         ccEquipChangeMenuSub( equipSpcNum, &con, &real, (short *)sklist, ca,
                               sid );
-        str = statusMenuHelp[ml->sx][ml->sy];
+        char *str = statusMenuHelp[ml->sx][ml->sy];
+
         if ( ml->sx > 0 && ml->sy < 11 )
         {
             if ( ml->sy < 8 )
             {
-                int id = sklist[( ml->sx - 1 ) * 8 + ml->sy][0];
-
+                id = sklist[( ml->sx - 1 ) * 8 + ml->sy][0];
                 if ( id >= 0 )
                 {
-                    spm = ccGetSkillParam( id );
+                    ccSkillParam *spm = ccGetSkillParam( id );
+
                     str = spm->str;
                 }
             }
             else if ( ml->sy < 11 )
             {
-                y = ( ml->sx - 1 ) * 3 + ( ml->sy - 8 );
+                int y = ( ml->sx - 1 ) * 3 + ( ml->sy - 8 );
+
                 i = 0;
-                cono = ccGetCondition( spc );
+
+                ccCondition *cono = ccGetCondition( spc );
+
                 if ( con.drainHP || cono->drainHP )
                 {
                     if ( y == i )
@@ -11358,6 +11384,9 @@ void ccMenuCtrl::EquipmentMenu()
                 str = statusMenuHelp[4][ml->index];
             }
         }
+
+        ccMsgData m;
+
         m.emode = 256;
         m.str[0] = 0;
         if ( ml->sx > 0 && ml->sy < 11 )
@@ -11623,41 +11652,35 @@ ccEquipChangeMenuSub
 */
 static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamElement *real, short *sklist, int ca, int sid )
 {
-    ccSpcParam *b;
-    short *sl;
-    short sln[20];
-    int ix;
-    int i;
-    int sn = spcNum;
-    int df;
-    ccEquipmentParam *eqp;
-    ccCharParamElement tune;
-
-    b = saveData->GetSpcParam( sn );
+    ccSpcParam *b = saveData->GetSpcParam( spcNum );
     ccEquipment eq = b->equipment;
-    sl = ccGetSkillTable( saveData, sn );
+    short *sl = ccGetSkillTable( saveData, spcNum );
+    short sln[20];
+    int ix = 0;     // recorded in the debug info; nothing reads it
+
     for ( int i = 0; i < 20; i++ )
     {
         sln[i] = sl[i];
         sklist[i * 2] = -1;
     }
     ccChangeEquipment( &eq, sln, ca, sid, b );
-    ix = 0;
+    int sn = 0;
+
     for ( int i = 0; i < 20; i++ )
     {
         if ( sl[i] > 0 )
         {
-            sklist[ix * 2] = sl[i];
-            sklist[ix * 2 + 1] = 23;
+            sklist[sn * 2] = sl[i];
+            sklist[sn * 2 + 1] = 23;
             for ( int j = 0; j < 20; j++ )
             {
                 if ( sl[i] == sln[j] )
                 {
-                    sklist[ix * 2 + 1] = 7;
+                    sklist[sn * 2 + 1] = 7;
                     break;
                 }
             }
-            if ( ++ix >= 20 )
+            if ( ++sn >= 20 )
             {
                 break;
             }
@@ -11667,7 +11690,8 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
     {
         if ( sln[i] > 0 )
         {
-            df = 0;
+            int df = 0;
+
             for ( int j = 0; j < 20; j++ )
             {
                 if ( sln[i] == sl[j] )
@@ -11678,9 +11702,9 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
             }
             if ( !df )
             {
-                sklist[ix * 2] = sln[i];
-                sklist[ix * 2 + 1] = 20;
-                if ( ++ix >= 20 )
+                sklist[sn * 2] = sln[i];
+                sklist[sn * 2 + 1] = 20;
+                if ( ++sn >= 20 )
                 {
                     break;
                 }
@@ -11692,7 +11716,8 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
     con->critical = 0;
     con->dying = 0;
     con->invincible = 0;
-    eqp = ccGetEquipHeadParam( eq.head );
+
+    ccEquipmentParam *eqp = ccGetEquipHeadParam( eq.head );
     ccSetBeffToCondition( con, &eqp->beff );
     eqp = ccGetEquipBodyParam( eq.body );
     ccSetBeffToCondition( con, &eqp->beff );
@@ -11724,6 +11749,8 @@ static void ccEquipChangeMenuSub( int spcNum, ccCondition *con, ccCharParamEleme
     ccSetBeffToCondition( con, &eqp->beff );
     *real = b->elm;
     eqp = ccGetEquipHeadParam( eq.head );
+
+    ccCharParamElement tune;
     tune = eqp->elm;
     eqp = ccGetEquipBodyParam( eq.body );
     ccAddParamElement( &tune, &eqp->elm, 999, -999 );
@@ -11766,11 +11793,6 @@ void ccMenuCtrl::EquipStatusMenu()
 {
     ccMenuList *ml;
     int i;
-    ccMsgData m;
-    char *str;
-    ccSkillParam *spm;
-    int y;
-    ccBattleEffect *con;
 
     ml = &menuList[menu];
     i = 0;
@@ -11957,6 +11979,8 @@ void ccMenuCtrl::EquipStatusMenu()
         }
         if ( i )
         {
+            ccMsgData m;
+
             m.emode = 0x100;
             if ( ml->sx == 0 && ml->sy == 0 )
             {
@@ -11966,7 +11990,8 @@ void ccMenuCtrl::EquipStatusMenu()
             }
             else
             {
-                str = statusMenuHelp[ml->sx][ml->sy + 5];
+                char *str = statusMenuHelp[ml->sx][ml->sy + 5];
+
                 if ( ml->sx > 0 && ml->sy < 6 )
                 {
                     if ( ml->sy < 3 )
@@ -11975,17 +12000,20 @@ void ccMenuCtrl::EquipStatusMenu()
 
                         if ( ml->sx == 1 && e->skillID[ml->sy] >= 0 )
                         {
-                            spm = ccGetSkillParam( e->skillID[ml->sy] );
+                            ccSkillParam *spm = ccGetSkillParam( e->skillID[ml->sy] );
+
                             str = spm->str;
                         }
                     }
                     else if ( ml->sy < 6 )
                     {
-                        y = ml->sy - 3 + ( ml->sx - 1 ) * 3;
-                        i = 0;
-                        ccEquipmentParam *e = ccGetEquipParam( itemNum );
+                        int y = ml->sy - 3 + ( ml->sx - 1 ) * 3;
 
-                        con = &e->beff;
+                        i = 0;
+
+                        ccEquipmentParam *e = ccGetEquipParam( itemNum );
+                        ccBattleEffect *con = &e->beff;
+
                         if ( con->drainHP )
                         {
                             if ( y == i )
@@ -14016,14 +14044,12 @@ ccMenuCtrl::DataDrainDemoMenu
 */
 void ccMenuCtrl::DataDrainDemoMenu()
 {
-    int i;
     ccMenuList *ml;
 
     ml = &menuList[menu];
     switch ( proccess )
     {
     case 0:
-    {
         int r;
 
         ExtractKanji( dialogOnOff );
@@ -14039,10 +14065,9 @@ void ccMenuCtrl::DataDrainDemoMenu()
                     ccKanjiStrSeparate( datadrainDemoMenuInfo[r], 1 ) );
         exceptionDisp = 1;
         proccess++;
-    }
     case 1:
         Select( 0, 0, 0 );
-        i = ccPushButton();
+        int i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             ccMsg->Close();
@@ -14050,9 +14075,8 @@ void ccMenuCtrl::DataDrainDemoMenu()
         }
         else if ( i == saveData->assignPADok )
         {
-            int r;
+            int r = 0;
 
-            r = 0;
             if ( ml->select == 0 )
             {
                 saveData->drainDemo = 1;
