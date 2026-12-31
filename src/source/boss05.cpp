@@ -323,7 +323,8 @@ void ccBoss05::CalcRealEx( int flag )
         {
             if ( b->PP >= 0 )
             {
-                if ( b->PPcount--, b->PPcount <= 0 )
+                b->PPcount--;
+                if ( b->PPcount <= 0 )
                 {
                     b->PPcount = 0;
                     b->PPrestore++;
