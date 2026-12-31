@@ -2647,6 +2647,12 @@ ccVoiceRequest
 */
 void ccVoiceRequest( int id, int mesNum )
 {
+#if GAME >= 2
+    if ( ccSnd->rejectWavFlag )
+    {
+        return;
+    }
+#endif
     switch ( id )
     {
     case -2:
@@ -2905,6 +2911,28 @@ void ccVoiceRequest( int id, int mesNum )
         }
         break;
 
+#if GAME >= 2
+    case -30:
+        if ( !saveData->voice )
+        {
+            vdRequest = &partyInOutVoiceTbl[mesNum];
+            voiceFile = 2;
+        }
+        else if ( mesNum >= 3 && mesNum < 6 && saveData->GetTalkNum( 1 ) )
+        {
+            vdRequest = &spcEventVoiceTblE[mesNum - 3];
+            voiceFile = 20;
+        }
+        else
+        {
+            vdRequest = &partyInOutVoiceTblE[mesNum];
+            voiceFile = 2;
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            ccMesVoicePlay();
+        }
+#else
     case -30:
         if ( !saveData->voice )
         {
@@ -2919,8 +2947,31 @@ void ccVoiceRequest( int id, int mesNum )
             voiceFile = 2;
             ccMesVoicePlay();
         }
+#endif
         break;
 
+#if GAME >= 2
+    case -31:
+        if ( !saveData->voice )
+        {
+            vdRequest = &spcTalkVoiceTbl[mesNum];
+            voiceFile = 3;
+        }
+        else if ( mesNum >= 2 && mesNum < 4 && saveData->GetTalkNum( 1 ) )
+        {
+            vdRequest = &spcEventVoiceTblE[mesNum + 1];
+            voiceFile = 20;
+        }
+        else
+        {
+            vdRequest = &spcTalkVoiceTblE[mesNum];
+            voiceFile = 3;
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            ccMesVoicePlay();
+        }
+#else
     case -31:
         if ( !saveData->voice )
         {
@@ -2935,8 +2986,31 @@ void ccVoiceRequest( int id, int mesNum )
             voiceFile = 3;
             ccMesVoicePlay();
         }
+#endif
         break;
 
+#if GAME >= 2
+    case -32:
+        if ( !saveData->voice )
+        {
+            vdRequest = &presentVoiceTbl[mesNum];
+            voiceFile = 4;
+        }
+        else if ( mesNum >= 5 && mesNum < 10 && saveData->GetTalkNum( 1 ) )
+        {
+            vdRequest = &spcEventVoiceTblE[mesNum];
+            voiceFile = 20;
+        }
+        else
+        {
+            vdRequest = &presentVoiceTblE[mesNum];
+            voiceFile = 4;
+        }
+        if ( vdRequest && vdRequest->ofs != -1 )
+        {
+            ccMesVoicePlay();
+        }
+#else
     case -32:
         if ( !saveData->voice )
         {
@@ -2951,6 +3025,7 @@ void ccVoiceRequest( int id, int mesNum )
             voiceFile = 4;
             ccMesVoicePlay();
         }
+#endif
         break;
 
     case -40:

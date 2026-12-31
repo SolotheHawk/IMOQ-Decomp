@@ -90,6 +90,10 @@ extern VOICE_DATA spcTalkVoiceTbl[];
 extern VOICE_DATA spcTalkVoiceTblE[];
 extern VOICE_DATA presentVoiceTbl[];
 extern VOICE_DATA presentVoiceTblE[];
+#if GAME >= 2
+// English lines said once the talk count of character 1 is set (invented name)
+extern VOICE_DATA spcEventVoiceTblE[];
+#endif
 extern VOICE_DATA fidhellVoiceTbl[];
 extern VOICE_DATA fidhellVoiceTblE[];
 
