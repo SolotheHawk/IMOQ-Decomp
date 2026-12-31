@@ -245,7 +245,11 @@ extern EVENTAREA_INFO eventAreaInfo3;    // area 47 from volume 3 on
 #else
 extern EVENTAREA_INFO eventAreaInfo[126];
 #endif
+#if GAME >= 2
+extern EVENTAREACCS eventAreaCCS[21];
+#else
 extern EVENTAREACCS eventAreaCCS[20];
+#endif
 extern FIELD_INFO FIELDINFO[11];
 extern FIELD_INFO FIELDINFO2[11];
 extern char *DungeonName[20];

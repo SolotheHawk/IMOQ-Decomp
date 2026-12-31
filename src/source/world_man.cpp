@@ -765,7 +765,11 @@ void WORLD_MAN::RequestCCS( int f )
         {
             if ( info->model == 0 )
             {
+#if GAME >= 2
+                if ( info->flag == 3 && !saveData->CheckEventFlag( 314, 62 ) )
+#else
                 if ( info->flag == 3 || saveData->crisis )
+#endif
                 {
                     FIELDINFO2[fieldtype].backname[6] = (char)bgnum + '1';
                     ccAddFileListName( 16, FIELDINFO2[fieldtype].ccsname );
@@ -774,8 +778,21 @@ void WORLD_MAN::RequestCCS( int f )
                 else
                 {
                     ccAddFileListName( 16, FIELDINFO[fieldtype].ccsname );
+#if GAME >= 2
+                    if ( saveData->crisis )
+                    {
+                        FIELDINFO2[fieldtype].backname[6] = (char)bgnum + '1';
+                        ccAddFileListName( 16, FIELDINFO2[fieldtype].backname );
+                    }
+                    else
+                    {
+                        FIELDINFO[fieldtype].backname[4] = (char)bgnum + '1';
+                        ccAddFileListName( 16, FIELDINFO[fieldtype].backname );
+                    }
+#else
                     FIELDINFO[fieldtype].backname[4] = (char)bgnum + '1';
                     ccAddFileListName( 16, FIELDINFO[fieldtype].backname );
+#endif
                 }
                 if ( game->server == 0 || game->server == 1 || game->server == 2
                      || game->server == 3 || game->server == 4 )
@@ -809,7 +826,19 @@ void WORLD_MAN::RequestCCS( int f )
             {
                 ccAddFileListName( 16, FIELDINFO[fieldtype].ccsname );
                 FIELDINFO[fieldtype].backname[4] = (char)bgnum + '1';
+#if GAME >= 2
+                FIELDINFO2[fieldtype].backname[6] = (char)bgnum + '1';
+                if ( saveData->crisis )
+                {
+                    ccAddFileListName( 16, FIELDINFO2[fieldtype].backname );
+                }
+                else
+                {
+                    ccAddFileListName( 16, FIELDINFO[fieldtype].backname );
+                }
+#else
                 ccAddFileListName( 16, FIELDINFO[fieldtype].backname );
+#endif
             }
             else
             {
