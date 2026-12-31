@@ -13,13 +13,15 @@ source "$(dirname "$0")/common.sh"
 write=; [ "$1" = -w ] && { write=1; shift; }
 units=("$@")
 for u in "${units[@]}"; do [ -f "src/$u" ] || { echo "walls: no src/$u (a unit is written source/x.cpp)"; exit 2; }; done
-[ ${#units[@]} -gt 0 ] || mapfile -t units < <(parked_units)
+if [ ${#units[@]} -gt 0 ]; then   # a unit that parks nothing has no parked object: make deletes it, under a build beside it too
+  mapfile -t units < <(printf "%s\n" "${units[@]}" | grep -xF "$(parked_units)")
+else mapfile -t units < <(parked_units); fi
 out=build/walls.tsv
 JOBDIR=$(mktemp -d); trap 'rm -rf "$JOBDIR"' EXIT
 CACHE=build/walls-cache; mkdir -p "$CACHE"
 make -s tools || exit 2
 objs=(); for u in "${units[@]}"; do objs+=("$(parked_obj_of "$u")"); done
-make -s -k -j"$HALF" "${objs[@]}" >/dev/null 2>&1
+[ ${#objs[@]} = 0 ] || make -s -k -j"$HALF" "${objs[@]}" >/dev/null 2>&1
 STAMP=$(cat tools/scripts/{walls,diff,disasm,common.sh} tools/build/{fcheck,align} config/{functions,original-asm}.tsv | md5sum | cut -c1-32)
 # one unit's rows: unit, symbol, words, class (- : not known yet), cache key, reason
 rows() {
@@ -50,8 +52,8 @@ rows() {
 }
 export -f rows obj_of host_of sym_table parked_obj_of; export JOBDIR CACHE STAMP ROOT
 i=0; for u in "${units[@]}"; do printf '%06d %s\n' $((i++)) "$u"; done |
-  xargs -P "$HALF" -L1 bash -c 'rows "$2" > "$JOBDIR/u$1"' _
-cat "$JOBDIR"/u[0-9]* > "$JOBDIR/jobs"
+  xargs -r -P "$HALF" -L1 bash -c 'rows "$2" > "$JOBDIR/u$1"' _
+cat /dev/null "$JOBDIR"/u[0-9]* 2>/dev/null > "$JOBDIR/jobs"
 # diff's class for the written ones, which is where the time goes: side by side, on half the CPUs (lanes build
 # beside this), each result to its own file so the order stays the source's
 one() {

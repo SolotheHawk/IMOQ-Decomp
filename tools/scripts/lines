@@ -3,6 +3,9 @@
 # lines UNIT                 the unit's functions in source order, with their first and last line in the original file
 # lines -s [UNIT...]         every written parked function (of those units, or all), the strongest leads first: how many S, O,
 #                            one-sided and J rows it has (into build/lines.tsv too)
+# lines -m [UNIT...]         the matched functions (of those units, or all) with a statement the original wrote differently, by
+#                            word: `S`, one line of ours over several of retail's; `J`, a retail line over four or more of ours,
+#                            so mostly an inline helper called there. Seconds for the whole project; -J N before -m: from N lines on
 # One row per line of the original that holds code, in source order: its number, where its code starts, how many words, and
 # our lines whose code lines up with it. The numbers themselves differ (another layout); what compares is the grouping:
 #   J  one retail line holds several of our statements: an inline helper called there (its code is filed under the line that
@@ -24,6 +27,14 @@ if [ "$1" = -s ]; then
   awk -F'\t' 'BEGIN { print "   S   O  retail-only  ours-only   J" } { printf "%4s%4s%13s%11s%4s  %s %s\n", $3, $4, $5, $6, $7, $1, $2; n++; if ($3 + $4 + $5 + $6) k++ }
     END { printf "lines: %d of %d parked functions have a statement the original wrote differently (S, O or one side only)\n", k, n }' build/lines.tsv
   exit
+fi
+minj=4; [ "$1" = -J ] && { minj=$2; shift 2; }
+if [ "$1" = -m ]; then
+  shift; us=("$@"); [ $# -gt 0 ] || mapfile -t us < <(cut -f4 "$FT" | sort -u)
+  a=(); os=(); for u in "${us[@]}"; do [ -f "src/$u" ] || continue; o=$(obj_of "$u"); os+=("$o"); a+=("$u" "$o"); done
+  [ ${#a[@]} -gt 0 ] || { echo "lines: no such unit"; exit 2; }
+  make -s -j"$HALF" tools "${os[@]}" > /dev/null || exit 2
+  exec tools/build/lines exact iso/SLUS_202.67 "$FT" "$minj" "${a[@]}"
 fi
 all=; [ "$1" = -a ] && { all=1; shift; }
 u=${1:?usage: lines [-a] UNIT SYMBOL | lines UNIT}; s=$2

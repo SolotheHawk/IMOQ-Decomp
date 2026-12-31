@@ -77,6 +77,13 @@ start)
   echo "accessors in matched sisters: $S/build/lane-records.txt ($(tail -1 "$S/build/lane-records.txt"))"
   (cd "$S" && tools/scripts/locals -o $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-order.txt"
   echo "declaration order: $S/build/lane-order.txt ($(tail -1 "$S/build/lane-order.txt"))"
+  # the matched functions: statements, declaration order and blocks, and locals that differ from the original's
+  (cd "$S" && tools/scripts/lines -m $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-statements.txt"
+  echo "matched, statements: $S/build/lane-statements.txt ($(tail -1 "$S/build/lane-statements.txt"))"
+  (cd "$S" && tools/scripts/census -o $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-blocks.txt"
+  echo "matched, order and blocks: $S/build/lane-blocks.txt ($(tail -1 "$S/build/lane-blocks.txt"))"
+  (cd "$S" && tools/scripts/census $(cut -f1 build/lane-functions.tsv | sort -u) | grep "retail only") > "$S/build/lane-missing.txt"
+  echo "matched, locals missing: $S/build/lane-missing.txt ($(grep -c . "$S/build/lane-missing.txt"))"
   (cd "$S" && tools/scripts/regs -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-regs.txt"
   echo "register order: $S/build/lane-regs.txt ($(tail -1 "$S/build/lane-regs.txt"))"
   echo "findings: notes/lanes/$name.md"

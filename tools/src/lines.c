@@ -5,6 +5,8 @@
  *   lines obj    OBJECT SYMBOL                           the same for one function of an object we compiled
  *   lines unit   ELF FUNCTIONS.tsv UNIT                  a unit's functions in source order: first and last line,
  *                                                        lines that hold code, address, symbol
+ *   lines exact  ELF FUNCTIONS.tsv MINJOIN UNIT OBJECT [UNIT OBJECT...]
+ *                                                        the statements that differ in functions known to match
  *
  * One table per function: its length and the function's address (32 bits each), then 10-byte rows of line (32), column
  * (16, always 0xffff) and offset in the function (32), offsets rising. The last row has line 0 and the function's end.
@@ -343,15 +345,189 @@ static int UnitSpans( const char *unit )
     return 0;
 }
 
+/* each instruction's line */
+static uint32_t *PerWord( const table_t *t, int *num )
+{
+    int i, w, n = RowOffset( t, t->num ) / 4;
+    uint32_t *line = calloc( n + 1, sizeof( *line ) );
+
+    for ( i = 0; i < t->num; i++ )
+    {
+        for ( w = RowOffset( t, i ) / 4; w < n && w < (int)RowOffset( t, i + 1 ) / 4; w++ )
+        {
+            line[w] = RowLine( t, i );
+        }
+    }
+    *num = n;
+    return line;
+}
+
+/* the different values of `other` over the words where `key` is `value`, in order of appearance */
+static int Partners( const uint32_t *key, uint32_t value, const uint32_t *other, int words, uint32_t *out, int max )
+{
+    int w, k, n = 0;
+
+    for ( w = 0; w < words; w++ )
+    {
+        if ( key[w] != value )
+        {
+            continue;
+        }
+        for ( k = 0; k < n && out[k] != other[w]; k++ )
+        {
+        }
+        if ( k == n && n < max )
+        {
+            out[n++] = other[w];
+        }
+    }
+    return n;
+}
+
+static char **ReadSource( const char *unit, int *num )
+{
+    char path[300], buf[4096], **text = NULL;
+    FILE *f;
+    int n = 0;
+
+    snprintf( path, sizeof( path ), "src/%s", unit );
+    f = fopen( path, "r" );
+    if ( !f )
+    {
+        Die( "can't read ", path );
+    }
+    while ( fgets( buf, sizeof( buf ), f ) )
+    {
+        char *s = buf + strspn( buf, " \t" );
+
+        s[strcspn( s, "\r\n" )] = 0;
+        text = realloc( text, ( n + 1 ) * sizeof( *text ) );
+        text[n++] = strdup( s );
+    }
+    fclose( f );
+    *num = n;
+    return text;
+}
+
+/*
+ * One exact function: S rows (a line of ours over several of retail's) and J rows (a retail line over `minJoin` or
+ * more of ours). The code is the same, so both tables are read word by word. Returns the rows printed.
+ */
+static int CompareTables( const func_t *fn, const table_t *retail, const table_t *ours, char **text, int numText, int minJoin )
+{
+    int words, wordsOurs, w, k, n, side, rows = 0;
+    uint32_t *r = PerWord( retail, &words ), *o = PerWord( ours, &wordsOurs ), out[64];
+
+    for ( side = 0; words == wordsOurs && side < 2; side++ )
+    {
+        const uint32_t *key = side ? r : o, *other = side ? o : r;
+
+        for ( w = 0; w < words; w++ )
+        {
+            uint32_t first;
+
+            for ( k = 0; k < w && key[k] != key[w]; k++ )
+            {
+            }
+            /* the end of a block or of the function: no statement */
+            if ( !side && key[w] && (int)key[w] <= numText && text[key[w] - 1][0] == '}' )
+            {
+                continue;
+            }
+            if ( k < w || ( n = Partners( key, key[w], other, words, out, 64 ) ) < ( side ? minJoin : 2 ) )
+            {
+                continue;
+            }
+            if ( !rows++ )
+            {
+                printf( "%s %s\n", fn->unit, fn->symbol );
+            }
+            first = side ? out[0] : key[w];
+            printf( "  %c %5u  %s  <-", side ? 'J' : 'S', first, first && (int)first <= numText ? text[first - 1] : "?" );
+            if ( side )
+            {
+                printf( " %d of our lines on retail's %u\n", n, key[w] );
+                continue;
+            }
+            for ( k = 0; k < n; k++ )
+            {
+                printf( " %u", out[k] );
+            }
+            printf( "\n" );
+        }
+    }
+    free( r );
+    free( o );
+    return rows;
+}
+
+/* the statements that differ in the functions a unit's object holds; the caller has checked that they match */
+static void Exact( const char *unit, const char *object, int minJoin, int *checked, int *found )
+{
+    int i, k, numText;
+    char **text = ReadSource( unit, &numText );
+
+    Load( object );
+    for ( i = 0; i < (int)U16( elf + 48 ); i++ )
+    {
+        const uint8_t *rel = Section( i );
+        const uint8_t *symtab, *line;
+        const char *name;
+        table_t t;
+
+        if ( strcmp( SectionName( i ), ".rel.line" ) || U32( rel + 20 ) < 8 )
+        {
+            continue;
+        }
+        symtab = Section( U32( rel + 24 ) );
+        name = (const char *)elf + U32( Section( U32( symtab + 24 ) ) + 16 )
+               + U32( elf + U32( symtab + 16 ) + ( U32( elf + U32( rel + 16 ) + 4 ) >> 8 ) * 16 );
+        for ( k = 0; k < numFuncs && ( strcmp( funcs[k].symbol, name ) || strcmp( funcs[k].unit, unit ) ); k++ )
+        {
+        }
+        if ( k < numFuncs )
+        {
+            const table_t *retail = TableAt( funcs[k].overlay, funcs[k].addr );
+
+            line = Section( U32( rel + 28 ) );
+            ReadTable( elf + U32( line + 16 ), U32( line + 20 ), &t );
+            if ( retail )
+            {
+                ++*checked;
+                *found += CompareTables( &funcs[k], retail, &t, text, numText, minJoin ) > 0;
+            }
+        }
+    }
+    free( elf );
+    for ( i = 0; i < numText; i++ )
+    {
+        free( text[i] );
+    }
+    free( text );
+}
+
 int main( int argc, char **argv )
 {
     if ( argc == 4 && !strcmp( argv[1], "obj" ) )
     {
         return Object( argv[2], argv[3] );
     }
+    if ( argc >= 7 && argc % 2 && !strcmp( argv[1], "exact" ) )
+    {
+        int i, checked = 0, found = 0;
+
+        ReadRetail( argv[2] );
+        ReadFunctions( argv[3] );
+        for ( i = 5; i < argc; i += 2 )
+        {
+            Exact( argv[i], argv[i + 1], atoi( argv[4] ), &checked, &found );
+        }
+        printf( "lines: %d of %d matched functions have statements the original wrote differently\n", found, checked );
+        return 0;
+    }
     if ( argc != 5 )
     {
-        Die( "usage: lines retail|unit ELF FUNCTIONS.tsv NAME | obj OBJECT SYMBOL", NULL );
+        Die( "usage: lines retail|unit ELF FUNCTIONS.tsv NAME | obj OBJECT SYMBOL | exact ELF FUNCTIONS.tsv MINJOIN UNIT OBJECT...", NULL );
     }
     ReadRetail( argv[2] );
     ReadFunctions( argv[3] );
