@@ -1584,7 +1584,8 @@ void ccBoss08_c::Slave()
     ccBoss08KillerEye *eye;
 
     tbl = GetEyes();
-    for ( m = 16; m--; )
+    m = 16;
+    for ( ; m--; )
     {
         tbl->targetDirc = targetDirc;
         tbl->targetDist = targetDist;

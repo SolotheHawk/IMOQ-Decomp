@@ -5309,7 +5309,8 @@ void ccBossEffSpikeRain::Draw()
     if ( !ccCheckTarget( m_targetChar ) || m_targetChar->condition.dead != 0 )
     {
         tbl = m_spikeTbl;
-        for ( i = 32; i--; tbl++ )
+        i = 32;
+        for ( ; i--; tbl++ )
         {
             if ( tbl->status != 3 )
             {

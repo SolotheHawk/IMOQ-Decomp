@@ -2061,7 +2061,8 @@ ccChar *ccBoss02::RndTarget()
 
     Retake = 0;
     num = 0;
-    for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
+    pc = cmndPcRoot;
+    for ( ; pc; pc = ccNextCmnd( pc ) )
     {
         num++;
     }

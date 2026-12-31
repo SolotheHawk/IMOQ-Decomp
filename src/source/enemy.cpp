@@ -1818,7 +1818,8 @@ ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
     }
     if ( spp->type & 0x40000 )
     {
-        for ( cmnd = cmndEneRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
+        cmnd = cmndEneRoot;
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( checkSkillRange( cmnd, spp->triggerRange ) )
             {
@@ -1836,7 +1837,8 @@ ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
     }
     else if ( spp->type & 0x10000 )
     {
-        for ( cmnd = cmndEneRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
+        cmnd = cmndEneRoot;
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( checkSkillRange( cmnd, spp->triggerRange ) && !ccCheckTargetConditionBySkill( cmnd, sid ) )
             {
@@ -1846,7 +1848,8 @@ ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
     }
     else if ( spp->type & 0x20000 )
     {
-        for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
+        cmnd = cmndPcRoot;
+        for ( ; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
             if ( checkSkillRange( cmnd, spp->triggerRange ) )
             {
