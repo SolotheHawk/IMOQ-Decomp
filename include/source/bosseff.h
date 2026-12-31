@@ -869,6 +869,8 @@ public:
     float m_camPos[4];                           // 0xe0
     ccEff m_energy;                              // 0xf0
     float m_transparency;                        // 0x160
+    // invented name: the energy ball's scale, read through an inline
+    float GetEScale() { return m_eScale; }
     float m_eScale;                              // 0x164
     float m_camRot;                              // 0x168
     int m_oldCamID;                              // 0x16c

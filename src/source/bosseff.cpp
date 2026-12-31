@@ -5678,8 +5678,6 @@ ccBossEffStarDustFlash::_Generate
 */
 void ccBossEffStarDustFlash::_Generate()
 {
-    float p0[4];
-    float p1[4];
     float v;
     float s;
     char allEnd;
@@ -5728,7 +5726,13 @@ void ccBossEffStarDustFlash::_Generate()
             tbl->scale = s;
             break;
         case 3:
-            tbl->p[2] += ( 3000.0f - ( tbl->p[2] - tbl->bp[2] ) ) / 60.0f;
+        {
+            float v;
+            float p0[4];
+            float p1[4];
+
+            v = ( 3000.0f - ( tbl->p[2] - tbl->bp[2] ) ) / 60.0f;
+            tbl->p[2] += v;
             if ( tbl->interval-- < 0 )
             {
                 tbl->interval = ( i >> 2 ) * 5;
@@ -5738,6 +5742,7 @@ void ccBossEffStarDustFlash::_Generate()
                 tbl->dist3D = ccGetDist3D( p0, p1 );
             }
             break;
+        }
         case 5:
             if ( tbl->interval-- < 0 )
             {
@@ -5776,7 +5781,7 @@ void ccBossEffStarDustFlash::_Generate()
         }
         tbl++;
     }
-    v = m_eScale;
+    v = GetEScale();
     if ( v )
     {
         ccEff *eff = &m_energy;
