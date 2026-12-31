@@ -1321,6 +1321,15 @@ void videoDecBeginPut( VideoDec *vd, unsigned char * *ptr0, int *len0, unsigned 
     viBufBeginPut( &vd->vibuf, ptr0, len0, ptr1, len1 );
 }
 
+// invented name (the SDK sample's): counts the bytes put into the ring
+static inline void viBufEndPut( ViBuf *f, int size )
+{
+    WaitSema( f->sema );
+    f->readBytes += size;
+    f->totalBytes += size;
+    SignalSema( f->sema );
+}
+
 /*
 ================
 videoDecEndPut
@@ -1328,10 +1337,7 @@ videoDecEndPut
 */
 void videoDecEndPut( VideoDec *vd, int size )
 {
-    WaitSema( vd->vibuf.sema );
-    vd->vibuf.readBytes += size;
-    vd->vibuf.totalBytes += size;
-    SignalSema( vd->vibuf.sema );
+    viBufEndPut( &vd->vibuf, size );
 }
 
 /*
@@ -1344,6 +1350,16 @@ void videoDecReset( VideoDec *vd )
     vd->state = 0;
 }
 
+// invented name (the SDK sample's): stops the DMA of the ring and frees it
+static inline void viBufDelete( ViBuf *f )
+{
+    setD4Chcr( 5 );
+    *D4_QWC = 0;
+    *D4_MADR = 0;
+    *D4_TADR = 0;
+    DeleteSema( f->sema );
+}
+
 /*
 ================
 videoDecDelete
@@ -1351,11 +1367,7 @@ videoDecDelete
 */
 int videoDecDelete( VideoDec *vd )
 {
-    setD4Chcr( 5 );
-    *D4_QWC = 0;
-    *D4_MADR = 0;
-    *D4_TADR = 0;
-    DeleteSema( vd->vibuf.sema );
+    viBufDelete( &vd->vibuf );
     sceMpegDelete( &vd->mpeg );
     return 1;
 }
@@ -1648,6 +1660,15 @@ void audioDecStart( AudioDec *ad )
     ad->state = 2;
 }
 
+// invented name (the SDK sample's): stops the sound, keeping its place
+static inline void audioDecPause( AudioDec *ad )
+{
+    ad->state = 3;
+    changeInputVolume( 0 );
+    ad->iopPausePos = ( sceSdRemote( 1, 0x80e0, 0, 2, 0, 0 ) & 0x00ffffff ) - ad->iopBuff;
+    sceSdRemote( 1, 0x80d0, 0, 0, ad->iopZero, 16384, 2048 );
+}
+
 /*
 ================
 audioDecReset
@@ -1655,10 +1676,7 @@ audioDecReset
 */
 void audioDecReset( AudioDec *ad )
 {
-    ad->state = 3;
-    changeInputVolume( 0 );
-    ad->iopPausePos = ( sceSdRemote( 1, 0x80e0, 0, 2, 0, 0 ) & 0x00ffffff ) - ad->iopBuff;
-    sceSdRemote( 1, 0x80d0, 0, 0, ad->iopZero, 16384, 2048 );
+    audioDecPause( ad );
     ad->state = 0;
     ad->hdrCount = 0;
     ad->put = 0;

@@ -167,8 +167,7 @@ int ccNaviSearchNearLandmarkN( float *pos, int n )
             {
                 for ( k = n - 1; k > j; k-- )
                 {
-                    lp[k].num = lp[k - 1].num;
-                    lp[k].dist = lp[k - 1].dist;
+                    lp[k] = lp[k - 1];
                 }
                 lp[j].num = i;
                 lp[j].dist = d;
