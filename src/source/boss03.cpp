@@ -929,6 +929,11 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
     patNum = action;
     switch ( action )
     {
+#if GAME >= 2
+    case 14:
+        ChangeAction( 9, 3, 4 );
+        break;
+#endif
     case 2:
         SetStopTime( tbl[index++] );
         ChangeAction( 12, 3, 4 );
@@ -2989,6 +2994,12 @@ void ccBoss03Leaf::OnThinkCountDown()
     float s[4];
 
     parent = (ccBoss03 *)master;
+#if GAME >= 2
+    if ( parent->unk_52720 || checkPartyAnnihilation() || compulsionGameOver )
+    {
+        return;
+    }
+#endif
     if ( !m_bPrepareExplode && actCount++ >= 0 )
     {
         if ( CheckBlink() )

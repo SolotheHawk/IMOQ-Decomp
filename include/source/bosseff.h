@@ -145,6 +145,9 @@ public:
     void Init();
     void Release();
     void OffCinemaMode();
+#if GAME >= 2
+    void OnSkillCinemaMode( int skillID );
+#endif
     ~ccBossEffManager();
     void DeleteAllEffects();
     // invented name: the table of the effects (retail's records show tbl set from an inline)
@@ -1537,6 +1540,17 @@ int ccBossEffThunderboltCreate( float *vec, int time, int ran, short num, Thunde
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern CINEMASKILLNAME_T _g_cinemaSkillName[72];
 extern ccBossEffManager *_g_bossEffManager;
+#if GAME >= 2
+// invented name: the skill's cinema bars, where there is a manager (retail loads
+// the skill before the manager, as a helper's argument)
+static inline void ccOnSkillCinemaMode( int skillID )
+{
+    if ( _g_bossEffManager )
+    {
+        _g_bossEffManager->OnSkillCinemaMode( skillID );
+    }
+}
+#endif
 
 // invented name: whether the effect manager still runs eff (retail loads the
 // argument before the manager)

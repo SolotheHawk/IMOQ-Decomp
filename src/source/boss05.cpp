@@ -1466,6 +1466,9 @@ void ccBoss05::OnThinkSkill()
         }
         else
         {
+#if GAME >= 2
+            CalcTargetInfo();
+#endif
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEff = BeginStageEffect( 0x64000000, 15, 15, 30000 );
             int s[4] = { 157, 158, 159, 160 };
@@ -1498,11 +1501,22 @@ void ccBoss05::OnThinkSkill()
             ccBoss05DeadCamera( vp, d, offset );
             _EraseBrotherTargets();
             LockPlayer( 1 );
+#if GAME >= 2
+            ccOnSkillCinemaMode( m_skillID );
+#endif
             actProccess++;
         }
         break;
     case 1:
+#if GAME >= 2
+        if ( m_effStart && m_effStart->endFlag )
+        {
+            m_effStart = 0;
+        }
+        if ( m_effStart == 0 )
+#else
         if ( actCount++ >= 15 && m_effStart && m_effStart->endFlag )
+#endif
         {
             ccBoss *creator;
             int id;
@@ -1528,12 +1542,6 @@ void ccBoss05::OnThinkSkill()
         if ( actCount++ == 50 )
         {
             EndStageEffect( m_stageEff, 0x64000000, 15 );
-#if GAME >= 2
-            if ( _g_bossEffManager )
-            {
-                _g_bossEffManager->OffCinemaMode();
-            }
-#endif
             actCount = 0;
             actProccess++;
         }
@@ -1541,6 +1549,12 @@ void ccBoss05::OnThinkSkill()
     case 3:
         if ( actCount++ == 15 )
         {
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             UnlockPlayer();
             _EntryBrotherTargets();
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();

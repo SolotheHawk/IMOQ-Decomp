@@ -1998,6 +1998,9 @@ void ccBoss04::OnThinkSkill()
         }
         else
         {
+#if GAME >= 2
+            CalcTargetInfo();
+#endif
             height = 200.0f;
             sceVu0CopyVector( vp, targetPos );
             vp[2] = height;
@@ -2014,6 +2017,9 @@ void ccBoss04::OnThinkSkill()
             }
             _EraseCmndTarget();
             LockPlayer( 1 );
+#if GAME >= 2
+            ccOnSkillCinemaMode( m_skillID );
+#endif
             actProccess++;
         }
         break;
