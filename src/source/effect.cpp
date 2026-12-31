@@ -654,6 +654,12 @@ void ccEffect::InitEffect( int effectID, int sw )
     }
 }
 
+// invented name: the rotation angle of quaternion q (retail's record of deg in ccEffect::Main)
+static inline float ccGetQuaternionAngle( float *q )
+{
+    return acosf( q[3] ) * 2.0f;
+}
+
 // invented name: the rotation axis of quaternion q (retail inlines it in ccEffect::Main)
 static inline void ccGetQuaternionAxis( float *v, float *q )
 {
@@ -1737,7 +1743,7 @@ void ccEffect::Main()
                 {
                     sceVu0Normalize( v, v );
                     ccSetQuaternionFromVectors( q, v, rot );
-                    deg = acosf( q[3] ) * 2.0f;
+                    deg = ccGetQuaternionAngle( q );
                     ccGetQuaternionAxis( v, q );
                     dd = RAD2DEG( deg );
                     if ( temp[0].s[0] < dd )
