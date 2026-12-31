@@ -56,6 +56,13 @@ public:
     EVENTAREA08();
     ~EVENTAREA08();
 };
+
+// likewise the later games' sixth root town (destructor at gcmn 0x5fc490); the name is invented
+class ROOTTOWN06 : public ROOTTOWN
+{
+public:
+    ~ROOTTOWN06();
+};
 #endif
 
 WORLD_MAN *worldman = new WORLD_MAN;
@@ -190,6 +197,10 @@ void WORLD_MAN::Quit()
     charLayer = 0;
     delete refLayer;
     refLayer = 0;
+#if GAME >= 2
+    delete cloudLayer;
+    cloudLayer = 0;
+#endif
     if ( shadow )
     {
         delete shadow;
@@ -222,6 +233,11 @@ void WORLD_MAN::Quit()
             case 4:
                 delete (ROOTTOWN05 *)roottown;
                 break;
+#if GAME >= 2
+            case 5:
+                delete (ROOTTOWN06 *)roottown;
+                break;
+#endif
             }
         }
         roottown = 0;
@@ -255,6 +271,11 @@ void WORLD_MAN::Quit()
             case 4:
                 delete (ROOTTOWN05 *)roottown;
                 break;
+#if GAME >= 2
+            case 5:
+                delete (ROOTTOWN06 *)roottown;
+                break;
+#endif
             }
         }
         roottown = 0;
@@ -296,6 +317,11 @@ void WORLD_MAN::Quit()
             case 4:
                 delete (ROOTTOWN05 *)roottown;
                 break;
+#if GAME >= 2
+            case 5:
+                delete (ROOTTOWN06 *)roottown;
+                break;
+#endif
             }
         }
         roottown = 0;
@@ -325,6 +351,11 @@ void WORLD_MAN::Quit()
             case 4:
                 delete (ROOTTOWN05 *)roottown;
                 break;
+#if GAME >= 2
+            case 5:
+                delete (ROOTTOWN06 *)roottown;
+                break;
+#endif
             }
         }
         roottown = 0;
