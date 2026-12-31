@@ -156,12 +156,10 @@ static inline int ccGetGold( ccChar *c )
     return c->base->gold;
 }
 
-// invented name: fills one entry of an item list
-static inline void ccSetItemData( ccItemList *il, int id, int category, int num )
+// invented name: the second item list, of 99
+static inline ccItemList *ccGetPlItemList( ccSaveData *save )
 {
-    il->category = category;
-    il->id = id;
-    il->num = num;
+    return save->plItemList;
 }
 
 // invented name: counts one more, up to max
@@ -273,6 +271,12 @@ static inline int ccCheckWord( ccSaveData *save, int n )
 static inline int ccCheckProtectArea( ccSaveData *save, int n )
 {
     return save->protectArea[n / 32] & ( 1 << ( n % 32 ) );
+}
+
+// invented name: how far the drain skills have grown
+static inline int ccGetDrainEvolution( ccSaveData *save )
+{
+    return save->drainEvolution;
 }
 
 // invented name: marks an area's virus protection as broken
@@ -4186,9 +4190,6 @@ void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
     short *sl;
     ccSkillParam *skp;
     int sn;
-    int de;
-    ccMenuList *ml;
-    int sel;
 
     sl = ccGetSkillTable( saveData, sid );
     sn = 0;
@@ -4204,12 +4205,15 @@ void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
         }
         if ( sn )
         {
-            de = saveData->drainEvolution;
+            int de = ccGetDrainEvolution( saveData );
+
             sn = 0;
-            sklist[sn++] = 2;
+            sklist[sn] = 2;
+            sn++;
             if ( de >= 9 )
             {
-                sklist[sn++] = 3;
+                sklist[sn] = 3;
+                sn++;
             }
             if ( de >= 10 )
             {
@@ -4236,7 +4240,8 @@ void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
                 case 0:
                     if ( skp->type & 1 )
                     {
-                        sklist[sn++] = sl[i];
+                        sklist[sn] = sl[i];
+                        sn++;
                     }
                     break;
                 case 1:
@@ -4245,27 +4250,31 @@ void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
                          && !( skp->type & 0x40000 )
                          && ( sl[i] < 2 || sl[i] > 5 ) )
                     {
-                        sklist[sn++] = sl[i];
+                        sklist[sn] = sl[i];
+                        sn++;
                     }
                     break;
                 case 2:
                     if ( ( skp->type & 0x40000 )
                          || ( sl[i] >= 178 && sl[i] < 181 ) )
                     {
-                        sklist[sn++] = sl[i];
+                        sklist[sn] = sl[i];
+                        sn++;
                     }
                     break;
                 case 3:
                     if ( ( skp->type & 0x10000 )
                          && ( sl[i] < 178 || sl[i] > 180 ) )
                     {
-                        sklist[sn++] = sl[i];
+                        sklist[sn] = sl[i];
+                        sn++;
                     }
                     break;
                 case 4:
                     if ( skp->type & 0x20000 )
                     {
-                        sklist[sn++] = sl[i];
+                        sklist[sn] = sl[i];
+                        sn++;
                     }
                     break;
                 }
@@ -4274,6 +4283,9 @@ void ccMenuCtrl::SetSkillList( int sid, int ca, short *sklist, int flag )
     }
     if ( flag )
     {
+        ccMenuList *ml;
+        int sel;
+
         ml = &menuList[menu];
         ml->my = sn;
         if ( ml->my <= 0 )
@@ -4320,7 +4332,9 @@ void ccMenuCtrl::SetItemList( int sid, int ca, ccItemList *itlist, int flag )
     ca = caTbl[ca];
     for ( i = 0; i < 40; i++ )
     {
-        ccSetItemData( &itlist[i], -1, -1, 0 );
+        itlist[i].category = -1;
+        itlist[i].id = -1;
+        itlist[i].num = 0;
         if ( ca == -1 )
         {
             if ( il[i].category == 10 || il[i].category == 13 )
@@ -4379,17 +4393,17 @@ ccMenuCtrl::SetImportantItemList
 */
 void ccMenuCtrl::SetImportantItemList( int ca, ccItemList *itlist, int flag )
 {
-    ccMenuList *ml;
-    int sel;
+    char *il;
     int in;
     int i;
-    char *il;
 
-    il = saveData->impItemList;
+    il = saveData->GetImpItemList();
     in = 0;
     for ( i = 0; i < 291; i++ )
     {
-        ccSetItemData( &itlist[i], -1, -1, 0 );
+        itlist[i].category = -1;
+        itlist[i].id = -1;
+        itlist[i].num = 0;
         if ( il[i] > 0 )
         {
             switch ( ca )
@@ -4435,6 +4449,9 @@ void ccMenuCtrl::SetImportantItemList( int ca, ccItemList *itlist, int flag )
     }
     if ( flag )
     {
+        ccMenuList *ml;
+        int sel;
+
         ml = &menuList[menu];
         ml->my = in;
         if ( ml->my <= 0 )
@@ -4469,19 +4486,19 @@ ccMenuCtrl::SetPlItemList
 */
 void ccMenuCtrl::SetPlItemList( int ca, ccItemList *itlist, int flag )
 {
-    ccMenuList *ml;
-    int sel;
+    int caTbl[5] = { -1, 11, 12, 14, -2 };
+    ccItemList *il;
     int in;
     int i;
-    ccItemList *il;
-    int caTbl[5] = { -1, 11, 12, 14, -2 };
 
-    il = saveData->plItemList;
+    il = ccGetPlItemList( saveData );
     in = 0;
     ca = caTbl[ca];
     for ( i = 0; i < 99; i++ )
     {
-        ccSetItemData( &itlist[i], -1, -1, 0 );
+        itlist[i].category = -1;
+        itlist[i].id = -1;
+        itlist[i].num = 0;
         if ( ca == -1 )
         {
             if ( il[i].category == 10 || il[i].category == 13 )
@@ -4506,6 +4523,9 @@ void ccMenuCtrl::SetPlItemList( int ca, ccItemList *itlist, int flag )
     }
     if ( flag )
     {
+        ccMenuList *ml;
+        int sel;
+
         ml = &menuList[menu];
         ml->my = in;
         if ( ml->my <= 0 )
@@ -8817,15 +8837,10 @@ static inline int ccGetErosion( ccSaveData *save )
     return save->erosion;
 }
 
-// invented names: the data drains so far and the drain's stage
+// invented name: the data drains so far
 static inline int ccGetDrainCount( ccSaveData *save )
 {
     return save->drainCount;
-}
-
-static inline int ccGetDrainEvolution( ccSaveData *save )
-{
-    return save->drainEvolution;
 }
 
 // invented name: half of a character's HP or SP, rounded up
