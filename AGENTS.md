@@ -336,7 +336,7 @@ every tracked function.
   - **A halt whose test and store have a line each** is `if ( !x ) { ccASSERT( 0 ); }`; on one line, `ccASSERT( x )`.
   - **A thread takes its function without a cast:** `thread.h` has an overload of `ccStartThread` for one that takes its `ccTscb`; the block it returns is then recorded as retail's (`ccStreamLoadPlay` keeps the
     explicit cast: retail loads the function's address first there). `SetDelete( func, data )` sets the thread's two delete members.
-  - **`GetChunk( name )`, never `GetChunkAdrsF( name, 0 )`:** the same code here, but Outbreak's compiler tells them apart, and 12 functions match there only with the helper.
+  - **`GetChunk( name )`, never `GetChunkAdrsF( name, 0 )`:** the same code here, but Outbreak's compiler tells them apart: without the helper, eight functions of the boss, `gm*`, merchant and Grunty units stop matching there (tested).
   - **A gap in retail's line numbers can be statements with no code.** Recorded locals nobody seems to use, and a run of
     unused line numbers in `lines` before the first use: constants set there and folded into later expressions
     (`setImageTag`: `dsax = 0; rrw = 16; ...`, then `dsax + i * 16`). Try that before a helper or a neutral initializer.
