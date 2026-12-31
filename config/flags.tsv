@@ -170,7 +170,7 @@ source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags 
 source/water.cpp	-O3,p	waterUVModifi, waterUVModifi2 (byte-exact with config/helper-regs.tsv; -O2,p is 170+ words off, -O4,p not told apart)
 source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags apart)
 source/webnews.cpp	-O2,p -inline level=3	-O2,p: the loop-exit nop of AddHtmlList; delay 0/21; level=3: retail expands the inline std::vector destructor chain (three dtors) into Web_control::~Web_control
-source/world.cpp	-O2,p	ShowMap, SetSmoke2d and the small ones match; -O4,p matches none
+source/world.cpp	-O2,p -inline auto	DrawEffect expands SetSmoke2d, which also exists out of line (auto); -O4,p matches none
 source/world_man.cpp	-O2,p -inline auto	probe (Init: fieldrand out of line and inlined three times, which only -inline auto does; ccGetEventAreaInfo: -O2,p's nop at the loop-condition label)
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
 system/fade.cpp	-O2,p -inline level=3	ccScFade::Init, EntryFade: the loop-exit nops need ,p; level=3: SendPacket expands ccLayer::AddWork, AddPacketFront and the packet controller's (calls at the default depth)

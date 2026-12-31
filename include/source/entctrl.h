@@ -61,6 +61,9 @@ class ccEntryCtrl
 {   // size 0x40
 public:
     void restoreEntry();
+    void Routine();
+    void deleteOutsideRoot();
+    void saveEntry();
     void deleteNpc( ccEntryObj *npc );
     void deleteEventEntry( ccEntryParam *ep );
     void deleteAllEnemy();

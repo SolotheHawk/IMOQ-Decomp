@@ -116,14 +116,9 @@ void ccPad::Init( unsigned char _port, unsigned char _slot )
     {
         dmaBuff = dmaBuff0;
     }
-    direct = 0;
-    repeat = 0;
-    unpush = 0;
-    push = 0;
-    dircR = 0.0f;
-    dircL = 0.0f;
-    powR = 0;
-    powL = 0;
+    push = unpush = repeat = direct = 0;
+    dircL = dircR = 0.0f;
+    powL = powR = 0;
     connect = 0;
     port = _port;
     slot = _slot;
@@ -259,31 +254,10 @@ void ccPad::Ctrl()
         }
         else
         {
-            if ( scePadInfoAct( port, slot, -1, 0 ) != 2 )
-            {
-                goto ready;
-            }
-            if ( scePadInfoAct( port, slot, 0, InfoActFunc ) != 1 )
-            {
-                goto ready;
-            }
-            if ( scePadInfoAct( port, slot, 1, InfoActFunc ) != 1 )
-            {
-                goto ready;
-            }
-            if ( scePadInfoAct( port, slot, 0, InfoActSub1 ) != 2 )
-            {
-                goto ready;
-            }
-            if ( scePadInfoAct( port, slot, 1, InfoActSub1 ) != 1 )
-            {
-                goto ready;
-            }
-            if ( scePadInfoAct( port, slot, 0, InfoActSub2 ) != 0 )
-            {
-                goto ready;
-            }
-            if ( scePadInfoAct( port, slot, 1, InfoActSub2 ) != 1 )
+            if ( scePadInfoAct( port, slot, -1, 0 ) != 2 || scePadInfoAct( port, slot, 0, InfoActFunc ) != 1
+                || scePadInfoAct( port, slot, 1, InfoActFunc ) != 1 || scePadInfoAct( port, slot, 0, InfoActSub1 ) != 2
+                || scePadInfoAct( port, slot, 1, InfoActSub1 ) != 1 || scePadInfoAct( port, slot, 0, InfoActSub2 ) != 0
+                || scePadInfoAct( port, slot, 1, InfoActSub2 ) != 1 )
             {
                 goto ready;
             }
@@ -421,6 +395,21 @@ void ccPad::SetActuater( int act0, int act1, int time )
     }
 }
 
+// invented name: the left stick as the direction keys give it (retail has it on one line, twice in Read)
+inline void ccPad::SetDigitalStick( unsigned int p )
+{
+    if ( dircTbl[( p >> 12 ) & 0xf] == 4.0f )
+    {
+        dircL = 0.0f;
+        powL = 0;
+    }
+    else
+    {
+        dircL = dircTbl[( p >> 12 ) & 0xf];
+        powL = 255;
+    }
+}
+
 /*
 ================
 ccPad::Read
@@ -473,16 +462,7 @@ void ccPad::Read()
                     {
                         if ( SetAnalogStick( &dircL, &powL, data[6], data[7] ) )
                         {
-                            if ( dircTbl[( p0 >> 12 ) & 0xf] == 4.0f )
-                            {
-                                dircL = 0.0f;
-                                powL = 0;
-                            }
-                            else
-                            {
-                                dircL = dircTbl[( p0 >> 12 ) & 0xf];
-                                powL = 255;
-                            }
+                            SetDigitalStick( p0 );
                         }
                         else if ( ( p0 & 0xf000 ) == 0 )
                         {
@@ -527,16 +507,7 @@ void ccPad::Read()
                     }
                     else
                     {
-                        if ( dircTbl[( p0 >> 12 ) & 0xf] == 4.0f )
-                        {
-                            dircL = 0.0f;
-                            powL = 0;
-                        }
-                        else
-                        {
-                            dircL = dircTbl[( p0 >> 12 ) & 0xf];
-                            powL = 255;
-                        }
+                        SetDigitalStick( p0 );
                         dircR = 0.0f;
                         powR = 0;
                     }

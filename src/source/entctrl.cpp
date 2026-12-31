@@ -1609,10 +1609,7 @@ void ccEntryCtrl::entryEnemyObject( ccEntryObj *obj )
             ep.id = lid;
             ep.entRoot = 1;
             ep.land = -1;
-            ep.param[3] = -1;
-            ep.param[2] = -1;
-            ep.param[1] = -1;
-            ep.param[0] = -1;
+            ep.param[0] = ep.param[1] = ep.param[2] = ep.param[3] = -1;
             entryObject( &ep );
             effRemoveTrap( ep.pos, 103, 121 );
             ccSeOn3D( 215, ep.pos );
@@ -1673,10 +1670,7 @@ void ccEntryCtrl::entryCircleObject( ccEntryObj *obj )
     ep.land = -1;
     ccVu0ClearVector( ep.dirc );
     ep.dirc[2] = obj->plDirc;
-    ep.param[3] = -1;
-    ep.param[2] = -1;
-    ep.param[1] = -1;
-    ep.param[0] = -1;
+    ep.param[0] = ep.param[1] = ep.param[2] = ep.param[3] = -1;
     if ( obj->entParam.entRoot == 0 && ep.type == 0 )
     {
         ep.param[2] = 0;
@@ -2554,6 +2548,15 @@ static inline void ccRoutineNpcList( ccEntryCtrl *entc )
     }
 }
 
+// invented name: one step of every object in the four lists (one line of ccThEntryCtrl)
+inline void ccEntryCtrl::Routine()
+{
+    ccRoutineEnemyList( this );
+    ccRoutineMagicCircleList( this );
+    ccRoutineGimmickList( this );
+    ccRoutineNpcList( this );
+}
+
 /*
 ================
 ccThEntryCtrl
@@ -2568,8 +2571,7 @@ void ccThEntryCtrl( void *data )
     tsm->mask |= 0x10;
     entc = new ccEntryCtrl;
     g_entCtrl = entc;
-    tsm->func = ccThEntryCtrlDelete;
-    tsm->tmng = entc;
+    tsm->SetDelete( ccThEntryCtrlDelete, entc );
     entc->area = game->area;
     switch ( entc->area )
     {
@@ -2607,10 +2609,7 @@ void ccThEntryCtrl( void *data )
     while ( 1 )
     {
         tsm->Breath( 1 );
-        ccRoutineEnemyList( entc );
-        ccRoutineMagicCircleList( entc );
-        ccRoutineGimmickList( entc );
-        ccRoutineNpcList( entc );
+        entc->Routine();
     }
 }
 
@@ -2666,6 +2665,31 @@ static inline void ccDeleteGimmickOutsideRoot( ccEntryCtrl *entc )
     }
 }
 
+// invented name: deletes what the next block doesn't keep (one line of ccThEntryCtrlDelete)
+inline void ccEntryCtrl::deleteOutsideRoot()
+{
+    ccDeleteEnemyOutsideRoot( this );
+    ccDeleteGimmickOutsideRoot( this );
+    deleteAllNpc();
+}
+
+// invented name: keeps the four lists for restoreEntry (one line of ccThEntryCtrlDelete)
+inline void ccEntryCtrl::saveEntry()
+{
+    g_entryList.enNum = enNum;
+    g_entryList.enHead = enHead;
+    g_entryList.enFoot = enFoot;
+    g_entryList.mcNum = mcNum;
+    g_entryList.mcHead = mcHead;
+    g_entryList.mcFoot = mcFoot;
+    g_entryList.gimNum = gimNum;
+    g_entryList.gimHead = gimHead;
+    g_entryList.gimFoot = gimFoot;
+    g_entryList.npcNum = npcNum;
+    g_entryList.npcHead = npcHead;
+    g_entryList.npcFoot = npcFoot;
+}
+
 /*
 ================
 ccThEntryCtrlDelete
@@ -2679,29 +2703,13 @@ void ccThEntryCtrlDelete( void *t )
     gameSta = game->GetStatus();
     if ( game->CheckSceneReplace() || gameSta != 5 )
     {
-        entc->deleteAllEnemy();
-        entc->deleteAllMagicCircle();
-        entc->deleteAllGimmick();
-        entc->deleteAllNpc();
+        entc->deleteAllObject();
     }
     else
     {
-        ccDeleteEnemyOutsideRoot( entc );
-        ccDeleteGimmickOutsideRoot( entc );
-        entc->deleteAllNpc();
+        entc->deleteOutsideRoot();
     }
-    g_entryList.enNum = entc->enNum;
-    g_entryList.enHead = entc->enHead;
-    g_entryList.enFoot = entc->enFoot;
-    g_entryList.mcNum = entc->mcNum;
-    g_entryList.mcHead = entc->mcHead;
-    g_entryList.mcFoot = entc->mcFoot;
-    g_entryList.gimNum = entc->gimNum;
-    g_entryList.gimHead = entc->gimHead;
-    g_entryList.gimFoot = entc->gimFoot;
-    g_entryList.npcNum = entc->npcNum;
-    g_entryList.npcHead = entc->npcHead;
-    g_entryList.npcFoot = entc->npcFoot;
+    entc->saveEntry();
     if ( entc )
     {
         delete entc;

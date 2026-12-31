@@ -194,20 +194,7 @@ ccDrawEnv::SetFog
 */
 void ccDrawEnv::SetFog( float fogNear, float fogFar, unsigned int color )
 {
-    float fMin;     // not in the debug info: folded to constants
-    float fMax;
-
-    this->fogNear = fogNear;
-    this->fogFar = fogFar;
-    nearRate = 0.0f;
-    farRate = 100.0f;
-    fMin = 0.0f;
-    fMax = 255.0f;
-    fogA = ( fMin - fMax ) / ( fogFar - fogNear );
-    fogB = fMax - fogNear * ( fMin - fMax ) / ( fogFar - fogNear );
-    this->fMin = fMin;
-    this->fMax = fMax;
-    fogColor = color & 0xffffff;
+    SetFog( fogNear, fogFar, 0.0f, 100.0f, color );
 }
 
 // invented name: puts a light of priority pri into the table of the three lights

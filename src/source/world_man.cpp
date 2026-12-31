@@ -3815,6 +3815,34 @@ void ccThFieldDispDelete( void * )
     worldman->Quit();
 }
 
+// invented name: draws the map the player is in (one line of ccThFieldDisp)
+inline void WORLD_MAN::Draw()
+{
+    switch ( flag )
+    {
+    case 0:
+        roottown->Draw();
+        break;
+    case 1:
+        if ( game->field == 0 )
+        {
+            world->Draw();
+        }
+        else if ( eventAreaFlag == 1 )
+        {
+            eventmap->Draw();
+        }
+        else
+        {
+            world->Draw();
+        }
+        break;
+    case 2:
+        dungeon[game->dungeon]->Draw();
+        break;
+    }
+}
+
 /*
 ================
 ccThFieldDisp
@@ -3825,35 +3853,12 @@ void ccThFieldDisp( void *data )
     ccTscb *tsm = (ccTscb *)data;
 
     tsm->SetName( "WORLD" );
-    tsm->func = ccThFieldDispDelete;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccThFieldDispDelete, 0 );
     tsm->Breath( 1 );
     while ( 1 )
     {
         tsm->Breath( 1 );
-        switch ( worldman->flag )
-        {
-        case 0:
-            worldman->roottown->Draw();
-            break;
-        case 1:
-            if ( game->field == 0 )
-            {
-                worldman->world->Draw();
-            }
-            else if ( worldman->eventAreaFlag == 1 )
-            {
-                worldman->eventmap->Draw();
-            }
-            else
-            {
-                worldman->world->Draw();
-            }
-            break;
-        case 2:
-            worldman->dungeon[game->dungeon]->Draw();
-            break;
-        }
+        worldman->Draw();
     }
 }
 

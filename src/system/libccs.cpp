@@ -478,6 +478,20 @@ void ccStream::DelBboxChunk( ccBboxChunk *chunk )
     ccFree( chunk );
 }
 
+// invented name: frees what a mmat chunk's reader allocated (one line of retail)
+static inline void ccFreeMmatData( ccMmatChunk *mmatChunk )
+{
+    ccFree( mmatChunk->csBoneData );
+    ccFree( mmatChunk->stData );
+    ccFree( mmatChunk->colorData );
+    ccFree( mmatChunk->normalData );
+    ccFree( mmatChunk->vertexData );
+    ccFree( mmatChunk->dmaTagData );
+    ccFree( mmatChunk->offsetTbl );
+    ccFree( mmatChunk->boneData );
+    ccFree( mmatChunk->bone2Id );
+}
+
 /*
 ================
 ccStream::DelModelChunk
@@ -488,15 +502,7 @@ void ccStream::DelModelChunk( ccModelChunk *modelChunk )
     ccMmatChunk *mmatChunk;
     for ( mmatChunk = modelChunk->mmat; mmatChunk < modelChunk->mmat + modelChunk->mmatNum; mmatChunk++ )
     {
-        ccFree( mmatChunk->csBoneData );
-        ccFree( mmatChunk->stData );
-        ccFree( mmatChunk->colorData );
-        ccFree( mmatChunk->normalData );
-        ccFree( mmatChunk->vertexData );
-        ccFree( mmatChunk->dmaTagData );
-        ccFree( mmatChunk->offsetTbl );
-        ccFree( mmatChunk->boneData );
-        ccFree( mmatChunk->bone2Id );
+        ccFreeMmatData( mmatChunk );
     }
     ccFree( modelChunk );
 }

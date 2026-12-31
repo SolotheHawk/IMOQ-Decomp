@@ -423,8 +423,7 @@ void ccLoadDispTh( void *data )
     tsm = (ccTscb *)data;
     tsm->SetName( "LOAD DISP" );
     tsm->mask |= 2;
-    tsm->func = ccLoadDispThDel;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccLoadDispThDel, 0 );
     while ( !ccSnd->gameStart )
     {
         ccBreathThread( 1 );

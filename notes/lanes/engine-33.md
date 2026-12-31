@@ -115,3 +115,20 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - ccSetFogBlendColor: the tests read `ccDrawEnv::active` anew. ccSetColor: its locals belong to two inner blocks.
 - Open: `bf` in ccModel::Draw (`v0`): `else bf = 2` 3 words, `int bf = 2` 4 words.
 - Left: DuplicateBbox (its local is in no record, so it was a helper; its lines are only a body in the same file), wrapped arguments, macros of assembly.
+
+## One line of retail, one call
+- Existing functions that ours spelled out, now called: `ccSetFileListGcmn()` (nine ccSetFileList*; -inline auto expands it), `SetSmoke2d( i )`
+  (WORLD::DrawEffect), `deleteAllObject()` (ccThEntryCtrlDelete), `GetScreenClip( vec )` (its int overload), the five-argument `SetFog`
+  (its three-argument overload: 0 and 100 percent fold to the constants we had by hand).
+- world.cpp is built with `-inline auto`: DrawEffect expands SetSmoke2d, which Init calls. `flags`: 40 match with auto at every level from 2, 39 without.
+  MakeHill's cast and SetCenter were tried again under it: no change (63 unpaired without the cast).
+- `tsm->SetDelete( func, data )` (exists in thread.h) at every thread of the lane: func and tmng are set on one line. **For the orchestrator:** the bosses,
+  fellows, demo, desktop and others still store both by hand (`grep -B1 "tmng = "`).
+- Helpers restored (invented names): `ccEntryCtrl::Routine`, `deleteOutsideRoot`, `saveEntry`; `WORLD_MAN::Draw`; `ccView::SetLayerScreen` (SetAspect,
+  SetLayerCenter); `ccPad::SetDigitalStick` (twice in Read); `ccSysMenuItem::SetStatusColor` (five), `DispName` (two); `ccFreeMmatData`.
+  ccEntryCtrl::Routine with the four loops in one body is 81 words off: the per-list helpers stay under it.
+- Chains and conditions as one statement: `push = unpush = repeat = direct = 0`, `ep.param[0] = ... = -1`, ccPad::Ctrl's seven `scePadInfoAct`,
+  the two chunk name compares.
+- Left, one-line layout only: loops and `if`/`else` on one line (dungeon, field, opening, world's fobj2 tests, stfroll 488 and 489), `if ( entc ) delete entc;`
+  (the test is in the code: the class has no destructor), ccDfComp's `cou0`/`cou1`.
+- Other games: entryCircleObject and ccInitKanji now match in Outbreak and Quarantine.

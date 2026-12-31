@@ -63,10 +63,7 @@ void ccView::GetScreenClip( int *pos )
 {
     sceVu0FVECTOR vec;
 
-    vec[0] = bboxClipMin[0];
-    vec[1] = bboxClipMin[1];
-    vec[2] = bboxClipMax[0];
-    vec[3] = bboxClipMax[1];
+    GetScreenClip( vec );
     sceVu0FTOI4Vector( pos, vec );
 }
 
@@ -112,17 +109,12 @@ void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, f
     SetAspect( ax, ay );
 }
 
-/*
-================
-ccView::SetAspect
-================
-*/
-void ccView::SetAspect( float _ax, float _ay )
+// invented name: the layers' screen matrix from the aspect, the center and the rotation (one line of SetAspect and of
+// SetLayerCenter)
+inline void ccView::SetLayerScreen()
 {
     S *s;
 
-    ax = _ax;
-    ay = _ay;
     s = ccSpadAllocS();
     sceVu0UnitMatrix( s->m0 );
     if ( frot != 0.0f )
@@ -142,30 +134,26 @@ void ccView::SetAspect( float _ax, float _ay )
 
 /*
 ================
+ccView::SetAspect
+================
+*/
+void ccView::SetAspect( float _ax, float _ay )
+{
+    ax = _ax;
+    ay = _ay;
+    SetLayerScreen();
+}
+
+/*
+================
 ccView::SetLayerCenter
 ================
 */
 void ccView::SetLayerCenter( float _fcx, float _fcy )
 {
-    S *s;
-
     fcx = _fcx;
     fcy = _fcy;
-    s = ccSpadAllocS();
-    sceVu0UnitMatrix( s->m0 );
-    if ( frot != 0.0f )
-    {
-        sceVu0RotMatrixZ( s->m0, s->m0, frot );
-    }
-    sceVu0UnitMatrix( s->m1 );
-    s->m1[0][0] = (float)( ccSys->screenW << 4 ) * ax / 512.0f;
-    s->m1[1][1] = (float)( ccSys->screenH << 4 ) * ay / 384.0f;
-    s->m1[3][0] = (float)( ( ( 4096 - ccSys->screenW + scissor.SCAX0 * 2 ) << 4 ) + 1 ) / 2.0f
-        + 16.0f * fcx * ccSys->screenW / 512.0f;
-    s->m1[3][1] = (float)( ( ( 4096 - ccSys->screenH + scissor.SCAY0 * 2 ) << 4 ) + 1 ) / 2.0f
-        + 16.0f * fcy * ccSys->screenH / 384.0f;
-    sceVu0MulMatrix( layer_screen, s->m1, s->m0 );
-    ccSys->spadAdrs = (unsigned int)s;
+    SetLayerScreen();
 }
 
 /*

@@ -36,6 +36,8 @@ public:
     unsigned int event;                          // 0x0c
     short status;                                // 0x10
 
+    void SetStatusColor();
+    void DispName();
     virtual int MenuFunc();
 };
 

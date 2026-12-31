@@ -59,8 +59,7 @@ void ccThToppage( void *data )
     tsm->SetName( "TOPPAGE" );
     ccLayer::active = &sysLayer;
     tc = new ccThToppageCtrl;
-    tsm->func = ccThToppageDelete;
-    tsm->tmng = tc;
+    tsm->SetDelete( ccThToppageDelete, tc );
     ccSetBGColor( ccSys, 0 );
     do
     {

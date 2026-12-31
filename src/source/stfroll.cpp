@@ -134,8 +134,7 @@ void ccThStaffRoll( void *data )
     sr = new ccThStaffRollCtrl;
     tsm = (ccTscb *)data;
     tsm->SetName( "STAFF ROLL" );
-    tsm->func = ccThStaffRollDelete;
-    tsm->tmng = sr;
+    tsm->SetDelete( ccThStaffRollDelete, sr );
     ccBgmPlay( 1 );
     tsm->Breath( 2 );
     do

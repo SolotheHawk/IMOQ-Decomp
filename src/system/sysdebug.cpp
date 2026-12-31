@@ -13,12 +13,8 @@ void ccPrtChunkName( ccChunkIndex * )
 {
 }
 
-/*
-================
-ccSysMenuItem::MenuFunc
-================
-*/
-int ccSysMenuItem::MenuFunc()
+// invented name: the font's colour for the item's status
+inline void ccSysMenuItem::SetStatusColor()
 {
     switch ( status )
     {
@@ -32,8 +28,24 @@ int ccSysMenuItem::MenuFunc()
         SetFontRGB( font, ccSpriteColorTable[2] );
         break;
     }
+}
+
+// invented name: the item's name in that colour (one line of the plain item's MenuFunc and of the submenu's)
+inline void ccSysMenuItem::DispName()
+{
+    SetStatusColor();
     SetFontPos( font, x, y );
     font->MakePacketStr( name, 0 );
+}
+
+/*
+================
+ccSysMenuItem::MenuFunc
+================
+*/
+int ccSysMenuItem::MenuFunc()
+{
+    DispName();
     return 0;
 }
 
@@ -44,18 +56,7 @@ ccSysMenuItemOnOff::MenuFunc
 */
 int ccSysMenuItemOnOff::MenuFunc()
 {
-    switch ( status )
-    {
-    case 0:
-        SetFontRGB( font, ccSpriteColorTable[7] );
-        break;
-    case 1:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    case 2:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    }
+    SetStatusColor();
     SetFontPos( font, x, y );
     font->MakePacketStr( name, 0 );
     font->MakePacketStr( (char *)( sw ? ":ON" : ":OFF" ), 0 );   // MakePacketStr takes char *
@@ -73,18 +74,7 @@ ccSysMenuItemPush::MenuFunc
 */
 int ccSysMenuItemPush::MenuFunc()
 {
-    switch ( status )
-    {
-    case 0:
-        SetFontRGB( font, ccSpriteColorTable[7] );
-        break;
-    case 1:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    case 2:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    }
+    SetStatusColor();
     SetFontPos( font, x, y );
     font->MakePacketStr( name, 0 );
     if ( event & 0x20 )
@@ -105,18 +95,7 @@ ccSysMenuItemSel::MenuFunc
 */
 int ccSysMenuItemSel::MenuFunc()
 {
-    switch ( status )
-    {
-    case 0:
-        SetFontRGB( font, ccSpriteColorTable[7] );
-        break;
-    case 1:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    case 2:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    }
+    SetStatusColor();
     SetFontPos( font, x, y );
     font->MakePacketStr( name, 0 );
     if ( swmes )
@@ -212,20 +191,7 @@ ccSysSubMenu::MenuFunc
 */
 int ccSysSubMenu::MenuFunc()
 {
-    switch ( status )
-    {
-    case 0:
-        SetFontRGB( font, ccSpriteColorTable[7] );
-        break;
-    case 1:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    case 2:
-        SetFontRGB( font, ccSpriteColorTable[2] );
-        break;
-    }
-    SetFontPos( font, x, y );
-    font->MakePacketStr( name, 0 );
+    DispName();
     SetFontPos( font, x + 72, y );
     font->MakePacketStr( ">", 0 );
     if ( flag == 0 )

@@ -56,6 +56,7 @@ public:
     void Ctrl();
     void Init( unsigned char _port, unsigned char _slot );
     void Read();
+    void SetDigitalStick( unsigned int p );
     void SetActuater( int act0, int act1, int time );
     // PortOpen and PortClose are always inlined (invented names)
     int PortOpen()

@@ -1994,13 +1994,7 @@ void WORLD::DrawEffect()
                 smoke2d[i].y += smoke2d[i].speedY;
                 if ( !( smoke2d[i].x <= 512.0f && smoke2d[i].y <= 384.0f && smoke2d[i].y >= -512 ) )
                 {
-                    smoke2d[i].x = fieldrand( 512 );
-                    smoke2d[i].x = -smoke2d[i].x;
-                    smoke2d[i].y = fieldrand( 384 );
-                    smoke2d[i].speedX = fieldrand( 20 );
-                    smoke2d[i].speedX += 20;
-                    smoke2d[i].speedY = fieldrand( 20 );
-                    smoke2d[i].speedY -= 10;
+                    SetSmoke2d( i );
                 }
             }
             eff2d->SendPacketS();

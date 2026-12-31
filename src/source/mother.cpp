@@ -458,8 +458,7 @@ void ccThMother( void *data )
     tsm = (ccTscb *)data;
     tsm->SetName( "MOTHER" );
     tsm->mask |= 3;
-    tsm->func = ccThMotherDelete;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccThMotherDelete, 0 );
     ccSetFileListCmn();
     ccLoadResourceFL();
     fontSetup();
@@ -1011,10 +1010,7 @@ ccSetFileListTown
 */
 void ccSetFileListTown()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccRegisterEventMng( 0 );
     ccAddRequestFileListEntry();
     ccAddRequestFileListSpc();
@@ -1030,10 +1026,7 @@ ccSetFileListTownDel
 */
 void ccSetFileListTownDel()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccRegisterEventMng( 1 );
     ccAddRequestFileListEntry();
     worldman->RequestCCS( 0 );
@@ -1047,10 +1040,7 @@ ccSetFileListField
 */
 void ccSetFileListField()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccRegisterEventMng( 0 );
     ccAddRequestFileListEntry();
     ccAddRequestFileListSpc();
@@ -1065,10 +1055,7 @@ ccSetFileListFieldDel
 */
 void ccSetFileListFieldDel()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccRegisterEventMng( 1 );
     ccAddRequestFileListEntry();
     worldman->RequestCCS( 1 );
@@ -1082,10 +1069,7 @@ ccSetFileListDungeon
 */
 void ccSetFileListDungeon()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccRegisterEventMng( 0 );
     ccAddRequestFileListEntry();
     ccAddRequestFileListSpc();
@@ -1100,10 +1084,7 @@ ccSetFileListDungeonDel
 */
 void ccSetFileListDungeonDel()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccRegisterEventMng( 1 );
     ccAddRequestFileListEntry();
     worldman->RequestCCS( 2 );
@@ -1117,10 +1098,7 @@ ccSetFileListDemo
 */
 void ccSetFileListDemo()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccAddRequestFileListDemo();
 }
 
@@ -1131,10 +1109,7 @@ ccSetFileListDesktop
 */
 void ccSetFileListDesktop()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccAddRequestFileListDesktop();
     ccAddFileListOne( &strcmnFileList );
     ccAddFileListOne( &datadrainFileList );
@@ -1148,10 +1123,7 @@ ccSetFileListToppage
 */
 void ccSetFileListToppage()
 {
-    ccInitFileList();
-    ccAddFileList( cmnFileList );
-    ccAddFileList( gcmnFileList );
-    ccAddFileListOne( &strcmnFileList );
+    ccSetFileListGcmn();
     ccAddRequestFileListToppage();
 }
 

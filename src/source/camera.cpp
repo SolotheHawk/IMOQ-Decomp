@@ -102,8 +102,7 @@ void ccThCamera( void *data )
     cameraInit( 0 );
     tcam.resetFlag = 0;
     bcam = ecam = tcam;
-    tsm->func = ccThCameraDelete;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccThCameraDelete, 0 );
     for ( ;; )
     {
         tsm->Breath( 1 );

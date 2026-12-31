@@ -28,6 +28,7 @@ class ccStream;
 class WORLD_MAN
 {   // size 0x4e0
 public:
+    void Draw();
     void AddCenter( float x, float y );
     int GetBG();
     void RoomSelect( int floor, int block );

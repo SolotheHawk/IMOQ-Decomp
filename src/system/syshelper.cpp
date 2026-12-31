@@ -54,19 +54,11 @@ ccCmpChunkName
 */
 int ccCmpChunkName( char const *name1, char const *name2 )
 {
-    if ( ccChunkNameWord( name1, 0 ) == ccChunkNameWord( name2, 0 ) )
+    if ( ccChunkNameWord( name1, 0 ) == ccChunkNameWord( name2, 0 ) && ccChunkNameWord( name1, 1 ) == ccChunkNameWord( name2, 1 )
+        && ccChunkNameWord( name1, 2 ) == ccChunkNameWord( name2, 2 )
+        && ( ( ccChunkNameWord( name1, 3 ) ^ ccChunkNameWord( name2, 3 ) ) & 0xffffffffffff ) == 0 )
     {
-        if ( ccChunkNameWord( name1, 1 ) == ccChunkNameWord( name2, 1 ) )
-        {
-            if ( ccChunkNameWord( name1, 2 ) == ccChunkNameWord( name2, 2 ) )
-            {
-                if ( ( ( ccChunkNameWord( name1, 3 ) ^ ccChunkNameWord( name2, 3 ) )
-                    & 0xffffffffffff ) == 0 )
-                {
-                    return 1;
-                }
-            }
-        }
+        return 1;
     }
     return 0;
 }
@@ -113,18 +105,10 @@ int ccCmpChunkPathName( char const *cpath, char const *cname, ccChunkIndex *inde
             }
             break;
         }
-        if ( ccChunkPathInt( cpath, 1 ) == ccChunkPathInt( s1, 1 ) )
+        if ( ccChunkPathInt( cpath, 1 ) == ccChunkPathInt( s1, 1 ) && ccChunkNameWord( cpath, 1 ) == ccChunkNameWord( s1, 1 )
+            && ccChunkNameWord( cpath, 2 ) == ccChunkNameWord( s1, 2 ) && ccChunkNameWord( cpath, 3 ) == ccChunkNameWord( s1, 3 ) )
         {
-            if ( ccChunkNameWord( cpath, 1 ) == ccChunkNameWord( s1, 1 ) )
-            {
-                if ( ccChunkNameWord( cpath, 2 ) == ccChunkNameWord( s1, 2 ) )
-                {
-                    if ( ccChunkNameWord( cpath, 3 ) == ccChunkNameWord( s1, 3 ) )
-                    {
-                        return 1;
-                    }
-                }
-            }
+            return 1;
         }
     }
     return 0;
