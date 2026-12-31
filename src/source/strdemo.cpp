@@ -41,6 +41,7 @@ static void Func_str0610( ccTscb *tscb );
 static void Func_str9003( ccTscb *tscb );
 static void Func_str0770( ccTscb *tscb );
 static void Func_str0780( ccTscb *tscb );
+static void Func_str0932( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
 #endif
 static void Func_str9000( ccTscb *tscb );
@@ -72,6 +73,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
 #if GAME >= 2
     { "str0770", Func_str0770 },
     { "str0780", Func_str0780 },
+    { "str0932", Func_str0932 },
     { "str9903", Func_str9903 },
     { "str9203", Func_str9003 },
     { "str9303", Func_str9003 },
@@ -2682,6 +2684,75 @@ static void Func_str0780( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str0932
+================
+*/
+static void Func_str0932( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br; // the debug info records it; nothing reads it
+    ccs->drawEnv->SetFog( 200.0f, 4000.0f, 0.0f, 60.0f, 0x19140a );
+    while ( !tscb->param[1] )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 1700:
+            ccs->drawEnv->SetFog( 0.0f, 0.0f, 0.0f, 0.0f, 0 );
+            break;
+        }
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 899:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            default:
+                switch ( eventExNoteParam % 10 )
+                {
+                case 1:
+                    rn->Start();
+                    break;
+                case 2:
+                    rn->Stop();
+                    break;
+                case 5:
+                    bs->Reflex( 1.02f, 0x48808080 );
+                    break;
+                case 6:
+                    bs->Stop();
+                    break;
+                }
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 
 /*
 ================
