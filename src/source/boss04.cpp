@@ -459,7 +459,14 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
         else
         {
             id = patTbl[index++];
-            target = pattern == 9 ? targetChar : this;
+            if ( pattern == 9 )
+            {
+                target = targetChar;
+            }
+            else
+            {
+                target = this;
+            }
             ccItemSkillRequest( this, target, id, 1 );
             ExecPattern( 2, -2, 0, 0 );
         }

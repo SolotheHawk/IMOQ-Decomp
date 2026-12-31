@@ -1969,7 +1969,8 @@ void ccBoss03::OnThinkEscape()
     }
     if ( cnt == 0 )
     {
-        actDirc[0] = moveDirc = centerDirc + ccRandF( PI );
+        moveDirc = centerDirc + ccRandF( PI );
+        actDirc[0] = moveDirc;
         actDirc[2] = moveDirc;
         if ( moveDirc > PI )
         {
@@ -3176,7 +3177,8 @@ ccBoss03LeafExplode::Init
 */
 void ccBoss03LeafExplode::Init()
 {
-    m_stEff.alpha = m_stEff.baseAlpha = 0.8f;
+    m_stEff.baseAlpha = 0.8f;
+    m_stEff.alpha = m_stEff.baseAlpha;
     m_stEff.alphaSpd = -0.05f;
     m_stEff.scaleMax = 60.0f;
     m_stEff.scaleSpd = 5.0f;

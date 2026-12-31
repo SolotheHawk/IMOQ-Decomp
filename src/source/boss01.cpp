@@ -243,7 +243,8 @@ void ccBoss01::Affect()
             }
             break;
         case 21:
-            HP = maxHP = 4500;
+            maxHP = 4500;
+            HP = 4500;
             break;
         }
     }
@@ -437,7 +438,8 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
     action = patTbl[index++];
     if ( action == -1 )
     {
-        _index = index = 1;
+        index = 1;
+        _index = index;
         action = patTbl[0];
     }
     patNum = action;
@@ -518,7 +520,14 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
         else
         {
             id = patTbl[index++];
-            target = action == 9 ? targetChar : this;
+            if ( action == 9 )
+            {
+                target = targetChar;
+            }
+            else
+            {
+                target = this;
+            }
         }
         ccItemSkillRequest( this, target, id, 0 );
         ExecPattern( 2, -2, 0, 0 );

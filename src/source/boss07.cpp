@@ -363,7 +363,14 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
         else
         {
             id = patTbl[index++];
-            target = pattern == 9 ? targetChar : this;
+            if ( pattern == 9 )
+            {
+                target = targetChar;
+            }
+            else
+            {
+                target = this;
+            }
             ccItemSkillRequest( this, target, id, 1 );
             ExecPattern( 2, -2, 0, 0 );
         }
@@ -1485,7 +1492,8 @@ ccBoss07::OnThinkReturn
 void ccBoss07::OnThinkReturn()
 {
     moveSpd = 5.0f;
-    dirc[2] = moveDirc = centerDirc;
+    moveDirc = centerDirc;
+    dirc[2] = moveDirc;
     if ( stop || condition.hold )
     {
         moveSpd = 0;

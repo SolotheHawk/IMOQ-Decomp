@@ -365,7 +365,14 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
         else
         {
             id = patTbl[index++];
-            target = pattern == 9 ? targetChar : this;
+            if ( pattern == 9 )
+            {
+                target = targetChar;
+            }
+            else
+            {
+                target = this;
+            }
             ccItemSkillRequest( this, target, id, 1 );
             ExecPattern( 2, -2, 0, 0 );
         }
@@ -1018,7 +1025,8 @@ void ccBoss06::OnThinkLightBall()
 
         t.color = -1;
         t.transSpd = -1.0f / 30;
-        t.colorSpd = t.colorAlpha = 0;
+        t.colorAlpha = 0;
+        t.colorSpd = t.colorAlpha;
         t.transparency = 1.0f;
         EntryAfterImage( &t );
     }
@@ -1257,7 +1265,8 @@ void ccBoss06::OnThinkCharm()
         ENTRYAFTERIMAGE_T t;
 
         t.color = -1;
-        t.colorAlpha = t.colorSpd = 0;
+        t.colorSpd = 0;
+        t.colorAlpha = t.colorSpd;
         t.transparency = 1.0f;
         t.transSpd = -1.0f / 30;
         EntryAfterImage( &t );

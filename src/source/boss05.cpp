@@ -494,7 +494,14 @@ int ccBoss05::ExecPatternIndex( int *patTbl, int index )
         else
         {
             id = patTbl[index++];
-            target = pattern == 9 ? targetChar : this;
+            if ( pattern == 9 )
+            {
+                target = targetChar;
+            }
+            else
+            {
+                target = this;
+            }
             if ( pattern == 11 )
             {
                 ccItemSkillRequest( m_brotherM, m_brotherP, id, 0 );
@@ -1626,7 +1633,8 @@ void ccBoss05::OnThinkChase()
         }
         break;
     case 1:
-        dirc[2] = moveDirc = targetDirc;
+        moveDirc = targetDirc;
+        dirc[2] = moveDirc;
         sceVu0CopyVector( m_brotherP->dirc, dirc );
         sceVu0CopyVector( m_brotherM->dirc, dirc );
         if ( actCount++ == 60 || targetDist < 300.0f )

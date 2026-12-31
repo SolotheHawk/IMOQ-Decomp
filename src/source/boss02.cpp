@@ -3062,7 +3062,8 @@ void ccBoss02Slave::Think()
             StartCount--;
         }
         targetDirc = ccGetDirc( pos, TargetPOS );
-        Dist = targetDist = ccGetDist( pos, TargetPOS );
+        targetDist = ccGetDist( pos, TargetPOS );
+        Dist = targetDist;
         Dirc = targetDirc;
         if ( StartCount == 1 )
         {

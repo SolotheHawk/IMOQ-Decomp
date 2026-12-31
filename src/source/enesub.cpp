@@ -1984,7 +1984,8 @@ void ccGimBoxRad::ctrl()
         length = 80.0f;
         width = 60.0f;
         fzoom = 4.0f;
-        dpBank = dpLength = 0.1f;
+        dpLength = 0.1f;
+        dpBank = dpLength;
         actNum++;
         actCnt = 0;
         param[0] = 0.0f;

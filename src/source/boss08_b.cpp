@@ -178,7 +178,8 @@ ccBoss08_b::ccBoss08_b()
     ENTRYAFTERIMAGE_T &eai = m_eaiBodyPress;
     eai.maxFrame = 60.0f;
     eai.color = -1;
-    eai.colorAlpha = eai.colorSpd = 0;
+    eai.colorSpd = 0;
+    eai.colorAlpha = eai.colorSpd;
     eai.transparency = 0;
     eai.transSpd = 0.05f;
     SetPatternMode( 0 );
@@ -396,7 +397,8 @@ void ccBoss08_b::Affect()
         case 13:
             ChangeAction( 11, 2, 4 );
             affectType = 0;
-            maxHP = HP = mhp / 10;
+            HP = mhp / 10;
+            maxHP = mhp / 10;
             ccSetBossPP( (ccBossParam *)personality, -1 );
             ( (ccBossParam *)personality )->PPcount = 0;
             break;
@@ -1785,7 +1787,8 @@ void ccBoss08_b::OnThinkRootDrain()
 
         moveSpd = 100.0f;
         ccTransPosW2P( tposP, actPos );
-        dirc[2] = moveDirc = ccGetDirc( posP, tposP );
+        moveDirc = ccGetDirc( posP, tposP );
+        dirc[2] = moveDirc;
         if ( ccGetDist( posP, tposP ) <= 120.0f )
         {
             moveSpd = 0.0f;

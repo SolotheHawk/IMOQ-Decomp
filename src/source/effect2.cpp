@@ -4892,7 +4892,8 @@ ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
             elm->m_gpTail->SetPause( 1 );
             elm->SetScale( 3.0f );
             elm->SetFade( 0.0f, 1.0f, 5.0f );
-            elm->m_accel[2] = elm->m_speed[2] = -10.0f;
+            elm->m_speed[2] = -10.0f;
+            elm->m_accel[2] = elm->m_speed[2];
             star->interval = i * 5;
             star->status = 0;
             star++;
