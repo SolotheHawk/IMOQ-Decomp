@@ -67,6 +67,7 @@ public:
         }
         return m_brotherP;
     }
+
     ccBoss05Brother *m_brotherP;                 // 0x29350
     ccBoss05Brother *m_brotherM;                 // 0x29354
     ccClump *clumpx;                             // 0x29358
