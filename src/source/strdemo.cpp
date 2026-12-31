@@ -37,10 +37,14 @@ static void Func_str0570( ccTscb *tscb );
 static void Func_str0580( ccTscb *tscb );
 static void Func_str0581( ccTscb *tscb );
 static void Func_str0610( ccTscb *tscb );
+#if GAME >= 2
+static void Func_str0770( ccTscb *tscb );
+static void Func_str0780( ccTscb *tscb );
+#endif
 static void Func_str9000( ccTscb *tscb );
 static void Func_str9001( ccTscb *tscb );
 
-static demoFuncTbl StreamDemoFuncTbl[23] = {
+static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str7100", Func_str7100 },
     { "str8000", Func_str8000 },
     { "str8800", Func_str8800 },
@@ -63,6 +67,10 @@ static demoFuncTbl StreamDemoFuncTbl[23] = {
     { "str9101", Func_str9001 },
     { "str9104", Func_str9000 },
     { "str9102", Func_str8000 },
+#if GAME >= 2
+    { "str0770", Func_str0770 },
+    { "str0780", Func_str0780 },
+#endif
     { "", 0 },
 };
 
@@ -2506,6 +2514,110 @@ static void Func_str0610( ccTscb *tscb )
 }
 
 #if GAME >= 2
+/*
+================
+Func_str0770
+================
+*/
+static void Func_str0770( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn, bs and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    ccs->drawEnv->SetFog( 0.0f, 4000.0f, 0.0f, 50.0f, 0x8c5000 );
+    sd->Start( 64, 310.0f, 2.0f );
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 899:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+
+/*
+================
+Func_str0780
+================
+*/
+static void Func_str0780( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn, bs and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    ccs->drawEnv->SetFog( 0.0f, 4000.0f, 0.0f, 50.0f, 0x8c5000 );
+    sd->Start( 64, 1000.0f, 3.0f );
+    while ( !tscb->param[1] )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 287:
+        case 2540:
+            sd->Start( 64, 310.0f, 2.0f );
+            break;
+        case 2469:
+            sd->Start( 64, 800.0f, 2.0f );
+            break;
+        }
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 899:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+
 /*
 ================
 ccObjPart1070::Ctrl

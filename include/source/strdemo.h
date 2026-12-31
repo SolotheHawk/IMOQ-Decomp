@@ -734,6 +734,36 @@ struct ccBufferShade_sc
         flag = 2;
     }
     void Stop() { flag = 0; }
+#if GAME >= 2
+    // invented name: shades the first two buffers over the screen, at depths
+    // rate times apart
+    void Start( int l_alpha, float z, float rate )
+    {
+        int th;
+        int tw;
+        int i;
+
+        tw = th = 8;
+        alpha = l_alpha;
+        for ( i = 0; i < 2; i++ )
+        {
+            bs[i].SetShade( 0, 896, 0, tw, th, z, ( l_alpha << 24 ) + 0x808080 );
+            bs[i].sx = 1.0f;
+            bs[i].sy = 1.0f;
+            z *= rate;
+            tw--;
+            th--;
+        }
+        flag = 2;
+    }
+    // invented name: steps the shade to an alpha over time frames
+    void SetAlphaFade( int end, int time )
+    {
+        alphaFadeTime = time;
+        alphaFadeAdd = ( ( alpha - end ) << 16 ) / time;
+        alphaFadeEnd = end;
+    }
+#endif
 
     ccBufferSampling bs[4];                      // 0x00
     ccStream *ccs;                               // 0xe0
