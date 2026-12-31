@@ -146,6 +146,8 @@ class ccConditionEffect
 public:
     ~ccConditionEffect();
     ccConditionEffect( ccChar *cp, int num );
+    // invented name: the body effect it drives (retail's record of ep)
+    class ccEffect *GetEffect() { return (class ccEffect *)eff; }
 
     ccParticleGenerator * gene[5];               // 0x00
     void *eff;                                   // 0x14
@@ -173,6 +175,8 @@ public:
     ~ccParticleCtrl();
     void InitParticleCtrl( int sw );
     void FreeParticleCtrl();
+    // invented name: the head of the generator list (retail's record of gp)
+    ccParticleGenerator *GetTop() { return gTop; }
     void DelGenerator( ccParticleGenerator *p );
     ccParticle *GenerateParticle();
     void Main();

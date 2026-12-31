@@ -61,7 +61,7 @@ void ccThParticle( void *data )
     ccTscb *tsm;
 
     tsm = (ccTscb *)data;
-    strFlag = tsm->param[0];
+    strFlag = tsm->GetParam( 0 );
     pcp = new ccParticleCtrl( strFlag );
     if ( strFlag != 0 )
     {
@@ -440,9 +440,9 @@ int ccParticleForceField::Calc( void *p )
                 tt[2] = 0.0f;
                 p2->rotate[1] += param->rotate;
                 f1 = DEG2RAD( p2->rotate[1] + RAD2DEG( atan2f( tt[1], tt[0] ) ) );
-                rr = sqrtf( sceVu0InnerProduct( tt, tt ) );
-                p2->offset[0] = tt[0] + rr * cosf( f1 );
-                p2->offset[1] = tt[1] + rr * sinf( f1 );
+                f2 = sqrtf( sceVu0InnerProduct( tt, tt ) );
+                p2->offset[0] = tt[0] + f2 * cosf( f1 );
+                p2->offset[1] = tt[1] + f2 * sinf( f1 );
             }
             break;
         case 3:
@@ -598,8 +598,8 @@ int ccParticleForceField::Calc( void *p )
             {
                 sceVu0SubVector( tt, p2->pos, p2->gene->pos );
                 f1 = sqrtf( sceVu0InnerProduct( tt, tt ) );
-                f2 = sqrtf( sceVu0InnerProduct( p2->velocity, p2->velocity ) );
-                if ( f1 <= f2 * 2.0f )
+                rr = sqrtf( sceVu0InnerProduct( p2->velocity, p2->velocity ) );
+                if ( f1 <= rr * 2.0f )
                 {
                     p2->endFlag = 1;
                 }
@@ -2138,7 +2138,7 @@ void ccParticleCtrl::DelGenerator( ccParticleGenerator *p )
 {
     ccParticleGenerator *gp;
 
-    gp = gTop;
+    gp = GetTop();
     if ( !gp )
     {
         return;
@@ -2191,7 +2191,7 @@ void ccParticleCtrl::Main()
         }
         gp = gpNext;
     }
-    alp = ccLayer::active;
+    alp = ccLayer::GetActive();
     p2 = pWork;
     for ( i = 0; i < pMax; i++, p2++ )
     {
@@ -2558,7 +2558,7 @@ ccConditionEffect::~ccConditionEffect()
             gene[i] = 0;
         }
     }
-    ep = (ccEffect *)eff;
+    ep = GetEffect();
     if ( ep && effSN == ep->sn )
     {
         ep->endFlag = 1;
