@@ -172,12 +172,6 @@ static inline void ccCountUp( short *count, int max )
     }
 }
 
-// invented name: the trade talk's line in a round of the talk
-static inline int ccGetTalkTop( int n, int round )
-{
-    return n + ( round + 1 ) * 3;
-}
-
 // invented names: the data hack viewer's thread and the game's setup mode
 static inline void ccStartHackView( ccTscb *t )
 {
@@ -616,8 +610,6 @@ ccMenuCtrl::ccMenuCtrl
 */
 ccMenuCtrl::ccMenuCtrl()
 {
-    int i;
-    char **str;
     for ( int i = 0; i < 3; i++ )
     {
         panelBure[i] = 0;
@@ -709,7 +701,7 @@ ccMenuCtrl::ccMenuCtrl()
     nameKanji->SetLayer( menuLayer );
     nameKanjiPr = new ccKanji( 3, 12 );
     nameKanjiPr->SetLayer( menuLayer );
-    for ( i = 0; i < 8; i++ )
+    for ( int i = 0; i < 8; i++ )
     {
         settingKanji[i] = new ccKanji( 3, 32 );
         settingKanji[i]->SetLayer( menuLayer );
@@ -725,6 +717,9 @@ ccMenuCtrl::ccMenuCtrl()
     flyFont->SetLayer( menuLayer );
     menuFade = new ccScFade;
     menuFade->SetLayer( menuLayer );
+
+    char **str;
+
     for ( int i = 0; i < 3; i++ )
     {
         menuFace[i] = new ccSprite;
@@ -7690,18 +7685,10 @@ ccMenuCtrl::ImportantItemMenu
 */
 void ccMenuCtrl::ImportantItemMenu()
 {
-    char *strT;
-    int pn;
-    int rn;
-    int fn;
-    int in;
-    ccItemList *il;
-    int useful;
-    int x;
-    int i;
-    ccItemList itlist[291];
-    ccMsgData m;
     ccMenuList *ml;
+    ccItemList itlist[291];
+    int i;
+    ccMsgData m;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -7735,23 +7722,27 @@ void ccMenuCtrl::ImportantItemMenu()
         proccess++;
         break;
     case 1:
-        x = ml->page;
+        int x = ml->page;
+
         SelectScr( ml->pageNum, 0, 0 );
         if ( x != ml->page )
         {
             kanjiAlpha = -24;
         }
         SetImportantItemList( ml->page, itlist, 1 );
-        il = &itlist[ml->select];
-        x = ccPushButton();
-        if ( x == saveData->assignPADcancel )
+
+        ccItemList *il = &itlist[ml->select];
+
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
         {
             ReturnMenu();
             break;
         }
-        if ( x == saveData->assignPADok )
+        if ( i == saveData->assignPADok )
         {
-            useful = ccCheckItemUseful( il->category, il->id );
+            int useful = ccCheckItemUseful( il->category, il->id );
+
             if ( il->category >= 0 )
             {
                 if ( !useful )
@@ -7831,15 +7822,18 @@ void ccMenuCtrl::ImportantItemMenu()
         if ( menuStatus == 0 )
         {
             SetImportantItemList( ml->page, itlist, 1 );
-            il = &itlist[ml->select];
-            ccUseItemRequest( plw.pw, plw.pw, ccGetItemCode( il ), 0 );
+
+            ccItemList *il = &itlist[ml->select];
+            int in = ccGetItemCode( il );
+
+            ccUseItemRequest( plw.pw, plw.pw, in, 0 );
             if ( il->category == 15 && il->id == 49 )
             {
                 CloseMenu();
             }
             else if ( il->category == 15 && il->id >= 273 && il->id < 281 )
             {
-                fn = menuFade->EntryFade( 1, 0x80000000, 0x80000000, 0.0f,
+                int fn = menuFade->EntryFade( 1, 0x80000000, 0x80000000, 0.0f,
                                           0.0f, 512.0f, 448.0f );
                 ccMsg->CloseInstant();
                 ccWakeAllThread();
@@ -7871,12 +7865,13 @@ void ccMenuCtrl::ImportantItemMenu()
     case 20:
         if ( menuStatus == 0 )
         {
-            rn = rand() % 3;
-            in = -1;
+            int rn = rand() % 3;
+            int pn = -1;
+
             for ( i = 0; i < 3; i++ )
             {
-                in = ccPgAdultCheck( game->server, rn );
-                if ( in >= 0 )
+                pn = ccPgAdultCheck( game->server, rn );
+                if ( pn >= 0 )
                 {
                     break;
                 }
@@ -7886,7 +7881,7 @@ void ccMenuCtrl::ImportantItemMenu()
                     rn = 0;
                 }
             }
-            if ( in < 0 )
+            if ( pn < 0 )
             {
                 ccOpenHelp(
                     ccKanjiStrSeparate( puccigusoCallWarnStr, 0 ),
@@ -7896,7 +7891,7 @@ void ccMenuCtrl::ImportantItemMenu()
             }
             else
             {
-                ccUseItemRequest( plw.pw, plw.pw, 0xf0031, in );
+                ccUseItemRequest( plw.pw, plw.pw, 0xf0031, pn );
                 CloseMenu();
             }
         }
@@ -7919,7 +7914,8 @@ void ccMenuCtrl::ImportantItemMenu()
     case 10:
         if ( menuStatus == 0 )
         {
-            strT = ccKanjiStrSeparate( itemMenuHelp[waitCount], 1 );
+            char *strT = ccKanjiStrSeparate( itemMenuHelp[waitCount], 1 );
+
             if ( *strT == 0 )
             {
                 ccOpenHelp(
@@ -18372,7 +18368,7 @@ void ccMenuCtrl::TalkMenu()
 
                         if ( talkLoopCnt < 3 )
                         {
-                            tn = ccGetTalkTop( talkNum, saveData->talkNum[0] );
+                            tn = talkNum + ( saveData->GetTalkNum( 0 ) + 1 ) * 3;
                             talkLoopCnt++;
                             talkNum++;
                             if ( talkNum > 2 )
@@ -25267,7 +25263,6 @@ ccHackMenu::ccHackMenu( ccStream *c )
     int i;
     ccObj *obj;
     EVENTAREA_INFO *info;
-    int s;
 
     crystal = 0;
     frame = 0;
@@ -25302,7 +25297,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
     {
         ( (ccObj *)resultOn.tbl[i].adrs )->dispSW = 0;
     }
-    for ( s = 0; s < 4; s++ )
+    for ( int s = 0; s < 4; s++ )
     {
         for ( i = 0; i < 4; i++ )
         {
@@ -25333,13 +25328,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
     hackMask->SetDrawSize( 56.0f, 50.0f );
 }
 
-// invented names: the crystals gate row n asks for, a layer made the active one and an
-// animation's camera
-static inline int ccGetProtectNum( EVENTAREA_INFO *info, int n )
-{
-    return info->protect[n * 2 + 1];
-}
-
+// invented names: a layer made the active one and an animation's camera
 static inline void ccSetActiveLayer( ccLayer *l )
 {
     ccLayer::active = l;
@@ -25362,19 +25351,7 @@ void ccHackMenu::Draw()
     float p2;
     ccObj *obj;
     float m[4][4];
-    int s;
-    int ix;
-    int c;
-    int l;
-    int i;
-    int num0;
-    int num1;
-    int req;
-    char str[4];
-    int sn;
-    int alpha;
-    int sc;
-    int n;
+
     info = worldman->GetEventAreaInfo();
     ccSetActiveLayer( layer );
     SetActiveView( ccGetAnmCam( camAnm ) );
@@ -25403,11 +25380,12 @@ void ccHackMenu::Draw()
         sceVu0RotMatrixZ( m, m, p2 );
         sceVu0MulMatrix( obj->matrix, mat, m );
         obj->matCalcSW = 1;
-        for ( s = 0; s < 4; s++ )
+        for ( int s = 0; s < 4; s++ )
         {
             for ( int i = 0; i < 4; i++ )
             {
-                ix = i + s * 4;
+                int ix = i + s * 4;
+
                 if ( i >= info->protect[s * 2 + 1] )
                 {
                     obj = (ccObj *)crystalAnm->GetSubst( hackCrystalOff[ix] );
@@ -25477,14 +25455,15 @@ void ccHackMenu::Draw()
     if ( fontAlpha )
     {
         font->SetType( 2 );
-        for ( c = 0; c < 2; c++ )
+        for ( int c = 0; c < 2; c++ )
         {
-            for ( l = 0; l < 13; l++ )
+            for ( int l = 0; l < 13; l++ )
             {
-                i = c * 13 + l;
-                num0 = saveData->GetItemNum( 0, 15, i );
-                num1 = num0;
-                req = 0;
+                int i = c * 13 + l;
+                int num0 = saveData->GetItemNum( 0, 15, i );
+                int num1 = num0;
+                int req = 0;
+
                 if ( info->protect[1] && info->protect[0] == i )
                 {
                     req = info->protect[1];
@@ -25522,6 +25501,9 @@ void ccHackMenu::Draw()
                 }
                 font->SetAlpha( fontAlpha );
                 font->SetPos( 365.0f + 61.0f * c, 58.0f + 21.4f * l );
+
+                char str[4];
+
                 str[0] = c * 13 + 'A' + l;
                 str[1] = ' ';
                 str[2] = 0;
@@ -25529,32 +25511,36 @@ void ccHackMenu::Draw()
                 font->MakeNum( 0, 2, num1 );
             }
         }
-        sn = select;
-        alpha = fontAlpha - ( fontAlpha >> 3 );
-        req = selectCnt;
-        if ( req )
+
+        int sn = select;
+        int alpha = fontAlpha - ( fontAlpha >> 3 );
+
+        if ( selectCnt )
         {
-            if ( req < 0 )
+            int sc = selectCnt;
+
+            if ( sc < 0 )
             {
-                req = -req;
+                sc = -sc;
             }
-            if ( req < 5 )
+            if ( sc < 5 )
             {
-                alpha = alpha * ( 5 - req ) / 5;
+                alpha = alpha * ( 5 - sc ) / 5;
             }
             else
             {
-                alpha = alpha * ( req - 5 ) / 5;
+                alpha = alpha * ( sc - 5 ) / 5;
                 sn = selectOld;
             }
         }
         SetSpriteColor( hackMask, 7 );
         hackMask->SetAlpha( alpha );
-        sc = ccGetProtectNum( info, sn );
-        if ( sc > 0 )
+
+        int n = info->protect[sn * 2 + 1];
+
+        if ( n > 0 )
         {
-            n = sc;
-        n -= setNum[sn];
+            n -= setNum[sn];
             hackMask->SetPos( 180.0f, 272.0f );
             hackMask->MakePacket( n / 10 + 26, 1 );
             hackMask->MakePacket( n % 10 + 26, 1 );
@@ -27393,17 +27379,8 @@ ccThStrParty
 */
 static void ccThStrParty( ccTscb *tscb )
 {
-    int pn;
-    ccObj *obj;
-    int i;
-    ccStream *ccs;
-    ccChar *ch;
-    int dn;
-    ccStream *strmccs;
-    int strFlag;
-    ccStrParty *wk;
+    ccStrParty *wk = new ccStrParty;
 
-    wk = new ccStrParty;
     for ( int i = 0; i < 3; i++ )
     {
         wk->cmp[i] = 0;
@@ -27413,21 +27390,27 @@ static void ccThStrParty( ccTscb *tscb )
     tscb->SetName( "STR PARTY" );
     tscb->func = ccThStrPartyDelete;
     tscb->tmng = wk;
-    strFlag = tscb->GetParam( 1 );
-    strmccs = (ccStream *)tscb->GetParam( 2 );
+
+    int strFlag = tscb->GetParam( 1 );
+    ccStream *strmccs = (ccStream *)tscb->GetParam( 2 );
+
     while ( !( strmccs->state & 0x8 ) )
     {
         tscb->Breath( 1 );
     }
-    dn = 0;
+
+    int dn = 0;
+
     for ( int i = 0; i < 3; i++ )
     {
         if ( strFlag & ( 1 << i ) )
         {
-            ch = ccGetPartyChar( i );
+            ccChar *ch = ccGetPartyChar( i );
+
             if ( ch )
             {
-                ccs = ch->ccsc;
+                ccStream *ccs = ch->ccsc;
+
                 wk->cmp[i] = new ccClump(
                     (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_trall", 0 ) );
                 wk->anm[i] = new ccAnm;
@@ -27462,16 +27445,19 @@ static void ccThStrParty( ccTscb *tscb )
         }
         switch ( tscb->GetParam( 0 ) )
         {
+            int pn;
+
         case 0:
             break;
         case 1:
             ccDrawEnv::active = strmccs->drawEnv;
             pn = 0;
-            for ( i = 0; i < 3; i++ )
+            for ( int i = 0; i < 3; i++ )
             {
                 if ( wk->anm[i] )
                 {
-                    obj = (ccObj *)strmccs->GetSubstAdrsF( spcDmyTbl[pn], 0 );
+                    ccObj *obj = (ccObj *)strmccs->GetSubstAdrsF( spcDmyTbl[pn], 0 );
+
                     if ( obj )
                     {
                         sceVu0CopyMatrix( wk->anm[i]->matrix, obj->matrix );
