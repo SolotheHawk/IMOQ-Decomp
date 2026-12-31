@@ -45,6 +45,9 @@ ccSprite *fontTex;
 ccScFade *scFadeSys;
 ccScFade *scFadeDef;
 ccSaveData *saveData;
+#if GAME >= 2
+ccSaveDataEx *saveDataEx;
+#endif
 
 // ccKanji::Extract's working set, taken from the scratchpad
 struct S

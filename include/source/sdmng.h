@@ -212,10 +212,36 @@ struct pgRaceResult
     short time;
     short pgid;
 };
+
+struct pgRaceResultTbl
+{   // size 0x8
+    char *name;                                  // 0x00
+    short time;                                  // 0x04
+    short pgid;                                  // 0x06
+};
 #endif
 class ccSaveData
 {   // size 0x8530
 public:
+#if GAME >= 2
+    // From Mutation on the characters past the 18th are kept in saveDataEx, and
+    // these choose (invented names, those of Infection's inline ones)
+    int SetPgRaceResult( int tn, short time, short pgid );
+    ccItemList *GetItemList( int pid );
+    ccItemList *GetSpcTradeList( int n );
+    int GetNpcTradeIndex( int id );
+    ccItemList *GetNpcTradeList( int id );
+    short *GetSkillList( int pid );
+    int GetTalkNum( int n );
+    void SetTalkNum( int n, int num );
+    int GetPartyTime( int id );
+    void SetPartyTime( int id, int t );
+    int GetSpcPresent( int id );
+    void SetSpcPresent( int id, int n );
+    void AddSpcPresent( int id, int n );
+    ccSpcParam *GetSpcParam( int id );
+    void SetTradeCount( int charType, int id, int n );
+#else
     // invented name: a character's item list
     ccItemList *GetItemList( int pid ) { return itemList[pid]; }
     // invented names: the items a character has given in trade (retail loads the save data before the index)
@@ -223,6 +249,7 @@ public:
     ccItemList *GetNpcTradeList( int n ) { return npcTradeList[n]; }
     // invented name: a character's saved parameters
     ccSpcParam *GetSpcParam( int id ) { return &spcParam[id]; }
+#endif
     // invented name: a gate list mark (retail loads saveData before computing the index)
     int GetGateListMark( int t, int n ) { return gateListMark[t][n]; }
     void DelPlItem( int ca, int iid, int n );
@@ -444,7 +471,9 @@ public:
     char GetWebnewsList( int n ) { return webnewsList[n]; }
     short GetFriendship( int n ) { return spcParam[n].friendship; }
     void SetBbsState( int t, int m, int state ) { bbsList[t][m] = state; }
+#if GAME < 2
     int GetTalkNum( int n ) { return talkNum[n]; }   // invented name
+#endif
     int GetTimeIdolRank() { return timeIdolRank; }   // invented name
     // invented name: a rank's name (0) or time (1); retail loads saveData before the rank's offset
     char *GetTimeIdolRankStr( int rank, int no ) { return timeIdolRankStr[rank][no]; }
@@ -475,6 +504,61 @@ public:
         dtWallpaperList[n / 32] |= 1 << ( n % 32 );
     }
 };
+
+#if GAME >= 2
+// The save data of the characters from the 18th on, written to the card after
+// ccSaveData (invented names: no disc with symbols has it)
+class ccSaveDataEx
+{   // size 0x854
+public:
+    ccSaveDataEx();
+    int GetItemFlagIndex( int category );
+    void ClearItemFlag();
+    void SetItemFlag( int category, int id );
+    int CheckItemFlag( int category, int id );
+    ccItemList *GetItemList( int n ) { return itemList[n]; }
+    ccItemList *GetSpcTradeList( int n ) { return spcTradeList[n]; }
+    ccItemList *GetNpcTradeList( int n ) { return npcTradeList[n]; }
+    short *GetSkillList( int n ) { return skillList[n]; }
+    int GetTalkNum( int n ) { return talkNum[n]; }
+    void SetTalkNum( int n, int num ) { talkNum[n] = num; }
+    int GetPartyTime( int n ) { return partyTime[n]; }
+    void SetPartyTime( int n, int t ) { partyTime[n] = t; }
+    void AddPartyTime( int n );
+    int GetSpcPresent( int n ) { return spcPresent[n]; }
+    void SetSpcPresent( int n, int num ) { spcPresent[n] = num; }
+    void AddSpcPresent( int n, int num )
+    {
+        spcPresent[n] += num;
+        if ( spcPresent[n] > 9999999 )
+        {
+            spcPresent[n] = 9999999;
+        }
+    }
+    ccSpcParam *GetSpcParam( int n ) { return &spcParam[n]; }
+    int GetTradeCount( int n ) { return pcTradeCount[n]; }
+    void SetTradeCount( int n, int num ) { pcTradeCount[n] = num; }
+    void AddTradeCount( int n )
+    {
+        pcTradeCount[n]++;
+        if ( pcTradeCount[n] > 99 )
+        {
+            pcTradeCount[n] = 99;
+        }
+    }
+
+    ccItemList itemList[3][40];                  // 0x00
+    ccItemList spcTradeList[3][16];              // 0x1e0
+    ccItemList npcTradeList[6][16];              // 0x2a0
+    short skillList[3][20];                      // 0x420
+    char talkNum[3];                             // 0x498
+    int partyTime[3];                            // 0x49c
+    int spcPresent[3];                           // 0x4a8
+    ccSpcParam spcParam[3];                      // 0x4b4
+    char pcTradeCount[9];                        // 0x748
+    int itemFlag[16][4];                         // 0x754
+};
+#endif
 
 class ccSaveSys
 {   // size 0x2b8
@@ -589,8 +673,14 @@ void ccDelSkill( short *sl, int n );
 char *ccGetItemComment( int category, int id );
 char *ccGetItemName( int category, int id );
 int ccGetItemIcon( ccItemList *il );
+#if GAME >= 2
+pgRaceResultTbl *ccGetPgRaceResultTbl( int tn );     // pgrace.cpp
+#endif
 
 extern ccSaveData *saveData;     // font.cpp
+#if GAME >= 2
+extern ccSaveDataEx *saveDataEx; // font.cpp
+#endif
 extern int ORIGINAL_WALL_1;      // sdmng.cpp
 extern int ORIGINAL_WALL_2;      // sdmng.cpp
 extern int ORIGINAL_WALL_3;      // sdmng.cpp

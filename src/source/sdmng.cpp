@@ -1295,6 +1295,9 @@ ccSaveData::ccSaveData()
 {
     char *sdc;
     int i;
+#if GAME >= 2
+    saveDataEx = new ccSaveDataEx;
+#endif
     for ( i = 0; i < sizeof( ccSaveData ); i++ )
     {
         sdc = (char *)this + i;
@@ -1310,7 +1313,10 @@ ccSaveData::~ccSaveData
 */
 ccSaveData::~ccSaveData()
 {
-
+#if GAME >= 2
+    delete saveDataEx;
+    saveDataEx = 0;
+#endif
 }
 
 /*
@@ -3359,7 +3365,18 @@ int ccSaveData::CheckTradeCount( int charType, int id )
     ret = -1;
     if ( charType & 4 )
     {
+#if GAME >= 2
+        if ( id >= 18 )
+        {
+            ret = saveDataEx->GetTradeCount( id - 18 );
+        }
+        else
+        {
+            ret = pcTradeCount[id - 1];
+        }
+#else
         ret = pcTradeCount[id - 1];
+#endif
     }
     else if ( charType & 0x18 )
     {
@@ -3371,10 +3388,162 @@ int ccSaveData::CheckTradeCount( int charType, int id )
         {
             ret = pcTradeCount[id - 13];
         }
+#if GAME >= 2
+        else if ( id == 181 )
+        {
+            ret = saveDataEx->GetTradeCount( 3 );
+        }
+        else if ( id == 180 )
+        {
+            ret = saveDataEx->GetTradeCount( 4 );
+        }
+        else if ( id == 182 )
+        {
+            ret = saveDataEx->GetTradeCount( 5 );
+        }
+        else if ( id == 183 )
+        {
+            ret = saveDataEx->GetTradeCount( 6 );
+        }
+        else if ( id == 121 )
+        {
+            ret = saveDataEx->GetTradeCount( 7 );
+        }
+        else if ( id == 120 )
+        {
+            ret = saveDataEx->GetTradeCount( 8 );
+        }
+#endif
     }
     return ret;
 }
 
+#if GAME >= 2
+/*
+================
+ccSaveData::SetTradeCount
+================
+*/
+void ccSaveData::SetTradeCount( int charType, int id, int n )
+{
+    if ( charType & 4 )
+    {
+        if ( id >= 18 )
+        {
+            saveDataEx->SetTradeCount( id - 18, n );
+        }
+        else
+        {
+            pcTradeCount[id - 1] = n;
+        }
+    }
+    else if ( charType & 0x18 )
+    {
+        if ( id >= 30 && id < 66 )
+        {
+            pcTradeCount[id - 13] = n;
+        }
+        else if ( id >= 66 && id < 80 )
+        {
+            pcTradeCount[id - 13] = n;
+        }
+        else if ( id == 181 )
+        {
+            saveDataEx->SetTradeCount( 3, n );
+        }
+        else if ( id == 180 )
+        {
+            saveDataEx->SetTradeCount( 4, n );
+        }
+        else if ( id == 182 )
+        {
+            saveDataEx->SetTradeCount( 5, n );
+        }
+        else if ( id == 183 )
+        {
+            saveDataEx->SetTradeCount( 6, n );
+        }
+        else if ( id == 121 )
+        {
+            saveDataEx->SetTradeCount( 7, n );
+        }
+        else if ( id == 120 )
+        {
+            saveDataEx->SetTradeCount( 8, n );
+        }
+    }
+}
+
+/*
+================
+ccSaveData::AddTradeCount
+================
+*/
+void ccSaveData::AddTradeCount( int charType, int id )
+{
+    int idn;
+    if ( charType & 4 )
+    {
+        if ( id >= 18 )
+        {
+            saveDataEx->AddTradeCount( id - 18 );
+        }
+        else
+        {
+            pcTradeCount[id - 1]++;
+            if ( pcTradeCount[id - 1] > 99 )
+            {
+                pcTradeCount[id - 1] = 99;
+            }
+        }
+    }
+    else if ( charType & 0x18 )
+    {
+        if ( id >= 30 && id < 66 )
+        {
+            idn = id - 13;
+            pcTradeCount[idn]++;
+            if ( pcTradeCount[idn] > 99 )
+            {
+                pcTradeCount[idn] = 99;
+            }
+        }
+        else if ( id >= 66 && id < 80 )
+        {
+            idn = id - 13;
+            pcTradeCount[idn]++;
+            if ( pcTradeCount[idn] > 99 )
+            {
+                pcTradeCount[idn] = 99;
+            }
+        }
+        else if ( id == 181 )
+        {
+            saveDataEx->AddTradeCount( 3 );
+        }
+        else if ( id == 180 )
+        {
+            saveDataEx->AddTradeCount( 4 );
+        }
+        else if ( id == 182 )
+        {
+            saveDataEx->AddTradeCount( 5 );
+        }
+        else if ( id == 183 )
+        {
+            saveDataEx->AddTradeCount( 6 );
+        }
+        else if ( id == 121 )
+        {
+            saveDataEx->AddTradeCount( 7 );
+        }
+        else if ( id == 120 )
+        {
+            saveDataEx->AddTradeCount( 8 );
+        }
+    }
+}
+#else
 /*
 ================
 ccSaveData::AddTradeCount
@@ -3405,6 +3574,7 @@ void ccSaveData::AddTradeCount( int charType, int id )
         pcTradeCount[idn] = 99;
     }
 }
+#endif
 
 /*
 ================
@@ -3577,6 +3747,477 @@ void ccSaveData::ReadNewMail( int num )
         }
     }
 }
+
+#if GAME >= 2
+/*
+================
+ccSaveData::SetPgRaceResult
+
+Enters a race time into town tn's list; returns its place, or 4 for a time
+less than half a second short of the last one.
+================
+*/
+int ccSaveData::SetPgRaceResult( int tn, short time, short pgid )
+{
+    int ret;
+    int rtime;
+    int drn;
+    pgRaceResult *pgr;
+    pgRaceResultTbl *pgrt;
+    int i;
+    int j;
+    ret = 0;
+    rtime = 0;
+    drn = 0;
+    pgr = pgRaceResultTown[tn - 1];
+    pgrt = ccGetPgRaceResultTbl( tn );
+    for ( i = 0; i < 3; i++ )
+    {
+        rtime = pgr[i].time;
+        rtime = rtime == 0 ? pgrt[drn++].time : rtime;
+        if ( time < rtime )
+        {
+            for ( j = 2; j > i; j-- )
+            {
+                pgr[j].time = pgr[j - 1].time;
+                pgr[j].pgid = pgr[j - 1].pgid;
+            }
+            pgr[i].time = time;
+            pgr[i].pgid = pgid;
+            ret = i + 1;
+            break;
+        }
+    }
+    if ( ret == 0 && time - 30 < rtime )
+    {
+        ret = 4;
+    }
+    return ret;
+}
+
+/*
+================
+ccSaveData::GetItemList
+================
+*/
+ccItemList *ccSaveData::GetItemList( int pid )
+{
+    ccItemList *il;
+    if ( pid >= 18 )
+    {
+        il = saveDataEx->GetItemList( pid - 18 );
+    }
+    else
+    {
+        il = itemList[pid];
+    }
+    return il;
+}
+
+/*
+================
+ccSaveData::GetSpcTradeList
+================
+*/
+ccItemList *ccSaveData::GetSpcTradeList( int n )
+{
+    ccItemList *il;
+    if ( n + 1 >= 18 )
+    {
+        il = saveDataEx->GetSpcTradeList( n - 17 );
+    }
+    else
+    {
+        il = spcTradeList[n];
+    }
+    return il;
+}
+
+/*
+================
+ccSaveData::GetNpcTradeIndex
+
+The place of an NPC's trade list. Those new in this volume come last.
+================
+*/
+int ccSaveData::GetNpcTradeIndex( int id )
+{
+    if ( id >= 145 && id < 154 )
+    {
+        id -= 109;
+    }
+    else if ( id == 181 )
+    {
+        id = 48;
+    }
+    else if ( id == 180 )
+    {
+        id = 49;
+    }
+    else if ( id == 182 )
+    {
+        id = 50;
+    }
+    else if ( id == 183 )
+    {
+        id = 51;
+    }
+    else if ( id == 121 )
+    {
+        id = 52;
+    }
+    else if ( id == 120 )
+    {
+        id = 53;
+    }
+    else
+    {
+        id -= 30;
+    }
+    return id;
+}
+
+/*
+================
+ccSaveData::GetNpcTradeList
+================
+*/
+ccItemList *ccSaveData::GetNpcTradeList( int id )
+{
+    ccItemList *il;
+    id = GetNpcTradeIndex( id );
+    if ( id >= 48 )
+    {
+        il = saveDataEx->GetNpcTradeList( id - 48 );
+    }
+    else
+    {
+        il = npcTradeList[id];
+    }
+    return il;
+}
+
+/*
+================
+ccSaveData::GetSkillList
+================
+*/
+short *ccSaveData::GetSkillList( int pid )
+{
+    short *sl;
+    if ( pid >= 18 )
+    {
+        sl = saveDataEx->GetSkillList( pid - 18 );
+    }
+    else
+    {
+        sl = skillList[pid];
+    }
+    return sl;
+}
+
+/*
+================
+ccSaveData::GetTalkNum
+================
+*/
+int ccSaveData::GetTalkNum( int n )
+{
+    if ( n >= 18 )
+    {
+        return saveDataEx->GetTalkNum( n - 18 );
+    }
+    return talkNum[n];
+}
+
+/*
+================
+ccSaveData::SetTalkNum
+================
+*/
+void ccSaveData::SetTalkNum( int n, int num )
+{
+    if ( n >= 18 )
+    {
+        saveDataEx->SetTalkNum( n - 18, num );
+    }
+    else
+    {
+        talkNum[n] = num;
+    }
+}
+
+/*
+================
+ccSaveData::GetPartyTime
+================
+*/
+int ccSaveData::GetPartyTime( int id )
+{
+    int t;
+    if ( id >= 18 )
+    {
+        t = saveDataEx->GetPartyTime( id - 18 );
+    }
+    else
+    {
+        t = partyTime[id - 1];
+    }
+    return t;
+}
+
+/*
+================
+ccSaveData::SetPartyTime
+================
+*/
+void ccSaveData::SetPartyTime( int id, int t )
+{
+    if ( id >= 18 )
+    {
+        saveDataEx->SetPartyTime( id - 18, t );
+    }
+    else
+    {
+        partyTime[id - 1] = t;
+    }
+}
+
+inline void ccSaveDataEx::AddPartyTime( int n )
+{
+    partyTime[n] += ccSys->GetFrameRate();
+    if ( partyTime[n] > PLAYTIME_MAX )
+    {
+        partyTime[n] = PLAYTIME_MAX;
+    }
+}
+
+/*
+================
+ccSaveData::AddPartyTime
+
+Adds the frame just passed to the time spent with a party member.
+================
+*/
+void ccSaveData::AddPartyTime( int id )
+{
+    if ( id >= 18 )
+    {
+        saveDataEx->AddPartyTime( id - 18 );
+    }
+    else
+    {
+        partyTime[id - 1] += ccSys->GetFrameRate();
+        if ( partyTime[id - 1] > PLAYTIME_MAX )
+        {
+            partyTime[id - 1] = PLAYTIME_MAX;
+        }
+    }
+}
+
+/*
+================
+ccSaveData::GetSpcPresent
+================
+*/
+int ccSaveData::GetSpcPresent( int id )
+{
+    int n;
+    if ( id >= 18 )
+    {
+        n = saveDataEx->GetSpcPresent( id - 18 );
+    }
+    else
+    {
+        n = spcPresent[id - 1];
+    }
+    return n;
+}
+
+/*
+================
+ccSaveData::SetSpcPresent
+================
+*/
+void ccSaveData::SetSpcPresent( int id, int n )
+{
+    if ( id >= 18 )
+    {
+        saveDataEx->SetSpcPresent( id - 18, n );
+    }
+    else
+    {
+        spcPresent[id - 1] = n;
+    }
+}
+
+/*
+================
+ccSaveData::AddSpcPresent
+================
+*/
+void ccSaveData::AddSpcPresent( int id, int n )
+{
+    if ( id >= 18 )
+    {
+        saveDataEx->AddSpcPresent( id - 18, n );
+    }
+    else
+    {
+        spcPresent[id - 1] += n;
+        if ( spcPresent[id - 1] > 9999999 )
+        {
+            spcPresent[id - 1] = 9999999;
+        }
+    }
+}
+
+/*
+================
+ccSaveData::GetSpcParam
+================
+*/
+ccSpcParam *ccSaveData::GetSpcParam( int id )
+{
+    ccSpcParam *sp;
+    if ( id >= 18 )
+    {
+        sp = saveDataEx->GetSpcParam( id - 18 );
+    }
+    else
+    {
+        sp = &spcParam[id];
+    }
+    return sp;
+}
+
+/*
+================
+ccSaveDataEx::ccSaveDataEx
+================
+*/
+ccSaveDataEx::ccSaveDataEx()
+{
+    char *sdc;
+    int i;
+    for ( i = 0; i < sizeof( ccSaveDataEx ); i++ )
+    {
+        sdc = (char *)this + i;
+        *sdc = 0;
+    }
+}
+
+/*
+================
+ccSaveDataEx::GetItemFlagIndex
+
+A category's row in itemFlag; -1 if it has none.
+================
+*/
+int ccSaveDataEx::GetItemFlagIndex( int category )
+{
+    int ret;
+    ret = -1;
+    switch ( category )
+    {
+    case EQUIP_WEAPON1:
+        ret = 0;
+        break;
+    case EQUIP_WEAPON2:
+        ret = 1;
+        break;
+    case EQUIP_WEAPON3:
+        ret = 2;
+        break;
+    case EQUIP_WEAPON4:
+        ret = 3;
+        break;
+    case EQUIP_WEAPON5:
+        ret = 4;
+        break;
+    case EQUIP_WEAPON6:
+        ret = 5;
+        break;
+    case EQUIP_HEAD:
+        ret = 6;
+        break;
+    case EQUIP_BODY:
+        ret = 7;
+        break;
+    case EQUIP_ARM:
+        ret = 8;
+        break;
+    case EQUIP_LEG:
+        ret = 9;
+        break;
+    case ITEM_CATEGORY11:
+        ret = 10;
+        break;
+    case ITEM_CATEGORY14:
+        ret = 12;
+        break;
+    case -2:
+        ret = 13;
+        break;
+    case -3:
+        ret = 14;
+        break;
+    case -4:
+        ret = 15;
+        break;
+    }
+    return ret;
+}
+
+/*
+================
+ccSaveDataEx::ClearItemFlag
+================
+*/
+void ccSaveDataEx::ClearItemFlag()
+{
+    for ( int i = 0; i < 16; i++ )
+    {
+        for ( int j = 0; j < 4; j++ )
+        {
+            itemFlag[i][j] = 0;
+        }
+    }
+}
+
+/*
+================
+ccSaveDataEx::SetItemFlag
+================
+*/
+void ccSaveDataEx::SetItemFlag( int category, int id )
+{
+    int n;
+    n = GetItemFlagIndex( category );
+    if ( n >= 0 )
+    {
+        itemFlag[n][id / 32] |= 1 << ( id % 32 );
+    }
+}
+
+/*
+================
+ccSaveDataEx::CheckItemFlag
+================
+*/
+int ccSaveDataEx::CheckItemFlag( int category, int id )
+{
+    int ret;
+    int n;
+    ret = 0;
+    n = GetItemFlagIndex( category );
+    if ( n >= 0 )
+    {
+        ret = itemFlag[n][id / 32] & ( 1 << ( id % 32 ) );
+    }
+    return ret;
+}
+#endif
 
 /*
 ================

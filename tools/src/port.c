@@ -94,7 +94,7 @@ static void LoadImages( Game *g, const char *elf, const char *dir )
         m->b = Slurp( path, &m->len );
         if ( memcmp( m->b, "MWo3", 4 ) ) die( "not an overlay", path );
         m->base = rd32( m->b + 8 );
-        m->text = m->base + rd32( m->b + 12 );
+        m->text = m->base + 0x40 + rd32( m->b + 12 );
     }
 }
 

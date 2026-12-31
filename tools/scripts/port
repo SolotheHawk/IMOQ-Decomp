@@ -5,6 +5,7 @@
 # port -d SYMBOL GAME      one function side by side, the game left, ours right: a call by its name where one is known, a branch by its offset in
 #                          the function; a word with a relocation shows what the object holds, so it differs there without meaning anything
 # port -t GAME             make config/GAME/functions.tsv, the game's function table (tools/src/port.c), again
+#                          (config/GAME/names.tsv: our names for functions that no disc with symbols has)
 # The game's program files are in iso/GAME (SLUS_*, DATA/*.PRG). They carry no symbols, debug info or relocations, so the
 # functions are found and named by their likeness to Infection's and to the Japanese Vol. 2's and 3's (iso/jp2, iso/jp3), which have them.
 # build/GAME/port.tsv: every compiled function; build/GAME/names.tsv: the address of every name the matches use
@@ -22,7 +23,8 @@ if [ -n "$table" ]; then
     [ -d "iso/$d" ] || { echo "port: the tables were made with the Japanese Vol. 2 and 3 too (iso/jp2, iso/jp3): without them many names would be lost"; exit 2; }
     donors+=("$(DISC=$d; source tools/scripts/common.sh; echo "$ELF:$PRGS:$FT:$(xref_table)")")
   done
-  mkdir -p "config/$g"; tools/build/port table "$elf" "iso/$g/DATA" "${donors[@]}" > "$T.tmp" && mv "$T.tmp" "$T"
+  mkdir -p "config/$g"; tools/build/port table "$elf" "iso/$g/DATA" "${donors[@]}" | awk -F'\t' -v OFS='\t' 'FILENAME != "-" { if (!/^#/) sym[$1 $2] = $3; next }
+    ($1 $2) in sym && $8 == "new" { $7 = sym[$1 $2]; $6 = $7; sub(/__[0-9QF].*/, "", $6) } 1' "config/$g/names.tsv" - > "$T.tmp" && mv "$T.tmp" "$T"
   exit
 fi
 [ -s "$T" ] || { echo "no $T: port -t $g"; exit 2; }
