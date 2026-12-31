@@ -310,7 +310,7 @@ void ccBoss05::CalcRealEx( int flag )
     ccBossParam *b;
 
     dt = ccGetBossParam( base->id );
-    b = (ccBossParam *)personality;
+    b = ccGetBossParam( this );
     b->real = dt->elm;
     if ( flag == 0 )
     {
@@ -1822,11 +1822,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
                 {
                     ccBoss05Brother *p;
 
-                    p = m_brotherP;
-                    if ( br == p )
-                    {
-                        p = m_brotherM;
-                    }
+                    p = GetOtherBrother( br );
                     effProtect( p, 0, 2 );
                     ccGetBossParam( p )->PP = 0;
                     ccGetBossParam( p )->PPcount = 300;
@@ -2098,7 +2094,7 @@ void ccBoss05Brother::Move()
 
     spdB = m_moveSpdB;
     moveDircB = m_moveDircB;
-    parent = (ccBoss05 *)master;
+    parent = GetBoss();
     if ( spdB != 0 )
     {
         m_posB[0] += spdB * sinf( moveDircB );
@@ -2216,7 +2212,7 @@ void ccBoss05Brother::OnThinkEpitaph()
     ccBoss05 *parent;
     float centerDirc;
 
-    parent = (ccBoss05 *)master;
+    parent = GetBoss();
     moveSpd = 0;
     sceVu0CopyVector( vm, parent->posP );
     centerDirc = ccGetDirc( posP, vm );
@@ -2251,7 +2247,7 @@ void ccBoss05Brother::OnThinkEpitaphWave()
     float centerDircI;
     float centerDistB;
 
-    parent = (ccBoss05 *)master;
+    parent = GetBoss();
     sceVu0CopyVector( mposP, parent->posP );
     centerDircB = ccGetDirc( posP, mposP );
     centerDircI = ccGetDirc( mposP, posP );
@@ -2522,7 +2518,7 @@ void ccBoss05Brother::OnThinkWave()
     float centerDircI;
     float centerDistB;
 
-    parent = (ccBoss05 *)master;
+    parent = GetBoss();
     sceVu0CopyVector( mposP, parent->posP );
     centerDircB = ccGetDirc( posP, mposP );
     centerDircI = ccGetDirc( mposP, posP );

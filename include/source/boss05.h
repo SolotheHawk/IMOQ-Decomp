@@ -57,6 +57,16 @@ public:
     void OnThinkEpitaph();
     void OnThinkWave();
 
+    // invented name: the brother that br isn't (the debug info records a p in v0, so set from an inline's
+    // result)
+    ccBoss05Brother *GetOtherBrother( ccBoss05Brother *br )
+    {
+        if ( br == m_brotherP )
+        {
+            return m_brotherM;
+        }
+        return m_brotherP;
+    }
     ccBoss05Brother *m_brotherP;                 // 0x29350
     ccBoss05Brother *m_brotherM;                 // 0x29354
     ccClump *clumpx;                             // 0x29358
@@ -104,6 +114,7 @@ public:
     // invented name: the rotation angle by reference (OnThinkTornade loads it
     // as the last argument, after the matrices, which a plain member read doesn't)
     float &GetRad() { return m_fRad; }
+    ccBoss05 *GetBoss() { return (ccBoss05 *)master; } // invented name: the boss it belongs to
 
     ccBoss05 *m_parent;                          // 0x29350
     ccIBossEff *m_effDead;                       // 0x29354
