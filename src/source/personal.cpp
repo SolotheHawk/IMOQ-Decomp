@@ -6899,18 +6899,22 @@ retry:
 ccAISystem::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 on the source line of int result = 0;, after that store and before the test of the time. Our compiler files any later statement's load under that statement's own line and records any plain local, read or not; only a member of a small struct or array, or a dropped inline call, on that same line leaves no record, and nothing shows either. The recorded i doesn't hold it (3 words), nor does a test without code before it (9). Vol. 1 of the Japanese discs lacks the load and 4 of the 8 lines before the test: it was added there
+#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, a guessed statement, for PROVISIONAL-STATEMENT to decide. Exact, with retail's locals, registers and line table. Retail loads m->sender before the test of the time and files the load under the line of int result = 0;: a test of the sender whose block left no code gives just that (a dozen wordings do), a plain read, an empty if with one condition or a local doesn't. Vol. 1 lacks the load and four of the lines before the test of the time
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
     int result = 0;
-    int id = m->sender;
 
+    // retail loads the sender before the test of the time, on no line of its own: a test of it stood here whose block left no
+    // code, in four lines that Vol. 1 of the Japanese discs lacks. What it tested besides, and did, isn't known
+    if ( m->sender == 0xffff && m->receiver == 0xffff )
+    {
+    }
     if ( m->deliveryTime != GetTime() )
     {
         return -1;
     }
-    if ( !GetEntryAI( id ) )
+    if ( !GetEntryAI( m->sender ) )
     {
         m->name = -1;
         m->state = 0;

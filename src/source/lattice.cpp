@@ -113,7 +113,6 @@ void ccLattice::ClearCnt()
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii MATCH-PENDING: R17, left uncounted by ruling. Exact, every record agreeing, with the depth limit assigned to ptr inside the condition, `ui32[2] > ( ptr = 0xffffffff )`. Of the four recorded locals only ptr gives the bytes; a literal is folded (the test can't be true), and no inline helper, local, constant or enum tried loads the depth before the limit. Vol. 1 has the same instructions, and the older compiler gives them for this form only
 // one strip's scratchpad frame (unit-private)
 class S
 {   // size 0x50
@@ -160,6 +159,9 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
         vertex[x].calcFlag[b] = 1;
         sortZ += vertex[x].pos[b][2];
     }
+    // RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: ccLattice::MakePacket (AGENTS.md; to be revisited)
+    // retail tests the depth against 0xffffffff, always false, and loads the depth first; written as a constant the test is
+    // folded, and of the recorded locals only ptr has the limit's register. How the original wrote it isn't known
     if ( s->v1.ui32[2] > ( ptr = 0xffffffff ) || s->v1.i32[2] < 0 || s->v2.i32[2] < 0 )
     {
         kick = 0x8000;
@@ -204,7 +206,6 @@ void ccLattice::MakePacket( int x, int a, int b, int k )
     num++;
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================

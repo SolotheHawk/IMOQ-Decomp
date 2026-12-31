@@ -43,11 +43,12 @@ static const struct { const char *name; int on; const char *functions[24]; } g_p
     { "PROVISIONAL-STATEMENT", PROVISIONAL_STATEMENT,
       { "Acces_control::MainAcces_control", "Audio_control::MainAudio_control", "Audio_control::SimplePlayStream",
         "ccBoss03::_GetLeafIndex", "ccBoss06::ccBoss06", "ccFallElement::ccFallElement", "eventSub",
-        "ccEventFlagSet", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::DrawMiniMap", "BOOK::Disp04" } },
+        "ccEventFlagSet", "ccSaveSys::NextProccess", "WORLD::SetCenter", "WORLD::DrawMiniMap", "BOOK::Disp04", "ccLattice::MakePacket" } },
     { "PROVISIONAL-NOINLINE", PROVISIONAL_NOINLINE, { "ccDLSortNode::StoreDLNode" } },
     { "PROVISIONAL-GOTO", PROVISIONAL_GOTO, { "Func_str9000" } },
     { "PROVISIONAL-CAST", PROVISIONAL_CAST,
-      { "cameraMain", "ccEnemy::animEnemy", "SaveData_control::DrawCur", "BOOK::Disp03", "BOOK::Disp04", "WORLD::MakeHill" } } };
+      { "cameraMain", "ccEnemy::animEnemy", "SaveData_control::DrawCur", "BOOK::Disp03", "BOOK::Disp04", "WORLD::MakeHill",
+        "mwBload", "ccDecodeMpeg" } } };
 
 
 /* a top-level type definition; hash: of its body's text (spaces dropped), to tell a copied type (the same
