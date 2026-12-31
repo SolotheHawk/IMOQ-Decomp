@@ -872,7 +872,7 @@ void ccBossKyvia03::CheckDiscMove()
             bossCam->SetFreeCamPosView( offSet, offSet2 );
             if ( actNum == 0 )
             {
-                nowFrame = anm->frameNow;
+                nowFrame = ccKyviaAnmFrame( anm );
                 if ( nowFrame == 20 || nowFrame == 60 )
                 {
                     ccSeOn3D( 232, DiscPos );
