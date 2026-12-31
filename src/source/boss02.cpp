@@ -2400,6 +2400,12 @@ int ccBoss02::MagicDamage( float *, int mode )
     }
     if ( THIS->Enyint == 60 )
     {
+#if GAME >= 2
+        if ( _g_bossEffManager )
+        {
+            _g_bossEffManager->OffCinemaMode();
+        }
+#endif
         THIS->ChangeAction( 0, 1, 4 );
         THIS->UnlockPlayer();
         THIS->bossCam->SetMode( 6, 0.0f, 0, 0 );
@@ -2437,6 +2443,12 @@ void ccBoss02::EnemyAttack()
     {
         flg = 0;
     }
+#if GAME >= 2
+    if ( _g_bossEffManager )
+    {
+        _g_bossEffManager->OnCinemaMode( 8 );
+    }
+#endif
     ChangeAction( 5, 3, 4 );
 }
 
