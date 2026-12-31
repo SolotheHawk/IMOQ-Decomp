@@ -1,5 +1,5 @@
 #!/bin/bash
-# permute UNIT SYMBOL     e.g. permute source/enemyT.cpp action__8ccEnemyTFv
+# permute [-g GAME] UNIT SYMBOL     e.g. permute source/enemyT.cpp action__8ccEnemyTFv
 # Prepare a decomp-permuter directory, build/permute/SYMBOL/, for one function of a unit (a parked body, or a
 # function that already matches). Run the search with
 #     tools/scripts/permuter build/permute/SYMBOL -j8 --better-only
@@ -17,11 +17,22 @@
 #                  retail with fcheck
 #   objdump.sh     the permuter's disassembler: this function only, literal numbers (@123) made equal
 #   settings.toml  func_name = permuter_fn, mwcc weights, objdump.sh
+# -g GAME: against another game of the series (mutation, outbreak, quarantine), in build/permute/SYMBOL+GAME/, the name the stall
+# limit has for it. Its target.o comes from `port check -t` (tools/src/port.c), which works out what the game's words refer to; the
+# types come from our own object's debug info, as the game has none. Run `port GAME` first if sources changed: it makes the names.
+# The compiled base.c is compared with the build's own object: a warning says that the search would start from other code.
 # The permuter scores the function's disassembly (mnemonics, operands, relocation names), not fcheck's words:
 # a score of 0 is a candidate, never a match. Check every candidate with `match -n` / `fcheck`.
 source "$(dirname "$0")/common.sh"
-u=${1:?usage: permute UNIT SYMBOL}
-sym=${2:?usage: permute UNIT SYMBOL}
+usage="usage: permute [-g GAME] UNIT SYMBOL"
+game=; [ "$1" = -g ] && { game=${2:?$usage}; shift 2; }
+u=${1:?$usage}
+sym=${2:?$usage}
+if [ -n "$game" ]; then
+  gelf=$(ls "iso/$game"/SLUS_* 2>/dev/null | head -1); [ -n "$gelf" ] || { echo "no program in iso/$game"; exit 2; }
+  FT=$ROOT/config/$game/functions.tsv; game_setup "$game"
+  [ -s "$FT" ] && [ -s "build/$game/names.tsv" ] || { echo "permute: no tables for $game: run \`port $game\` first"; exit 2; }
+fi
 case $u in *.cpp|*.CPP) ;; *) echo "permute: $u is not a C++ unit (a C unit can be permuted directly)"; exit 2 ;; esac
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 row=$(awk -F'\t' -v s="$sym" -v u="$u" '$7==s && $4==u' "$FT" | head -1)
@@ -32,25 +43,26 @@ if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
   cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}
   case ${BASH_REMATCH[1]} in __ct) name=$cls::$cls ;; __dt) name=$cls::~$cls ;; *) name=$cls::${BASH_REMATCH[1]} ;; esac
 fi
-make -s build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 1
-exe=mwccps2.exe
 host=$(host_of "$u")   # the file it is compiled in
-for g in $(group_of "$u"); do grep -q "^$g"$'\t' config/helper-regs.tsv && exe=mwccps2-a0a1.exe; done   # as the Makefile's mwcc_for
-CC="tools/bin/wibo build/mwcc/$exe"
-out=build/permute/$sym
+if [ -n "$game" ]; then built=build/$game/obj/${host%.*}.o; elif is_parked "$u" "$sym"; then built=$(parked_obj_of "$u"); else built=$(obj_of "$u"); fi
+make -s $GAME_ARG "$built" >/dev/null || { echo "permute: $built doesn't build"; exit 2; }
+# the compiler the Makefile takes for this unit (its helper-register tables, another game's own build)
+CC=$(compile_cmd "$host" "$built" | grep -oE '^tools/bin/wibo [^ ]+'); [ -n "$CC" ] || { echo "permute: no compile command for $u"; exit 2; }
+parked_def=-DNON_MATCHING; [ -z "$game" ] || parked_def=   # another game's open functions are in the default build
+out=build/permute/$sym${game:++$game}
 rm -rf "$out"; mkdir -p "$out"
 tmp=$out/.tmp
 mkdir -p "$tmp"
 
 # flags exactly as the Makefile's parked rule builds the unit
-cflags=$(make -s -f Makefile -f <(printf 'print-cflags:\n\t@echo $(CFLAGS)\n') print-cflags) || exit 2
+cflags=$(make -s $GAME_ARG -f Makefile -f <(printf 'print-cflags:\n\t@echo $(CFLAGS)\n') print-cflags) || exit 2
 uflags=$(flags_of "$u")
 uflags=${uflags:--O2}
 
 # the unit, preprocessed with the parked bodies in: the function's definition is found at brace depth 0
 src=src/$host
 export MWCIncludes=include
-$CC $cflags $uflags -DNON_MATCHING -Isrc -E "$src" > "$tmp/unit.i" 2> "$tmp/unit.err" ||
+$CC $cflags $uflags $parked_def -Isrc -E "$src" > "$tmp/unit.i" 2> "$tmp/unit.err" ||
   { echo "permute: preprocessing failed"; cat "$tmp/unit.err"; exit 2; }
 # the compiler's output has CRLF line ends
 tr -d '\r' < "$tmp/unit.i" > "$tmp/unit.lf" && mv "$tmp/unit.lf" "$tmp/unit.i"
@@ -99,8 +111,16 @@ if [ "$hits" -gt 1 ]; then
   after=$(awk -v s="$sym" -v n="$name" '/^#ifdef NON_MATCHING \/\/ / { x = $5; sub(/:$/, "", x); if (x == s) on = 1; else if (on) past = 1 }
     on && /^#endif/ { past = 1 }
     past && /^[A-Za-z_]/ && (i = index($0, n "(")) && (i == 1 || substr($0, i - 1, 1) !~ /[A-Za-z0-9_:~]/) && $0 !~ /;[ \t\r]*$/ { k++ } END { print on ? k + 0 : "none" }' "src/$u")
-  [ "$after" != none ] && [ "$after" -lt "$hits" ] || { echo "permute: several definitions of $name and no parked block of $sym to tell which"; exit 2; }
-  span=$(echo "$span" | sed -n "$((hits - after))p")
+  if [ "$after" != none ] && [ "$after" -lt "$hits" ]; then span=$(echo "$span" | sed -n "$((hits - after))p")
+  else   # not parked: the one with the parameters the object's debug info gives
+    plain() { tr -d '\n' | sed -E 's/^[^(]*\(//; s/\)[^)]*$//; s/\b(const|struct|class|void)\b//g; s/[[:space:]]+//g'; }
+    want=$(tools/build/dwarf1 func "$built" "$sym" | sed -n 2p | plain); one=
+    while read -r a b; do
+      [ "$(sed -n "$a,${b}p" "$tmp/unit.i" | sed '/{/q' | sed 's/{.*//' | plain)" = "$want" ] && one+="$a $b"$'\n'
+    done <<< "$span"
+    [ "$(grep -c . <<< "$one")" = 1 ] || { echo "permute: several definitions of $name, and the debug info of $sym doesn't tell which"; exit 2; }
+    span=${one%$'\n'}
+  fi
 fi
 s0=${span% *}; s1=${span#* }
 head -n $((s0 - 1)) "$tmp/unit.i" > "$tmp/P.i"
@@ -182,7 +202,7 @@ for d in "${defs[@]}"; do defstr="$defstr '$d'"; done
 # The permuter types every expression, so each name the body uses needs a declaration: data members and called
 # methods of the class and its bases, globals and file statics (dwarf1 var), enumerators, functions, and the
 # classes they reach as real struct definitions (flattened bases; dwarf1 type), a few levels deep.
-DW=iso/SLUS_202.67
+DW=iso/SLUS_202.67; [ -z "$game" ] || DW=$built
 KWRE='unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union|static|inline|extern|volatile'
 mkdir -p "$tmp/ty"
 declared=$(grep -ohE '(\b(class|struct|union|enum)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*|\btypedef\b[^;{}]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*(\[[^]]*\])?[[:space:]]*;)' "$tmp/P.i" |
@@ -444,14 +464,14 @@ cat > "$out/compile.sh" <<EOF
 # compile.sh input.c -o output.o   ($u: $uflags)
 cd "$R" || exit 1
 export MWCIncludes=include
-exec $CC $cflags $uflags -DNON_MATCHING '-Dpermuter_fn=$qname'$defstr "\$1" -o "\$3"
+exec $CC $cflags $uflags $parked_def '-Dpermuter_fn=$qname'$defstr "\$1" -o "\$3"
 EOF
 chmod +x "$out/compile.sh"
 
-# objdump.sh: this function only; the compiler's literal numbers (@184) differ with every candidate
+# objdump.sh: this function only; the compiler's literal and static numbers (@184, name$12) differ with every candidate
 cat > "$out/objdump.sh" <<EOF
 #!/bin/bash
-$OD -drz -m mips:5900 --disassemble=$sym "\$1" | sed -E 's/@[0-9]+/@lit/g'
+$OD -drz -m mips:5900 --disassemble=$sym "\$1" | sed -E 's/@STRING@[A-Za-z0-9_]+(@[0-9]+)?|@[0-9]+/@lit/g; s/\\\$[0-9]+/\\\$N/g'
 EOF
 chmod +x "$out/objdump.sh"
 cat > "$out/settings.toml" <<EOF
@@ -462,6 +482,17 @@ EOF
 # the permuter passes the object as the last argument: objdump_command is a bare command, args follow it
 
 # ---- target.o: retail's bytes, assembled ---------------------------------------------------------------------
+if [ -n "$game" ]; then
+  tools/build/port check -t "$sym" -N "build/$game/names.tsv" "$gelf" "iso/$game/DATA" "$FT" "$built" > "$tmp/target.s" &&
+    $ROOT/tools/binutils/mips-ps2-decompals-as -march=r5900 -EL -mabi=eabi "$tmp/target.s" -o "$out/target.o" || { echo "permute: could not make the game's function"; exit 2; }
+  cp "$tmp/target.s" "$out/target.s"
+  # its words, by another route than the one that wrote them
+  tools/build/port check -w "$sym" -N "build/$game/names.tsv" "$gelf" "iso/$game/DATA" "$FT" "$out/target.o" | awk 'NR > 1 { n++; bad += / \* / } END { exit !n || bad }' ||
+    { echo "permute: target.o is not the game's function (target.s kept)"; exit 2; }
+  echo "== target.o: rebuilt from $game correctly (the source is not judged here)"
+  compiled_text "$out/target.o" "$sym" > "$tmp/left"; compiled_text -p "$built" "$sym" > "$tmp/right"
+  wall_class "$tmp/left" "$tmp/right" "$built" "$sym"      # `overnight` takes the register/schedule ones
+else
 # retail relocations with their symbol values, by overlay and address (readelf's Sym. Value column)
 xv=build/xrefv.tsv
 if [ ! -s "$xv" ] || [ "$xv" -ot iso/SLUS_202.67 ]; then
@@ -600,4 +631,10 @@ cp "$tmp/target.s" "$out/target.s"
 # the target only: says nothing of the source
 if tools/build/fcheck -u "$u" -s "$sym" "$out/target.o" >/dev/null; then echo "== target.o: rebuilt from retail correctly (the source is not judged here)"
 else tools/build/fcheck -u "$u" -s "$sym" "$out/target.o"; echo "permute: target.o is not retail's function (target.s kept)"; exit 2; fi
+fi
+# the unit's text as base.c has it, compiled as the permuter will, against the build's object
+{ cat "$tmp/P.i"; printf '%s\n' "$fn"; } | perl -pe 's/([\x80-\xff])/sprintf("\\%03o", ord($1))/ge' > "$tmp/plain.cpp"
+code_text() { "$out/objdump.sh" "$1" | grep -E '^[[:space:]]+[0-9a-f]+:'; }
+if ! "$out/compile.sh" "$tmp/plain.cpp" -o "$tmp/plain.o" > "$tmp/plain.err" 2>&1; then echo "permute: base.c doesn't compile"; head -5 "$tmp/plain.err"; exit 2; fi
+cmp -s <(code_text "$tmp/plain.o") <(code_text "$built") || echo "permute: WARNING: base.c compiles to other code than $built: a search starts from something else than the source"
 echo "== $out ready: tools/scripts/permuter $out -j8"

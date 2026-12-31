@@ -9,6 +9,9 @@
  *                                             verdict doesn't cover whether its names lead where other units' uses do
  *   port check -n SYMBOL -N FILE ELF PRGDIR TABLE   what each word of the game's function refers to, one line a word, as
  *                                             tools/src/align.c reads it: `  <- TYPE NAME`, `@` for an address without a name
+ *   port check -t SYMBOL -N FILE ELF PRGDIR TABLE OBJ  the game's function as assembly with relocations, the target of a
+ *                                             permuter search (`permute -g`). An address without a sure name takes the one OBJ
+ *                                             uses at the same places (data only this function uses), else `@0`, a literal
  *
  * table. A function ends at the `jr ra` no branch of its own passes, or where the next called address starts. The linker
  * kept the order of the units, so the game's functions, by address, are lined up with those of a game that has symbols,
@@ -683,20 +686,23 @@ static void LoadNames( const char *path )
     fclose( f );
 }
 
-/* the name an address of overlay o has: a function's, else the one of the names (this run's, or -N's) it lies in; `@` without one */
-static const char *NameAt( const Game *g, int o, uint32_t addr )
+/* the name an address of overlay o has, and where that name starts: a function's, else the one of the names (this run's, or -N's) it
+   lies in; `@` without one */
+static const char *NameAt( const Game *g, int o, uint32_t addr, uint32_t *base )
 {
     static char out[4][700];
     static int turn;
     char *r = out[turn++ & 3];
     const Name *t = g_nknown ? g_known : g_name;
     int n = g_nknown ? g_nknown : g_nname, i;
+    *base = addr;
     for ( i = 0; i < g->nfn; i++ ) if ( g->fn[i].addr == addr && ( g->fn[i].o == o || !g->fn[i].o ) ) return g->fn[i].sym;
     for ( i = 0; i < n; i++ )
     {
         const char *at = strrchr( t[i].key, '@' );
         if ( addr < t[i].addr || addr - t[i].addr >= ( t[i].size ? t[i].size : 1 ) ) continue;
         if ( strcmp( at + 1, g_ov[o] ) && strcmp( at + 1, "main" ) ) continue;
+        *base = t[i].addr;
         snprintf( r, 700, "%.*s", (int)( at - t[i].key ), t[i].key );
         { char *col = strrchr( r, ':' ); if ( col && strchr( col, '/' ) ) *col = 0; }
         return r;
@@ -704,9 +710,15 @@ static const char *NameAt( const Game *g, int o, uint32_t addr )
     return "@";
 }
 
-typedef struct { int type; const char *name; } Ref;
+typedef struct { int type; const char *name; uint32_t addr, base; } Ref;   /* base: where the name starts */
 
-/* what the game's words refer to: calls, gp-relative operands, and lui with the addiu, load or store that completes it */
+/* one word's reference */
+static void SetRef( const Game *g, int o, Ref *ref, int type, uint32_t addr )
+{
+    ref->type = type; ref->addr = addr; ref->name = strdup( NameAt( g, o, addr, &ref->base ) );
+}
+
+/* what the game's words refer to: calls and jumps to a function, gp-relative operands, and lui with the addiu, load or store that completes it */
 static void GameRefs( const Game *g, const Fn *x, Ref *ref )
 {
     const uint8_t *q = At( g, x->o, x->addr, x->size );
@@ -718,15 +730,15 @@ static void GameRefs( const Game *g, const Fn *x, Ref *ref )
     {
         uint32_t w = rd32( q + i * 4 ), op = w >> 26, rs = ( w >> 21 ) & 31, rt = ( w >> 16 ) & 31, rd = ( w >> 11 ) & 31;
         int load = ( op >= 32 && op <= 39 ) || op == 26 || op == 27 || op == 30 || op == 55, mem = load || ( op >= 40 && op <= 63 ) || op == 31;
-        if ( op == 3 ) { ref[i].type = R_MIPS_26; ref[i].name = strdup( NameAt( g, x->o, ( w & 0x3ffffff ) << 2 ) ); continue; }
-        if ( ( mem || op == 9 ) && rs == 28 ) { ref[i].type = R_MIPS_GPREL16; ref[i].name = strdup( NameAt( g, x->o, g->gp + (int16_t)w ) ); }
+        if ( op == 2 || op == 3 ) { SetRef( g, x->o, &ref[i], R_MIPS_26, ( w & 0x3ffffff ) << 2 ); continue; }
+        if ( ( mem || op == 9 ) && rs == 28 ) SetRef( g, x->o, &ref[i], R_MIPS_GPREL16, g->gp + (int16_t)w );
         else if ( ( mem || op == 9 ) && at[rs] >= 0 )
         {
             uint32_t a = ( hi[rs] << 16 ) + (int16_t)w;
             if ( a >= g->img[0].base && a < 0x2000000 )
             {
-                ref[i].type = R_MIPS_LO16; ref[i].name = strdup( NameAt( g, x->o, a ) );
-                ref[at[rs]].type = R_MIPS_HI16; ref[at[rs]].name = ref[i].name;
+                SetRef( g, x->o, &ref[i], R_MIPS_LO16, a );
+                ref[at[rs]] = ref[i]; ref[at[rs]].type = R_MIPS_HI16;
             }
         }
         /* a register written holds no address half any more */
@@ -740,6 +752,92 @@ static void GameRefs( const Game *g, const Fn *x, Ref *ref )
 static const char *TypeName( int t )
 {
     return t == R_MIPS_26 ? "R_MIPS_26" : t == R_MIPS_GPREL16 ? "R_MIPS_GPREL16" : t == R_MIPS_HI16 ? "R_MIPS_HI16" : "R_MIPS_LO16";
+}
+
+static int Unsure( const Ref *r ) { return r->type && ( r->name[0] == '@' || !strncmp( r->name, "func_", 5 ) || r->base != r->addr ); }
+
+/* does the name start at this address: 1 yes, 0 not known, -1 it is known to be elsewhere */
+static int StartsAt( const Game *g, const Fn *x, const Obj *ob, const char *nm, uint32_t base )
+{
+    char key[2][700];
+    int i, seen = 0;
+    for ( i = 0; i < g->nfn; i++ ) if ( !strcmp( g->fn[i].sym, nm ) && ( g->fn[i].o == x->o || !g->fn[i].o ) ) { if ( g->fn[i].addr == base ) return 1; seen = 1; }
+    snprintf( key[0], 700, "%s@%s", nm, g_ov[x->o] ); snprintf( key[1], 700, "%s:%s@%s", nm, ob->unit, g_ov[x->o] );
+    for ( i = 0; i < g_nknown; i++ ) if ( !strcmp( g_known[i].key, key[0] ) || !strcmp( g_known[i].key, key[1] ) ) { if ( g_known[i].addr == base ) return 1; seen = 1; }
+    return -seen;
+}
+
+/* the game's function as assembly: its words, each relocated field reduced to what the name leaves over, as in an object */
+static void Target( const Game *g, const Fn *x, const Obj *ob )
+{
+    const uint8_t *q = At( g, x->o, x->addr, x->size );
+    int n = x->size / 4, i, j, k;
+    Ref *ref = calloc( n + 1, sizeof( Ref ) );
+    struct Pair { uint32_t addr, base; const char *name; int votes; } *pair = calloc( n + 1, sizeof( *pair ) );
+    int npair = 0;
+    const Elf32_Sym *s = NULL;
+    if ( !q ) die( "outside the image", x->sym );
+    GameRefs( g, x, ref );
+    for ( i = 0; i < ob->nsym; i++ )
+        if ( ELF32_ST_TYPE( ob->sym[i].st_info ) == STT_FUNC && ob->sym[i].st_shndx && !strcmp( ob->str + ob->sym[i].st_name, x->sym ) ) { s = &ob->sym[i]; break; }
+    if ( !s ) die( "not in the object", x->sym );
+    /* an address without a sure name (none, a placeholder's, or inside something that starts before it): what the object's word at the
+       same offset refers to, if it is the same operation and the name isn't known to be elsewhere; most places win. So does a name
+       known to be at the address when the function table has another one for it */
+    for ( i = 0; i < n && i * 4 < (int)s->st_size; i++ )
+    {
+        const Elf32_Rel *r;
+        const Elf32_Sym *to;
+        const char *nm;
+        uint32_t ow, base;
+        k = 0;
+        if ( !ref[i].type || ref[i].type == R_MIPS_HI16 ) continue;
+        r = RelAt( ob, s->st_shndx, s->st_value + i * 4, &k );
+        ow = rd32( ob->b + ob->sh[s->st_shndx].sh_offset + s->st_value + i * 4 );
+        if ( !r || (int)ELF32_R_TYPE( r->r_info ) != ref[i].type || ( ow ^ rd32( q + i * 4 ) ) >> 26 ) continue;
+        to = &ob->sym[ELF32_R_SYM( r->r_info )];
+        nm = Anonymous( ob, to ) ? "@0" : ob->str + to->st_name;
+        /* a high half other than 0 is an addend of 32 KB or more: the pair isn't looked up for it */
+        base = ref[i].addr - ( ref[i].type == R_MIPS_26 ? ( ow & 0x3ffffff ) << 2 : (uint32_t)(int16_t)ow );
+        j = nm[0] == '@' ? 0 : StartsAt( g, x, ob, nm, base );
+        if ( j < 0 || ( !j && !Unsure( &ref[i] ) ) ) continue;
+        for ( j = 0; j < npair && ( pair[j].addr != ref[i].addr || pair[j].base != base || strcmp( pair[j].name, nm ) ); j++ ) ;
+        if ( j == npair ) { pair[npair].addr = ref[i].addr; pair[npair].base = base; pair[npair++].name = nm; }
+        pair[j].votes++;
+    }
+    printf( ".set noreorder\n.set noat\n.text\n.align 4\n.globl \"%s\"\n.type \"%s\", @function\n\"%s\":\n", x->sym, x->sym, x->sym );
+    for ( i = 0; i < n; i++ )
+    {
+        uint32_t w = rd32( q + i * 4 ), add, m;
+        const char *name = ref[i].name;
+        if ( i * 4 < (int)s->st_size )
+        {
+            /* the same word but for the object's relocation: a constant that looks like an address (no relocation there), or an
+               address that looks like a constant (a microprogram's label) */
+            const Elf32_Rel *r;
+            uint32_t ow = rd32( ob->b + ob->sh[s->st_shndx].sh_offset + s->st_value + i * 4 );
+            k = 0;
+            r = RelAt( ob, s->st_shndx, s->st_value + i * 4, &k );
+            if ( !r && ow == w ) { printf( "\t.word\t0x%08x\n", w ); continue; }
+            if ( r && !ref[i].type && !( ( ow ^ w ) & ~FieldMask( ELF32_R_TYPE( r->r_info ) ) ) )
+            {
+                const Elf32_Sym *to = &ob->sym[ELF32_R_SYM( r->r_info )];
+                printf( "\t.reloc\t., %s, \"%s\"\n\t.word\t0x%08x\n", TypeName( ELF32_R_TYPE( r->r_info ) ), Anonymous( ob, to ) ? "@0" : ob->str + to->st_name, ow );
+                continue;
+            }
+        }
+        if ( !ref[i].type ) { printf( "\t.word\t0x%08x\n", w ); continue; }
+        add = ref[i].addr - ref[i].base;
+        if ( name[0] == '@' ) { name = "@0"; add = 0; }
+        {
+            int best = 0;
+            for ( j = 0; j < npair; j++ ) if ( pair[j].addr == ref[i].addr && pair[j].votes > best ) { best = pair[j].votes; name = pair[j].name; add = ref[i].addr - pair[j].base; }
+        }
+        m = FieldMask( ref[i].type );
+        w = ( w & ~m ) | ( ( ref[i].type == R_MIPS_26 ? add >> 2 : ref[i].type == R_MIPS_HI16 ? ( add + 0x8000 ) >> 16 : add ) & m );
+        printf( "\t.reloc\t., %s, \"%s\"\n\t.word\t0x%08x\n", TypeName( ref[i].type ), name, w );
+    }
+    printf( ".size \"%s\", . - \"%s\"\n", x->sym, x->sym );
 }
 
 /* a word by content: a relocated one by its symbol, a branch without its offset */
@@ -795,7 +893,7 @@ static int Check( int argc, char **argv )
 {
     static Game g;
     int verbose = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
-    const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL;
+    const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL, *target = NULL;
     Sized *sized = NULL;
     int nsized = 0, maxSized = 0;
     for ( ; a < argc && argv[a][0] == '-'; a++ )
@@ -804,6 +902,7 @@ static int Check( int argc, char **argv )
         else if ( !strcmp( argv[a], "-s" ) && a + 1 < argc ) only = argv[++a];
         else if ( !strcmp( argv[a], "-w" ) && a + 1 < argc ) words = argv[++a];
         else if ( !strcmp( argv[a], "-n" ) && a + 1 < argc ) refs = argv[++a];
+        else if ( !strcmp( argv[a], "-t" ) && a + 1 < argc ) target = argv[++a];
         else if ( !strcmp( argv[a], "-N" ) && a + 1 < argc ) LoadNames( argv[++a] );
         else if ( !strcmp( argv[a], "-m" ) && a + 1 < argc ) mapTo = argv[++a];
         else die( "unknown option", argv[a] );
@@ -817,6 +916,16 @@ static int Check( int argc, char **argv )
         Ref *ref = calloc( g.fn[k].size / 4 + 1, sizeof( Ref ) );
         GameRefs( &g, &g.fn[k], ref );
         for ( i = 0; i < (int)g.fn[k].size / 4; i++ ) if ( ref[i].type ) printf( "  <- %s %s\n", TypeName( ref[i].type ), ref[i].name ); else puts( "" );
+        return 0;
+    }
+    if ( target )
+    {
+        static Obj ob;
+        LoadObj( &ob, argv[a + 3] );
+        /* a static's name can be in several units: the object's own */
+        for ( k = 0, j = -1; k < g.nfn; k++ ) if ( !strcmp( g.fn[k].sym, target ) && ( j < 0 || UnitIs( &ob, g.fn[k].unit ) ) ) j = k;
+        if ( j < 0 ) die( "not in the table", target );
+        Target( &g, &g.fn[j], &ob );
         return 0;
     }
     g_cand = calloc( MAXFN * 4, sizeof( Cand ) );

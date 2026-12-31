@@ -157,7 +157,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `flags` | `flags UNIT [FLAGS...]`; `flags -w UNIT "FLAGS" "EVIDENCE"` |
 | `uninit` | `uninit [-g GAME] [-l \| -w \| -t] UNIT SYMBOL [SET]`: is the float-load order only the uninitialized byte? `-w` writes the row, `-t` a trial one (take it out before parking) |
 | `helperregs` | `helperregs [-s \| UNIT... \| -d UNIT SYMBOL \| -g GAME]`: what the helpers' register record changes |
-| `permute` | `permute UNIT SYMBOL`, then `permuter build/permute/SYMBOL -j8 --better-only`. Score 0 is a candidate, not a match. `overnight`: every register wall, unattended |
+| `permute` | `permute [-g GAME] UNIT SYMBOL`, then `permuter build/permute/SYMBOL -j8 --better-only` (another game's folder is `SYMBOL+GAME`). Score 0 is a candidate, not a match. `overnight [-g GAME]`: every open register wall of Infection and Mutation, or of the game named, unattended; `overnight -r`: its results |
 | `declorders` | `declorders -m [UNIT...]`: the original's declaration order in matched functions, wherever they stay exact |
 | units | `scaffold UNIT` starts one; `put`, `park`, `unpark [-a]` move bodies and notes in and out of `NON_MATCHING`; `walls [-w]` lists the parked ones |
 
