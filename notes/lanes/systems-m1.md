@@ -30,3 +30,12 @@ no call separates the test from the message, the image reuses the loaded byte an
 dsra32`); ours reuses it directly. Outbreak matches ccSeOn with the source as it is. Ruled out (variants): `char` local,
 getter in SETBL, inline helpers for the message without an `int` value. The only exact spelling found is an `int progNo`
 local with `(char)progNo` at the use (an invented local and a steering cast: not taken).
+
+## world_man, player, fellow, filelib: matched (Mutation)
+Cause in common: the later games test event flag 62 of group 314 (or 217) where Infection tests `saveData->crisis`, and
+they add content: a seventh and eighth layer (`cloudLayer`), a sixth root town (class `ROOTTOWN06`, invented, 0x278 bytes,
+constructor gcmn 0x5fbd90, destructor 0x5fc490; its unit is in no source of ours), event area 126 (`EVENTAREA08`,
+invented). `ROOTTOWN05` and `EVENTAREAB0` are 8 and 4 bytes larger than the headers had them (GO's allocations).
+Field and dungeon types: `CRISIS_FIELD` (macro, invented) in world_man.cpp. `cateCDOfsTbl` has one set per volume, from
+each image. Not checked: values of `eventAreaInfo` (127 entries), `eventAreaCCS` (21 entries), `eventAreaInfoNum`'s table and
+the other tables of world_man that our source only declares.
