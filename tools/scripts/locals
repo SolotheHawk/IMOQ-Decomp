@@ -8,7 +8,8 @@
 #                        it straight from an inline call that the source lacks (AGENTS.md, Toolchain)
 # locals -m [UNIT...]    the matched functions whose records differ from retail's though the code is exact: `+` a local retail
 #                        set straight from an inline call, a ?:, a kept expression or a parameter and ours didn't, `-` one ours
-#                        did and retail didn't. An accessor too few or too many: the source isn't the original's yet. Also a
+#                        did and retail didn't. An accessor too few or too many: the source isn't the original's yet. `~` one
+#                        that sits in another register or slot, arrays too: mostly two locals whose names are swapped. Also a
 #                        key to a parked sister function that uses the same locals. Every unit: about a minute
 # locals -o [UNIT...]    the parked functions whose locals our debug info lists in another order than retail's: declare them
 #                        in the reverse of retail's list, which is what is printed (`?`: a local only one side has)
@@ -38,10 +39,12 @@ if [ "$1" = -m ]; then
   list=$(for u in "${us[@]}"; do [ -f "src/$u" ] || continue
     awk -F'\t' -v u="$u" '$4 == u && $5 == "game" { print u, $7 }' "$FT" | sort -u | while read -r x s; do is_parked "$u" "$s" || echo "$x $s"; done; done)
   xargs -P "$HALF" -L1 bash -c '
-    o=$(LOCALS_BUILT=1 "$1" "$2" "$3" 2> /dev/null | awk "/^\\*/ && !/\\[/ { r = \$(NF-1); c = \$NF; \$NF = \$(NF-1) = \$1 = \"\"
+    o=$(LOCALS_BUILT=1 "$1" "$2" "$3" 2> /dev/null | awk "/^\\*/ { a = /\\[/; r = \$(NF-1); c = \$NF; \$NF = \$(NF-1) = \$1 = \"\"
         gsub(/^ +| +\$/, \"\")
-        if (c != \"-\" && r != \"-\" && (r == \"v0\" || r ~ /^sp/ && c ~ /^[\$]f/)) printf \"  + %s (%s)\n\", \$0, c
-        if (c != \"-\" && r != \"-\" && (c == \"v0\" || c ~ /^sp/ && r ~ /^[\$]f/)) printf \"  - %s (%s)\n\", \$0, r }")
+        if (c == \"-\" || r == \"-\") next
+        if (!a && (r == \"v0\" || r ~ /^sp/ && c ~ /^[\$]f/)) printf \"  + %s (%s)\\n\", \$0, c
+        else if (!a && (c == \"v0\" || c ~ /^sp/ && r ~ /^[\$]f/)) printf \"  - %s (%s)\\n\", \$0, r
+        else printf \"  ~ %s (%s, ours %s)\\n\", \$0, r, c }")
     [ -z "$o" ] || printf "%s %s\n%s\n" "$2" "$3" "$o" > "$0/${2//\//.} $3"' "$T" "$ROOT/tools/scripts/locals" <<< "$list"
   find "$T" -type f | sort | while IFS= read -r x; do cat "$x"; done
   echo "locals: $(find "$T" -type f | wc -l) of $(wc -l <<< "$list") matched functions have a local set another way than retail's"
