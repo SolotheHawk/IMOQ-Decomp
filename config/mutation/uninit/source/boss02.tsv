@@ -1,0 +1,4 @@
+# source/boss02.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+Pattern05__8ccBoss02Fi	6
+Pattern11__8ccBoss02Fi	7

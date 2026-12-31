@@ -17124,9 +17124,9 @@ void ccMenuCtrl::FountainMenuDisp2()
     }
     str[0] = 0;
     il0 = saveData->GetItemList( 0 );
+    il = il0;
     my = 0;
     dy = 0;
-    il = il0;
     menuKanji->SetClm( 16, 0, 0, 1 );
     SetSpriteColor( menuKanji, 7 );
     font->SetType( 1 );

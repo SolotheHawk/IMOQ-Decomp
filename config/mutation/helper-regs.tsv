@@ -1,0 +1,10 @@
+# units of Mutation compiled with the record set, besides those of config/helper-regs.tsv, which hold for it too
+# (AGENTS.md, HELPER-REGS ruling), one row per function that shows it: `helperregs -g mutation` checks them
+# unit	symbol
+source/mailer.cpp	TimeAlphaCurDraw__16MailList_controlFiiiP6ccMask
+source/particle.cpp	Calc__20ccParticleForceFieldFPv
+source/particle.cpp	Generate__19ccParticleGeneratorFv
+source/particle.cpp	Main__19ccParticleGeneratorFv
+source/webnews.cpp	SetWebLength__11Web_controlFv
+source/webnews.cpp	TimeAlphaCurDraw__11Web_controlFiiiP6ccMask
+source/webnews.cpp	WebMove__11Web_controlFv
