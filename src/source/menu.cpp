@@ -5344,8 +5344,6 @@ void ccMenuCtrl::ChatMenu()
     int i;
     char str[64];
     ccSpcChar *cmnd;
-    char *strH;
-    ccMsgData m;
 
     ml = &menuList[menu];
     cmnd = 0;
@@ -5396,11 +5394,13 @@ void ccMenuCtrl::ChatMenu()
                      worldman->GetDungeonType() == 9 ) ) ||
                  game->GetInBattle() || !eventMng->CheckOperate( 14, 1 ) )
             {
-                ml->my = ml->y = 7;
+                ml->y = 7;
+                ml->my = 7;
             }
             else
             {
-                ml->my = ml->y = 8;
+                ml->y = 8;
+                ml->my = 8;
             }
             if ( ml->select > ml->my - 1 )
             {
@@ -5418,7 +5418,7 @@ void ccMenuCtrl::ChatMenu()
             for ( i = 1; i < 3; i++ )
             {
                 chatEquipStatus[i - 1] = -1;
-                cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                cmnd = (ccSpcChar *)ccGetPartyChar( i );
                 if ( cmnd )
                 {
                     chatEquip[i - 1] = ccGetPersonalParam( cmnd )->equipment;
@@ -5462,7 +5462,7 @@ void ccMenuCtrl::ChatMenu()
             {
                 if ( chatEquipStatus[i - 1] >= 0 )
                 {
-                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    cmnd = (ccSpcChar *)ccGetPartyChar( i );
                     if ( cmnd )
                     {
                         if ( chatEquipStatus[i - 1] == 0 )
@@ -5494,7 +5494,7 @@ void ccMenuCtrl::ChatMenu()
             case 0:
                 for ( i = 1; i < 3; i++ )
                 {
-                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    cmnd = (ccSpcChar *)ccGetPartyChar( i );
                     if ( cmnd )
                     {
                         cmnd->RequestChatCmd( townChatAct[ml->select], 0, 0 );
@@ -5511,7 +5511,7 @@ void ccMenuCtrl::ChatMenu()
 
                 for ( i = 1; i < 3; i++ )
                 {
-                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    cmnd = (ccSpcChar *)ccGetPartyChar( i );
                     if ( cmnd )
                     {
                         if ( y == ml->select )
@@ -5573,7 +5573,7 @@ void ccMenuCtrl::ChatMenu()
             {
                 if ( chatEquipStatus[i - 1] >= 0 )
                 {
-                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    cmnd = (ccSpcChar *)ccGetPartyChar( i );
                     if ( cmnd )
                     {
                         if ( chatEquipStatus[i - 1] == 0 )
@@ -5605,7 +5605,7 @@ void ccMenuCtrl::ChatMenu()
             case 0:
                 for ( i = 1; i < 3; i++ )
                 {
-                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    cmnd = (ccSpcChar *)ccGetPartyChar( i );
                     if ( cmnd )
                     {
                         cmnd->RequestChatCmd( btInChatAct[ml->select], 0, 0 );
@@ -5622,7 +5622,7 @@ void ccMenuCtrl::ChatMenu()
                 {
                     for ( i = 1; i < 3; i++ )
                     {
-                        cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                        cmnd = (ccSpcChar *)ccGetPartyChar( i );
                         if ( cmnd )
                         {
                             cmnd->RequestChatCmd( btInChatAct[8 + ml->select], 0, 0 );
@@ -5645,7 +5645,7 @@ void ccMenuCtrl::ChatMenu()
 
                 for ( i = 1; i < 3; i++ )
                 {
-                    cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+                    cmnd = (ccSpcChar *)ccGetPartyChar( i );
                     if ( cmnd )
                     {
                         if ( y == ml->select )
@@ -5674,6 +5674,9 @@ void ccMenuCtrl::ChatMenu()
     }
     if ( proccess < 50 )
     {
+        char *strH;
+        ccMsgData m;
+
         i = 0;
         switch ( exceptionDisp )
         {
@@ -5726,12 +5729,11 @@ ccMenuCtrl::ChatMenuDisp
 */
 void ccMenuCtrl::ChatMenuDisp()
 {
-    ccChar *cmnd;
-    int mn;
-    int y;
-    char str[177];
     ccMenuList *ml;
+    char str[177];
+    int y;
     int i;
+
     ml = &menuList[menu];
     y = 0;
     i = 0;
@@ -5768,7 +5770,8 @@ void ccMenuCtrl::ChatMenuDisp()
         case 1:
             for ( i = 1; i < 3; i++ )
             {
-                cmnd = ccGetPartyChar( i );
+                ccChar *cmnd = ccGetPartyChar( i );
+
                 if ( cmnd )
                 {
                     str[0] = 0;
@@ -5797,7 +5800,8 @@ void ccMenuCtrl::ChatMenuDisp()
         switch ( ml->page )
         {
         case 0:
-            mn = 8;
+            int mn = 8;
+
             if ( game->GetArea() != 2 ||
                  ( game->GetArea() == 2 &&
                    ( worldman->GetDungeonType() == 8 ||
@@ -5851,7 +5855,8 @@ void ccMenuCtrl::ChatMenuDisp()
         case 2:
             for ( i = 1; i < 3; i++ )
             {
-                cmnd = ccGetPartyChar( i );
+                ccChar *cmnd = ccGetPartyChar( i );
+
                 if ( cmnd )
                 {
                     str[0] = 0;
@@ -5887,12 +5892,10 @@ void ccMenuCtrl::ChatMenu1()
 {
     ccMenuList *ml;
     char str[64];
-    ccMsgData m;
-    char *strc;
-    int y;
-    int pn;
     int i;
     ccSpcChar *cmnd;
+    int y;
+    int pn;
 
     ml = &menuList[menu];
     cmnd = 0;
@@ -5900,7 +5903,7 @@ void ccMenuCtrl::ChatMenu1()
     pn = -1;
     for ( i = 1; i < 3; i++ )
     {
-        cmnd = (ccSpcChar *)ccPartyManager.memberChar[i];
+        cmnd = (ccSpcChar *)ccGetPartyChar( i );
         if ( cmnd )
         {
             if ( y == chatMember )
@@ -6127,7 +6130,9 @@ void ccMenuCtrl::ChatMenu1()
                 }
             }
             chatSkill = -1;
+
             int y = 0;
+
             switch ( chatAction )
             {
             case 11:
@@ -6230,6 +6235,10 @@ void ccMenuCtrl::ChatMenu1()
             }
             }
         }
+
+        char *strc;
+        ccMsgData m;
+
         i = 0;
         if ( game->area == 0 )
         {
@@ -6329,10 +6338,6 @@ void ccMenuCtrl::ChatMenu2()
     int i;
     int y;
     ccChar *cmnd;
-    short *sl0;
-    int x;
-    ccMsgData m;
-    ccSkillParam *skp;
 
     ml = &menuList[menu];
     y = 0;
@@ -6358,7 +6363,8 @@ void ccMenuCtrl::ChatMenu2()
         }
         else
         {
-            sl0 = ccGetSkillTable( saveData, cmnd->base->id );
+            short *sl0 = ccGetSkillTable( saveData, cmnd->base->id );
+
             y = 0;
             for ( i = 0; i < 20; i++ )
             {
@@ -6393,13 +6399,15 @@ void ccMenuCtrl::ChatMenu2()
         break;
     case 1:
     {
-        x = ml->page;
+        int x = ml->page;
+
         SelectScr( ml->pageNum, 0, 0 );
         if ( x != ml->page )
         {
             kanjiAlpha = 0;
         }
         SetSkillList( cmnd->base->id, ml->page, sl, 1 );
+
         int i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
@@ -6424,10 +6432,14 @@ void ccMenuCtrl::ChatMenu2()
                 }
             }
         }
+
+        ccMsgData m;
+
         m.emode = 256;
         if ( sl[ml->select] >= 0 )
         {
-            skp = ccGetSkillParam( sl[ml->select] );
+            ccSkillParam *skp = ccGetSkillParam( sl[ml->select] );
+
             m.str[0] = skp->name;
             m.str[1] = ccKanjiStrSeparate( skp->str, 0 );
             m.str[2] = ccKanjiStrSeparate( skp->str, 1 );
