@@ -72,3 +72,18 @@ By function:
   are set as in every sister function.
 - `Disp`: `n0`'s record (v0, ours s2) stays open. Tried: `GetType()` at each of the three first uses (253 unpaired), `GetID()` (exact, kept),
   the test on `game->inBattleCnt` before the assignment (808 unpaired).
+
+### personal.cpp
+
+- `cp`/`cd` by `ccGetCondition( ch )` (15 functions), `tt`/`rp` by `ccGetTargetChar( ch )` (`Reconnoiter`, `SearchTarget`): records. The two
+  hide each other in `Reconnoiter` (61 words with one alone).
+- `CheckSolution`: `GetMessageByName( unsigned int name )` (personal.h, was `int`; `SearchHistoryMessage` takes one too): the conversion, made
+  twice, is what records `nm` and `nm2` in v0. `c` is set by an `if`/`else` (four retail lines).
+- `Brains`: the test is on `bodyPtr`, `bp` is set after it (v0).
+- `CheckItemList`, `ConsumeItemList`: `i` is the item's number and `n` counts (registers a2/a0 were swapped by name).
+- `ActInTown`, `ChatMessageNeutral`, `FollowPlayer`, `LeavePlayer`, `FollowTarget`, `FollowTargetTown`, `FollowTargetDirc`, `MoveP2P`, `CheckConditionMinus`: order and
+  blocks. `FollowPlayer`'s first `n` is `PathFindingInDungeon`'s result (two retail lines), not the member's number.
+  `LeavePlayer`: `dd = atan2f(); angle = RAD2DEG( dd );` (two retail lines).
+- `CheckBossEntry` stays open: retail's `targetType` has a0 of its own, ours (`?:`) shares a temporary. An `if`/`else` becomes `movn` (6
+  unpaired); also tried: `switch` with and without `case 1`, a value first and then the test, `unsigned` and `long` constants,
+  an assignment in each arm of a `?:` (exact, same record), an initializer.

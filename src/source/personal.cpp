@@ -251,11 +251,11 @@ int ccAI::Brains()
     {
         return -1;
     }
-    bp = (ccSpcChar *)bodyPtr;
-    if ( !bp )
+    if ( !bodyPtr )
     {
         return -1;
     }
+    bp = (ccSpcChar *)bodyPtr;
     if ( (unsigned short)bp->base->type != 1 )
     {
         distPl = DistanceToTarget( getPartyMenberChar( 0 ) );
@@ -1259,9 +1259,6 @@ int ccAI::ActInTown()
     float tp[4];
     float dd = 0.0f; // the debug info records it; nothing reads it
     float dt;
-    int n;
-    int i;
-    ccDummyPosChunk *dp;
 
     bp = (ccSpcChar *)bodyPtr;
     sceVu0CopyVector( mp, bp->pos );
@@ -1579,10 +1576,13 @@ int ccAI::ActInTown()
                 {
                     navi.finishFlag = 1;
                     lastMarker = navi.name;
-                    i = navi.name;
+
+                    int i = navi.name;
+
                     if ( i )
                     {
-                        dp = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( naviPointNameTable[i] );
+                        ccDummyPosChunk *dp = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( naviPointNameTable[i] );
+
                         SetTargetPosDirc( dp->pos );
                     }
                     bp->moveFlag = 0;
@@ -1721,7 +1721,8 @@ int ccAI::ActInTown()
         case 99:
             if ( --actTime <= 0 )
             {
-                n = ( rand() >> 3 ) % 6 + 5;
+                int n = ( rand() >> 3 ) % 6 + 5;
+
                 if ( bodyPtr->base->id == 1 && n == 7 )
                 {
                     actTime = 1;
@@ -2020,8 +2021,7 @@ void ccAI::FollowPlayer()
     {
         sceVu0CopyVector( pp, lp->dirc );
         angle = RAD2DEG( pp[2] );
-        int n = checkPartyMenberNum( bp->base->id );
-        dd = DEG2RAD( angle + fpAngleOffset[n] );
+        dd = DEG2RAD( angle + fpAngleOffset[checkPartyMenberNum( bp->base->id )] );
         ccVu0ClearVector( tp );
         tp[0] += 200.0f * sinf( dd );
         tp[1] -= 200.0f * cosf( dd );
@@ -2052,7 +2052,10 @@ void ccAI::FollowPlayer()
 
             sceVu0CopyVector( s, bp->pos );
             sceVu0CopyVector( g, lp->pos );
-            if ( navi.PathFindingInDungeon( s, g ) > 0 )
+
+            int n = navi.PathFindingInDungeon( s, g );
+
+            if ( n > 0 )
             {
                 return;
             }
@@ -2066,10 +2069,11 @@ void ccAI::FollowPlayer()
         break;
     case 1:
         {
+            int n;
             float g[4];
 
             sceVu0CopyVector( g, lp->pos );
-            int n = CheckFrontObstacleF( g );
+            n = CheckFrontObstacleF( g );
             if ( n > 0 )
             {
                 if ( detourCnt <= 0 )
@@ -2160,6 +2164,7 @@ ccAI::LeavePlayer
 */
 void ccAI::LeavePlayer()
 {
+    short angle;
     float dd;
     float dist;
     float tp[4];
@@ -2184,7 +2189,8 @@ void ccAI::LeavePlayer()
     sceVu0CopyVector( posP, bp->posP );
     sceVu0CopyVector( tp, lp->posP );
     sceVu0SubVector( pp, posP, tp );
-    short angle = RAD2DEG( atan2f( pp[1], pp[0] ) );
+    dd = atan2f( pp[1], pp[0] );
+    angle = RAD2DEG( dd );
     dd = DEG2RAD( angle + 0x4000 );
     dist = distPl;
     if ( bp->moveFlag )
@@ -2249,6 +2255,7 @@ ccAI::FollowTarget
 */
 void ccAI::FollowTarget( ccChar *target )
 {
+    short ds;
     float ap[4];
     float tp[4];
     float posP[4];
@@ -2263,7 +2270,7 @@ void ccAI::FollowTarget( ccChar *target )
     sceVu0CopyVector( tp, target->pos );
     ccTransPosW2P( tp, tp );
     sceVu0SubVector( ap, tp, posP );
-    short ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
+    ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
     ds += 0x4000;
     dircTg = DEG2RAD( ds );
     ap[2] = 0.0f;
@@ -2297,10 +2304,11 @@ void ccAI::FollowTarget( ccChar *target )
         break;
     case 1:
         {
+            int n;
             float g[4];
 
             sceVu0CopyVector( g, target->pos );
-            int n = CheckFrontObstacleF( g );
+            n = CheckFrontObstacleF( g );
             if ( n > 0 )
             {
                 if ( detourCnt <= 0 )
@@ -2390,6 +2398,7 @@ ccAI::FollowTargetTown
 */
 void ccAI::FollowTargetTown( ccChar *target )
 {
+    short ds;
     float ap[4];
     float tp[4];
     float posP[4];
@@ -2404,7 +2413,7 @@ void ccAI::FollowTargetTown( ccChar *target )
     sceVu0CopyVector( tp, target->pos );
     ccTransPosW2P( tp, tp );
     sceVu0SubVector( ap, tp, posP );
-    short ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
+    ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
     ds += 0x4000;
     dircTg = DEG2RAD( ds );
     ap[2] = 0.0f;
@@ -2482,6 +2491,7 @@ ccAI::FollowTargetDirc
 */
 void ccAI::FollowTargetDirc( ccChar *target )
 {
+    short ds;
     float ap[4];
     float tp[4];
     float posP[4];
@@ -2493,7 +2503,7 @@ void ccAI::FollowTargetDirc( ccChar *target )
         sceVu0CopyVector( dirc, bodyPtr->dirc );
         sceVu0CopyVector( tp, target->posP );
         sceVu0SubVector( ap, tp, posP );
-        short ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
+        ds = RAD2DEG( atan2f( ap[1], ap[0] ) );
         ds += 0x4000;
         dircTg = DEG2RAD( ds );
         ap[2] = 0.0f;
@@ -2545,6 +2555,7 @@ ccAI::MoveP2P
 */
 float ccAI::MoveP2P( float *p1, float *p2, int runFlag )
 {
+    short ds;
     float distP;
     float dircP;
     float ap[4];
@@ -2552,7 +2563,7 @@ float ccAI::MoveP2P( float *p1, float *p2, int runFlag )
 
     sceVu0CopyVector( deg, bodyPtr->dirc );
     sceVu0SubVector( ap, p2, p1 );
-    short ds = RAD2DEG( atan2f( ap[0], -ap[1] ) );
+    ds = RAD2DEG( atan2f( ap[0], -ap[1] ) );
     dircP = DEG2RAD( ds );
     ap[2] = 0.0f;
     distP = (int)( sqrtf( sceVu0InnerProduct( ap, ap ) ) - ( (ccSpcChar *)bodyPtr )->bodyHit.radius );
@@ -2743,7 +2754,7 @@ void ccAI::RequestChatCmd( int cmd, ccChar *tp, int skillID )
 {
     ccCondition *cp;
 
-    cp = &bodyPtr->condition;
+    cp = ccGetCondition( bodyPtr );
     if ( bodyPtr->condition.paralysis || cp->sleep || cp->confusion || cp->charm )
     {
         ChatMessageConditionMinus();
@@ -2845,7 +2856,7 @@ int ccAI::ChatCommandFulfilCheck()
     ccCondition *cp;
     int i;
 
-    cp = &bodyPtr->condition;
+    cp = ccGetCondition( bodyPtr );
     if ( bodyPtr->condition.dead )
     {
         if ( !( ( rand() >> 3 ) & 3 ) )
@@ -3356,7 +3367,7 @@ int ccAI::CureOtherSPC( int sid )
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
             {
-                cd = &tp->condition;
+                cd = ccGetCondition( tp );
                 if ( cd->dead == 0 || cd->dead == 5 )
                 {
                     if ( sid == 0 )
@@ -3483,7 +3494,7 @@ int ccAI::CureOnlyCharmConfusionOtherSPC()
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
             {
-                cd = &tp->condition;
+                cd = ccGetCondition( tp );
                 if ( cd->dead == 0 || cd->dead == 5 )
                 {
                     if ( cd->charm )
@@ -3610,7 +3621,7 @@ int ccAI::CureOnlyParalysisSleepOtherSPC()
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp && tp->partyFlag > 0 )
             {
-                cd = &tp->condition;
+                cd = ccGetCondition( tp );
                 if ( cd->dead == 0 || cd->dead == 5 )
                 {
                     if ( cd->paralysis )
@@ -3747,7 +3758,7 @@ int ccAI::CurePoisonSPC()
             cp = (ccSpcChar *)getPartyMenberChar( i );
             if ( cp && cp->partyFlag > 0 )
             {
-                cd = &cp->condition;
+                cd = ccGetCondition( cp );
                 if ( cd->dead == 0 || cd->dead == 5 )
                 {
                     if ( cd->poison && !CheckSolution( 0x30000, cp ) && cp->HP < mhp )
@@ -3828,7 +3839,7 @@ int ccAI::ChatCommandDeBuffPlz()
     {
         return 0;
     }
-    cd = &bodyPtr->condition;
+    cd = ccGetCondition( bodyPtr );
     if ( bodyPtr->condition.confusion || cd->sleep || cd->charm || cd->hold || cd->paralysis || cd->dead )
     {
         return 0;
@@ -3948,7 +3959,7 @@ int ccAI::ChatCommandBuffPlz()
     {
         return 0;
     }
-    cd = &bodyPtr->condition;
+    cd = ccGetCondition( bodyPtr );
     if ( bodyPtr->condition.confusion || cd->sleep || cd->charm || cd->hold || cd->paralysis || cd->dead )
     {
         return 0;
@@ -4336,7 +4347,7 @@ ccChar *ccAI::SearchTarget( int targetType, int forceFlag )
             rp = SearchTargetNear( targetType, forceFlag );
             break;
         case 1:
-            rp = getPartyMenberChar( 0 )->targetChar;
+            rp = ccGetTargetChar( getPartyMenberChar( 0 ) );
             if ( ccCheckTarget( rp ) && !rp->condition.dead )
             {
                 if ( rp->GetBaseParam()->type & bodyPtr->GetBaseParam()->type )
@@ -4387,7 +4398,7 @@ ccChar *ccAI::SearchTargetNear( int mask, int mode )
     sceVu0CopyVector( s->posW0, bodyPtr->pos );
     s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
     s->distm = -1.0f;
-    cp = &bodyPtr->condition;
+    cp = ccGetCondition( bodyPtr );
     if ( cp->charm )
     {
         if ( mask & 6 )
@@ -4488,7 +4499,7 @@ int ccAI::CountTargetInArea( int mask, float range )
     sceVu0CopyVector( s->posP0, bodyPtr->posP );
     sceVu0CopyVector( s->posW0, bodyPtr->pos );
     s->posW0[2] += zOfst * bodyPtr->GetBaseParam()->height;
-    cp = &bodyPtr->condition;
+    cp = ccGetCondition( bodyPtr );
     if ( cp->charm )
     {
         if ( mask & 6 )
@@ -4890,7 +4901,7 @@ int ccAI::CheckHealParty( int flag )
         pp = getPartyMenberChar( i );
         if ( pp )
         {
-            cp = &pp->condition;
+            cp = ccGetCondition( pp );
             if ( pp->condition.dead )
             {
                 m |= 1;
@@ -5126,17 +5137,19 @@ ccAI::CheckItemList
 */
 int ccAI::CheckItemList( int itemID )
 {
-    ccItemList *il;
-    int n = itemID & 0xffff;
-    int c = itemID >> 16;
     int i;
+    int c;
+    int n;
+    ccItemList *il;
 
+    i = itemID & 0xffff;
+    c = itemID >> 16;
     il = saveData->GetItemList( bodyPtr->base->id );
-    for ( i = 0; i < 40; i++ )
+    for ( n = 0; n < 40; n++ )
     {
-        if ( c == il[i].category && n == il[i].id )
+        if ( c == il[n].category && i == il[n].id )
         {
-            return il[i].num;
+            return il[n].num;
         }
     }
     return 0;
@@ -5264,22 +5277,22 @@ int ccAI::ConsumeItemList( int itemID )
     int n;
     ccItemList *il;
 
-    n = itemID & 0xffff;
+    i = itemID & 0xffff;
     c = itemID >> 16;
     il = saveData->GetItemList( bodyPtr->base->id );
-    for ( i = 0; i < 40; i++ )
+    for ( n = 0; n < 40; n++ )
     {
-        if ( c != il[i].category || n != il[i].id )
+        if ( c != il[n].category || i != il[n].id )
         {
             continue;
         }
-        if ( --il[i].num <= 0 )
+        if ( --il[n].num <= 0 )
         {
-            il[i].id = -1;
-            il[i].category = -1;
-            il[i].num = 0;
+            il[n].id = -1;
+            il[n].category = -1;
+            il[n].num = 0;
         }
-        return il[i].num;
+        return il[n].num;
     }
     return -1;
 }
@@ -5564,7 +5577,7 @@ int ccAI::UseItem( int iid, ccChar *target )
     ccCondition *cp;
 
     bp = (ccSpcChar *)bodyPtr;
-    cp = &bp->condition;
+    cp = ccGetCondition( bp );
     if ( !cp->sleep && !cp->hold && !cp->paralysis && !cp->charm && !cp->confusion )
     {
         c = iid >> 16;
@@ -5701,15 +5714,15 @@ ccAI::CheckConditionMinus
 int ccAI::CheckConditionMinus( ccChar *p, int n )
 {
     int result = 0;
-    ccAttribute *ap;
-    ccBattleAbility *bp;
     ccCondition *cp;
+    ccBattleAbility *bp;
+    ccAttribute *ap;
 
     if ( !p )
     {
         p = bodyPtr;
     }
-    cp = &p->condition;
+    cp = ccGetCondition( p );
     if ( p->condition.dead != 0 && p->condition.dead != 5 )
     {
         return 0;
@@ -7914,8 +7927,6 @@ void ccAI::ChatMessageNeutral()
     int m;
     int n;
     int pn;
-    int mep;
-    int tep;
 
     if ( game->inBattle || manualSW )
     {
@@ -8006,8 +8017,10 @@ void ccAI::ChatMessageNeutral()
                     talk12:
                         tp = (ccSpcChar *)getPartyMenberChar( n );
                     }
-                    mep = ccGetEquipParam( ( (ccSpcParam *)bp->personality )->job, ( (ccSpcParam *)bp->personality )->equipment.weapon )->price;
-                    tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job, ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
+
+                    int mep = ccGetEquipParam( ( (ccSpcParam *)bp->personality )->job, ( (ccSpcParam *)bp->personality )->equipment.weapon )->price;
+                    int tep = ccGetEquipParam( ( (ccSpcParam *)tp->personality )->job, ( (ccSpcParam *)tp->personality )->equipment.weapon )->price;
+
                     if ( mep < tep )
                     {
                         ChatMessageBetterWeapon( tp->GetName() );
@@ -8867,7 +8880,7 @@ int ccAI::Reconnoiter()
     result = 0;
     tt = 0;
     bp = (ccSpcChar *)bodyPtr;
-    cp = &bp->condition;
+    cp = ccGetCondition( bp );
     if ( bp->partyFlag == 1 )
     {
         if ( ocarinaUseFlag )
@@ -8888,7 +8901,7 @@ int ccAI::Reconnoiter()
         }
         else if ( strategy == 1 )
         {
-            tt = getPartyMenberChar( 0 )->targetChar;
+            tt = ccGetTargetChar( getPartyMenberChar( 0 ) );
             if ( !ccCheckTarget( tt ) || ( tt->base->type & 0x700000f ) ||
                  ( tt->condition.dead != 0 && tt->condition.dead != 1 ) )
             {
@@ -9760,7 +9773,7 @@ ccChar *ccAI::CheckSkillOtherSPC( int sid )
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp )
             {
-                cd = &tp->condition;
+                cd = ccGetCondition( tp );
                 if ( ( tp->condition.dead == 0 || tp->condition.dead == 5 ) && !cd->hold && !cd->sleep &&
                      !cd->paralysis && !cd->charm && !cd->confusion && tp->ai->skillMask )
                 {
@@ -9828,7 +9841,7 @@ ccChar *ccAI::CheckHealSkillOtherSPC( int hp )
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp )
             {
-                cd = &tp->condition;
+                cd = ccGetCondition( tp );
                 if ( !tp->condition.dead && !cd->sleep && !cd->hold && !cd->paralysis && !cd->charm && !cd->confusion &&
                      tp->ai->skillMask & 4 && !tp->ai->CheckHealingSchedule() )
                 {
@@ -9891,7 +9904,14 @@ int ccAI::CheckSolution( int n, ccChar *tp )
     int nm2;
     int c;
 
-    c = tp ? ( (ccSpcChar *)tp )->CheckSysMsgID() : 0;
+    if ( tp )
+    {
+        c = ( (ccSpcChar *)tp )->CheckSysMsgID();
+    }
+    else
+    {
+        c = 0;
+    }
     switch ( n & 0xffff0000 )
     {
     case 0x20000:
@@ -10026,7 +10046,7 @@ int ccAI::ChatCommandHealPlz()
     {
         return result;
     }
-    cd = &bodyPtr->condition;
+    cd = ccGetCondition( bodyPtr );
     if ( bodyPtr->condition.confusion || cd->sleep || cd->charm || cd->hold || cd->paralysis || cd->dead )
     {
         return result;
@@ -10103,7 +10123,7 @@ int ccAI::ResurrectSPC()
             tp = (ccSpcChar *)getPartyMenberChar( i );
             if ( tp )
             {
-                cd = &tp->condition;
+                cd = ccGetCondition( tp );
                 if ( tp->condition.dead != 0 && tp->condition.dead != 5 && !CheckSolution( 0x50000, tp ) )
                 {
                     if ( sid == 1 )
@@ -10207,7 +10227,7 @@ int ccAI::HealSPC( ccChar *target, float rate )
             cp = (ccSpcChar *)getPartyMenberChar( i );
             if ( cp && cp->partyFlag > 0 )
             {
-                cd = &cp->condition;
+                cd = ccGetCondition( cp );
                 if ( ( cp->condition.dead == 0 || cp->condition.dead == 5 ) && IsHPUnderRate( cp, rate ) &&
                      !CheckSolution( 0x20000, cp ) && cp->HP < mhp )
                 {

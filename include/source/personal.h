@@ -357,7 +357,7 @@ public:
     }
     // invented name: the message still queued with this name (CheckSolution
     // asks before the AI offers the same help again)
-    ccAISysMsg *GetMessageByName( int name )
+    ccAISysMsg *GetMessageByName( unsigned int name )
     {
         int i;
 
