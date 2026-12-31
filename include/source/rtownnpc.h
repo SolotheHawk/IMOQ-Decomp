@@ -51,6 +51,10 @@ public:
     short changeRouteCnt;                        // 0x2b6
     short chatCnt;                               // 0x2b8
     short shopNum;                               // 0x2ba
+#if GAME >= 2
+    short transDeg;
+    short signRandPosNum;
+#endif
     float dist;                                  // 0x2bc
     float walkSpd;                               // 0x2c0
     char markPos[4];                             // 0x2c4
@@ -60,6 +64,10 @@ public:
     char * *anmTbl;                              // 0x2cc
     unsigned char thinkType;                     // 0x2d0
     unsigned char changeRouteFlag;               // 0x2d1
+#if GAME >= 2
+    unsigned char signFlag;
+    unsigned char pgRaceFlag;
+#endif
     ccObj *objHandL;                             // 0x2d4
     ccObj *objHandR;                             // 0x2d8
     ccModel *weaponL;                            // 0x2dc

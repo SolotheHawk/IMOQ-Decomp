@@ -81,11 +81,14 @@ public:
     static ccBossKyvia03 *KYVIATHIS;
     static kyviaCore *CORE_THIS;
 
+#if GAME >= 2
+    unsigned char CinemaFlg;
+#endif
     ccClump *clumpx;                             // 0x29350
     ccClump *clumpw;                             // 0x29354
     ccAnm *anmw;                                 // 0x29358
     ccAnm *DiscAnm;                              // 0x2935c
-    float DiscPos[4];                            // 0x29360
+    sceVu0FVECTOR DiscPos;                       // 0x29360
     short DiscLV;                                // 0x29370
     short DiscMaxLV;                             // 0x29372
     sceVu0FVECTOR CamPos;                        // 0x29380

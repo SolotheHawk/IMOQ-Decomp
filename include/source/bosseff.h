@@ -804,6 +804,9 @@ public:
     ccBossEffRefrectionLaser( float *sp, float *ep, ccChar * *refChar, int tpNum, void (*func)(ccChar *) );
     void OffEnabled();
 
+#if GAME >= 2
+    int unk_10;
+#endif
     CONNECTION_T m_connection[16];               // 0x10
     void (*m_func)(ccChar *);                    // 0x210
     ccChar * *m_refCharTbl;                      // 0x214
@@ -854,6 +857,9 @@ public:
     void _Fall();
     void _Concentrate( ccBossEffStarDustFlash::STAR_T * );
 
+#if GAME >= 2
+    int unk_10;
+#endif
     STAR_T *m_starTbl;                           // 0x10
     ccEff m_star __attribute__( ( aligned( 16 ) ) ); // 0x20
     int m_tblNum;                                // 0x90
@@ -1430,6 +1436,10 @@ public:
     ccChar *m_master;                            // 0x1c44
     void (*m_funcCB)(ccChar *, float *, int);    // 0x1c48
     int m_fallSEOne;                             // 0x1c4c
+#if GAME >= 2
+    // only the size shows it
+    int unk_1c50;
+#endif
 };
 
 class ccBossEffFlush : public ccIBossEff
@@ -1453,14 +1463,21 @@ public:
     virtual ~ccBossEffTeraLaser();
     ccBossEffTeraLaser( float *pos, float *dirc, float *scale, float *tpos, int (*funcCB)(float *) );
 
+#if GAME >= 2
+    ccParticleGenerator *m_gp;
+#endif
     ccClump *m_cmpLaser;                         // 0x10
     ccAnm *m_anmShock;                           // 0x14
     ccIBossEff *m_energyGrow;                    // 0x18
     ccEff *m_auraLay;                            // 0x1c
-    float m_pos[4];                              // 0x20
-    float m_targetPos[4];                        // 0x30
-    float m_dirc[4];                             // 0x40
-    float m_scale[4];                            // 0x50
+#if GAME >= 2
+    ccAnm *m_anmHead;
+    ccClump *m_cmpHead;
+#endif
+    sceVu0FVECTOR m_pos;                         // 0x20
+    sceVu0FVECTOR m_targetPos;                   // 0x30
+    sceVu0FVECTOR m_dirc;                        // 0x40
+    sceVu0FVECTOR m_scale;                       // 0x50
     float m_camPos[4];                           // 0x60
     float m_camView[4];                          // 0x70
     float m_rotBasePos[4];                       // 0x80

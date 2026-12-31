@@ -206,6 +206,13 @@ enum
 // the save files on a card (invented name)
 #define SAVE_FILE_NUM 12
 
+#if GAME >= 2
+struct pgRaceResult
+{   // size 0x4
+    short time;
+    short pgid;
+};
+#endif
 class ccSaveData
 {   // size 0x8530
 public:
@@ -396,7 +403,13 @@ public:
     char mapMode[3];                             // 0x842d
     char strWinMode;                             // 0x8430
     char cameraMode;                             // 0x8431
+#if GAME >= 2
+    pgRaceResult pgRaceResultTown[4][3];
+    char pgRacePrize[4][3];
+    char reserved[190];
+#else
     char reserved[250];                          // 0x8432
+#endif
     // invented names: inline bit tests (ccSpcCheckLevelUp)
     int CheckPartyMember( int n ) { return partyMemberFlag & ( 1 << n ); }
     int CheckPartyMemberExp( int n ) { return partyMemberExp & ( 1 << n ); }

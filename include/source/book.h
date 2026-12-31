@@ -127,7 +127,11 @@ public:
     ccKanji * msg[140];                          // 0x18
     int sel;                                     // 0x248
     CHARINFO charData[68];                       // 0x24c
+#if GAME >= 2
+    ENEMYINFO enemyData[333];
+#else
     ENEMYINFO enemyData[303];                    // 0x222c
+#endif
     int scrollTop;                               // 0x4cc8
     int isSubWinOpen;                            // 0x4ccc
     int now;                                     // 0x4cd0

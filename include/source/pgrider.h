@@ -43,6 +43,11 @@ public:
     unsigned char stopFlag : 1;                  // 0xe0
     unsigned char runFlag : 1;                   // 0xe0
     unsigned char lostHeadFlag : 1;              // 0xe0
+#if GAME >= 2
+    unsigned char autoSearchMode : 1;
+    unsigned char chatRequest : 1;
+    char chatText[80];
+#endif
     short actNum;                                // 0xe2
     short actNumOld;                             // 0xe4
     short anmFlag;                               // 0xe6
@@ -55,16 +60,28 @@ public:
     int cnt;                                     // 0xfc
     int id;                                      // 0x100
     int cycle;                                   // 0x104
+#if GAME >= 2
+    int autoTraveling;
+    int idling;
+    int searchWait;
+#endif
     sceVu0FVECTOR posView;                       // 0x110
     float posCam[4];                             // 0x120
     float posEye[4];                             // 0x130
     float angle[4];                              // 0x140
     float movePos[4];                            // 0x150
     float moveSpeed[4];                          // 0x160
+#if GAME >= 2
+    float targetPos[4];
+    float goalRange;
+#endif
     ccCharHit bodyHit;                           // 0x170
     ccStream *ccscPG;                            // 0x1c0
     ccClump *clumpPG;                            // 0x1c4
     ccAnm *anmPG;                                // 0x1c8
+#if GAME >= 2
+    char *targetName;
+#endif
 };
 void ccPuccigusoStart( int num );
 

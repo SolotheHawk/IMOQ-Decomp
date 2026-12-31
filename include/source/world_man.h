@@ -177,6 +177,9 @@ public:
     ccLayer *effLayer;                           // 0x4c8
     ccLayer *charLayer;                          // 0x4cc
     ccLayer *refLayer;                           // 0x4d0
+#if GAME >= 2
+    ccLayer *cloudLayer;
+#endif
 };
 
 struct EVENTAREACCS

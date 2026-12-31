@@ -33,6 +33,10 @@ public:
     ROOTTOWN03();
     ~ROOTTOWN03();
 
+#if GAME >= 2
+    ccLayer *mapLayer2;
+    ccLayer *flagLayer;
+#endif
     ccAnm * waterAnm[3];                         // 0x1b0
     ccClump * bg2[5];                            // 0x1bc
     ccTexChunkDesc desc;                         // 0x1d0

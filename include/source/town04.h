@@ -31,6 +31,10 @@ public:
     ~ROOTTOWN04();
     ROOTTOWN04();
 
+#if GAME >= 2
+    ccLayer *mapLayer2;
+    ccLayer *flagLayer;
+#endif
     LENSFLARE *lensflare;                        // 0x1b0
     ccStream *effccs;                            // 0x1b4
     CLOUD * cloud[25];                           // 0x1b8

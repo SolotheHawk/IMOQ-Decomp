@@ -209,6 +209,9 @@ public:
     ccChar *bodyPtr;                             // 0x18
     ccChar *targetPtr;                           // 0x1c
     ccChar *targetPtrCCmd;                       // 0x20
+#if GAME >= 2
+    ccChar *targetPtrAssign;
+#endif
     char chatText[80];                           // 0x24
     short remoteCmd;                             // 0x74
     short chatCmd;                               // 0x76
@@ -227,6 +230,10 @@ public:
     char dmgMsgCnt;                              // 0x91
     short actDummy;                              // 0x92
     short actSkill;                              // 0x94
+#if GAME >= 2
+    short damageMax;
+    short damageMax2;
+#endif
     short lastMarker;                            // 0x96
     short noMoveCnt;                             // 0x98
     unsigned short gDeg;                         // 0x9a

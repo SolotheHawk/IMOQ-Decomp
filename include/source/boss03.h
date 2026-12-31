@@ -254,6 +254,12 @@ public:
     int m_laserCount;                            // 0x52714
     int m_laserChargeSE;                         // 0x52718
     int m_leafGrowSE;                            // 0x5271c
+#if GAME >= 2
+    int unk_52720;
+    int unk_52724;
+    int unk_52728;
+    int unk_5272c;
+#endif
     float m_blurRad;                             // 0x52720
     float m_blurScale;                           // 0x52724
     ccBoss03LaserShock m_laserShock[12] __attribute__( ( aligned( 16 ) ) ); // 0x52730

@@ -41,7 +41,14 @@ public:
     int m_pauseFlag;                             // 0x29350
     ccIBossEff *m_bossEff;                       // 0x29354
     ENTRYAFTERIMAGE_T m_eai __attribute__( ( aligned( 16 ) ) ); // 0x29360
+#if GAME >= 2
+    sceVu0FVECTOR m_rotSpeed;
+    float unk_293c0;
+    float unk_293c4;
+    sceVu0FVECTOR unk_293d0;
+#else
     unsigned short m_rotSpeed[4];                // 0x293b0
+#endif
 };
 
 class ccBoss08Eye : public ccBoss
@@ -67,7 +74,15 @@ public:
     float m_rotDirc[4];                          // 0x29380
     float m_moveDircB;                           // 0x29390
     float m_moveSpdB;                            // 0x29394
+#if GAME >= 2
+    sceVu0FVECTOR unk_293a0;
+#endif
     float m_colorBlend;                          // 0x29398
+#if GAME >= 2
+    float unk_293b4;
+    float unk_293b8;
+    sceVu0FVECTOR unk_293c0;
+#endif
 } __attribute__( ( aligned( 8 ) ) ); // alignment from the retail layout
 
 class ccBoss08_c : public ccBoss
@@ -124,6 +139,9 @@ public:
     ccIBossEff * m_effLaser[16];                 // 0x29358
     ccParticleGenerator *m_genEnergy;            // 0x29398
     ccBoss08KillerEye m_killerEyeTbl[3];         // 0x293a0
+#if GAME >= 2
+    int unk_a4f40;
+#endif
     int m_stageEff;                              // 0xa4ee0
     int m_patMode;                               // 0xa4ee4
     ccIBossEff *m_bossEff;                       // 0xa4ee8
@@ -134,6 +152,11 @@ public:
     int m_attackIndex;                           // 0xa4f24
     int m_attackSlave;                           // 0xa4f28
     int m_slvAtkMode;                            // 0xa4f2c
+#if GAME >= 2
+    int m_playStreamFlag;
+    // only the size shows it
+    int unk_a4f94[4];
+#endif
 };
 void ccThBoss08c_Main( ccTscb *tscb );
 void _RefrectLaserCB( ccChar *ch );

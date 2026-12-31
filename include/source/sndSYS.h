@@ -86,6 +86,10 @@ public:
     unsigned char evVoiceFlag;                   // 0x136
     unsigned char sqReadyFlag;                   // 0x137
     unsigned char staffRollFlag;                 // 0x138
+#if GAME >= 2
+    unsigned char rejectWavFlag;
+    unsigned char pgRaceFlag;
+#endif
     int wavCode;                                 // 0x13c
     int voiceCmdBuf[2];                          // 0x140
     int testVelocity;                            // 0x148

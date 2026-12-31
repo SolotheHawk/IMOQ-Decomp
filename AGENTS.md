@@ -48,7 +48,11 @@ Mutation (Vol. 2, `SLUS_205.62`), Outbreak (Vol. 3, `SLUS_205.63`) and Quarantin
 serves all four: Infection is the default build; `make GAME=mutation` compiles the same files into `build/mutation/obj` with `GAME` defined as
 the volume. Their program files are in `iso/<game>/`.
 
-- **Infection comes first** (the user, 2026-12-31): no lane or matching work on the others until its source is finished satisfactorily.
+- **Mutation is the current work; Infection's clean-up is on hold** (the user, 2026-12-31): its count is complete, and its open leads wait. Outbreak and
+  Quarantine gain from Mutation's work and get none of their own yet.
+- **Layouts:** Mutation's classes follow the debug info of the Japanese Vol. 3 (`tools/build/dwarf1 type iso/jp3/SLPS_251.58 NAME`), not Vol. 2's. A member no disc
+  names is `unk_<offset>`, with Mutation's offset, placed by the code that uses it (`port -d`). What differs only because a disc is Japanese stays as ours
+  (save data's `voice` and `strWinMode`, the name entry, the memory card texts).
 - **After any change to shared source or a header, no other game may lose a match** (`port GAME`; `lane merge` tests it). Such a loss is evidence:
   Outbreak and Quarantine were built by another compiler, so a spelling exact here that breaks a match there is probably not the original's, and one that
   makes a function match there is confirmed.
@@ -131,7 +135,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `locals` | `locals UNIT SYMBOL`: each local's register or slot, retail beside ours. `-m`, `-v`: functions with an accessor too few or too many; `-o`: declaration order |
 | `regs` | `regs UNIT SYMBOL [NAME=REG...]`: why the registers differ, and which local has to move |
 | `sister` | `sister [-d] jp1\|jp2\|jp3 SYMBOL`: the same function on a Japanese disc. `-c UNIT SYMBOL`: our source by the older compiler; `-m`: matched functions it disagrees with |
-| `port` | `port GAME [UNIT...]`, `port -s SYMBOL GAME`: another game built from our source |
+| `port` | `port GAME [UNIT...]`: another game built from our source; `port -s SYMBOL GAME`: one function; `port -d SYMBOL GAME`: its code beside ours |
 | `clones` | `clones [-m MIN%] [UNIT...]`: unmatched functions that nearly repeat another one |
 | `helpers` | `helpers WORD...`: the inline helpers that exist (search before inventing one); `-d`: the same body in several files |
 | `decompile` | `decompile SYMBOL...`, `decompile -u`: Ghidra's draft, never source (Repository hygiene) |

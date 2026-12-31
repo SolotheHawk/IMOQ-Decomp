@@ -30,8 +30,13 @@ public:
     unsigned int readlsn;                        // 0x08
     sceCdlFILE fpData;                           // 0x0c
     sceCdlFILE fpSound;                          // 0x30
+#if GAME >= 2
+    sceCdlFILE fpStream[6];
+    sceCdlFILE fpStreamP[6];
+#else
     sceCdlFILE fpStream[5];                      // 0x54
     sceCdlFILE fpStreamP[5];                     // 0x108
+#endif
     sceCdCLOCK clock;                            // 0x1bc
 };
 void ccLoadModule( char *name, int args, char *argp );

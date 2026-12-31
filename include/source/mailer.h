@@ -62,7 +62,11 @@ public:
     char *MailviewList;                          // 0x04
     ccClump *NowPhot;                            // 0x08
     ccClump *OldPhot;                            // 0x0c
+#if GAME >= 2
+    char *PhotName[30];
+#else
     char *PhotName[27];                          // 0x10
+#endif
     ccStream *Tempstream;                        // 0x7c
     int PrePos;                                  // 0x80
     int Predel;                                  // 0x84

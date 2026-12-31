@@ -312,6 +312,9 @@ public:
     short chatEquipStatus[2];                    // 0x10e
     ccEquipment chatEquip[2];                    // 0x112
     short mailCnt;                               // 0x12a
+#if GAME >= 2
+    short pgRaceAdult;
+#endif
     short protect[12];                           // 0x12c
     short protectCnt[12];                        // 0x144
     ccChar * protectChar[12];                    // 0x15c

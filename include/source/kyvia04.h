@@ -92,7 +92,11 @@ public:
     static ccBossKyvia04 *KYVIATHIS;
     static kyviaCore *CORE_THIS;
 
+#if GAME >= 2
+    unsigned char CinemaFlg;
+#else
     ccBossEffCinemaFade *CinemaFade;             // 0x29350
+#endif
     ccClump *clumpx;                             // 0x29354
     ccClump *clumpw;                             // 0x29358
     ccAnm *anmw;                                 // 0x2935c

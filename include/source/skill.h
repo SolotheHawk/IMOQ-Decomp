@@ -69,6 +69,9 @@ public:
     float cHeight;                               // 0x50
     short acFlag;                                // 0x54
     sceVu0FVECTOR tPos;                          // 0x60
+#if GAME >= 2
+    float unk_70[4];
+#endif
     ccChar *creator;                             // 0x70
     ccChar *target;                              // 0x74
     ccClump *clump;                              // 0x78

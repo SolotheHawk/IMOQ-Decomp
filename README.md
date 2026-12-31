@@ -22,8 +22,8 @@ This repository holds no game data. To build or check anything you need your own
 | **Quarantine** (Vol. 4) | 2,839 of 4,737 | 34% |
 <!-- figures:end series -->
 
-Nobody has worked on Mutation, Outbreak or Quarantine yet: their figures are what Infection's source already gives when it
-is built for them as it stands.
+Work on Mutation has begun, with its class layouts. Nobody has worked on Outbreak or Quarantine yet: their figures are what
+the shared source gives when it is built for them.
 
 ### Infection
 

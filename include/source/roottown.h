@@ -29,7 +29,11 @@ public:
     int cloudFlag;                               // 0x04
     float cx;                                    // 0x08
     float cy;                                    // 0x0c
+#if GAME >= 2
+    ccMask * map[4];
+#else
     ccMask * map[3];                             // 0x10
+#endif
     int lightNum;                                // 0x1c
     ccLight * lightList[20];                     // 0x20
     ccClump * cbg[3];                            // 0x70

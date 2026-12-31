@@ -55,6 +55,9 @@ public:
     int Range;                                   // 0xd0
     int HiRange;                                 // 0xd4
     float MaxRenge;                              // 0xd8
+#if GAME >= 2
+    float MaxZRenge;
+#endif
     float Xrot;                                  // 0xdc
     // invented name: the camera's X rotation (retail loads it ahead of the constants it is compared with)
     float GetXrot() { return Xrot; }
@@ -64,7 +67,7 @@ public:
     short RemitRot;                              // 0xe6
     int count;                                   // 0xe8
     int Pushcount;                               // 0xec
-    float RotZ[4];                               // 0xf0
+    sceVu0FVECTOR RotZ;                          // 0xf0
     float ZrotCont;                              // 0x100
     float BasisRot;                              // 0x104
     float LimitRot;                              // 0x108
