@@ -331,65 +331,6 @@ static inline GROWTH_PARAM *GetTownGrowth( ccSaveData *data, int town )
     return &data->growth[town];
 }
 
-// invented name: whether each of the guso's values is close to the adult's
-// (retail computes all five differences first, then tests them)
-static inline void JudgeGrowth( short *judge, GROWTH_PARAM *adult,
-                                GROWTH_PARAM *now )
-{
-    short pure;
-    short iq;
-    short cruel;
-    short crooked;
-    short smell;
-
-    smell = adult->smell - now->smell;
-    crooked = adult->crooked - now->crooked;
-    cruel = adult->cruel - now->cruel;
-    iq = adult->iq - now->iq;
-    pure = adult->pure - now->pure;
-
-    if ( smell >= -7 && smell < 8 )
-    {
-        judge[0] = 1;
-    }
-    else
-    {
-        judge[0] = 0;
-    }
-    if ( crooked >= -7 && crooked < 8 )
-    {
-        judge[1] = 1;
-    }
-    else
-    {
-        judge[1] = 0;
-    }
-    if ( cruel >= -7 && cruel < 8 )
-    {
-        judge[2] = 1;
-    }
-    else
-    {
-        judge[2] = 0;
-    }
-    if ( iq >= -7 && iq < 8 )
-    {
-        judge[3] = 1;
-    }
-    else
-    {
-        judge[3] = 0;
-    }
-    if ( pure >= -7 && pure < 8 )
-    {
-        judge[4] = 1;
-    }
-    else
-    {
-        judge[4] = 0;
-    }
-}
-
 // invented name: the magnitude of a short
 static inline short ccAbsShort( short v )
 {
@@ -1319,7 +1260,53 @@ void ccPGuso::paramCalc()
     }
     else if ( grow.size >= pgSize[3] )
     {
-        JudgeGrowth( judge, gp, &grow );
+        short diff[5];
+
+        diff[0] = gp->smell - grow.smell;
+        diff[1] = gp->crooked - grow.crooked;
+        diff[2] = gp->cruel - grow.cruel;
+        diff[3] = gp->iq - grow.iq;
+        diff[4] = gp->pure - grow.pure;
+        if ( diff[0] >= -7 && diff[0] < 8 )
+        {
+            judge[0] = 1;
+        }
+        else
+        {
+            judge[0] = 0;
+        }
+        if ( diff[1] >= -7 && diff[1] < 8 )
+        {
+            judge[1] = 1;
+        }
+        else
+        {
+            judge[1] = 0;
+        }
+        if ( diff[2] >= -7 && diff[2] < 8 )
+        {
+            judge[2] = 1;
+        }
+        else
+        {
+            judge[2] = 0;
+        }
+        if ( diff[3] >= -7 && diff[3] < 8 )
+        {
+            judge[3] = 1;
+        }
+        else
+        {
+            judge[3] = 0;
+        }
+        if ( diff[4] >= -7 && diff[4] < 8 )
+        {
+            judge[4] = 1;
+        }
+        else
+        {
+            judge[4] = 0;
+        }
         judge[5] = 0;
         for ( i = 0; i < 5; i++ )
         {
