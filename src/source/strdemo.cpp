@@ -41,6 +41,7 @@ static void Func_str0610( ccTscb *tscb );
 static void Func_str9003( ccTscb *tscb );
 static void Func_str0770( ccTscb *tscb );
 static void Func_str0780( ccTscb *tscb );
+static void Func_str0880( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
 static void Func_str9204( ccTscb *tscb );
@@ -76,6 +77,8 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
 #if GAME >= 2
     { "str0770", Func_str0770 },
     { "str0780", Func_str0780 },
+    { "str0880", Func_str0880 },
+    { "str0885", Func_str0880 },
     { "str0932", Func_str0932 },
     { "str9903", Func_str9903 },
     { "str9204", Func_str9204 },
@@ -2695,6 +2698,86 @@ static void Func_str0780( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str0880
+================
+*/
+static void Func_str0880( ccTscb *tscb )
+{
+    static float hitRot0880[4][4] = {
+        { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f },
+        { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f }
+    };
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    int hitRotCnt;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd; // the debug info records it; nothing reads it
+    bs = ectrl->bs;
+    br = ectrl->br;
+    ccs->drawEnv->SetFog( 0.0f, 4000.0f, 0.0f, 60.0f, 0x78145a );
+    hitRotCnt = 0;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 601:
+            case 602:
+            case 603:
+            case 604:
+                ccHitMarkStrNote( eventExNote, hitRot0880[hitRotCnt++], strEffLayer );
+                break;
+            default:
+                switch ( eventExNoteParam % 10 )
+                {
+                case 1:
+                    rn->Start();
+                    break;
+                case 2:
+                    rn->Stop();
+                    break;
+                case 3:
+                    br->Start();
+                    break;
+                case 4:
+                    br->Stop();
+                    break;
+                case 5:
+                    bs->Reflex( 1.015f, 0x50808080 );
+                    break;
+                case 6:
+                    bs->Stop();
+                    break;
+                }
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 
 #if GAME >= 2
 /*
