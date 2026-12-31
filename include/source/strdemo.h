@@ -355,6 +355,8 @@ public:
     // (retail loads them before the other arguments of the calls they feed)
     ccCoord *Coord() { return coord; }
     void *Param() { return tbl->param; }
+    // invented name: the current object's table entry (retail's record shows SetObj taking it from an inline)
+    ccEventObjTbl *Tbl() { return tbl; }
     // starts at the table's first object
     ccEventObj( ccStream *l_ccs, ccEventObjTbl *l_tbl )
     {

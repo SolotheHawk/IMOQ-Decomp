@@ -398,7 +398,7 @@ ccCoord *ccEventObj::SetObj( unsigned int eventNum )
 {
     ccEventObjTbl *l_tbl;
 
-    l_tbl = tbl;
+    l_tbl = Tbl();
     if ( l_tbl->eventNum < eventNum )
     {
         do
@@ -1633,7 +1633,7 @@ static void Func_str0580( ccTscb *tscb )
             {
                 if ( evobj->SetObj( eventExNoteParam ) )
                 {
-                    switch ( evobj->tbl->type )
+                    switch ( evobj->Tbl()->type )
                     {
                     case 0:
                         ccEffPart0580::Create(
@@ -1785,7 +1785,7 @@ static void Func_str0581( ccTscb *tscb )
             {
                 if ( evobj->SetObj( eventExNoteParam ) )
                 {
-                    switch ( evobj->tbl->type )
+                    switch ( evobj->Tbl()->type )
                     {
                     case 0:
                         ccEffPart0580::Create(
