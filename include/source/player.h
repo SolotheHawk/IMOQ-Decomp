@@ -41,6 +41,7 @@ public:
     int P2WPos( float *wp, float *pp );
     void SetTargetDirc();
     void SetTargetDist();
+    ccChar *GetTargetChar() { return targetChar; } // invented name
     // invented name: the character's parameters as a party member's (the
     // constructor reads the velocity and the width through it: retail loads
     // this into v0 at both)

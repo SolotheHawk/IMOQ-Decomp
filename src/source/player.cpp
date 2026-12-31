@@ -1350,7 +1350,7 @@ void ccPlayer::SetTargetDist()
     float ap[4];
     float bp[4];
     ccChar *tp;
-    tp = targetChar;
+    tp = GetTargetChar();
     if ( ccCheckTarget( tp ) )
     {
         if ( tp->condition.dead == 0 )
