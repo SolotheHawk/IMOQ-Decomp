@@ -331,16 +331,6 @@ static inline GROWTH_PARAM *GetTownGrowth( ccSaveData *data, int town )
     return &data->growth[town];
 }
 
-// invented name: the magnitude of a short
-static inline short ccAbsShort( short v )
-{
-    if ( v < 0 )
-    {
-        return -v;
-    }
-    return v;
-}
-
 // invented name: counts one more of a kind of guso raised, up to 10000
 static inline void CountInu( ccSaveData *data, int n )
 {
@@ -1346,11 +1336,25 @@ void ccPGuso::paramCalc()
     food[2] = gp->cruel - grow.cruel;
     food[3] = gp->iq - grow.iq;
     food[4] = gp->pure - grow.pure;
-    tmp = ccAbsShort( food[0] );
+    if ( food[0] < 0 )
+    {
+        tmp = -food[0];
+    }
+    else
+    {
+        tmp = food[0];
+    }
     needFood = 0;
     for ( i = 0; i < 4; i++ )
     {
-        tmp2 = ccAbsShort( food[i + 1] );
+        if ( food[i + 1] < 0 )
+        {
+            tmp2 = -food[i + 1];
+        }
+        else
+        {
+            tmp2 = food[i + 1];
+        }
         if ( tmp < tmp2 )
         {
             tmp = tmp2;
