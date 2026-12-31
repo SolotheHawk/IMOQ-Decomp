@@ -493,6 +493,12 @@ void ccSeOn( int code )
     SETBL *se;
 
     se = &seData[code];
+#if GAME >= 2
+    if ( se->progNo < 0 )
+    {
+        return;
+    }
+#endif
     // one statement, as in retail's line table; the value nobody uses keeps a branch where ccSndEvRequest expands this
     sceMSIn_PutMsg( msinCtxPtr, se->port, (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) == 0
         ? sceMSIn_PutMsg( msinCtxPtr, se->port,
@@ -518,6 +524,12 @@ void ccSeOnNote( int code, char note )
         note = 127;
     }
     se = &seData[code];
+#if GAME >= 2
+    if ( se->progNo < 0 )
+    {
+        return;
+    }
+#endif
     // one statement, as in retail's line table; the value nobody uses keeps a branch where ccSndEvRequest expands this
     sceMSIn_PutMsg( msinCtxPtr, se->port, (unsigned char)( se->ch | 0xc0 ) | ( se->progNo & 0x7f ) << 8 ) == 0
         ? sceMSIn_PutMsg( msinCtxPtr, se->port,
@@ -539,6 +551,12 @@ void ccSeOn3D( int code, float *pos )
     unsigned short cdeg;
 
     se = &seData[code];
+#if GAME >= 2
+    if ( se->progNo < 0 )
+    {
+        return;
+    }
+#endif
     velocity = calcVel( pos, se );
     if ( velocity > se->velocity )
     {
@@ -654,6 +672,12 @@ int ccSeOn3DLoop( int code, float *pos )
     int i;
 
     se = &seData[code];
+#if GAME >= 2
+    if ( se->progNo < 0 )
+    {
+        return -1;
+    }
+#endif
     velocity = calcVel( pos, se );
     if ( velocity == -1 )
     {
@@ -2480,6 +2504,12 @@ void ccEvVoiceStop()
 {
     int i;
 
+#if GAME >= 2
+    if ( ccSnd->pgRaceFlag )
+    {
+        return;
+    }
+#endif
     ccSnd->evVoiceFlag = 1;
     for ( i = 0; i < 2; i++ )
     {

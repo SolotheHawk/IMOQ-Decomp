@@ -3,6 +3,10 @@
 #include "source/filelib.h"
 #include "source/datatbl.h"
 #include "source/loaddisp.h"
+#if GAME >= 2
+#include "source/sndSYS.h"
+#include "source/sndlib.h"
+#endif
 #include "sdk/libcdvd.h"
 #include "sdk/sifdev.h"
 #include "system/cdvd.h"
@@ -514,6 +518,12 @@ void ccLoadResourceFL()
 
     if ( sceneFileListNum )
     {
+#if GAME >= 2
+        if ( ccSnd )
+        {
+            ccEvVoiceStop();
+        }
+#endif
         ccFileExistCheck( 0 );
         addFileCheck = 1;
         tsm = ccStartThread( ccFileListLoad, 16, 4096 );
@@ -991,6 +1001,12 @@ static void ccLoadFLStart()
     int i = 0;
     int sec = 0;
 
+#if GAME >= 2
+    if ( ccSnd )
+    {
+        ccEvVoiceStop();
+    }
+#endif
     ccFileExistCheck( 1 );
     tsm = ccStartThread( ccFileListLoad, 16, 4096 );
     tsm->SetParam( 0, 1 );
