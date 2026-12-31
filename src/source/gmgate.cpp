@@ -31,7 +31,7 @@ void ccSetChaosGate()
     float ldirc[4];
     ccDummyPosChunk *dmy;
 
-    dmy = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunkAdrsF( "DMY_gate", 0 );
+    dmy = (ccDummyPosChunk *)worldman->roottown->ccs->GetChunk( "DMY_gate" );
     ldirc[0] = 0.0f;
     ldirc[1] = 0.0f;
     ldirc[2] = DEG2RAD( -32768 );

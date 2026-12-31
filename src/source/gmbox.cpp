@@ -243,7 +243,7 @@ void ccGimBox::invokeTrap()
     ccChar *ltg;
 
     ccSpcMessageOpenTrapBox();
-    ltg = affectPerson;
+    ltg = GetAffectPerson();
     switch ( entParam.param[2] )
     {
     case 0:
