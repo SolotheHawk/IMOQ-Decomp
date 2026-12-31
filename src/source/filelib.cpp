@@ -74,6 +74,32 @@ static FILEDATA *categoryFDTbl[20] =
     directCCSTbl
 };
 
+#if GAME >= 2
+// where each category's file starts on the disc
+static unsigned long cateCDOfsTbl[20] =
+{
+    0x0,
+    0xf800,
+    0x9f800,
+    0xe7800,
+    0x1211800,
+    0x1291800,
+    0x12cb000,
+    0x1379800,
+    0x184a800,
+    0x1852000,
+    0x1d3e000,
+    0x213f000,
+    0x225c000,
+    0x2347000,
+    0x314f800,
+    0x3600000,
+    0x41f1000,
+    0x6003800,
+    0x73d4800,
+    0x0,
+};
+#else
 static unsigned long cateCDOfsTbl[20] =
 {
     0x0,
@@ -97,6 +123,7 @@ static unsigned long cateCDOfsTbl[20] =
     0x7268000,
     0x0,
 };
+#endif
 
 static int addFileCheck;
 static int directNum;
@@ -765,6 +792,12 @@ static void ccFileListLoad( void *data )
                 ccLoadDispInit();
             }
         }
+#if GAME >= 2
+        if ( ccSnd )
+        {
+            ccSnd->rejectWavFlag = 1;
+        }
+#endif
     }
 
     rb0 = new ccStreamReader;
@@ -905,6 +938,12 @@ static void ccFileListLoad( void *data )
     }
     else
     {
+#if GAME >= 2
+        if ( ccSnd )
+        {
+            ccSnd->rejectWavFlag = 0;
+        }
+#endif
         tsm->SetParam( 0, 0 );
         while ( 1 )
         {
