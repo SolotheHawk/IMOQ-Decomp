@@ -89,3 +89,8 @@ accessor.
 MainStr DISP_FC/RANGE_T/NO_DISP_FC: given Main's values (sister declares the same three, with the same eight-line
 opening before `ccEff *tex`; effect.cpp's MainStr is written the same way). Unexplained: ccThParticle `num`, the
 condition effect's tx3, tx4, ffp0-ffp3.
+
+## skill.cpp unread
+_ccSkillRequest `ii`, NoteEventAffect `p1`-`p3`, ccGetArmsEffectAttribute `n`, FallSystem `LAG`/`TC2`/`TC3`,
+UpheavalSystem `dmg`: unexplained. Vol. 1 records every one without storage too (`sister -l jp1`) and uses none
+(UpheavalSystem's TC constants are used, FallSystem's only TC1). No record to go by. Left.
