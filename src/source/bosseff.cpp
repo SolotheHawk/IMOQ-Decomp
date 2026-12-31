@@ -4159,23 +4159,23 @@ void ccBossEffIceBreak::Draw()
         if ( m_count++ >= 60 )
         {
             float tpos[4];
-            float dirc[4];
             float r[4];
+            float dirc[4];
             sceVu0CopyVector( tpos, m_tPos );
             m_proccess++;
             scFadeDef->EntryFlash( 30, 0x80e0ffff );
             tpos[2] += 100.0f;
-            ccVu0ZeroVector( r );
-            dirc[0] = 0.0f;
-            dirc[1] = PI / 2.0f;
-            dirc[2] = -PI;
-            dirc[3] = -PI / 2.0f;
+            ccVu0ZeroVector( dirc );
+            r[0] = 0.0f;
+            r[1] = PI / 2.0f;
+            r[2] = -PI;
+            r[3] = -PI / 2.0f;
             for ( i = 0; i < 4; i++ )
             {
-                r[2] = dirc[i];
-                effIceRock( tpos, r, 50.0f, 0.2f, 10 );
-                effIceRock( tpos, r, 25.0f, 1.0f, 5 );
-                effIceRock( tpos, r, 10.0f, 5.0f, 1 );
+                dirc[2] = r[i];
+                effIceRock( tpos, dirc, 50.0f, 0.2f, 10 );
+                effIceRock( tpos, dirc, 25.0f, 1.0f, 5 );
+                effIceRock( tpos, dirc, 10.0f, 5.0f, 1 );
             }
             m_bEnabled = 0;
         }
@@ -5916,8 +5916,8 @@ void ccBossEffStarDustFlash::_CameraDown()
     float centerDirc;
     float mat[4][4];
     float offset[4];
-    float vp[4];
     float cp[4];
+    float vp[4];
     float camRot[4];
     float h;
 
@@ -5937,11 +5937,11 @@ void ccBossEffStarDustFlash::_CameraDown()
         sceVu0RotMatrixZ( mat, mat, centerDirc );
         sceVu0RotMatrixZ( mat, mat, -PI / 2.0f );
         sceVu0ApplyMatrix( offset, mat, offset );
-        sceVu0AddVector( vp, tposP, offset );
-        ccTransPosP2W( vp, vp );
-        sceVu0CopyVector( cp, m_targetPos );
-        cp[2] += 300.0f;
-        cmn_bossCam->SetFreeCamPosView( vp, cp );
+        sceVu0AddVector( cp, tposP, offset );
+        ccTransPosP2W( cp, cp );
+        sceVu0CopyVector( vp, m_targetPos );
+        vp[2] += 300.0f;
+        cmn_bossCam->SetFreeCamPosView( cp, vp );
     }
     else
     {
@@ -6564,43 +6564,39 @@ void ccBossEffRefrectionLaser::Draw()
         ccSetCoordMatrix( m_cmpHead, matObj );
         m_cmpHead->Draw();
     }
-    {
-        int i;
-
         for ( i = 0; i < 15; i++ )
+    {
+        if ( co[1].status == 0 )
         {
-            if ( co[1].status == 0 )
-            {
-                ccTransPosW2P( spP, co->pos );
-                ccTransPosW2P( npP, co[1].pos );
-                s = ccGetDist3D( spP, npP ) / 2000.0f;
-                sceVu0UnitMatrix( mat );
-                mat[2][2] = s;
-                sceVu0RotMatrixX( mat, mat, -PI / 2.0f );
-                sceVu0RotMatrixX( mat, mat, atan2f( spP[2] - npP[2], ccGetDist( spP, npP ) ) );
-                sceVu0RotMatrixZ( mat, mat, ccGetDirc( spP, npP ) );
-                sceVu0TransMatrix( mat, mat, co->pos );
-                ccSetCoordMatrix( laserWhite, mat );
-                laserWhite->SetTransparency( co->transparency );
-                laserWhite->Draw( 1.0f );
-                ccDrawEnv::active->SetFogBlend( 50.0f, 0xff0000 );
-                ccSetCoordMatrix( laserBlue, mat );
-                laserBlue->SetTransparency( co->transparency );
-                laserBlue->Draw( 1.0f );
-                ccDrawEnv::active->ResetFogBlend();
-            }
-            co++;
+            ccTransPosW2P( spP, co->pos );
+            ccTransPosW2P( npP, co[1].pos );
+            s = ccGetDist3D( spP, npP ) / 2000.0f;
+            sceVu0UnitMatrix( mat );
+            mat[2][2] = s;
+            sceVu0RotMatrixX( mat, mat, -PI / 2.0f );
+            sceVu0RotMatrixX( mat, mat, atan2f( spP[2] - npP[2], ccGetDist( spP, npP ) ) );
+            sceVu0RotMatrixZ( mat, mat, ccGetDirc( spP, npP ) );
+            sceVu0TransMatrix( mat, mat, co->pos );
+            ccSetCoordMatrix( laserWhite, mat );
+            laserWhite->SetTransparency( co->transparency );
+            laserWhite->Draw( 1.0f );
+            ccDrawEnv::active->SetFogBlend( 50.0f, 0xff0000 );
+            ccSetCoordMatrix( laserBlue, mat );
+            laserBlue->SetTransparency( co->transparency );
+            laserBlue->Draw( 1.0f );
+            ccDrawEnv::active->ResetFogBlend();
         }
+        co++;
     }
     co = m_connection;
     if ( m_refIndex == m_refNum - 1 )
     {
+        int i;
         float spd[4];
         float offset[4];
         float pos[4];
         float mat[4][4];
         float v[4];
-        int i;
 
         allStop = 1;
         ccTransPosW2P( npP, m_refPoints[m_refIndex] );
@@ -6660,16 +6656,17 @@ void ccBossEffRefrectionLaser::Draw()
             m_refIndex++;
         }
     }
-    co = &m_connection[15];
-    for ( i = 15; i > 0; i-- )
     {
-        sceVu0CopyVector( co->pos, co[-1].pos );
-        co--;
-    }
-    {
-        float velocity[4];
+        int i;
         float (*points)[4];
+        float velocity[4];
 
+        co = &m_connection[15];
+        for ( i = 15; i > 0; i-- )
+        {
+            sceVu0CopyVector( co->pos, co[-1].pos );
+            co--;
+        }
         co = m_connection;
         points = m_refPoints;
         ccCalcLaserVelocity( velocity, co->pos, points[m_refIndex], m_spd );
