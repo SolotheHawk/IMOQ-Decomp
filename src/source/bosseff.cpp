@@ -6564,7 +6564,7 @@ void ccBossEffRefrectionLaser::Draw()
         ccSetCoordMatrix( m_cmpHead, matObj );
         m_cmpHead->Draw();
     }
-        for ( i = 0; i < 15; i++ )
+    for ( i = 0; i < 15; i++ )
     {
         if ( co[1].status == 0 )
         {

@@ -1954,6 +1954,7 @@ void ccSummonsSystemElement::Main()
         }
     }
 }
+
 /*
 ================
 ccDarkUpheavalMngrElement::ccDarkUpheavalMngrElement
