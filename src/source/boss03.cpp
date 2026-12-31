@@ -67,6 +67,10 @@ void ccThBoss03( ccTscb *tscb )
     }
 }
 
+#if GAME >= 2
+ccBoss03 *ccBoss03::s_boss;
+#endif
+
 static int boss03EpitaphActTbl[30] =
 {
     3, 2, 30, 10, 3, 2, 30, 4,
@@ -346,8 +350,17 @@ ccBoss03::ccBoss03()
     SetStopTime( 0 );
     m_dmgCount = 100;
     m_bReserveLeafDrop = 0;
+#if GAME >= 2
+    unk_5272c = 0;
+#endif
     m_explodeLeafNum = 0;
     m_leafGrowSE = -1;
+#if GAME >= 2
+    unk_52720 = 0;
+    unk_52724 = 0;
+    unk_52728 = -1;
+    s_boss = this;
+#endif
     m_bNoLeaf = 0;
     ccBoss03Leaf::cmn_ccsc = ccscEff;
     slaveNum[0] = 12;
@@ -397,6 +410,9 @@ ccBoss03::~ccBoss03
 */
 ccBoss03::~ccBoss03()
 {
+#if GAME >= 2
+    s_boss = 0;
+#endif
     delete anm;
     delete m_anmw;
     delete[] GetLeaves();

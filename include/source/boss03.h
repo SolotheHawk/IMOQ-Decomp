@@ -255,6 +255,9 @@ public:
     int m_laserChargeSE;                         // 0x52718
     int m_leafGrowSE;                            // 0x5271c
 #if GAME >= 2
+    // invented name: the boss there is (PreDrawAfterImageCB, a plain function, draws through it)
+    static ccBoss03 *s_boss;
+
     int unk_52720;
     int unk_52724;
     int unk_52728;
