@@ -2259,6 +2259,63 @@ void ccBoss03::OnThinkWave()
     SpdDown( 0, 5.0f );
 }
 
+#if GAME >= 2
+/*
+================
+ccBoss03::OnThinkTransfer
+
+Runs across the field to the far side, leaving after-images without the
+dropped leaves.
+================
+*/
+void ccBoss03::OnThinkTransfer()
+{
+    float p[4];
+
+    dirc[2] = moveDirc;
+    switch ( actProccess )
+    {
+    case 0:
+        _EraseCmndTarget();
+        OffBodyHit();
+        moveDirc = centerDirc;
+        moveSpd = 100.0f;
+        sceVu0CopyVector( actPos, pos );
+        SetPreDrawAfterImageCB( PreDrawAfterImageCB );
+        actProccess++;
+        break;
+    case 1:
+        if ( !( actCount++ & 3 ) )
+        {
+            EntryAfterImage( 0 );
+        }
+        ccTransPosW2P( p, actPos );
+        if ( ccGetDist( p, posP ) > 1500.0f )
+        {
+            actProccess++;
+        }
+        break;
+    case 2:
+        _EntryCmndTarget();
+        OnBodyHit();
+        if ( unk_52720 )
+        {
+            unk_52720 = 0;
+        }
+        SetPreDrawAfterImageCB( 0 );
+        if ( CheckEpitaph() )
+        {
+            ChangeAction( 12, 3, 4 );
+        }
+        else
+        {
+            ChangeAction( 0, 3, 4 );
+        }
+        break;
+    }
+}
+#endif
+
 /*
 ================
 ccBoss03::OnThinkLeafDrop

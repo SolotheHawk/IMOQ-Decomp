@@ -204,6 +204,10 @@ public:
     void ReleaseAfterImage();
     ccBossAfterImageEx *EntryAfterImageAnm( ccAnm *a, float *p, float *d, ENTRYAFTERIMAGE_T *eai );
     void EntryCmndTarget();
+#if GAME >= 2
+    // the after-images' callback (m_aiMngr.m_setPreDrawCB)
+    void SetPreDrawAfterImageCB( void ( *cb )( ccAnm * ) );
+#endif
     // invented names: the two above with the later games' lock of the menu's
     // cursor (retail has each call and its store on one line)
     void _EraseCmndTarget()
