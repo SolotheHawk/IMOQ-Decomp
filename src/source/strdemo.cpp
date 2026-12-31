@@ -7,6 +7,7 @@
 #include "source/sndlib.h"
 #include "source/stream.h"
 #include "system/syshelper.h"
+#include <math.h>
 #include <string.h>
 
 // invented names: the events of a scene's notes
@@ -240,6 +241,14 @@ static float str0581Fog[2] = { 30000.0f, 50000.0f };
 
 // the scales of the three rocks of str0580
 static float rockScaleTbl[4] = { 0.2f, 0.4f, 1.0f, 1.0f };
+
+#if GAME >= 2
+// the chunk and size of each of str1070's rocks
+static Part1070Tbl part1070Tbl[10] = {
+    { 4, 1.5f }, { 5, 0.8f }, { 4, 1.2f }, { 2, 0.6f }, { 4, 0.9f },
+    { 4, 0.6f }, { 1, 0.4f }, { 0, 0.2f }, { 2, 1.0f }, { 1, 0.7f }
+};
+#endif
 
 int eventMsg = -2;
 static int vecWorkCnt;
@@ -2495,6 +2504,103 @@ static void Func_str0610( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+ccObjPart1070::Ctrl
+================
+*/
+int ccObjPart1070::Ctrl()
+{
+    float v0[4];
+
+    ccRotate( rpos, rspd );
+    v0[0] = sinf( rpos ) * rr;
+    v0[1] = cosf( rpos ) * rr;
+    v0[2] = v0[3] = 0.0f;
+    sceVu0AddVector( pos, pos, spd );
+    ccRotate( rot[1], rotspd[1] );
+    ccRotate( rot[2], rotspd[2] );
+    sceVu0AddVector( v0, v0, pos );
+    obj.SetMatrix_PosRotXYZScale( v0, rot, scale );
+    if ( pos[2] > 200.0f && !obj.CheckBoundingBox() )
+    {
+        return 1;
+    }
+    obj.Draw( 1.0f );
+    return 0;
+}
+
+/*
+================
+ccObjPartCreate1070::Ctrl
+================
+*/
+int ccObjPartCreate1070::Ctrl()
+{
+    class S
+    {
+    public:
+        sceVu0FMATRIX m0;
+        sceVu0FVECTOR v0;
+        sceVu0FVECTOR v1;
+        sceVu0FVECTOR v2;
+    };
+
+    int i;
+    int num;
+    S *s;
+    ccObjPart1070 *op;
+    float opa;
+    int rnum;
+
+    if ( param )
+    {
+        num = GetBirthNum();
+        for ( i = 0; i < num; i++ )
+        {
+            s = (S *)ccSpadAlloc( sizeof( S ) );
+            op = new ccObjPart1070;
+            grp->root.Add( op );
+            op->rr = param->rr0 + ccRandMax( param->rr1 );
+            opa = param->roll0 + ccRandMax( param->roll1 ) - 180.0f;
+            if ( opa > 180.0f )
+            {
+                opa -= 360.0f;
+            }
+            opa *= PI / 180.0f;
+            op->rpos = opa;
+            op->rspd = PI * ( param->rspd0 + ccRandMax( param->rspd1 ) ) / 180.0f;
+            ccVu0ClearVector( s->v0 );
+            s->v0[2] = param->zpos0 + ccRandMax( param->zpos1 );
+            sceVu0CopyVector( op->pos, s->v0 );
+            ccVu0ZeroVector( s->v0 );
+            s->v0[2] = param->zspd0 + ccRandMax( param->zspd1 );
+            sceVu0CopyVector( op->spd, s->v0 );
+            ccVu0ZeroVector( s->v0 );
+            ccVu0ZeroVector( s->v1 );
+            s->v0[0] = PI * ( -180.0f + ccRandMax( 360.0f ) ) / 180.0f;
+            s->v0[1] = PI * ( -180.0f + ccRandMax( 360.0f ) ) / 180.0f;
+            s->v1[0] = PI * ( param->yrot + ccRandMax( param->yrot2 ) ) / 180.0f;
+            s->v1[1] = PI * ( param->zrot + ccRandMax( param->zrot2 ) ) / 180.0f;
+            sceVu0CopyVector( op->rot, s->v0 );
+            sceVu0CopyVector( op->rotspd, s->v1 );
+            rnum = ccRandInt( 10 );
+            s->v0[0] = s->v0[1] = s->v0[2] = part1070Tbl[rnum].scale;
+            sceVu0CopyVector( op->scale, s->v0 );
+            op->obj.Init( chunk[part1070Tbl[rnum].num], 0, 0 );
+            ccSys->spadAdrs = (unsigned int)s;
+        }
+    }
+    time++;
+    if ( time < timeEnd )
+    {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 /*
 ================

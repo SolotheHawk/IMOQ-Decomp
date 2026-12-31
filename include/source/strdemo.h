@@ -802,6 +802,86 @@ inline void ccObjPartCreate0580::Create(
     pc->timeEnd = l_param->create.timeEnd;
 }
 
+#if GAME >= 2
+// the rocks of str1070: parts that circle about a line
+class ccObjPart1070 : public ccStrPart
+{   // size 0x120
+public:
+    virtual int Ctrl();
+
+    ccObj obj __attribute__( ( aligned( 8 ) ) ); // 0x10
+    float pos[4];                                // 0xc0
+    float spd[4];                                // 0xd0
+    float rot[4];                                // 0xe0
+    float rotspd[4];                             // 0xf0
+    float scale[4];                              // 0x100
+    float rpos;                                  // 0x110
+    float rspd;                                  // 0x114
+    float rr;                                    // 0x118
+};
+
+struct ccObjPartParam1070
+{   // size 0x44
+    float rr0;                                   // 0x00
+    float rr1;                                   // 0x04
+    float roll0;                                 // 0x08
+    float roll1;                                 // 0x0c
+    float rspd0;                                 // 0x10
+    float rspd1;                                 // 0x14
+    float zpos0;                                 // 0x18
+    float zpos1;                                 // 0x1c
+    float zspd0;                                 // 0x20
+    float zspd1;                                 // 0x24
+    float yrot;                                  // 0x28
+    float yrot2;                                 // 0x2c
+    float zrot;                                  // 0x30
+    float zrot2;                                 // 0x34
+    ccPartCreateParam create;                    // 0x38
+};
+
+// a rock's chunk and size
+struct Part1070Tbl
+{   // size 0x8
+    int num;                                     // 0x00
+    float scale;                                 // 0x04
+};
+
+class ccObjPartCreate1070 : public ccPartCreate
+{   // size 0x44
+public:
+    virtual int Ctrl();
+    // invented name: as ccObjPartCreate0580::Create
+    static void Create( ccStrPartGrp *l_grp, ccObjChunk **l_chunk,
+                        ccCoord *l_coord, ccObjPartParam1070 *l_param );
+
+    ccStrPartGrp *grp;                           // 0x30
+    ccObjChunk * *chunk;                         // 0x34
+    ccCoord *coord;                              // 0x38
+    ccObjPartParam1070 *param;                   // 0x3c
+    ccObj *obj;                                  // 0x40
+};
+
+inline void ccObjPartCreate1070::Create(
+    ccStrPartGrp *l_grp, ccObjChunk **l_chunk, ccCoord *l_coord,
+    ccObjPartParam1070 *l_param )
+{
+    ccObjPartCreate1070 *pc;
+
+    pc = new ccObjPartCreate1070;
+    pc->grp = l_grp;
+    pc->chunk = l_chunk;
+    pc->coord = l_coord;
+    pc->param = l_param;
+    l_grp->createrRoot.Add( &pc->list );
+    pc->time = 0;
+    pc->birthCnt1 = 0;
+    pc->birthCnt2 = 0;
+    pc->birthNum1 = l_param->create.birthNum1;
+    pc->birthNum2 = l_param->create.birthNum2;
+    pc->timeEnd = l_param->create.timeEnd;
+}
+#endif
+
 // the effects a streamed demo draws over its scene
 struct ccStrEffectCtrl
 {   // size 0x20
