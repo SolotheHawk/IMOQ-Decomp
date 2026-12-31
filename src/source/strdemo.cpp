@@ -43,6 +43,7 @@ static void Func_str0770( ccTscb *tscb );
 static void Func_str0780( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
+static void Func_str9204( ccTscb *tscb );
 #endif
 static void Func_str9000( ccTscb *tscb );
 static void Func_str9001( ccTscb *tscb );
@@ -75,6 +76,9 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str0780", Func_str0780 },
     { "str0932", Func_str0932 },
     { "str9903", Func_str9903 },
+    { "str9204", Func_str9204 },
+    { "str9205", Func_str9204 },
+    { "str9206", Func_str9204 },
     { "str9203", Func_str9003 },
     { "str9303", Func_str9003 },
 #endif
@@ -2752,6 +2756,74 @@ static void Func_str0932( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str9204
+================
+*/
+static void Func_str9204( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccView *view;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    view = ccs->defaultLayer->view;
+    view->SetFrame( 0.0f, 30.0f, 512.0f, 324.0f, 256.0f, 162.0f, 1.0f, 0.84375f );
+    ccs->drawEnv->SetFog( 1500.0f, 12000.0f, 0.0f, 70.0f, 0x1e1e1e );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd; // the debug info records it; nothing reads it
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 1:
+                rn->Start();
+                break;
+            case 2:
+                rn->Stop();
+                break;
+            case 3:
+                br->Start();
+                break;
+            case 4:
+                br->Stop();
+                break;
+            case 5:
+                bs->Reflex( 1.01f, 0x58808080 );
+                bs->SetFadeOut( 60 );
+                break;
+            case 6:
+                bs->StartFadeOut();
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 #endif
 
 /*
