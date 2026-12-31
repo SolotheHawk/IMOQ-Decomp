@@ -74,8 +74,56 @@ static FILEDATA *categoryFDTbl[20] =
     directCCSTbl
 };
 
-#if GAME >= 2
-// where each category's file starts on the disc
+// where each category's file starts on the disc, per volume
+#if GAME == 4
+static unsigned long cateCDOfsTbl[20] =
+{
+    0x0,
+    0xf800,
+    0x9f800,
+    0xe7800,
+    0x15ee800,
+    0x166e800,
+    0x16a8000,
+    0x1756800,
+    0x1c27800,
+    0x1c2f000,
+    0x211b000,
+    0x251c000,
+    0x2639000,
+    0x2724000,
+    0x352c800,
+    0x3a01800,
+    0x45f2800,
+    0x6405000,
+    0x77d6000,
+    0x0,
+};
+#elif GAME == 3
+static unsigned long cateCDOfsTbl[20] =
+{
+    0x0,
+    0xf800,
+    0x9f800,
+    0xe7800,
+    0x15ef000,
+    0x166f000,
+    0x16a8800,
+    0x1757000,
+    0x1c28000,
+    0x1c2f800,
+    0x211b800,
+    0x251c800,
+    0x2639800,
+    0x2724800,
+    0x352d000,
+    0x3a01800,
+    0x45f2800,
+    0x6405000,
+    0x77d6000,
+    0x0,
+};
+#elif GAME == 2
 static unsigned long cateCDOfsTbl[20] =
 {
     0x0,
