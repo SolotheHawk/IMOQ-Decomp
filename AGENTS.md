@@ -333,6 +333,10 @@ every tracked function.
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
   - **Two `&&` conditions on two retail lines are two nested `if`s,** not one wrapped condition: after the block, retail's line numbers leave room for both braces (about 55 in the engine units, all
     exact; `cameraSoftResetParam`, `CollisionDetection` and others match in Outbreak and Quarantine since). `lines -m` shows them as an `S` row on an `if` with `&&`.
+  - **A condition with `||` over three lines, two or three apart, before a body that runs to the end of the function** is a chain of early returns: `if ( affectType != 21 ) { if ( actForbid == 2 ) { return; } if ( lockPlayer ) { return; } }`
+    (the `Affect` functions of nine bosses). `lines -m` shows it as an `S` row with two or more numbers.
+  - **A recorded `float` or `int` nothing reads, where retail has two lines for one statement of ours,** holds the value in between: `lf = ...; lfix = lf;` (`ccEnemyL::animColor`), `proccess = actProccess++; if ( proccess > 60 )` (`ccBoss03::OnThinkLeafDrop`).
+  - **`J` rows of like blocks whose calls differ in number or kind** are statements the original wrote on one line, not a helper (the thunder of `kyvia02` and `kyvia03`).
   - **A halt whose test and store have a line each** is `if ( !x ) { ccASSERT( 0 ); }`; on one line, `ccASSERT( x )`.
   - **A thread takes its function without a cast:** `thread.h` has an overload of `ccStartThread` for one that takes its `ccTscb`; the block it returns is then recorded as retail's (`ccStreamLoadPlay` keeps the
     explicit cast: retail loads the function's address first there). `SetDelete( func, data )` sets the thread's two delete members.
