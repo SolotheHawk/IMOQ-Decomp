@@ -14439,10 +14439,9 @@ void ccMenuCtrl::PcMenu()
 {
     ccMenuList *ml;
     int tf;
+    ccCharBaseParam *base;
     ccEvMsgData **msgp;
     ccEvMsgData *msg;
-    ccCharBaseParam *base;
-    int i;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -14462,10 +14461,10 @@ void ccMenuCtrl::PcMenu()
             if ( base->msg )
             {
                 cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
-                msg = (ccEvMsgData *)base->msg;
+                msgp = (ccEvMsgData **)base->msg;
                 if ( base->id >= 66 && base->id < 80 )
                 {
-                    msg = *(ccEvMsgData **)msg;
+                    msg = *msgp;
                     tf = 1;
                     talkTradeFlag = 0;
                 }
@@ -14473,11 +14472,12 @@ void ccMenuCtrl::PcMenu()
                 {
                     talkNum = rand() % 3;
                     talkLoopCnt = 0;
-                    msg = *(ccEvMsgData **)msg;
+                    msg = *msgp;
                     ml->y = 2;
                 }
                 else
                 {
+                    msg = (ccEvMsgData *)msgp;
                     talkNum = 1;
                     ml->y = 1;
                 }
@@ -14535,7 +14535,7 @@ void ccMenuCtrl::PcMenu()
         }
         else
         {
-            i = ccPushButton();
+            int i = ccPushButton();
             if ( i == saveData->assignPADcancel )
             {
                 if ( ccCheckTarget( cmndTarget ) )
@@ -15588,12 +15588,11 @@ void ccMenuCtrl::ItemStatusMenu()
     int i;
     int x;
     ccItemList *il;
-    ccMsgData m;
 
     ml = &menuList[menu];
     y = 0;
     cmnd = 0;
-    for ( int i = 0; i < 3; i++ )
+    for ( i = 0; i < 3; i++ )
     {
         cmnd = ccGetPartyChar( i );
         if ( cmnd )
@@ -15647,13 +15646,15 @@ void ccMenuCtrl::ItemStatusMenu()
         }
         else
         {
-            i = ccPushButton();
+            int i = ccPushButton();
             if ( i == saveData->assignPADcancel )
             {
                 ReturnMenu();
             }
             else
             {
+                ccMsgData m;
+
                 m.emode = 256;
                 ccSetItemHelp( &m, il->category, il->id );
                 ccMsg->DispMsg( &m, 0 );
@@ -22033,13 +22034,6 @@ void ccMenuCtrl::ItemDepositMenu()
     ccMsgData m;
     ccItemList *il;
     int x;
-    int i;
-    int in;
-    int mn;
-    int sn;
-    char str[41];
-    char strN[33];
-    char *strw;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -22075,11 +22069,11 @@ void ccMenuCtrl::ItemDepositMenu()
             if ( itlist[i].category >= 0 && itlist[i].id >= 0 &&
                  itlist[i].num > 0 )
             {
-                sn = saveData->GetPlItemNum( itlist[i].category,
-                                             itlist[i].id );
-                if ( sn > 0 )
+                int in = saveData->GetPlItemNum( itlist[i].category,
+                                                 itlist[i].id );
+                if ( in > 0 )
                 {
-                    if ( sn >= 99 )
+                    if ( in >= 99 )
                     {
                         reverseHead |= 1 << ( i - ml->dy );
                     }
@@ -22090,6 +22084,9 @@ void ccMenuCtrl::ItemDepositMenu()
                 }
             }
         }
+
+        int i;
+
         if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0 &&
              il->category < 10 )
         {
@@ -22149,13 +22146,16 @@ void ccMenuCtrl::ItemDepositMenu()
         }
         break;
     case 2:
+        int mn;
+        int sn;
+
         SetItemList( 0, ml->page, itlist, 0 );
         il = &itlist[ml->select];
         mn = il->num;
-        in = 99 - saveData->GetPlItemNum( il->category, il->id );
-        if ( in < mn )
+        sn = 99 - saveData->GetPlItemNum( il->category, il->id );
+        if ( sn < mn )
         {
-            mn = in;
+            mn = sn;
         }
         if ( ccSys->pad[0].repeat & PAD_UP )
         {
@@ -22236,6 +22236,9 @@ void ccMenuCtrl::ItemDepositMenu()
         ccMsg->DispMsg( &m, 0 );
         break;
     case 3:
+        char str[41];
+        char strN[33];
+
         if ( menuStatus == 0 )
         {
             SetItemList( 0, ml->page, itlist, 0 );
@@ -22310,6 +22313,8 @@ void ccMenuCtrl::ItemDepositMenu()
         }
         break;
     case 10:
+        char *strw;
+
         if ( menuStatus == 0 )
         {
             strw = itemDepositMenuHelp[waitCount];
@@ -22403,13 +22408,7 @@ void ccMenuCtrl::ItemDrawMenu()
     ccMsgData m;
     ccItemList *il;
     int x;
-    int i;
-    int in;
-    int mn;
-    int sn;
-    char str[41];
-    char strN[33];
-    char *strw;
+
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -22444,11 +22443,11 @@ void ccMenuCtrl::ItemDrawMenu()
             if ( itlist[i].category >= 0 && itlist[i].id >= 0 &&
                  itlist[i].num > 0 )
             {
-                sn = saveData->GetItemNum( 0, itlist[i].category,
-                                             itlist[i].id );
-                if ( sn > 0 )
+                int in = saveData->GetItemNum( 0, itlist[i].category,
+                                               itlist[i].id );
+                if ( in > 0 )
                 {
-                    if ( sn >= 99 )
+                    if ( in >= 99 )
                     {
                         reverseHead |= 1 << ( i - ml->dy );
                     }
@@ -22459,6 +22458,9 @@ void ccMenuCtrl::ItemDrawMenu()
                 }
             }
         }
+
+        int i;
+
         if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0 &&
              il->category < 10 )
         {
@@ -22518,13 +22520,16 @@ void ccMenuCtrl::ItemDrawMenu()
         }
         break;
     case 2:
+        int mn;
+        int sn;
+
         SetPlItemList( ml->page, itlist, 0 );
         il = &itlist[ml->select];
         mn = il->num;
-        in = 99 - saveData->GetItemNum( 0, il->category, il->id );
-        if ( in < mn )
+        sn = 99 - saveData->GetItemNum( 0, il->category, il->id );
+        if ( sn < mn )
         {
-            mn = in;
+            mn = sn;
         }
         if ( ccSys->pad[0].repeat & PAD_UP )
         {
@@ -22605,6 +22610,9 @@ void ccMenuCtrl::ItemDrawMenu()
         ccMsg->DispMsg( &m, 0 );
         break;
     case 3:
+        char str[41];
+        char strN[33];
+
         if ( menuStatus == 0 )
         {
             SetPlItemList( ml->page, itlist, 0 );
@@ -22684,6 +22692,8 @@ void ccMenuCtrl::ItemDrawMenu()
     case 9:
         break;
     case 10:
+        char *strw;
+
         if ( menuStatus == 0 )
         {
             strw = itemDrawMenuHelp[waitCount];

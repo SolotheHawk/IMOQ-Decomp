@@ -16,3 +16,10 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `StatusMenuDisp` stays open: retail records `b` in v0, but `ccGetSpcParam( cmnd )` rotates s2-s4 (140 words).
   `regs`: `b`'s temporary would have to come after `cmnd`'s. Tried without effect: a second inline level for either, an
   accessor for `equip`, `GetID()`, `GetMaxSP()`, `ccGetPartyNum()`. The plain cast is left.
+- Declarations in the middle of a `switch`: the "blocks" functions declare their locals in the case that uses them, without
+  braces (`case 2: int mn; int sn;`). Evidence, `ItemDepositMenu`: the debug info's order is the order in which such
+  declarations are parsed, one `i` serves three cases after a loop's own `i`, and retail's line table has free lines
+  right after each of those case labels. `in` and `sn` were swapped: Vol. 1 has `sn` and no loop, so `sn` is case 2's.
+  Same for `ItemDrawMenu`; `ItemStatusMenu`'s second `i` and `m` belong to its last `else`.
+- `PcMenu`: `msgp` restored (`msg = *msgp`, and `msg = (ccEvMsgData *)msgp` in the last branch, which has a free line there
+  and is the form of `TalkMenu`); the button's `i` is declared in its `else`.
