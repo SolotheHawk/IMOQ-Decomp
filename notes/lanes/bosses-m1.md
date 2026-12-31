@@ -20,3 +20,25 @@ Not searched: boss06 to boss08.
 ## boss04: helper that belongs in bosscam.h
 `ccBoss04::ccBoss04` stores `bossCam->MaxRenge = 600` with the camera loaded before the constant: an inline setter.
 `ccBossCam::SetMaxRenge` belongs in bosscam.h (not owned); it stands as a static inline in boss04.cpp until then.
+
+## Cross-unit cause: a counted step in place of the old two
+Attacks that Mutation gave a third step (DataDrain, Talk in boss05; DrainAtk in boss04) keep the count before it is
+stepped (`count = actCount++`), wait one step for `count == 45` to ask for the stream, and then run Infection's second
+step. Evidence: the words of each function in Mutation. Not searched: boss06 to boss08.
+
+## boss03: the functions no disc with symbols has
+`PreDrawAfterImageCB`, `PreDrawAfterImage`, `Move`, `OnThinkTransfer` and `OnThinkMagic` of ccBoss03 match, written
+from Mutation's words with boss04, boss05 and `ccBoss::Move` as models. `s_boss`, `unk_52720` to `unk_5272c`, the
+camera inline `ccBoss03MagicCamera` and the helper names are invented; no local census exists for these five.
+`ccBoss::SetPreDrawAfterImageCB` is only declared (boss.h): retail's copy at 0x473760 is out of line and is boss.cpp's
+(not owned), which still lacks it.
+
+## boss03: func_004a5db0 is ccBoss03Leaf::OnThinkFire
+It matches as `OnThinkFire__12ccBoss03LeafFv` (checked with a scratch copy of the function table): Infection's
+`ccBoss03::OnFireEnd` written out in it, without the damage, which `ccBoss03::OnThinkRise` deals in this game. The
+table still calls it `func_004a5db0`, so `port` doesn't count it: it needs the row
+`gcmn	004a5db0	OnThinkFire__12ccBoss03LeafFv` in config/mutation/names.tsv (orchestrator's), then `port -t mutation`.
+
+## boss03: OnThinkRise counts the first leaf twelve times
+The loop that counts the leaves still hanging never steps its pointer (retail's words; the other loops of the function
+do). Kept as shipped, with a comment.
