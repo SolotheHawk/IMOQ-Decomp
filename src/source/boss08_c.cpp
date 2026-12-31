@@ -2205,60 +2205,68 @@ void ccBoss08KillerEye::Affect()
     hp = HP;
     mhp = GetMaxHP();
     p0 = GetAffectParam( 0 );
-    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    if ( affectType != 21 )
     {
-        p = ccGetBossParam( base->id );
-        switch ( affectType )
+        if ( actForbid == 2 )
         {
-        case 1:
-        case 3:
-            if ( !checkPartyAnnihilation() && !compulsionGameOver )
+            return;
+        }
+        if ( lockPlayer )
+        {
+            return;
+        }
+    }
+    p = ccGetBossParam( base->id );
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        if ( !checkPartyAnnihilation() && !compulsionGameOver )
+        {
+            _DispDamage( p0 );
+            if ( p0 >= 0 )
             {
-                _DispDamage( p0 );
-                if ( p0 >= 0 )
+                DispHitMark( affectPerson );
+                if ( cheatHP )
                 {
-                    DispHitMark( affectPerson );
-                    if ( cheatHP )
+                    hp -= (short)( p0 / 10 );
+                    if ( hp < mhp / 2 )
                     {
-                        hp -= (short)( p0 / 10 );
-                        if ( hp < mhp / 2 )
-                        {
-                            hp = mhp / 2;
-                        }
-                    }
-                    else
-                    {
-                        hp -= p0;
-                    }
-                    if ( hp <= 0 )
-                    {
-                        hp = 0;
-                        ClearCondition();
-                        ChangeAction( 14, 2, 4 );
-                    }
-                    HP = hp;
-                    switch ( p->Exdefense )
-                    {
-                    case 1:
-                        if ( ccSkillCheckType( affectParam[1] ) == 0 )
-                        {
-                            effResistantShield( this, 0, -1 );
-                        }
-                        break;
-                    case 2:
-                        if ( ccSkillCheckType( affectParam[1] ) == 1 )
-                        {
-                            effResistantShield( this, 0, -1 );
-                        }
-                        break;
+                        hp = mhp / 2;
                     }
                 }
+                else
+                {
+                    hp -= p0;
+                }
+                if ( hp <= 0 )
+                {
+                    hp = 0;
+                    ClearCondition();
+                    ChangeAction( 14, 2, 4 );
+                }
+                HP = hp;
+                switch ( p->Exdefense )
+                {
+                case 1:
+                    if ( ccSkillCheckType( affectParam[1] ) == 0 )
+                    {
+                        effResistantShield( this, 0, -1 );
+                    }
+                    break;
+                case 2:
+                    if ( ccSkillCheckType( affectParam[1] ) == 1 )
+                    {
+                        effResistantShield( this, 0, -1 );
+                    }
+                    break;
+                }
             }
-            break;
-        default:
-            ccBoss::Affect();
-            break;
         }
+        break;
+    default:
+        ccBoss::Affect();
+        break;
     }
 }
 

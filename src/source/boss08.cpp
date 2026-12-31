@@ -1482,61 +1482,69 @@ void ccBoss08Seed::Affect()
     ccEffectElement *eff;
     float s[4];
 
-    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    if ( affectType != 21 )
     {
-        hp = HP;
-        mhp = GetMaxHP();
-        p0 = GetAffectParam( 0 );
-        switch ( affectType )
+        if ( actForbid == 2 )
         {
-        case 1:
-        case 3:
-            _DispDamage( p0 );
-            if ( p0 >= 0 )
-            {
-                DispHitMark( affectPerson );
-                if ( cheatHP )
-                {
-                    hp -= (short)( p0 / 10 );
-                    if ( hp < mhp / 2 )
-                    {
-                        hp = mhp / 2;
-                    }
-                }
-                else
-                {
-                    hp -= p0;
-                }
-                if ( hp <= 0 )
-                {
-                    hp = 0;
-                    ClearCondition();
-                    ChangeAction( 14, 2, 4 );
-                }
-                else if ( affectType == 1 )
-                {
-                    ChangeAction( ccGetDmgActNum(), 0, 4 );
-                }
-                HP = hp;
-            }
-            if ( ccSkillCheckType( affectParam[1] ) == 1 )
-            {
-                eff = effResistantShield( this, 1, -1 );
-                if ( eff )
-                {
-                    sceVu0CopyVector( s, eff->m_scale );
-                    s[0] *= 0.25f;
-                    sceVu0CopyVector( eff->m_scale, s );
-                    sceVu0CopyVector( s, eff->m_offset );
-                    s[2] -= 100.0f;
-                    sceVu0CopyVector( eff->m_offset, s );
-                }
-            }
-            break;
-        default:
-            ccBoss::Affect();
-            break;
+            return;
         }
+        if ( lockPlayer )
+        {
+            return;
+        }
+    }
+    hp = HP;
+    mhp = GetMaxHP();
+    p0 = GetAffectParam( 0 );
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        _DispDamage( p0 );
+        if ( p0 >= 0 )
+        {
+            DispHitMark( affectPerson );
+            if ( cheatHP )
+            {
+                hp -= (short)( p0 / 10 );
+                if ( hp < mhp / 2 )
+                {
+                    hp = mhp / 2;
+                }
+            }
+            else
+            {
+                hp -= p0;
+            }
+            if ( hp <= 0 )
+            {
+                hp = 0;
+                ClearCondition();
+                ChangeAction( 14, 2, 4 );
+            }
+            else if ( affectType == 1 )
+            {
+                ChangeAction( ccGetDmgActNum(), 0, 4 );
+            }
+            HP = hp;
+        }
+        if ( ccSkillCheckType( affectParam[1] ) == 1 )
+        {
+            eff = effResistantShield( this, 1, -1 );
+            if ( eff )
+            {
+                sceVu0CopyVector( s, eff->m_scale );
+                s[0] *= 0.25f;
+                sceVu0CopyVector( eff->m_scale, s );
+                sceVu0CopyVector( s, eff->m_offset );
+                s[2] -= 100.0f;
+                sceVu0CopyVector( eff->m_offset, s );
+            }
+        }
+        break;
+    default:
+        ccBoss::Affect();
+        break;
     }
 }
 

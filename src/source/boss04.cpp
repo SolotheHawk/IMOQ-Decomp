@@ -265,26 +265,34 @@ ccBoss04::Affect
 */
 void ccBoss04::Affect()
 {
-    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    if ( affectType != 21 )
     {
-        ccBoss::Affect();
-        switch ( affectType )
+        if ( actForbid == 2 )
         {
-        case 21:
-            HP = 5000;
-            maxHP = 5000;
-            break;
-        case 1:
-        case 3:
-            if ( m_patMode == 0 )
-            {
-                if ( GetPP() >= GetMaxPP() >> 1 )
-                {
-                    SetPatternMode( 1 );
-                }
-            }
-            break;
+            return;
         }
+        if ( lockPlayer )
+        {
+            return;
+        }
+    }
+    ccBoss::Affect();
+    switch ( affectType )
+    {
+    case 21:
+        HP = 5000;
+        maxHP = 5000;
+        break;
+    case 1:
+    case 3:
+        if ( m_patMode == 0 )
+        {
+            if ( GetPP() >= GetMaxPP() >> 1 )
+            {
+                SetPatternMode( 1 );
+            }
+        }
+        break;
     }
 }
 

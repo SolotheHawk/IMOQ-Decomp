@@ -601,91 +601,99 @@ void kyviaCore::Affect()
     short skillID;
     int skillType;
 
-    if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
+    if ( affectType != 21 )
     {
-        hp = HP;
-        mhp = GetMaxHP();
-        p0 = GetAffectParam( 0 );
-        switch ( affectType )
+        if ( actForbid == 2 )
         {
-        case 1:
-        case 3:
-            _DispDamage( p0 );
-            if ( p0 >= 0 )
+            return;
+        }
+        if ( lockPlayer )
+        {
+            return;
+        }
+    }
+    hp = HP;
+    mhp = GetMaxHP();
+    p0 = GetAffectParam( 0 );
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        _DispDamage( p0 );
+        if ( p0 >= 0 )
+        {
+            DispHitMark( affectPerson );
+            if ( cheatHP )
             {
-                DispHitMark( affectPerson );
-                if ( cheatHP )
+                hp -= p0 / 10;
+                if ( hp < mhp / 2 )
                 {
-                    hp -= p0 / 10;
-                    if ( hp < mhp / 2 )
-                    {
-                        hp = mhp / 2;
-                    }
-                }
-                else
-                {
-                    hp -= p0;
-                }
-                if ( hp <= 0 )
-                {
-                    hp = 0;
-                    ClearCondition();
-                    ChangeAction( 14, 2, 4 );
-                }
-                else if ( affectType == 1 )
-                {
-                    ChangeAction( ccGetDmgActNum(), 0, 4 );
-                }
-                HP = hp;
-            }
-            if ( KyviaExFlg == 0 )
-            {
-                skillID = affectParam[1];
-                skillType = ccSkillCheckType( skillID );
-                if ( skillType == 0 && Myattribute == 0 )
-                {
-                    effResistantShield( this, 0, -1 );
-                }
-                else if ( skillType == 1 && Myattribute == 1 )
-                {
-                    effResistantShield( this, 1, -1 );
+                    hp = mhp / 2;
                 }
             }
-            break;
-        case 7:
-        case 9:
-            ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
-            hp += p0;
-            if ( mhp < hp )
+            else
             {
-                hp = mhp;
+                hp -= p0;
+            }
+            if ( hp <= 0 )
+            {
+                hp = 0;
+                ClearCondition();
+                ChangeAction( 14, 2, 4 );
+            }
+            else if ( affectType == 1 )
+            {
+                ChangeAction( ccGetDmgActNum(), 0, 4 );
             }
             HP = hp;
-            break;
-        case 13:
-            ChangeAction( 11, 2, 4 );
-            affectType = 0;
-            break;
-        case 21:
-            HP = mhp /= 10;
-            maxHP = mhp;
-            ccSetBossPP( (ccBossParam *)personality, -1 );
-            ccSetBossPPcount( (ccBossParam *)personality, 0 );
-            break;
-        case 5:
-            stop = 1;
-            break;
-        case 6:
-            stop = 0;
-            break;
-        case 2:
-        case 4:
-        case 8:
-        case 10:
-        case 20:
-        case 0:
-            break;
         }
+        if ( KyviaExFlg == 0 )
+        {
+            skillID = affectParam[1];
+            skillType = ccSkillCheckType( skillID );
+            if ( skillType == 0 && Myattribute == 0 )
+            {
+                effResistantShield( this, 0, -1 );
+            }
+            else if ( skillType == 1 && Myattribute == 1 )
+            {
+                effResistantShield( this, 1, -1 );
+            }
+        }
+        break;
+    case 7:
+    case 9:
+        ccEntryFlyFontNew( 20, p0, pos, this, 1.0f, 1.0f );
+        hp += p0;
+        if ( mhp < hp )
+        {
+            hp = mhp;
+        }
+        HP = hp;
+        break;
+    case 13:
+        ChangeAction( 11, 2, 4 );
+        affectType = 0;
+        break;
+    case 21:
+        HP = mhp /= 10;
+        maxHP = mhp;
+        ccSetBossPP( (ccBossParam *)personality, -1 );
+        ccSetBossPPcount( (ccBossParam *)personality, 0 );
+        break;
+    case 5:
+        stop = 1;
+        break;
+    case 6:
+        stop = 0;
+        break;
+    case 2:
+    case 4:
+    case 8:
+    case 10:
+    case 20:
+    case 0:
+        break;
     }
 }
 
@@ -1435,16 +1443,19 @@ void kyviaCore::CheckCountGomora()
     {
         GomoraCount++;
     }
-    if ( Gomorahold == 2 && GomoraMeter != 0 && GetGomoraState( 1 ) )
+    if ( Gomorahold == 2 && GomoraMeter != 0 )
     {
-        GomoraMeter = 0;
-        GomoraCount = 0;
-        NowDmgtime += 1200;
-        slv = (kyviaGomora *)slaveCtrl[0];
-        for ( i = 0; i < 5; i++ )
+        if ( GetGomoraState( 1 ) )
         {
-            slv->NextGList();
-            slv++;
+            GomoraMeter = 0;
+            GomoraCount = 0;
+            NowDmgtime += 1200;
+            slv = (kyviaGomora *)slaveCtrl[0];
+            for ( i = 0; i < 5; i++ )
+            {
+                slv->NextGList();
+                slv++;
+            }
         }
     }
 }
@@ -1538,16 +1549,19 @@ void kyviaCore::CheckCountGomoraEX()
     {
         GomoraCount++;
     }
-    if ( Gomorahold == 2 && GomoraMeter != 0 && GetGomoraState( 1 ) )
+    if ( Gomorahold == 2 && GomoraMeter != 0 )
     {
-        GomoraMeter = 0;
-        GomoraCount = 0;
-        NowDmgtime += 1200;
-        slv = (kyviaGomora *)slaveCtrl[0];
-        for ( i = 0; i < 5; i++ )
+        if ( GetGomoraState( 1 ) )
         {
-            slv->NextGList();
-            slv++;
+            GomoraMeter = 0;
+            GomoraCount = 0;
+            NowDmgtime += 1200;
+            slv = (kyviaGomora *)slaveCtrl[0];
+            for ( i = 0; i < 5; i++ )
+            {
+                slv->NextGList();
+                slv++;
+            }
         }
     }
 }
