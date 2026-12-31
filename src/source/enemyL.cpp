@@ -1300,7 +1300,7 @@ void ccEnemyL::animColor()
     float lf;             // recorded in the debug info (sp+64); nothing in the bytes reads it
     ccModel *lmod;
 
-    lmod = bobj0->model;
+    lmod = bobj0->GetModel();
     lip = (unsigned int *)&lmod->dupFlag;
     llp = (unsigned long *)( lip + 1 );
     switch ( actNum )
