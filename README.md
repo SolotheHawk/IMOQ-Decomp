@@ -13,6 +13,10 @@ This repository holds no game data. To build or check anything you need your own
 ![Progress](docs/progress.svg)
 
 <!-- figures:begin status -->
+**All 4,462 functions of the game's own code are matched**, 100% of its 2,783,960 bytes.
+
+With retail's own bytes for the vendor libraries and the data, the rebuilt executable and its four overlays are
+identical to retail's. So are all 2,322 data objects defined so far.
 <!-- figures:end status -->
 
 - **What the total covers:** the game and its engine, in the main executable and four overlays. Sony's SDK and Metrowerks'
@@ -38,6 +42,7 @@ Two kinds of match need explaining:
   Each is marked `RULE-EXCEPTION` in the source with its evidence, and will be looked at again.
 
 <!-- figures:begin rest -->
+Today 180 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 28 are provisional.
 <!-- figures:end rest -->
 
 ## What is left
