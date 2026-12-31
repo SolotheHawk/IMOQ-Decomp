@@ -734,11 +734,10 @@ void ccPucciguso::CameraPosSet()
     cameraSet();
 }
 
-// invented name: brings a coordinate's matrix up to date and gives its
-// position (retail forms the position's address before the destination's)
+// invented name: the position in a coordinate's world matrix (retail forms
+// the position's address before the destination's)
 static inline float *ccWorldPos( ccCoord *coord )
 {
-    coord->SetLWMatrix();
     return coord->lwMatrix[3];
 }
 
@@ -763,6 +762,7 @@ void ccPucciguso::PawSmoke( float d, int mask )
     if ( mask & 1 )
     {
         op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 fl leg2", 0, 0 );
+        op->SetLWMatrix();
         sceVu0CopyVector( p, ccWorldPos( op ) );
         p[3] = 1.0f;
         ccVu0ClearVector( s );
@@ -774,6 +774,7 @@ void ccPucciguso::PawSmoke( float d, int mask )
     if ( mask & 2 )
     {
         op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 fr leg2", 0, 0 );
+        op->SetLWMatrix();
         sceVu0CopyVector( p, ccWorldPos( op ) );
         p[3] = 1.0f;
         ccVu0ClearVector( s );
@@ -785,6 +786,7 @@ void ccPucciguso::PawSmoke( float d, int mask )
     if ( mask & 4 )
     {
         op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 rl leg2", 0, 0 );
+        op->SetLWMatrix();
         sceVu0CopyVector( p, ccWorldPos( op ) );
         p[3] = 1.0f;
         ccVu0ClearVector( s );
@@ -796,6 +798,7 @@ void ccPucciguso::PawSmoke( float d, int mask )
     if ( mask & 8 )
     {
         op = (ccObj *)clumpPG->GetObjAdrsF( "OBJ_t0 rr leg2", 0, 0 );
+        op->SetLWMatrix();
         sceVu0CopyVector( p, ccWorldPos( op ) );
         p[3] = 1.0f;
         ccVu0ClearVector( s );
