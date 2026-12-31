@@ -25,6 +25,7 @@ public:
     void SetLevelOld( short l ) { levelOld = l; }
 #if GAME >= 2
     void receiveDamage( int dmg );
+    void EndOfTalk();
 #endif
     int IsHPUnderRate( ccChar *cp, float rate );
     void ChatMessageLevelDown();

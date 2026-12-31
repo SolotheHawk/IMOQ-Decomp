@@ -429,6 +429,9 @@ void ccFellow::Influence()
         {
             hp = 0;
         }
+#if GAME >= 2
+        ai->receiveDamage( p0 );
+#endif
         if ( condition.dead != 0 )
         {
             break;
@@ -610,9 +613,19 @@ void ccFellow::Influence()
         {
             sp = GetMaxSP() / 2;
         }
+#if GAME >= 2
+        if ( ccCheckTarget( affectPerson ) && affectPerson->GetID() != GetID() )
+        {
+            ai->AffectMessages( affectType, affectPerson, GetAffectParam( 1 ) );
+        }
+#endif
         break;
     case 0:
+#if GAME >= 2
+        ai->EndOfTalk();
+#else
         ai->talkFlag = 0;
+#endif
         break;
     }
     if ( noDeathFlag )
