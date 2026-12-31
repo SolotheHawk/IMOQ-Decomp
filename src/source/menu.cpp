@@ -20848,9 +20848,8 @@ void ccMenuCtrl::SellMenu()
             {
                 SetItemList( 0, ml->page, itlist, 0 );
                 il = &itlist[ml->index];
-                mn = plw.pw->base->gold;
-                ccSetGold( plw.pw,
-                           mn + waitCount * ( ccGetItemPrice( il ) / 2 ) );
+                ccSetGold( plw.pw, ccGetGold( plw.pw ) +
+                           waitCount * ( ccGetItemPrice( il ) / 2 ) );
                 saveData->DelItem( 0, il->category, il->id, waitCount );
                 menuStatus = 3;
                 proccess++;
@@ -20939,16 +20938,6 @@ void ccMenuCtrl::SellMenuDisp()
     }
 }
 
-// invented name: a price written out, up to the most money a character shows
-static inline void ccMakeGoldStr( int gold, char *str )
-{
-    if ( gold > 9999999 )
-    {
-        gold = 9999999;
-    }
-    dec2sjis( gold, str, 16, 0 );
-}
-
 /*
 ================
 ccMenuCtrl::BuyMenu
@@ -20960,12 +20949,7 @@ void ccMenuCtrl::BuyMenu()
     ccMenuList *mlPrev;
     ccMsgData m;
     int *il;
-    int i;
-    char str[65];
-    int mn;
-    char strN[33];
-    int gold;
-    char *strw;
+
     ml = &menuList[menu];
     mlPrev = &menuList[ml->prev];
     if ( mlPrev->index & 0x100 )
@@ -21015,6 +20999,8 @@ void ccMenuCtrl::BuyMenu()
         }
         proccess++;
     case 1:
+        int i;
+
         SelectScr( 0, 0, 0 );
         il += ml->select;
         if ( ( ccSys->pad[0].push & 0x10 ) && ( *il >> 16 ) >= 0 &&
@@ -21077,6 +21063,8 @@ void ccMenuCtrl::BuyMenu()
         }
         break;
     case 2:
+        int mn;
+
         il += ml->select;
         mn = 99 - saveData->GetItemNum( 0, *il >> 16, *il & 0xffff );
         if ( mn > 0 )
@@ -21154,8 +21142,7 @@ void ccMenuCtrl::BuyMenu()
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
             menuStatus = 3;
-            gold = plw.pw->base->gold;
-            if ( gold <
+            if ( ccGetGold( plw.pw ) <
                  waitCount * ccGetItemPrice( *il >> 16, *il & 0xffff ) )
             {
                 temp[0] = 2;
@@ -21189,6 +21176,10 @@ void ccMenuCtrl::BuyMenu()
         }
         break;
     case 3:
+        char str[65];
+        char strN[33];
+        int gold;
+
         if ( menuStatus == 0 )
         {
             il += ml->select;
@@ -21198,9 +21189,12 @@ void ccMenuCtrl::BuyMenu()
             strcat( str, " #G" );
             strcat( str, ccGetItemName( *il >> 16, *il & 0xffff ) );
             strcat( str, ccKanjiStrSeparate( buyMenuHelp[1], 1 ) );
-            ccMakeGoldStr( waitCount * ccGetItemPrice( *il >> 16,
-                                                       *il & 0xffff ),
-                           strN );
+            gold = waitCount * ccGetItemPrice( *il >> 16, *il & 0xffff );
+            if ( gold > 9999999 )
+            {
+                gold = 9999999;
+            }
+            dec2sjis( gold, strN, 16, 0 );
             strcat( str, strN );
             strcat( str, ccKanjiStrSeparate( buyMenuHelp[1], 2 ) );
             ccOpenHelp( str, 0 );
@@ -21241,10 +21235,9 @@ void ccMenuCtrl::BuyMenu()
             }
             else
             {
-                mn = plw.pw->base->gold;
-                ccSetGold( plw.pw,
-                           mn - waitCount * ccGetItemPrice( *il >> 16,
-                                                            *il & 0xffff ) );
+                gold = ccGetGold( plw.pw ) -
+                       waitCount * ccGetItemPrice( *il >> 16, *il & 0xffff );
+                ccSetGold( plw.pw, gold );
                 saveData->AddItem( 0, *il >> 16, *il & 0xffff, waitCount );
                 menuStatus = 3;
                 proccess++;
@@ -21266,6 +21259,8 @@ void ccMenuCtrl::BuyMenu()
     case 9:
         break;
     case 10:
+        char *strw;
+
         if ( menuStatus == 0 )
         {
             if ( temp[0] == 2 )
@@ -21308,39 +21303,18 @@ void ccMenuCtrl::BuyMenuDisp()
 {
     ccMenuList *ml;
     ccMenuList *mlPrev;
+    int i;
     int in;
     ccItemList *il1;
-    int ins;
-    int *il;
-    char str[177];
-    int y;
-    char *strI;
-    int n0;
-    int n1;
-    int x;
-    int df;
+
     ml = &menuList[menu];
     mlPrev = &menuList[ml->prev];
     font->SetType( 1 );
     SetFontColor( font, 7 );
     font->SetAlpha( alpha );
-    ins = 0;
+    in = 0;
     il1 = saveData->GetItemList( 0 );
     for ( int i = 0; i < 40; i++ )
-    {
-        if ( il1->category >= 0 && il1->id >= 0 && il1->num > 0 )
-        {
-            ins++;
-        }
-        il1++;
-    }
-    font->SetPos( 87.0f, 56.0f );
-    font->MakeNum( 0, 2, ins );
-    ccMakeFontStr( "/" );
-    font->MakeNum( 0, 2, 40 );
-    in = 0;
-    il1 = saveData->plItemList;
-    for ( int i = 0; i < 99; i++ )
     {
         if ( il1->category >= 0 && il1->id >= 0 && il1->num > 0 )
         {
@@ -21348,10 +21322,30 @@ void ccMenuCtrl::BuyMenuDisp()
         }
         il1++;
     }
-    font->SetPos( 159.0f, 56.0f );
+    font->SetPos( 87.0f, 56.0f );
     font->MakeNum( 0, 2, in );
     ccMakeFontStr( "/" );
+    font->MakeNum( 0, 2, 40 );
+
+    int ins;
+
+    ins = 0;
+    il1 = saveData->plItemList;
+    for ( int i = 0; i < 99; i++ )
+    {
+        if ( il1->category >= 0 && il1->id >= 0 && il1->num > 0 )
+        {
+            ins++;
+        }
+        il1++;
+    }
+    font->SetPos( 159.0f, 56.0f );
+    font->MakeNum( 0, 2, ins );
+    ccMakeFontStr( "/" );
     font->MakeNum( 0, 2, 99 );
+
+    int *il;
+
     if ( mlPrev->index & 0x100 )
     {
         il = equipShopItemList[game->GetServer()];
@@ -21364,8 +21358,16 @@ void ccMenuCtrl::BuyMenuDisp()
     {
         il = itemShopItemList[game->GetServer()];
     }
+
+    char str[177];
+    int y;
+    char *strI;
+    int n0;
+    int n1;
+    int x;
+    int df;
+
     str[0] = 0;
-    int i;
     y = 0;
     for ( i = ml->dy; i < ml->my; i++ )
     {
@@ -21375,8 +21377,8 @@ void ccMenuCtrl::BuyMenuDisp()
         }
         else
         {
-            ccKanjiStrcat( str, ccGetItemName( il[i] >> 16, il[i] & 0xffff ),
-                           16 );
+            strI = ccGetItemName( il[i] >> 16, il[i] & 0xffff );
+            ccKanjiStrcat( str, strI, 16 );
         }
         y++;
         if ( y >= ml->y )

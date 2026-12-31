@@ -23,3 +23,7 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   Same for `ItemDrawMenu`; `ItemStatusMenu`'s second `i` and `m` belong to its last `else`.
 - `PcMenu`: `msgp` restored (`msg = *msgp`, and `msg = (ccEvMsgData *)msgp` in the last branch, which has a free line there
   and is the form of `TalkMenu`); the button's `i` is declared in its `else`.
+- `BuyMenu`, `BuyMenuDisp`, `SellMenu`: declarations placed as the debug info orders them. `BuyMenuDisp` counts with `in`
+  first and `ins` second (declared after the first loop), and sets `strI` on a line of its own. `BuyMenu` limits `gold`
+  itself (three retail lines): the helper `ccMakeGoldStr` is removed. The money is read with `ccGetGold`. The `(char *)"GP"`
+  call is still needed (`ccMakeFontStr`: 5 words).
