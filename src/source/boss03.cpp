@@ -2070,7 +2070,7 @@ ccBoss03::OnThinkLeafDrop
 */
 void ccBoss03::OnThinkLeafDrop()
 {
-    int proccess = 0; // the debug info records it; nothing reads it
+    int proccess;
     int num;
     int ln;
 
@@ -2081,7 +2081,8 @@ void ccBoss03::OnThinkLeafDrop()
     {
         moveSpd = 0;
         ccVu0ClearVector( moveVector );
-        if ( actProccess++ > 60 )
+        proccess = actProccess++;
+        if ( proccess > 60 )
         {
             ChangeAction( 4, 3, 4 );
             return;
