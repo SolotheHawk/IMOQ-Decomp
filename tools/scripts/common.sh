@@ -109,6 +109,7 @@ old_cmd() { sed -E "s,[^ ]*/mwccps2[^ ]*\.exe,$OLDCC,; s, -include [^ ]*\.mch,,"
 # the witness's code beside an object's: `align`'s rows (-c N), or the words that differ alone; nothing if it lacks the function
 witness_align() { # [-c N] OBJ SYMBOL
   local n= w row; [ "$1" = -c ] && { n=$2; shift 2; }
+  [ -s "$1" ] || { echo "the older compiler refuses this unit"; return 1; }
   row=$(DISC=$WITNESS; source "$ROOT/tools/scripts/common.sh"; awk -F'\t' -v s="$2" '$7 == s { print $1, $2; exit }' "$FT")
   [ -n "$row" ] || return 1
   w=$(mktemp -d)

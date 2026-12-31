@@ -1,0 +1,100 @@
+#!/bin/bash
+# nestifs [-w | -c] [UNIT...]     the conditions of the matched functions that were two nested ifs in the original (all units if none given)
+# `if ( a && b )` and `if ( a ) { if ( b ) ...` compile alike, by every compiler here. Where retail has the tests on two lines (more
+# are one wrapped condition), it is either form; the numbers after the block tell. The original has each closing brace on a line of its own, so a nested if needs
+# room for one more than a wrapped condition: no spare line means `wrapped`. A spare line alone proves nothing, since a blank line
+# or a comment leaves one too (after about 60% of the plain ifs). So the unit's own plain ifs are the measure: as large a share of its
+# wrapped conditions must have no spare line. If fewer have none, the others are nested: `nested` where that makes it 90% likely or more,
+# else `open`. Prints a row for each condition: verdict, unit, symbol, our line, spare lines, how many operands, the condition;
+# then a line for each unit: its conditions on two lines, how many have no spare line, the plain ifs' share, the likelihood.
+#   -c  the same test on the nested ifs src/ has now (their tests on two lines): `wrapped` ones were one condition
+#   -w  splits the `nested` ones in src/, each after the operand that explains retail's lines (`lines -m`), where the function and
+#       the rest of its object stay exact
+source "$(dirname "$0")/common.sh"
+mode=; case $1 in -w | -c) mode=$1; shift ;; esac
+make -s tools || exit 2
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+
+# UNIT's rows: verdict, symbol, line, spare lines, operands; and its summary in $T/UNIT.sum
+rows() { # UNIT [-c]
+  local f=$T/${1//\//.}
+  tools/build/nest ifs "src/$1" > "$f.ifs"
+  tools/build/lines exact "$ELF" "$FT" 0 "$1" "$(obj_of "$1")" | awk -F'\t' -v pairs="$2" -v ifs="$f.ifs" -v sum="$f.sum" -v u="$1" '
+    function finish(  i, j, a, lo, hi, last, after, test, outer, tests, need, spare, seen) {
+      for (i = 1; i <= n; i++) { if (!lo || o[i] < lo) if (o[i]) lo = o[i]; if (o[i] > hi) hi = o[i] }
+      for (j = 1; j <= m; j++) {
+        split(row[j], a, "\t"); if (a[1] < lo || a[1] > hi) continue
+        last = after = test = outer = tests = 0; delete seen
+        for (i = 1; i <= n; i++) {
+          if (o[i] > a[3] && o[i] <= a[4] && r[i] > last) last = r[i]
+          if (o[i] >= a[1] && o[i] <= a[3] && !(r[i] in seen)) { seen[r[i]]; tests++; if (r[i] > test) test = r[i] }
+          if (a[2] && o[i] >= a[2] && o[i] < a[1] && r[i] > outer) outer = r[i] }
+        for (i = 1; i <= n; i++) if (r[i] > last && (!after || r[i] < after)) {
+          after = r[i]; need = o[i] >= a[5] && o[i] < a[5] + a[6] ? o[i] - a[5] + 1 : a[6] + 1 - a[7] }
+        if (!last || !after || last <= test) continue      # nothing to measure from
+        spare = after - last - need
+        if (a[2]) { if (pairs && outer && outer != test) hit(j, a, spare + 1) }
+        else if (tests == 2 && a[8] > 1) { if (!pairs) hit(j, a, spare) }
+        else if (tests == 1 && spare >= 0) { plain++; if (!spare) tight++ } }
+      n = 0 }
+    function hit(j, a, spare) { if (spare < 0) return; N++; if (!spare) W++; out[N] = sym "\t" a[1] "\t" spare "\t" a[8] }
+    BEGIN { while ((getline l < ifs) > 0) row[++m] = l }
+    $2 != sym { if (n) finish(); sym = $2 }
+    $3 { r[++n] = $3; o[n] = $4 }
+    END { if (n) finish(); if (!N) exit
+          share = (tight + 1) / (plain + 2.5)                     # 40% where a unit has no plain ifs to go by
+          wrapped = (W + 0.5) / share; if (wrapped > N) wrapped = N
+          p = N > W ? (N - wrapped) / (N - W) : 0
+          for (i = 1; i <= N; i++) { split(out[i], a, "\t"); print (a[3] == 0 ? "wrapped" : p >= 0.9 ? "nested" : "open") "\t" out[i] }
+          printf "%s: %d on two lines, %d without a spare line (plain ifs: %.0f%% of %d); the others nested: %.0f%%\n", u, N, W, 100 * share, plain, 100 * p > sum }'
+}
+exact() { tools/build/fcheck -U "$1" | awk -F'\t' '$2 ~ /^MATCH/ { split($2, w, " "); print w[2] }' | sort; }
+# how many lines of retail more than one each function's S rows have
+extra() { tools/build/lines exact "$ELF" "$FT" 1000 "$1" "$(obj_of "$1")" | awk -v OFS='\t' '
+  /^[a-z]+\/[^ ]+ [^ ]+$/ { s = $2 } $1 == "S" { n = $0; sub(/.*<- /, "", n); m[s] += split(n, a, " ") - 1 } END { for (s in m) print s, m[s] }'; }
+
+# split what is nested in UNIT, a condition of each function at a time. Every trial starts from the file as it was, so the
+# line numbers of the first look hold
+split_unit() { # UNIT
+  local u=$1 o f=$T/${1//\//.} good= new
+  o=$(obj_of "$u"); exact "$o" > "$f.exact"; cp "src/$u" "$f.keep"; extra "$u" > "$f.was"
+  awk -F'\t' -v OFS='\t' '$1 == "nested" { print $2, $3, $5, 1 }' "$f.rows" > "$f.todo"   # SYMBOL LINE OPERANDS CUT
+  while [ -s "$f.todo" ]; do
+    awk -F'\t' '!($1 in s) { s[$1]; print }' "$f.todo" > "$f.batch"
+    : > "$f.now"; : > "$f.is"
+    if tools/build/nest split "$f.keep" $good $(awk -F'\t' '{ print $2 ":" $4 }' "$f.batch") > "$f.new" && cat "$f.new" > "src/$u" && make -s "$o" > /dev/null 2>&1; then
+      exact "$o" > "$f.now"; extra "$u" > "$f.is"
+    else echo "$u: doesn't compile split at $(awk -F'\t' '{ print $2 ":" $4 }' "$f.batch" | tr '\n' ' ')" >> "$T/notes"; fi
+    new=$(awk -F'\t' -v x="$f.now" -v a="$f.was" -v b="$f.is" '
+      BEGIN { while ((getline l < x) > 0) ok[l]; while ((getline l < a) > 0) { split(l, w, "\t"); was[w[1]] = w[2] }; while ((getline l < b) > 0) { split(l, w, "\t"); is[w[1]] = w[2] } }
+      ($1 in ok) && is[$1] + 0 < was[$1] { print $2 ":" $4 }' "$f.batch")
+    # a condition is done once split, else its next cut is tried
+    awk -F'\t' -v OFS='\t' -v new=" $(echo $new) " 'FNR == NR { tried[$2]; next }
+      $2 in tried { if (index(new, " " $2 ":" $4 " ") || $4 + 1 >= $3) next; $4++ } { print }' "$f.batch" "$f.todo" > "$f.next"; mv "$f.next" "$f.todo"
+    good="$good $new"; tools/build/nest split "$f.keep" $good > "$f.new" 2> /dev/null || cp "$f.keep" "$f.new"
+    cat "$f.new" > "src/$u"; make -s "$o" > /dev/null 2>&1; extra "$u" > "$f.was"
+  done
+  exact "$o" > "$f.now"
+  if [ -n "$(comm -23 "$f.exact" "$f.now")" ]; then
+    echo "$u: left as it was: together the splits break $(comm -23 "$f.exact" "$f.now" | tr '\n' ' ')" >> "$T/notes"
+    cat "$f.keep" > "src/$u"; make -s "$o"; good=
+  fi
+  wc -w <<< "$good" >> "$T/split"
+}
+one() { # HOST: its files, one after the other
+  local u f
+  for u in $(group_of "$1"); do
+    grep -qxF "$u" "$T/units" || continue
+    f=$T/${u//\//.}; rows "$u" "${mode#-w}" > "$f.rows"
+    if [ "$mode" = -w ]; then split_unit "$u"; rows "$u" > "$f.rows"; fi
+    awk -F'\t' -v u="$u" 'FNR == NR { sub(/^ +/, ""); text[FNR] = $0; next } { printf "%-8s %s %s %s  spare %s  && %s  %s\n", $1, u, $2, $3, $4, $5, text[$3] }' "src/$u" "$f.rows" > "$f.out"
+  done
+}
+{ [ $# -gt 0 ] && printf '%s\n' "$@" || awk -F'\t' '$5 == "game" && $4 ~ /\.[cC]/ { print $4 }' "$FT"; } | sort -u > "$T/units"
+while read -r u; do [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }; done < "$T/units"
+make -s -j"$HALF" $(while read -r u; do obj_of "$u"; done < "$T/units" | sort -u) > /dev/null || exit 2
+export T mode ELF FT ROOT; export -f rows exact extra split_unit one obj_of host_of group_of
+while read -r u; do host_of "$u"; done < "$T/units" | sort -u | xargs -P"$HALF" -I{} bash -c 'one "$1"' _ {}
+cat "$T"/*.out | sort; cat "$T"/*.sum 2>/dev/null; cat "$T/notes" 2>/dev/null
+awk -v k="$(cat "$T/split" 2>/dev/null | awk '{ n += $1 } END { print n + 0 }')" -v w="$mode" '{ n[$1]++; t++ }
+  END { printf "nestifs: "; if (w == "-w") printf "%d split; ", k; printf "%d %s:", t, w == "-c" ? "nested ifs on two lines" : "left"; for (v in n) printf " %s %d", v, n[v]; print "" }' <(cat "$T"/*.out)

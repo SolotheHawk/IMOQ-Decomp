@@ -7,6 +7,8 @@
  *                                                        lines that hold code, address, symbol
  *   lines exact  ELF FUNCTIONS.tsv MINJOIN UNIT OBJECT [UNIT OBJECT...]
  *                                                        the statements that differ in functions known to match
+ *                                                        (MINJOIN 0: every pair of lines instead, "unit<TAB>symbol<TAB>
+ *                                                        retail line<TAB>our line", for tools/scripts/nestifs)
  *
  * One table per function: its length and the function's address (32 bits each), then 10-byte rows of line (32), column
  * (16, always 0xffff) and offset in the function (32), offsets rising. The last row has line 0 and the function's end.
@@ -418,7 +420,14 @@ static int CompareTables( const func_t *fn, const table_t *retail, const table_t
     int words, wordsOurs, w, k, n, side, rows = 0;
     uint32_t *r = PerWord( retail, &words ), *o = PerWord( ours, &wordsOurs ), out[64];
 
-    for ( side = 0; words == wordsOurs && side < 2; side++ )
+    for ( w = 0; !minJoin && words == wordsOurs && w < words; w++ )
+    {
+        if ( !w || r[w] != r[w - 1] || o[w] != o[w - 1] )
+        {
+            printf( "%s\t%s\t%u\t%u\n", fn->unit, fn->symbol, r[w], o[w] );
+        }
+    }
+    for ( side = 0; minJoin && words == wordsOurs && side < 2; side++ )
     {
         const uint32_t *key = side ? r : o, *other = side ? o : r;
 
@@ -522,7 +531,10 @@ int main( int argc, char **argv )
         {
             Exact( argv[i], argv[i + 1], atoi( argv[4] ), &checked, &found );
         }
-        printf( "lines: %d of %d matched functions have statements the original wrote differently\n", found, checked );
+        if ( atoi( argv[4] ) )
+        {
+            printf( "lines: %d of %d matched functions have statements the original wrote differently\n", found, checked );
+        }
         return 0;
     }
     if ( argc != 5 )
