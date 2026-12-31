@@ -1206,7 +1206,9 @@ void ccBoss05::OnThinkMagic()
     float vp[4];
     float d[4];
     float offset[4];
+#if GAME < 2
     int id;
+#endif
 
     switch ( actProccess )
     {
@@ -1232,15 +1234,27 @@ void ccBoss05::OnThinkMagic()
             offset[2] = 100.0f;
             vp[2] += 200.0f;
             ccBoss05DeadCamera( vp, d, offset );
+#if GAME >= 2
+            {
+                int tbl[4] = { 200, 212, 232, 264 };
+
+                m_skillID = tbl[abs( ccRand() ) & 3];
+            }
+            ccOnSkillCinemaMode( m_skillID );
+#endif
         }
         break;
     case 1:
         if ( actCount++ == 15 )
         {
+#if GAME >= 2
+            ccItemSkillRequest( m_brotherM, targetChar, m_skillID, 0 );
+#else
             int tbl[4] = { 200, 212, 232, 264 };
 
             id = tbl[abs( ccRand() ) & 3];
             ccItemSkillRequest( m_brotherM, targetChar, id, 0 );
+#endif
             actCount = 0;
             actProccess++;
         }
@@ -1572,8 +1586,14 @@ ccBoss05::OnThinkTalk
 */
 void ccBoss05::OnThinkTalk()
 {
+#if GAME >= 2
+    int count;
+#endif
     int pn;
 
+#if GAME >= 2
+    count = actCount++;
+#endif
     switch ( actProccess )
     {
     case 0:
@@ -1585,8 +1605,10 @@ void ccBoss05::OnThinkTalk()
         else
         {
             CalcTargetInfo();
+#if GAME < 2
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
             ccRequestBossStream( ccMenu, 71, 1 << pn );
+#endif
             LockPlayer( 0 );
             _EraseBrotherTargets();
 #if GAME >= 2
@@ -1595,10 +1617,26 @@ void ccBoss05::OnThinkTalk()
                 _g_bossEffManager->OnCinemaMode( -1 );
             }
 #endif
+#if GAME >= 2
+            actCount = 0;
+#endif
             actProccess++;
         }
         break;
+#if GAME >= 2
     case 1:
+        if ( count == 45 )
+        {
+            pn = ccPartyManager.CheckMemberID( targetChar->base->id );
+            ccRequestBossStream( ccMenu, 71, 1 << pn );
+            actProccess++;
+            actCount = 0;
+        }
+        break;
+    case 2:
+#else
+    case 1:
+#endif
         if ( ccMenu->CheckMenuType() == -1 )
         {
             ccBossSkillDamage( m_brotherM, targetChar, 20 );
