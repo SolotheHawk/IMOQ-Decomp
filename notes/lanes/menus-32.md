@@ -35,3 +35,40 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Same functions: `in` counts the character's items and `ins` the bank's (they were swapped; order of declaration).
   `ItemMenuDisp`: `sid` and the sorted list's `while` loop on lines of their own; `ccGetSortRoot()` is gamectrl.cpp's
   helper, repeated in menu.cpp because gamectrl.h isn't the lane's: it should move there.
+
+### menu.cpp, second half (commits "src: the menus' list builders ..." to "src: the last menu functions ...")
+
+What the records mean, as learnt here (use it on other units):
+- **Test on the member, then the assignment.** A local in v0 without code of its own: `if ( m->n ) { int sc = m->n; ...`,
+  `if ( i % 8 == 0 ) ... n1 = i % 8;`, `switch ( info->enemy ) { default: lv = info->enemy; break; ...`. The kept
+  expression gives the v0. In `lines`: our `v = m; if ( v )` is one retail line (`J`) and the next line is free or an
+  extra branch. `GtNewMenuDisp` (`lv`), `ccMenuCtrl::Select`-like tests, `RecordMenuDisp`. It doesn't hold in `Disp` (`n0`).
+- **A real register where ours has v0**: retail used no inline (or `?:`) for that value: `AreaItem`'s `il` is a plain subscript,
+  `tbl[worldman->GetFieldAttrb() + game->GetServer() * 6]` (helper `ccGetFieldList` removed).
+- **`S` rows of a matched function name merged statements:** `ItemMenu` (`in = ccGetItemCode( il );`, then the call), `ccHackMenu::Select`
+  (`num1 = num0 - setNum[select];`), `ChatMenu3` (`cmndt = cmndTarget;`, formerly "nothing reads it"), `sklist[sn] = x; sn++;`.
+- `T x = y;` copies a class bitwise, `x = y;` member by member (`ccCharParamElement`).
+- One branch `ca = caw`, the other a sum: the local shares `caw`'s register and is recorded in v0 (`EquipmentMenuDisp`; the old
+  comment about an empty branch was wrong).
+
+By function:
+- `SetSkillList`, `SetImportantItemList`, `SetPlItemList`: statements split as retail's lines, `ccGetSpcChar`, `GetImpItemList()`,
+  `GetItemList( 0 )`, `ccGetPlItemList( saveData )` (invented, in menu.cpp). Helper `ccSetItemData` removed.
+- `ChatMenu`, `ChatMenu1`, `ChatMenu2`, `ChatMenuDisp`, `StatusMenu`, `EquipStatusMenu`, `EquipmentMenu`, `DataDrainDemoMenu`,
+  `GtRandomMenu`, `GtNewMenu`, `GtNewMenuT`, `GtListMenu`, `GtRecordMenu`, `GtHackMenu`, `TradeSubMenu`, `TradeMenuDisp`, `TargetMenu`,
+  `TargetMenuT`, `ImportantItemMenu`, `TalkMenu`, `ccHackMenu`, `ccThStrParty`: declarations where they are used. Evidence:
+  order of the debug info, free lines after the case labels, registers of the locals that swapped.
+- `DataDrainMenu`: `r` and `ero` are declared under `case 1:` without a block, and `case 2` uses the same `r` (one record, s0).
+- `TargetMenu`: `i`, not `cnum`, counts the sub-targets. `tr` starts at 0 (its record needs a first value; `spm` can be 0).
+  An `i` after the second `pos` is recorded and unexplained: neutral.
+- `ParameterDisp`: `xb = x + 10.0f; yb = y + 18.0f; x = xb;`: explains the order of the operands (`10.0f + x` was written
+  backwards for it). Where `x = xb` stood isn't known.
+- `TimeIdolMenu`: `GetTalkNum( n )`, `GetTimeIdolRank()` (invented getters of sdmng.h): records. `ccGetTalkTop`, `ccGetProtectNum`
+  removed.
+- `ccGetGameCnt( game, n )` (invented): records; it belongs in mother.h beside `ccGame::AddCnt`.
+- Neutral locals, recorded and unexplained (no trace in the code; every one tested only by reading the lines and Vol. 1's list):
+  `ix` (`ccEquipChangeMenuSub`), `x` (`BreedingMenuDisp`), `cnum` (`PartyInMenuDisp`), `il` (`GetItemMenu`), `x`, `y`
+  (`FountainMenuDisp2`, `InuMenuDisp`, `GtHackMenuDisp`: positions folded into the calls, probably). `ml` and `mlPrev` of `InuMenuDisp` and `TargetMenuT`
+  are set as in every sister function.
+- `Disp`: `n0`'s record (v0, ours s2) stays open. Tried: `GetType()` at each of the three first uses (253 unpaired), `GetID()` (exact, kept),
+  the test on `game->inBattleCnt` before the assignment (808 unpaired).

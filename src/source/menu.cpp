@@ -6488,17 +6488,17 @@ void ccMenuCtrl::ChatMenu3()
     int y;
     ccChar *cmnd;
     ccChar *cmndc;
-    ccChar * clist[16];
+    ccChar *clist[16];
     float pos[4];
     ccCondition *con;
     ccSkillParam *spm;
-    // the debug info records it and nothing reads it
-    ccChar *cmndt = 0;
+    ccChar *cmndt;
     float pos0[4];
     float pos1[4];
     float dist;
     char *strc;
     ccMsgData m;
+
     ml = &menuList[menu];
     y = 0;
     cmnd = 0;
@@ -6610,7 +6610,8 @@ void ccMenuCtrl::ChatMenu3()
         spm = ccGetSkillParam( chatSkill );
         if ( spm->type & 0x6000 )
         {
-            sceVu0CopyVector( pos0, cmndTarget->posP );
+            cmndt = cmndTarget;
+            sceVu0CopyVector( pos0, cmndt->posP );
             if ( cmndTarget->base->type & 6 )
             {
                 cmndc = cmndPcRoot;
