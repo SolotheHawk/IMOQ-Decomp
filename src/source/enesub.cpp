@@ -2630,7 +2630,8 @@ void ccEnemyWeapon::ctrlCell()
         for ( j = 0; j < edgeNum; j++ )
         {
             lv = &lc->vert[j];
-            af = lv->color >> 24;
+            ai = lv->color >> 24;
+            af = ai;
             af *= lc->alpha;
             ai = af;
             lv->color &= 0xffffff;

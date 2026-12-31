@@ -1060,7 +1060,8 @@ void ccBoss05::OnThinkKerse()
         t = m_transparency;
         ccBoss05SetTransparency( m_brotherP, t );
         ccBoss05SetTransparency( m_brotherM, t );
-        if ( t - 0.06666667f < 0.0f )
+        t -= 0.06666667f;
+        if ( t < 0.0f )
         {
             m_brotherP->OffDraw();
             m_brotherM->OffDraw();
@@ -1069,7 +1070,7 @@ void ccBoss05::OnThinkKerse()
         }
         else
         {
-            m_transparency = t - 0.06666667f;
+            m_transparency = t;
         }
         break;
     }
