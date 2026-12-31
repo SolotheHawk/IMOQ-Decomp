@@ -1,0 +1,18 @@
+# lane menus-32: findings
+
+One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
+
+## menu.cpp, open-coded accessors (21 functions, all exact)
+- Buttons: `ScreenMenu`, `VoiceMenu`, `StrwinMenu`, `VibrationMenu`, `GateoutMenu`, `LogoutMenu`, `FairyshopMenu`,
+  `NorainuMenu`, `OtonainuMenu`, `RecorderMenu`, `VenderMenu`, `PcMenu` call `ccPushButton()` / `ccPushCancel()`; `i` is
+  recorded in v0 there. Evidence: register records, and the same call in some forty sister functions.
+- `base` set by `cmndTarget->GetBaseParam()`, `con` by `ccGetCondition( cmnd )`, `cmnd` by `ccGetPartyChar( i )`, `id` by
+  `ccGetPartyMemberID( n )`, `pn` by `ccGetPartyNum()`: records.
+- The eight talks of the T menus (`ChatMenuT` ... `SkillMenuT`): `em` is set by an `if`/`else` of its own, not by
+  `ccGetEvTable` (removed). Evidence: `em` has a register of its own in retail's record; retail's line table has the
+  four lines of the `if`/`else`.
+- `PartyInMenuT` and its two sisters: `em += waitCount + 15;` and the call are two statements (two retail lines, `em`
+  changed in place); the helper `ccChangeLine` was never one and is removed.
+- `StatusMenuDisp` stays open: retail records `b` in v0, but `ccGetSpcParam( cmnd )` rotates s2-s4 (140 words).
+  `regs`: `b`'s temporary would have to come after `cmnd`'s. Tried without effect: a second inline level for either, an
+  accessor for `equip`, `GetID()`, `GetMaxSP()`, `ccGetPartyNum()`. The plain cast is left.

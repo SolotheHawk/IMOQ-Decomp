@@ -134,13 +134,6 @@ static inline void ccChangeTalk( ccEvMsgData *msg, char *name, int voice,
     ccMsg->Change( msg, name, voice, mode );
 }
 
-// invented name: the next line of a talk table, numbered by its entry
-static inline void ccChangeLine( ccEvMsgData *em, int n )
-{
-    em += n;
-    ccChangeTalk( em, em->name, 2, n );
-}
-
 // invented name: places a sprite at a column computed in ints
 static inline void SetSpritePosXF( ccSprite *s, int x, float y )
 {
@@ -210,16 +203,6 @@ static inline void ccCountFood( ccSaveData *save, int id )
 {
     id -= 26;
     ccCountUp( &save->pucciFoodCount[id], 10000 );
-}
-
-// invented name: one of evmsg's tables, the parody mode's or the usual one
-static inline ccEvMsgData *ccGetEvTable( int n )
-{
-    if ( saveData->parodyFlag )
-    {
-        return evMsgTblM1p[n];
-    }
-    return evMsgTblM1[n];
 }
 
 // invented name: the confirm or cancel button, with its sound, if one was
@@ -5766,7 +5749,7 @@ void ccMenuCtrl::ChatMenuDisp()
         case 1:
             for ( i = 1; i < 3; i++ )
             {
-                cmnd = ccPartyManager.memberChar[i];
+                cmnd = ccGetPartyChar( i );
                 if ( cmnd )
                 {
                     str[0] = 0;
@@ -5849,7 +5832,7 @@ void ccMenuCtrl::ChatMenuDisp()
         case 2:
             for ( i = 1; i < 3; i++ )
             {
-                cmnd = ccPartyManager.memberChar[i];
+                cmnd = ccGetPartyChar( i );
                 if ( cmnd )
                 {
                     str[0] = 0;
@@ -6337,7 +6320,7 @@ void ccMenuCtrl::ChatMenu2()
     cmnd = 0;
     for ( i = 1; i < 3; i++ )
     {
-        cmnd = ccPartyManager.memberChar[i];
+        cmnd = ccGetPartyChar( i );
         if ( cmnd )
         {
             if ( chatMember == y )
@@ -6516,7 +6499,7 @@ void ccMenuCtrl::ChatMenu3()
         {
             if ( ( cmndc = ccGetPartyChar( i ) ) != 0 )
             {
-                con = &cmndc->condition;
+                con = ccGetCondition( cmndc );
                 if ( chatSkill == 180 )
                 {
                     if ( con->dead == 0 || con->dead == 5 )
@@ -6539,7 +6522,7 @@ void ccMenuCtrl::ChatMenu3()
         {
             if ( cmndc->cmndDist <= 2200.0f )
             {
-                con = &cmndc->condition;
+                con = ccGetCondition( cmndc );
                 if ( ( cmndc->base->type & 0xe0 ) && !con->dead )
                 {
                     sceVu0CopyVector( pos, cmndc->pos );
@@ -6918,7 +6901,7 @@ void ccMenuCtrl::SkillMenuDisp()
 
         for ( int i = 1; i < 3; i++ )
         {
-            cmnd = ccPartyManager.memberChar[i];
+            cmnd = ccGetPartyChar( i );
             if ( cmnd )
             {
                 if ( chatMember == y )
@@ -7349,7 +7332,7 @@ void ccMenuCtrl::ItemMenuDisp()
 
         for ( int i = 0; i < 3; i++ )
         {
-            cmnd = ccPartyManager.memberChar[i];
+            cmnd = ccGetPartyChar( i );
             if ( cmnd )
             {
                 if ( y == temp[0] )
@@ -10090,7 +10073,7 @@ void ccMenuCtrl::StatusMenu()
     y = 0;
     for ( int i = 0; i < 3; i++ )
     {
-        cmnd = ccPartyManager.memberChar[i];
+        cmnd = ccGetPartyChar( i );
         if ( cmnd )
         {
             if ( y == ml->page )
@@ -10112,7 +10095,7 @@ void ccMenuCtrl::StatusMenu()
         cf = 1;
         proccess++;
     case 1:
-        pn = ccPartyManager.num;
+        pn = ccGetPartyNum();
         if ( pn > 1 )
         {
             if ( ccSys->pad[0].repeat & PAD_L1 )
@@ -10138,7 +10121,7 @@ void ccMenuCtrl::StatusMenu()
             y = 0;
             for ( int i = 0; i < 3; i++ )
             {
-                cmnd = ccPartyManager.memberChar[i];
+                cmnd = ccGetPartyChar( i );
                 if ( cmnd )
                 {
                     if ( y == ml->page )
@@ -10438,7 +10421,7 @@ void ccMenuCtrl::StatusMenu()
                 {
                     y = ml->sy - 8 + ( ml->sx - 1 ) * 3;
                     i = 0;
-                    con = &cmnd->condition;
+                    con = ccGetCondition( cmnd );
                     if ( con->drainHP )
                     {
                         if ( y == i )
@@ -12756,7 +12739,7 @@ void ccMenuCtrl::PartyOutMenu()
         if ( menuStatus == 0 )
         {
             ml->x = 9;
-            id = ccPartyManager.memberID[ml->page];
+            id = ccGetPartyMemberID( ml->page );
             if ( !saveData->talkNum[id] )
             {
                 ccOpenTalk( spcMsgPartyOut10[id],
@@ -12863,10 +12846,10 @@ void ccMenuCtrl::PartyDisbandMenu()
         }
         else
         {
-            cmnd = ccPartyManager.memberChar[ml->index];
+            cmnd = ccGetPartyChar( ml->index );
             if ( cmnd )
             {
-                b = cmnd->base;
+                b = cmnd->GetBaseParam();
                 if ( saveData->talkNum[b->id] == 0 )
                 {
                     ccOpenTalk( spcMsgPartyOut10[b->id], b->name, -30,
@@ -12928,20 +12911,7 @@ void ccMenuCtrl::GateoutMenu()
         break;
     case 1:
         Select( 0, 0, 0 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADok )
         {
             ccMsg->Close();
@@ -13011,20 +12981,7 @@ void ccMenuCtrl::LogoutMenu()
         break;
     case 1:
         Select( 0, 0, 0 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADok )
         {
             ccMsg->Close();
@@ -13523,20 +13480,7 @@ void ccMenuCtrl::VibrationMenu()
         proccess++;
     case 1:
         Select( 0, 0, 0 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             ccMsg->Close();
@@ -13649,15 +13593,7 @@ void ccMenuCtrl::ScreenMenu()
         SelectXY( 0, 96, 0, 32, 3, 3, 1 );
         ccSys->SetDisplayOffset( ml->sx - 48, ml->sy - 16 );
         ccSetScreenPos( saveData, ml->sx - 48, ml->sy - 16 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushCancel();
         if ( i == saveData->assignPADcancel )
         {
             ReturnMenu();
@@ -14062,20 +13998,7 @@ void ccMenuCtrl::DataDrainDemoMenu()
     }
     case 1:
         Select( 0, 0, 0 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             ccMsg->Close();
@@ -14193,20 +14116,7 @@ void ccMenuCtrl::VoiceMenu()
         proccess++;
     case 1:
         Select( 0, 0, 0 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             ccMsg->Close();
@@ -14321,20 +14231,7 @@ void ccMenuCtrl::StrwinMenu()
         proccess++;
     case 1:
         Select( 0, 0, 0 );
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             ccMsg->Close();
@@ -14473,7 +14370,7 @@ void ccMenuCtrl::SpcMenu()
         ExtractChoices();
         if ( firstTime )
         {
-            base = cmndTarget->base;
+            base = cmndTarget->GetBaseParam();
             if ( base->msg )
             {
                 cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -14559,7 +14456,7 @@ void ccMenuCtrl::PcMenu()
         }
         ExtractChoices();
         tf = 0;
-        base = cmndTarget->base;
+        base = cmndTarget->GetBaseParam();
         if ( firstTime )
         {
             if ( base->msg )
@@ -14677,7 +14574,7 @@ void ccMenuCtrl::NpcMenu()
     case 0:
         if ( ccCheckTarget( cmndTarget ) )
         {
-            base = cmndTarget->base;
+            base = cmndTarget->GetBaseParam();
             if ( base->msg )
             {
                 cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
@@ -14736,7 +14633,7 @@ void ccMenuCtrl::VenderMenu()
             ExtractChoices();
             if ( firstTime )
             {
-                base = cmndTarget->base;
+                base = cmndTarget->GetBaseParam();
                 if ( base->msg )
                 {
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -14761,20 +14658,7 @@ void ccMenuCtrl::VenderMenu()
             CloseMenu();
             ccMsg->Close();
         }
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             if ( ccCheckTarget( cmndTarget ) )
@@ -14832,7 +14716,7 @@ void ccMenuCtrl::RecorderMenu()
             ExtractChoices();
             if ( firstTime )
             {
-                base = cmndTarget->base;
+                base = cmndTarget->GetBaseParam();
                 if ( base->msg )
                 {
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -14857,20 +14741,7 @@ void ccMenuCtrl::RecorderMenu()
             CloseMenu();
             ccMsg->Close();
         }
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             if ( ccCheckTarget( cmndTarget ) )
@@ -14927,7 +14798,7 @@ void ccMenuCtrl::FairyshopMenu()
             ExtractChoices();
             if ( firstTime )
             {
-                base = cmndTarget->base;
+                base = cmndTarget->GetBaseParam();
                 if ( base->msg )
                 {
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -14952,20 +14823,7 @@ void ccMenuCtrl::FairyshopMenu()
             CloseMenu();
             ccMsg->Close();
         }
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             if ( ccCheckTarget( cmndTarget ) )
@@ -15028,7 +14886,7 @@ void ccMenuCtrl::BreederMenu()
         menuKanji->Extract( str );
         if ( firstTime )
         {
-            base = cmndTarget->base;
+            base = cmndTarget->GetBaseParam();
             if ( base->msg )
             {
                 cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -17306,7 +17164,7 @@ void ccMenuCtrl::NorainuMenu()
             ExtractChoices();
             if ( firstTime )
             {
-                base = cmndTarget->base;
+                base = cmndTarget->GetBaseParam();
                 if ( base->msg )
                 {
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -17334,20 +17192,7 @@ void ccMenuCtrl::NorainuMenu()
             ccMsg->Close();
             ccEvVoiceStop();
         }
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             if ( ccCheckTarget( cmndTarget ) )
@@ -17405,7 +17250,7 @@ void ccMenuCtrl::OtonainuMenu()
             ExtractChoices();
             if ( firstTime )
             {
-                base = cmndTarget->base;
+                base = cmndTarget->GetBaseParam();
                 if ( base->msg )
                 {
                     cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
@@ -17428,20 +17273,7 @@ void ccMenuCtrl::OtonainuMenu()
             CloseMenu();
             ccMsg->Close();
         }
-        if ( ccSys->pad[0].push & saveData->assignPADcancel )
-        {
-            ccSeOn( 19 );
-            i = saveData->assignPADcancel;
-        }
-        else if ( ccSys->pad[0].push & saveData->assignPADok )
-        {
-            ccSeOn( 18 );
-            i = saveData->assignPADok;
-        }
-        else
-        {
-            i = 0;
-        }
+        i = ccPushButton();
         if ( i == saveData->assignPADcancel )
         {
             if ( ccCheckTarget( cmndTarget ) )
@@ -17957,7 +17789,7 @@ void ccMenuCtrl::BreedingMenu()
             waitCount++;
             break;
         case 3:
-            base = pg->base;
+            base = pg->GetBaseParam();
             msg = (ccEvMsgData *)base->msg;
             msg += pg->msgNum;
             ccOpenTalk( msg, pg->base->name, ccCheckVoiceGrp( base->id ),
@@ -18320,7 +18152,7 @@ void ccMenuCtrl::TalkMenu()
     case 0:
         if ( ccCheckTarget( cmndTarget ) )
         {
-            base = cmndTarget->base;
+            base = cmndTarget->GetBaseParam();
             if ( base->msg )
             {
                 cmndTarget->EntryAffect( plw.pw, 15, 0, 0, 0 );
@@ -26031,7 +25863,14 @@ void ccMenuCtrl::PersonalMenuT()
     ccEvMsgData *em;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 2 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[2];
+    }
+    else
+    {
+        em = evMsgTblM1[2];
+    }
     switch ( proccess )
     {
     case 0:
@@ -26090,7 +25929,14 @@ void ccMenuCtrl::PartyMenuT()
     ccEvMsgData *em;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 2 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[2];
+    }
+    else
+    {
+        em = evMsgTblM1[2];
+    }
     switch ( proccess )
     {
     case 0:
@@ -26138,7 +25984,14 @@ void ccMenuCtrl::PartyInMenuT()
     char str[145];
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 2 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[2];
+    }
+    else
+    {
+        em = evMsgTblM1[2];
+    }
     switch ( proccess )
     {
     case 0:
@@ -26161,12 +26014,14 @@ void ccMenuCtrl::PartyInMenuT()
         {
             if ( waitCount++ > 1 )
             {
-                ccChangeLine( em, waitCount + 15 );
+                em += waitCount + 15;
+                ccChangeTalk( em, em->name, 2, waitCount + 15 );
                 proccess++;
             }
             else
             {
-                ccChangeLine( em, waitCount + 15 );
+                em += waitCount + 15;
+                ccChangeTalk( em, em->name, 2, waitCount + 15 );
             }
         }
         break;
@@ -26323,7 +26178,14 @@ void ccMenuCtrl::GateMenuT()
     ccChar *cmnd;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 2 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[2];
+    }
+    else
+    {
+        em = evMsgTblM1[2];
+    }
     switch ( proccess )
     {
     case 0:
@@ -26811,7 +26673,14 @@ void ccMenuCtrl::PersonalMenuTS()
     ccEvMsgData *em;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 3 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[3];
+    }
+    else
+    {
+        em = evMsgTblM1[3];
+    }
     switch ( proccess )
     {
     case 0:
@@ -26870,7 +26739,14 @@ void ccMenuCtrl::SkillMenuT()
     int x;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 3 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[3];
+    }
+    else
+    {
+        em = evMsgTblM1[3];
+    }
     switch ( proccess )
     {
     case 0:
@@ -27008,7 +26884,14 @@ void ccMenuCtrl::ChatMenuT()
     int x;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 3 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[3];
+    }
+    else
+    {
+        em = evMsgTblM1[3];
+    }
     switch ( proccess )
     {
     case 0:
@@ -27148,7 +27031,14 @@ void ccMenuCtrl::ItemBoxMenuT()
     switch ( proccess )
     {
     case 0:
-        em = ccGetEvTable( 4 );
+        if ( saveData->parodyFlag )
+        {
+            em = evMsgTblM1p[4];
+        }
+        else
+        {
+            em = evMsgTblM1[4];
+        }
         if ( menu == 84 )
         {
             ccOpenTalk( &em[16], em[16].name, 4, 16 );
@@ -27299,7 +27189,7 @@ static char **ccCheckMenuFaceNameParty( int num )
 {
     int id;
 
-    id = ccPartyManager.memberID[num];
+    id = ccGetPartyMemberID( num );
     if ( id == -1 )
     {
         return 0;
