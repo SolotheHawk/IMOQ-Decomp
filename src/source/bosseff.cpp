@@ -17,6 +17,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+// invented name: a square (retail's records show T2 of the splines set from
+// an inline)
+static inline float ccSq( float x )
+{
+    return x * x;
+}
+
 // the blur's destructor, expanded where the manager is destroyed
 inline ccBossBlur::~ccBossBlur()
 {
@@ -83,6 +90,13 @@ Invented name: the local-transparency store retail inlines for an animation.
 static inline void ccAnmSetTp( ccAnm *anm, float tp )
 {
     anm->localtp = tp;
+}
+
+// invented name: the local transparency of an animation, read through an inline
+// (retail's record of trans)
+static inline float ccAnmGetTp( ccAnm *anm )
+{
+    return anm->localtp;
 }
 
 /*
@@ -314,7 +328,7 @@ void ccBossEffManager::Draw()
     int i;
     ccIBossEff * *tbl;
 
-    tbl = m_effTbl;
+    tbl = GetEffTbl();
     worldman->SetActiveLayer( 3 );
     for ( i = 0; i < 1024; i++ )
     {
@@ -346,7 +360,7 @@ void ccBossEffManager::OnCinemaMode( int skillID )
 {
     int mode;
 
-    mode = m_cinema->CineMode;
+    mode = m_cinema->GetMode();
     if ( mode != 2 && mode != 3 && mode != 1 && !checkPartyAnnihilation() && !compulsionGameOver )
     {
         m_cinema->CinemaOn( skillID );
@@ -362,7 +376,7 @@ void ccBossEffManager::OffCinemaMode()
 {
     int mode;
 
-    mode = m_cinema->CineMode;
+    mode = m_cinema->GetMode();
     if ( mode != 4 && mode != 5 && mode != 0 )
     {
         m_cinema->CinemaOff();
@@ -393,7 +407,7 @@ void ccBossEffManager::DeleteAllEffects()
     int i;
     ccIBossEff * *tbl;
 
-    tbl = m_effTbl;
+    tbl = GetEffTbl();
     for ( i = 0; i < 1024; i++ )
     {
         if ( tbl[i] )
@@ -432,7 +446,7 @@ unsigned char ccBossEffManager::IsValidAdrs( ccIBossEff *eff )
     int i;
     ccIBossEff * *tbl;
 
-    tbl = m_effTbl;
+    tbl = GetEffTbl();
     if ( !eff )
     {
         return 0;
@@ -2461,7 +2475,7 @@ void ccBossEffMagicalBall::Draw()
             if ( EffAnm )
             {
                 EffAnm->SetMatrix_PosRotXYZScale( Pos, Rot, Scale );
-                EffAnm->localtp = Transparency;
+                ccAnmSetTp( EffAnm, Transparency );
             }
             if ( ScalePoint == 0.0f )
             {
@@ -2542,13 +2556,13 @@ void ccBossEffMagicalBall::Draw()
             }
             if ( Delay > 20 )
             {
-                trans = EffAnm->localtp;
+                trans = ccAnmGetTp( EffAnm );
                 trans -= 0.05f;
                 if ( trans < 0.0f )
                 {
                     trans = 0.0f;
                 }
-                EffAnm->localtp = trans;
+                ccAnmSetTp( EffAnm, trans );
                 if ( blur )
                 {
                     DePoint = BlurDelay - Delay;
@@ -2769,7 +2783,7 @@ void ccBossEffMagicalBall::Spline( float *pos, float *p1, float *p2, float *p3, 
     float T3;
     float T2;
 
-    T2 = time * time;
+    T2 = ccSq( time );
     T3 = time * T2;
     b1 = T3 * -0.5f + T2 - time * 0.5f;
     b2 = T3 * 1.5f + T2 * -2.5f + 1.0f;
@@ -3086,13 +3100,13 @@ void HellSpecialExpress::Draw()
                         }
                         if ( num == SoulNum - 1 )
                         {
-                            abgr = HellDataSet.blur->m_abgr;
+                            abgr = ccGetBossBlurColor( HellDataSet.blur );
                             if ( abgr >= 0x50808080 )
                             {
                                 abgr -= 0x1000000;
                             }
                             ccSetBossBlurColor( HellDataSet.blur, abgr );
-                            if ( EndCount-- <= 0 && HellDataSet.blur->m_abgr < 0x60808081 )
+                            if ( EndCount-- <= 0 && ccGetBossBlurColor( HellDataSet.blur ) < 0x60808081 )
                             {
                                 ccParticleGenerator *gp;
 
@@ -3158,8 +3172,8 @@ void HellSpecialExpress::Draw()
             BungAnm->SetMatrix_PosRotXYZScale( BungPos, BungRot, BungScale );
             if ( BungAnm->AnimateForward() )
             {
-                abgr = HellDataSet.blur->m_abgr;
-                scale = HellDataSet.blur->m_scale;
+                abgr = ccGetBossBlurColor( HellDataSet.blur );
+                scale = ccGetBossBlurScale( HellDataSet.blur );
                 if ( scale >= 1.0f )
                 {
                     scale -= 0.001f;
@@ -3204,7 +3218,7 @@ void HellSpecialExpress::Spline( float *pos, float *p1, float *p2, float *p3, fl
     float T3;
     float T2;
 
-    T2 = time * time;
+    T2 = ccSq( time );
     T3 = time * T2;
     b1 = T3 * -0.5f + T2 - time * 0.5f;
     b2 = T3 * 1.5f + T2 * -2.5f + 1.0f;

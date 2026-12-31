@@ -113,6 +113,18 @@ static inline void ccSetBossBlurScale( ccBossBlur *blur, float scale )
     blur->m_scale = scale;
 }
 
+// invented names: the blur's colour and scale (retail's records show abgr and
+// scale set from inlines)
+static inline unsigned int ccGetBossBlurColor( ccBossBlur *blur )
+{
+    return blur->m_abgr;
+}
+
+static inline float ccGetBossBlurScale( ccBossBlur *blur )
+{
+    return blur->m_scale;
+}
+
 // invented name: lets the blur finish from where it is
 static inline void ccEndBossBlur( ccBossBlur *blur )
 {
@@ -135,6 +147,8 @@ public:
     void OffCinemaMode();
     ~ccBossEffManager();
     void DeleteAllEffects();
+    // invented name: the table of the effects (retail's records show tbl set from an inline)
+    ccIBossEff **GetEffTbl() { return m_effTbl; }
 
     ccBossEffCinemaFade *m_cinema;               // 0x00
     ccBossBlur m_blur;                           // 0x04
@@ -149,6 +163,8 @@ public:
     virtual ~ccBossEffCinemaFade();
     ccBossEffCinemaFade( CinemaDataSet *Data );
     void CinemaOff();
+    // invented name: the stage of the cinema mode (retail's records show it read through an inline)
+    int GetMode() { return CineMode; }
     void SetupSkillName( CINEMASKILLNAME_T *c );
     void Init( CinemaDataSet * );
     void CinemaOn( int skillID );
