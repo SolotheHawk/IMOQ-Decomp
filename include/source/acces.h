@@ -101,4 +101,12 @@ inline bool Acces_control::PadRepeat( int btn )
 }
 
 
+// invented name: the height in pixels of so many rows of a desktop list (the
+// length of its scroll bar is worked out from it)
+static inline float ccRowsHeight( int rows, int rowHeight )
+{
+    return (float)( rowHeight * rows );
+}
+
+
 #endif // ACCES_H
