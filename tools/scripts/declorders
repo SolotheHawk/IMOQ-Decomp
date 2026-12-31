@@ -8,7 +8,49 @@
 # come; a rerun skips a function whose count is still the one it ended on. Matches are left for `unpark -a` to confirm.
 # Run it in a lane's slot or with no lane running; it is not a round of the stall limit (nobody reads the counts).
 # VARIANTS_JOBS=N caps the parallel compiles.
+#   declorders -m [UNIT...]     the matched functions `census -o` lists: puts their locals in the original's order, in src/,
+#                               where the function and the rest of its unit stay exact. Results: build/declorders-m.tsv (unit,
+#                               symbol, locals out of order before and after, what is left to do): `code` the original's order changes the
+#                               code, so something else in the body isn't the original's; `by hand` a comment on several
+#                               locals; `blocks` they stand in other blocks. Units side by side; every unit: some minutes
 source "$(dirname "$0")/common.sh"
+if [ "$1" = -m ]; then
+  shift; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+  # the locals are listed under the file; the files of a compile unit go one after the other
+  tools/scripts/census -o "$@" | awk -F'\t' -v ft="$FT" -v gr="$ROOT/config/groups.tsv" '
+    BEGIN { while ((getline < gr) > 0) host[$1] = $2
+            while ((getline < ft) > 0) { h = $4 in host ? host[$4] : $4; b = $4; sub(/.*\//, "", b); file[b, $7] = $4; of[b, $7] = h } }
+    /^[^ ].* [A-Za-z0-9_]+$/ { split($0, w, " "); if ((w[1], w[2]) in file) print of[w[1], w[2]] "\t" file[w[1], w[2]] "\t" w[2] }' > "$T/list"
+  retail_locals - - ; make -s tools
+  one() { # HOST: its functions, one after the other
+    local u s out first now best name left k
+    while IFS=$'\t' read -r _ u s; do
+      first=; best=; left=blocks
+      for k in 1 2 3; do
+        out=$(VARIANTS_JOBS=2 nice tools/scripts/variants -d "$u" "$s" < /dev/null 2>&1)
+        now=$(sed -nE 's/^source: MATCH.*out of order: ([0-9]+)$/\1/p' <<< "$out")
+        if [ -z "$now" ]; then ! grep -q "^by hand" <<< "$out" || left="by hand"; now=$best; break; fi
+        [ -n "$first" ] || first=$now
+        [ "$now" -gt 0 ] || { left=; break; }
+        read -r best name < <(sed -nE 's/^0 +([^ ]+) +MATCH.*out of order: ([0-9]+).*/\2 \1/p' <<< "$(grep -v "  breaks " <<< "$out")" | sort -n | head -1)
+        if [ -z "$best" ] || [ "$best" -ge "$now" ]; then
+          ! grep -qE '^[1-9][0-9]* .*out of order' <<< "$out" || left=code
+          break
+        fi
+        nice tools/scripts/variants -w "$name" -d "$u" "$s" < /dev/null > /dev/null 2>&1 || break
+        now=$best; [ "$now" -gt 0 ] || { left=; break; }
+      done
+      printf '%s\t%s\t%s\t%s\t%s\n' "$u" "$s" "${first:--}" "${now:--}" "$left"
+    done < <(awk -F'\t' -v h="$1" '$1 == h' "$T/list") > "$T/${1//\//.}.res"
+  }
+  export T; export -f one
+  # the longest units first
+  cut -f1 "$T/list" | sort | uniq -c | sort -rn | awk '{ print $2 }' | xargs -P "$HALF" -I{} bash -c 'one "$1"' _ {}
+  cat "$T"/*.res > build/declorders-m.tsv
+  awk -F'\t' '{ n++; if ($5 == "") ok++; else left[$5]++; if ($5 != "" && $4 < $3) part++ }
+    END { printf "declorders: %d of %d functions have the original\47s order now, %d more are closer; left:", ok, n, part; for (k in left) printf " %s %d", k, left[k]; print "" }' build/declorders-m.tsv
+  exit
+fi
 write=; rounds=6
 while :; do case $1 in -w) write=1; shift ;; -r) rounds=${2:?}; shift 2 ;; *) break ;; esac; done
 [ -n "$write" ] || rounds=1

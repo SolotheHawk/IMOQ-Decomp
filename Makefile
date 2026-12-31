@@ -98,6 +98,7 @@ build/parked/src/%: src/% tools/scripts/written
 	@tools/scripts/written $< > $@
 .PRECIOUS: build/parked/src/% $(addprefix build/parked/src/,$(MEMBERS))
 
+tools/build/variants tools/build/declspec: tools/src/extent.h
 # these include dwarf1.c as a library
 tools/build/globals tools/build/headergen tools/build/vptr tools/build/dump: tools/src/dwarf1.c
 

@@ -117,3 +117,15 @@ vol1_align() { # [-c N] OBJ SYMBOL
   else tools/build/align -c 0 "$w/r" "$w/c" | sed -nE 's/^aligned.*: ([0-9]+) words changed, ([0-9]+) only in retail, ([0-9]+) only compiled, ([0-9]+) branch.*/\1 \2 \3 \4/p' | awk '{ print $1 + $2 + $3 + $4 }'; fi
   rm -r "$w"
 }
+# a function's locals as retail's debug info lists them, the last declared first (build/retail-locals.tsv: file,
+# symbol, declaration, made once), and how many of an object's have to move to stand in that order
+retail_locals() { # UNIT SYMBOL
+  local t=build/retail-locals.tsv
+  [ -s $t ] && [ $t -nt tools/build/dwarf1 ] || { tools/build/dwarf1 locals iso/SLUS_202.67 > $t.$$ && mv $t.$$ $t; }
+  awk -F'\t' -v c="${1##*/}" -v s="$2" '$1 == c && $2 == s && $3 != "" { print $3 }' $t
+}
+out_of_order() { # OBJ SYMBOL LIST
+  tools/build/dwarf1 locals "$1" 2>/dev/null | awk -F'\t' -v s="$2" 'FNR == NR { r[++n] = $0; next } $2 == s && $3 != "" { o[++m] = $3 }
+    END { for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) { a = l[i-1, j]; b = l[i, j-1]; l[i, j] = r[i] == o[j] ? l[i-1, j-1] + 1 : a > b ? a : b }
+          print m - l[n, m] }' "$3" -
+}

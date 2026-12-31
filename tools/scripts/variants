@@ -28,7 +28,7 @@
 # The whole batch counts as one round of the stall limit (tools/src/stall.c); a stalled function is refused. A
 # match here is a candidate: put the spelling in the source, if it is source the original could have had.
 source "$(dirname "$0")/common.sh"
-decls=; write=; vol1=
+decls=; write=; vol1=; order=
 while :; do case $1 in -d) decls=1; shift ;; -j) vol1=1; shift ;; -w) write=${2:?-w NAME}; shift 2 ;; *) break ;; esac; done
 u=${1:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}; s=${2:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
@@ -42,10 +42,16 @@ tools/build/stall check "$s" || exit 3
 # the script's own files start with +, which no variant's name can
 W=$(mktemp -d); P=$(mktemp -d build/pch.XXXXXX); trap 'rm -rf "$W" "$P"' EXIT   # P: the compiler takes precompiled headers by relative paths only
 if [ -n "$decls" ]; then
-  [ $dir = parked ] || { echo "variants: -d is for a parked function"; exit 2; }
   # the locals as the debug info lists them (an inner block's too: it keeps no blocks)
-  tools/build/dwarf1 func iso/SLUS_202.67 "$s" | sed -nE 's/^ +[^/]*[ *]([A-Za-z_][A-Za-z0-9_]*)(\[[^;]*\])*;.*/\1/p' |
-    xargs tools/build/declspec "src/$u" "$s" > "$W/+spec" || { echo "variants: $s has no two locals declared one after the other"; exit 2; }
+  # a function that matches: only the original's order, and how many locals each variant leaves out of place
+  if [ $dir = obj ]; then
+    order=1; retail_locals "$u" "$s" > "$W/+order"
+    sed -E 's/\[[^]]*\]//g; s/.*[ *&]//' "$W/+order" | xargs tools/build/declspec -m "src/$u" "$s" > "$W/+spec" 2> "$W/+runs" ||
+      { grep "^by hand" "$W/+runs" || echo "variants: $s has no locals to put in another order"; exit 2; }
+  else
+    tools/build/dwarf1 func iso/SLUS_202.67 "$s" | sed -nE 's/^ +[^/]*[ *]([A-Za-z_][A-Za-z0-9_]*)(\[[^;]*\])*;.*/\1/p' |
+      xargs tools/build/declspec "src/$u" "$s" > "$W/+spec" || { echo "variants: $s has no two locals declared one after the other"; exit 2; }
+  fi
 else cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2; fi
 names=$(tools/build/variants "src/$u" "$s" "$W/+spec" "$W") || exit 2
 if [ -n "$write" ]; then
@@ -59,7 +65,7 @@ group=$(group_of "$u"); [ "$group" = "$u" ] && group=
 matches() { tools/build/fcheck -U "$1" | awk -F'\t' '$2 ~ /^MATCH/ { split($2, w, " "); if (w[2] !~ /^__sinit_/) print w[2] }' | sort; }
 matches "$o" > "$W/+match"
 [ -z "$vol1" ] || [ -d iso/jp1 ] || { echo "variants: -j needs iso/jp1"; exit 2; }
-export W P u s cmd pch PCH OD src dir host group vol1 OLDCC ROOT; export -f code_hash distance matches old_cmd vol1_align retail_text compiled_text
+export W P u s cmd pch PCH OD src dir host group vol1 order OLDCC ROOT; export -f code_hash distance matches old_cmd vol1_align retail_text compiled_text out_of_order
 one() { # NAME: "words name note", and the code's hash
   local n=$1 k w x j
   [ $dir = obj ] || { tools/scripts/written "$W/$n.cpp" > "$W/$n.w" && mv "$W/$n.w" "$W/$n.cpp"; }
@@ -80,6 +86,7 @@ one() { # NAME: "words name note", and the code's hash
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
   j=
   [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$k") -o $W/$n.j.o" < /dev/null > /dev/null 2>&1; j="  Vol. 1: $(vol1_align "$W/$n.j.o" "$s" 2>/dev/null)"; }
+  [ -z "$order" ] || j="$j  out of order: $(out_of_order "$W/$n.o" "$s" "$W/+order")"
   # the other functions, by matched or not only: a stalled one's count stays withheld
   # under obj/UNIT.o: fcheck reads the overlay off the path, which tells apart an inline kept once per overlay
   v="$W/$n.d/obj/${host%.*}.o"; mkdir -p "${v%/*}"; cp "$W/$n.o" "$v"
@@ -100,6 +107,7 @@ printf '%s\n' $names | xargs -P "${VARIANTS_JOBS:-$HALF}" -I{} bash -c 'one "$1"
 cat "$W"/*.res | sort -t$'\t' -k1,1n -k2,2 > "$W/+all"
 awk -F'\t' '{ printf "%-5s  %-24s %s\n", $1 >= 99998 ? "-" : $1, $2, $3 }' "$W/+all"
 j=; [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$cmd") -o $W/+j.o" < /dev/null > /dev/null 2>&1; j="  Vol. 1: $(vol1_align "$W/+j.o" "$s")"; }
+[ -z "$order" ] || j="$j  out of order: $(out_of_order "$o" "$s" "$W/+order")"
 echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)$j"
 # one round for the batch, under the best variant's code: applying that one next costs no further round
 read -r best name _ < "$W/+all"

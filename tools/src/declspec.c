@@ -1,11 +1,16 @@
 /*
- * declspec.c -- the orders of a parked function's local declarations, as a SPEC for `variants` (variants -d)
+ * declspec.c -- the orders of a function's local declarations, as a SPEC for `variants` (variants -d)
  *
  *   declspec FILE SYMBOL [NAME...]     NAME...: the function's locals in the order the debug info lists them
  *
+ *   declspec -m FILE SYMBOL [NAME...]  for a function that matches: the original's order alone, all the runs together
+ *                                     (`original`) and each by itself (`run2-original`). Two locals of one name: the
+ *                                     first run gets the first of them, or (`original-nth`) each run the next one. A
+ *                                     run with a comment on several of its locals is left to be done by hand
+ *
  * A run is two or more declarations one after the other at one indent, with nothing but comments and blank lines
  * between them: at the function's start, or anywhere a block opens. An initializer may cover several lines; a comment
- * moves with the declaration below it. A run whose text appears twice is left out, as a replacement couldn't name it.
+ * moves with the declaration below it, the blank lines above it go. A run whose text appears twice is left out, as a replacement couldn't name it.
  *
  * Orders, each a variant, at most 24:
  *   debug-info, debug-reverse    the debug info's order and its reverse (names it lacks last)
@@ -20,6 +25,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#include "extent.h"
 
 #define MAX_LINES 4096
 #define MAX_RUNS  32
@@ -47,6 +54,7 @@ static char **want;             /* the debug info's order */
 static int numWant;
 static char *given[MAX_VARIANTS + 1];
 static int numGiven;
+static int matched;             /* -m */
 
 static void Die( const char *msg, const char *arg )
 {
@@ -54,38 +62,40 @@ static void Die( const char *msg, const char *arg )
     exit( 2 );
 }
 
-/* the lines of SYMBOL's NON_MATCHING block */
+/* the lines of SYMBOL's parked block without its #ifdef, or of its definition */
 static void ReadBlock( const char *path, const char *symbol )
 {
-    FILE *f = fopen( path, "r" );
-    char buf[4096], s[512];
-    int in = 0;
+    FILE *f = fopen( path, "rb" );
+    const char *lo = NULL, *hi = NULL;
+    char *text;
+    long n;
 
     if ( !f )
     {
         Die( "can't read ", path );
     }
-    while ( fgets( buf, sizeof( buf ), f ) )
-    {
-        buf[strcspn( buf, "\r\n" )] = 0;
-        if ( sscanf( buf, "#ifdef NON_MATCHING // %*x %511[A-Za-z0-9_]", s ) == 1 )
-        {
-            in = !strcmp( s, symbol );
-            continue;
-        }
-        if ( in && !strncmp( buf, "#endif", 6 ) )
-        {
-            break;
-        }
-        if ( in && numLines < MAX_LINES )
-        {
-            line[numLines++] = strdup( buf );
-        }
-    }
+    fseek( f, 0, SEEK_END );
+    n = ftell( f );
+    rewind( f );
+    text = malloc( n + 1 );
+    text[fread( text, 1, n, f )] = 0;
     fclose( f );
-    if ( !numLines )
+    if ( !Extent( text, symbol, &lo, &hi ) )
     {
-        Die( "not parked: ", symbol );
+        Die( "not found, or not alone: ", symbol );
+    }
+    if ( !strncmp( lo, "#ifdef", 6 ) )
+    {
+        lo = strchr( lo, '\n' ) + 1;
+    }
+    while ( lo < hi && numLines < MAX_LINES )
+    {
+        size_t len = strcspn( lo, "\n" );
+
+        line[numLines] = strndup( lo, len );
+        line[numLines][strcspn( line[numLines], "\r" )] = 0;
+        numLines++;
+        lo += len + 1;
     }
 }
 
@@ -141,6 +151,31 @@ static int EndOf( int i )
     return i;
 }
 
+/* does a comment between the run's declarations speak of more than one of them? */
+static int Shared( const run_t *r )
+{
+    static const char *const word[] = { " these", " them", " both ", " their" };
+    int i, k;
+    size_t w;
+
+    for ( k = 0; k < r->num; k++ )
+    {
+        for ( i = r->decl[k].from; i <= r->decl[k].to; i++ )
+        {
+            const char *s = strstr( line[i], "//" );
+
+            for ( w = 0; s && w < sizeof( word ) / sizeof( word[0] ); w++ )
+            {
+                if ( strstr( s, word[w] ) )
+                {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 static void AddRun( const run_t *r )
 {
     int i, k, at, size = r->num ? r->decl[r->num - 1].to - r->decl[0].from + 1 : 0, found = 0;
@@ -160,6 +195,11 @@ static void AddRun( const run_t *r )
     {
         return;
     }
+    if ( matched && Shared( r ) )
+    {
+        fprintf( stderr, "by hand: %s ... %s\n", r->decl[0].name, r->decl[r->num - 1].name );
+        return;
+    }
     run[numRuns++] = *r;
     fprintf( stderr, "run %d:", numRuns );
     for ( k = 0; k < r->num; k++ )
@@ -172,7 +212,7 @@ static void AddRun( const run_t *r )
 static void FindRuns( void )
 {
     static run_t r;
-    int i, indent = -1, lead = -1, inType = -1;
+    int i, j, indent = -1, lead = -1, inType = -1;
 
     for ( i = 0; i < numLines; i++ )
     {
@@ -206,7 +246,11 @@ static void FindRuns( void )
                 r.num = 0;
             }
             indent = Indent( line[i] );
-            d.from = lead >= 0 && r.num ? lead : i;   /* what is above the first one stays there */
+            d.from = lead >= 0 ? lead : i;
+            for ( j = d.from; !r.num && j < i; j++ )   /* above the first one: only the comment right on it */
+            {
+                d.from = line[j][Indent( line[j] )] ? d.from : j + 1;
+            }
             d.to = i = EndOf( i );
             r.decl[r.num++] = d;
         }
@@ -220,13 +264,17 @@ static void FindRuns( void )
     AddRun( &r );
 }
 
-static size_t PutDecl( char *out, size_t cap, const decl_t *d )
+static size_t PutDecl( char *out, size_t cap, const decl_t *d, int blanks )
 {
     size_t n = 0;
     int i;
 
     for ( i = d->from; i <= d->to && n < cap; i++ )
     {
+        if ( !blanks && !line[i][Indent( line[i] )] )
+        {
+            continue;
+        }
         n += snprintf( out + n, cap - n, "%s\n", line[i] );
     }
     return n;
@@ -251,12 +299,12 @@ static void Emit( const char *label, int *order[] )
         n += snprintf( text + n, sizeof( text ) - n, "<<<<\n" );
         for ( i = 0; i < run[k].num; i++ )
         {
-            n += PutDecl( text + n, sizeof( text ) - n, &run[k].decl[i] );
+            n += PutDecl( text + n, sizeof( text ) - n, &run[k].decl[i], 1 );
         }
         n += snprintf( text + n, sizeof( text ) - n, "====\n" );
         for ( i = 0; i < run[k].num; i++ )
         {
-            n += PutDecl( text + n, sizeof( text ) - n, &run[k].decl[order[k][i]] );
+            n += PutDecl( text + n, sizeof( text ) - n, &run[k].decl[order[k][i]], 0 );
         }
         n += snprintf( text + n, sizeof( text ) - n, ">>>>\n" );
         if ( n >= sizeof( text ) - 1 )
@@ -329,6 +377,51 @@ static void Order( const run_t *r, int kind, int *o )
     }
 }
 
+/* -m: the names were listed from the last declared to the first; NTH: a name's second run gets its second place */
+static void Original( int nth, int *order[], int store[][MAX_DECLS] )
+{
+    int k, i, j, m, n;
+
+    for ( k = 0; k < numRuns; k++ )
+    {
+        int place[MAX_DECLS];
+
+        for ( i = 0; i < run[k].num; i++ )
+        {
+            const char *name = run[k].decl[i].name;
+
+            for ( n = 0, m = 0; nth && m < k; m++ )
+            {
+                for ( j = 0; j < run[m].num; j++ )
+                {
+                    n += !strcmp( run[m].decl[j].name, name );
+                }
+            }
+            place[i] = i ? place[i - 1] : -1;   /* one the debug info lacks stays behind the one above it */
+            for ( j = 0; j < numWant; j++ )
+            {
+                if ( !strcmp( want[numWant - 1 - j], name ) )
+                {
+                    place[i] = j;
+                    if ( !n-- )
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+        order[k] = store[k];
+        for ( i = 0; i < run[k].num; i++ )      /* a stable insertion sort */
+        {
+            for ( j = i; j > 0 && place[order[k][j - 1]] > place[i]; j-- )
+            {
+                order[k][j] = order[k][j - 1];
+            }
+            order[k][j] = i;
+        }
+    }
+}
+
 int main( int argc, char **argv )
 {
     static int store[MAX_RUNS][MAX_DECLS];
@@ -336,9 +429,15 @@ int main( int argc, char **argv )
     char label[256];
     int i, k, kind, longest, pass, size;
 
+    if ( argc > 1 && !strcmp( argv[1], "-m" ) )
+    {
+        matched = 1;
+        argv++;
+        argc--;
+    }
     if ( argc < 3 )
     {
-        Die( "usage: declspec FILE SYMBOL [NAME...]", "" );
+        Die( "usage: declspec [-m] FILE SYMBOL [NAME...]", "" );
     }
     want = argv + 3;
     numWant = argc - 3;
@@ -347,6 +446,24 @@ int main( int argc, char **argv )
     if ( !numRuns )
     {
         return 1;
+    }
+    for ( kind = 0; matched && kind < 2; kind++ )
+    {
+        int *all[MAX_RUNS];
+
+        Original( kind, all, store );
+        Emit( kind ? "original-nth" : "original", all );
+        for ( k = 0; numRuns > 1 && k < numRuns; k++ )
+        {
+            memset( order, 0, sizeof( order ) );
+            order[k] = all[k];
+            snprintf( label, sizeof( label ), "run%d-original%s", k + 1, kind ? "-nth" : "" );
+            Emit( label, order );
+        }
+    }
+    if ( matched )
+    {
+        return !numGiven;
     }
     for ( kind = 0; kind < NUM_ORDERS; kind++ )
     {
