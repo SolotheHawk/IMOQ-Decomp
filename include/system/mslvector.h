@@ -46,7 +46,7 @@ template <class T> class vector : public __vector_imp<unsigned int, allocator<un
 public:
     ~vector() { }
     unsigned int size() { return size_; }
-    T *at( unsigned int n ) { return (T *)__vector_pod<unsigned int, allocator<unsigned int> >::at( n ); }
+    T *&at( unsigned int n ) { return (T *&)__vector_pod<unsigned int, allocator<unsigned int> >::at( n ); }
     T **begin() { return (T **)data(); }
     T **end() { return (T **)( data() + size_ ); }
     T *&operator[]( unsigned int n ) { return (T *&)data()[n]; }

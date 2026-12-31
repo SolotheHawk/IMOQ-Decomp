@@ -649,7 +649,7 @@ void ccThBBSCtrl::DrawMessagePage()
         {
             ccSeOn( 7 );
             m_MsgPage.Reset();
-            ReturnToThreadPage();
+            InitThreadPage();
             return;
         }
         return;
@@ -831,7 +831,7 @@ void ccThBBSCtrl::SelectMessage()
     {
         ccSeOn( 7 );
         m_MsgPage.Reset();
-        ReturnToThreadPage();
+        InitThreadPage();
     }
 }
 

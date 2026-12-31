@@ -70,6 +70,7 @@ public:
     // invented name: inline accessor (ccSpcChar::DistanceToTarget reads both widths through it)
     ccCharBaseParam *GetBaseParam() { return base; }
     int GetType() { return base->type; }         // invented name
+    int GetHitAttribute() { return hitAttribute; }  // invented name
     // invented name: the hit points left (ccBoss::SelectTarget keeps the
     // short it returns without extending it again)
     short GetHP() { return HP; }

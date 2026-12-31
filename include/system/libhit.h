@@ -46,6 +46,7 @@ public:
     void SetHitSW( int sw );
     int CollisionDetection();
     ccCharHit();
+    int GetMask() { return mask; }               // invented name
 
     int hitSW;                                   // 0x00
     int mask;                                    // 0x04

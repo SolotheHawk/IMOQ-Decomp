@@ -129,6 +129,7 @@ public:
     {
         layer = l;
     }
+    ccLayer *GetOwnLayer() { return layer; }     // invented name: 0 where it draws in the active one
     // invented name: the place from ints, converted as they are stored (ccChatMsg::Disp)
     void SetPosInt( int x, int y )
     {

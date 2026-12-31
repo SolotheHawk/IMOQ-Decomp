@@ -75,6 +75,7 @@ public:
     void SetInBattleDist( float d ) { inBattleDist = d; }
     // invented name: retail loads the server before the event area's (ccCheckEventAreaNum)
     int GetServer() { return server; }
+    int GetCnt( int n ) { return gameCnt[n]; }   // invented name: a play-time counter
     // invented names: retail adds the frame rate to a play-time counter through inline members
     void AddCnt( int i )
     {

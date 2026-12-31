@@ -819,7 +819,7 @@ void ccSeOnPCStep( ccChar *pc )
     ccCharBaseParam *bp;
     int hitAttr;
 
-    hitAttr = pc->hitAttribute;
+    hitAttr = pc->GetHitAttribute();
     sceVu0CopyVector( pos, pc->pos );
     bp = pc->GetBaseParam();
     name = bp->id;
@@ -1007,7 +1007,7 @@ static inline void ccSeStepPC( ccChar *ch, int ccstype )
     int code;
     char note;
 
-    hitAttr = ch->hitAttribute;
+    hitAttr = ch->GetHitAttribute();
     sceVu0CopyVector( pos, ch->pos );
     code = seHitAttr( hitAttr );
     if ( code == 202 )
@@ -1055,7 +1055,7 @@ void ccSeSetParamPC( unsigned int param, ccChar *ch, int ccstype )
     bp = ch->GetBaseParam();    // the debug info records it; nothing reads it
     if ( param == 0 )
     {
-        hitAttr = ch->hitAttribute;
+        hitAttr = ch->GetHitAttribute();
         sceVu0CopyVector( pos, ch->pos );
         code = seHitAttr( hitAttr );
         if ( code == 202 )
@@ -1132,7 +1132,7 @@ static inline void ccSeStepInu( ccChar *ch )
     int code;
     char note;
 
-    hitAttr = ch->hitAttribute;
+    hitAttr = ch->GetHitAttribute();
     sceVu0CopyVector( pos, ch->pos );
     code = seHitAttr( hitAttr );
     if ( code == 202 )

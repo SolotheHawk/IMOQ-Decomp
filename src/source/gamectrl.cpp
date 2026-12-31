@@ -671,12 +671,6 @@ static void ccSortCmnd( ccChar *cmnd )
     ccSys->spadAdrs = (unsigned int)s;
 }
 
-// invented name: the first entry of the sorted command list
-static inline ccChar *ccGetSortRoot()
-{
-    return cmndSortRoot;
-}
-
 /*
 ================
 ccSelectTarget

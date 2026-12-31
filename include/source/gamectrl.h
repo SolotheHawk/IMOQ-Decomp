@@ -81,4 +81,10 @@ extern int cmndTargetPriNum;
 extern int compulsionGameOver;
 extern int menuClrWait;
 
+// invented name: the first entry of the sorted command list
+static inline ccChar *ccGetSortRoot()
+{
+    return cmndSortRoot;
+}
+
 #endif // GAMECTRL_H

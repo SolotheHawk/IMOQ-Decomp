@@ -1039,7 +1039,7 @@ void SaveData_control::InfoWindow( char *str, int pn )
             menuWindow->SetPos( InfoMojipos.x + hi * 7.5, InfoMojipos.y + n * hi + 16.0f );
             menuWindow->DispPageCursol( 1 );
             menuWindow->SendPacket();
-            lw = menuWin->layer;
+            lw = menuWin->GetOwnLayer();
             menuWin->SetLayer( infoLayer );
             menuWin->Trans();
             menuWin->layer = lw;

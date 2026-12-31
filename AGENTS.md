@@ -271,6 +271,13 @@ every tracked function.
   - **Exact code doesn't prove which of two locals is which:** two names can be swapped in every use, and the records tell (`locals -m`, `~`).
   - **The original's blocks show in the debug listing too:** locals of a `case` or a loop body are listed with their block. Declared there, as retail's, the use of a local
     nothing seemed to read turned up (`target` in the bosses' `ExecPatternIndex`). `census -o` lists every matched function whose order or blocks differ.
+  - **`S` rows of a matched function name statements ours has joined** (`lines UNIT SYMBOL`; `lines -s` lists parked functions only). They explained most of the
+    "nothing reads it" locals that could be explained: `dd = MoveP2P( ... );` and then the test of `dd` (`ActInTown`), `n = memberID[i];` (`SetParty`), `id1++;` on a
+    line of its own (`DispSquareTag`), nested `if`s for a `&&` chain.
+  - **A test on the member, then the assignment:** `if ( m->n ) { int sc = m->n;` or `switch ( info->enemy ) { default: lv = info->enemy;` records the local in `v0`, set
+    from the kept expression; `v = m; if ( v )` gives it a register (`GtNewMenuDisp`, `ccAI::Brains`).
+  - **Locals are declared in the middle of a `switch`, under a `case` and without braces,** and a later `case` may use them (`DataDrainMenu`'s `r`). Signs: the debug info's
+    order is the order of such declarations, and retail has free lines right after the `case` label.
   - **What a stack slot's size tells:** a spilled value handed to an inline helper's parameter gets 16 bytes, aligned to 16; an ordinary
     spilled local, or the first element of a small array kept in registers, 4. So unused words between slots are no hidden local, and
     each slot shows whether its value went through a helper. A frame of the wrong size: compare the slots, not the count (`Execute`).

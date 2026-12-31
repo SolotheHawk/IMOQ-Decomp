@@ -267,12 +267,6 @@ static inline int ccCheckProtectArea( ccSaveData *save, int n )
     return save->protectArea[n / 32] & ( 1 << ( n % 32 ) );
 }
 
-// invented name: one of the game's play-time counters
-static inline int ccGetGameCnt( ccGame *g, int n )
-{
-    return g->gameCnt[n];
-}
-
 // invented name: how far the drain skills have grown
 static inline int ccGetDrainEvolution( ccSaveData *save )
 {
@@ -518,12 +512,6 @@ static inline short ccGetMenuData( ccMenuList *l )
 static inline int ccGetCharType( ccChar *c )
 {
     return c->base->type;
-}
-
-// invented name: the first entry of the sorted command list (gamectrl.cpp has the same)
-static inline ccChar *ccGetSortRoot()
-{
-    return cmndSortRoot;
 }
 
 inline void ccMenuCtrl::ExtractChoices()
@@ -16331,7 +16319,7 @@ void ccMenuCtrl::TimeIdolMenu()
         }
         break;
     case 2:
-        t = ccGetGameCnt( game, 2 );
+        t = game->GetCnt( 2 );
         th = t / 216000;
         if ( th > 99 )
         {
