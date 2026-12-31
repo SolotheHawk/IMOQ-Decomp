@@ -1263,7 +1263,9 @@ int ccBoss04::OnThunderStorm()
             offset[0] = 1500.0f;
             offset[2] = 100.0f;
             vp[2] += 200.0f;
+#if GAME < 2
             OnMagicCamera( vp, d, offset, 3 );
+#endif
         }
         break;
     case 1:

@@ -174,6 +174,10 @@ public:
             OnExitLeaf();
         }
     }
+#if GAME >= 2
+    void OnThinkTransfer();
+    void OnThinkMagic();
+#endif
     void OnThinkEpitaphWave();
     void SetupLeafObjPtr();
     void OnThinkLaser();

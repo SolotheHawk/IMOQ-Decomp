@@ -856,6 +856,14 @@ void ccBoss03::Think()
     case 13:
         OnThinkEpitaphWave();
         break;
+#if GAME >= 2
+    case 8:
+        OnThinkTransfer();
+        break;
+    case 9:
+        OnThinkMagic();
+        break;
+#endif
     }
 }
 
