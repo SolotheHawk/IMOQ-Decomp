@@ -2167,6 +2167,16 @@ void ccBoss03::OnThinkLeafDrop()
     SpdUp( 10.0f, 10.0f );
     m_bDropping = 1;
     ccSetDirc( &dirc[2], moveDirc, 256 );
+#if GAME >= 2
+    if ( unk_52724 >= 90 )
+    {
+        unk_52720 = 1;
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+        ChangeAction( 8, 3, 4 );
+        return;
+    }
+#endif
     if ( stop || condition.hold )
     {
         moveSpd = 0;
@@ -2178,13 +2188,30 @@ void ccBoss03::OnThinkLeafDrop()
             return;
         }
     }
+#if GAME >= 2
+    if ( centerDist > 1500.0f )
+#else
     if ( centerDist > 1490.0f )
+#endif
     {
         moveDirc = PI / 2 + centerDirc - PI / 18;
         ccSetDirc( &dirc[2], moveDirc, 256 );
+#if GAME >= 2
+        if ( !IsValidArea( posP ) )
+        {
+            unk_52720 = 1;
+            moveSpd = 0;
+            ccVu0ClearVector( moveVector );
+            ChangeAction( 8, 3, 4 );
+        }
+#endif
         return;
     }
+#if GAME >= 2
+    if ( centerDist < 1000.0f )
+#else
     if ( centerDist < 1480.0f )
+#endif
     {
         moveDirc = PI / 2 + centerDirc + PI / 2 * ( 1.0f - centerDist / 1500.0f );
     }
