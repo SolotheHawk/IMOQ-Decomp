@@ -993,8 +993,7 @@ int ccSpcChar::HitCheck( float *movePos )
     bodyHit.radius = base->width + nowSpeed;
     if ( !( base->type & 1 ) && game->area == 1 && !worldman->CheckEventArea() )
     {
-        dd = ccVectorLength2D( posP );
-        if ( dd > 7000.0f )
+        if ( ccVectorLength2D( posP ) > 7000.0f )
         {
             return result;
         }
@@ -1039,7 +1038,8 @@ int ccSpcChar::HitCheck( float *movePos )
         sceVu0CopyVector( bp, hp1 );
         ap[2] += bodyHit.height;
         bp[2] += bodyHit.height;
-        if ( ccHitCheckLM2( ap, bp, 0x40000001 ) != -1.0f )
+        dd = ccHitCheckLM2( ap, bp, 0x40000001 );
+        if ( dd != -1.0f )
         {
             ccVu0ClearVector( movePos );
         }
@@ -1055,11 +1055,19 @@ int ccSpcChar::HitCheck( float *movePos )
         ap[2] += bodyHit.height;
         bp[2] += bodyHit.height;
         bp[3] = 1.0f;
-        if ( ccHitCheckLM2( ap, bp, 0x40000001 ) != -1.0f )
+        dd = ccHitCheckLM2( ap, bp, 0x40000001 );
+        if ( dd != -1.0f )
         {
             ccVu0ClearVector( movePos );
         }
-        spd = runFlag ? 8.0f : 1.0f;
+        if ( runFlag )
+        {
+            spd = 8.0f;
+        }
+        else
+        {
+            spd = 1.0f;
+        }
         if ( movePos[0] < spd && movePos[0] > -spd && movePos[1] < spd && movePos[1] > -spd )
         {
             result |= 2;
@@ -1071,7 +1079,8 @@ int ccSpcChar::HitCheck( float *movePos )
         sceVu0CopyVector( bp, hp1 );
         ap[2] += bodyHit.height;
         bp[2] += bodyHit.height;
-        if ( ccHitCheckLM2( ap, bp, 0x40000001 ) != -1.0f )
+        dd = ccHitCheckLM2( ap, bp, 0x40000001 );
+        if ( dd != -1.0f )
         {
             ccVu0ClearVector( movePos );
         }
@@ -1996,7 +2005,7 @@ void disbandSpc( int spcID )
 
     listNum = ccSpcManager.CheckSpc( spcID );
     ccSpcManager.registry[listNum].partyFlag = 0;
-    sw = ccSpcManager.registry[listNum].charPtr;
+    sw = ccGetSpcChar( listNum );
     if ( sw )
     {
         if ( sw->recallFlag )
@@ -2042,7 +2051,7 @@ void ccAddRequestFileListSpc()
 
     for ( i = 0; i < 5; i++ )
     {
-        spcID = ccSpcManager.registry[i].id;
+        spcID = ccSpcManager.GetID( i );
         if ( spcID != -1 )
         {
             spcTempFileList.category = 9;

@@ -32,6 +32,7 @@ public:
     void _Enter();
     void _SetCommand( int cmd );
     void Main();
+    int GetCommand() { return m_cmd; }           // invented name
     // invented name: sets the active layer's view from a camera (retail evaluates the camera before reading
     // ccLayer::active, as a call through a helper does)
     static void SetActiveView( ccCam const &cam ) { ccLayer::active->view->SetView( cam, 0 ); }

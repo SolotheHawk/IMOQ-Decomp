@@ -143,13 +143,14 @@ ccThToppageCtrl::_ChangeMode
 */
 void ccThToppageCtrl::_ChangeMode( int mode )
 {
-    ccStream *ccsc;
-    int cmnd;
-
     m_mode = mode;
     m_actProccess = 0;
     m_actCount = 0;
+
     char *nameTbl[4] = { "ANM_xdttop1a", "ANM_xdttop2a", "ANM_xdttop3a", "ANM_xdttop4a" };
+    ccStream *ccsc;
+    int cmnd;
+
     ccsc = ccStream::GetCCSAdrs( "xdttopen0" );
     m_anmNeutral->SetAnm( ccStream::GetCCSAdrs( "xdttopen0" ), nameTbl[volumeNum - 1], 0 );
     if ( mode == 1 )
@@ -272,7 +273,7 @@ void ccThToppageCtrl::_Normal()
     anm = m_anmNeutral;
     anm->Animate();
     anm->Draw();
-    tsel = m_cmd;
+    tsel = GetCommand();
     if ( ccIsKeyRepeat( 0x1000, 6 ) )
     {
         ccSeOn( 6 );

@@ -155,3 +155,9 @@ By function:
   common.h isn't the lane's: open, for the orchestrator.
 - `bgmChurch`: `game->GetBlock()`; `vol` without the cast (record). `skillVoicePlay`: `if`/`else` for `skillType` (record). `ccSound::sdCommand`: `i` and `num` were each other's.
 - Unexplained: `type`, `area`, `xpos`, `calcPan`'s `z`.
+
+### spc, toppage
+
+- `ccSpcChar::HitCheck`: `dd` takes the ceiling test's result (a retail line of its own, three times), the length is tested directly; `spd` by `if`/`else` (record). `msk` needs a
+  getter for `ccCharHit::mask` (tried in libhit.h, `GetMask()`: record right, unit exact). Not the lane's header: open.
+- `disbandSpc`: `ccGetSpcChar( listNum )`; `ccAddRequestFileListSpc`: `ccSpcManager.GetID( i )` (records). `_Normal`: `GetCommand()` (invented); `_ChangeMode`: order.
