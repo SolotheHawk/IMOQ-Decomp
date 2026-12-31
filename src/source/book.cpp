@@ -1533,28 +1533,31 @@ void BOOK::Disp01()
     }
     msg[2]->Disp( s1, -1, 1.0f, 1.0f );
     msg[2]->SetKt( 0 );
-    if ( helpDisp && sel == 0 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 0 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp10.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp10, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp10.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp10, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -1605,25 +1608,28 @@ void BOOK::Disp01()
     }
     msg[4]->Disp( time, -1, 1.0f, 1.0f );
     msg[4]->SetKt( 0 );
-    if ( helpDisp && sel == 1 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 1 )
         {
-            strcpy( help, bookCnt3 );
-            strcat( help, s1 );
-            strcat( help, "." );
-            BookHelp11.str[2] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp11, 0 );
+                strcpy( help, bookCnt3 );
+                strcat( help, s1 );
+                strcat( help, "." );
+                BookHelp11.str[2] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp11, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -1663,14 +1669,11 @@ void BOOK::PadControl01()
                     sel++;
                 }
             }
-            else if ( ccSys->pad[0].push & PAD_UP )
+            else if ( ccSys->pad[0].push & PAD_UP && sel == 1 )
             {
-                if ( sel == 1 )
-                {
-                    keyWait = 2;
-                    ccSeOn( 17 );
-                    sel--;
-                }
+                keyWait = 2;
+                ccSeOn( 17 );
+                sel--;
             }
         }
     }
@@ -1715,14 +1718,11 @@ void BOOK::PadControl02()
                     sel++;
                 }
             }
-            else if ( ccSys->pad[0].push & PAD_UP )
+            else if ( ccSys->pad[0].push & PAD_UP && sel != 0 )
             {
-                if ( sel != 0 )
-                {
-                    keyWait = 2;
-                    ccSeOn( 17 );
-                    sel--;
-                }
+                keyWait = 2;
+                ccSeOn( 17 );
+                sel--;
             }
         }
     }
@@ -1739,12 +1739,15 @@ BOOK::CheckItemGet03
 */
 void BOOK::CheckItemGet03()
 {
-    if ( isSubWinOpen == 0 && wait == 1 )
+    if ( isSubWinOpen == 0 )
     {
-        GetBookItem( Book30Item, checkValue[0], type, 1 );
-        GetBookItem( Book32Item, checkValue[2], type, 2 );
-        GetBookItem( Book31Item, checkValue[1], type, 0 );
-        GetBookItem( Book33Item, checkValue[3], type, 3 );
+        if ( wait == 1 )
+        {
+            GetBookItem( Book30Item, checkValue[0], type, 1 );
+            GetBookItem( Book32Item, checkValue[2], type, 2 );
+            GetBookItem( Book31Item, checkValue[1], type, 0 );
+            GetBookItem( Book33Item, checkValue[3], type, 3 );
+        }
     }
 }
 
@@ -1848,10 +1851,13 @@ BOOK::CheckItemGet04
 */
 void BOOK::CheckItemGet04()
 {
-    if ( isSubWinOpen == 0 && wait == 1 )
+    if ( isSubWinOpen == 0 )
     {
-        GetBookItem( Book40Item, checkValue[0], type, 0 );
-        GetBookItem( Book41Item, checkValue[1], type, 1 );
+        if ( wait == 1 )
+        {
+            GetBookItem( Book40Item, checkValue[0], type, 0 );
+            GetBookItem( Book41Item, checkValue[1], type, 1 );
+        }
     }
 }
 
@@ -2091,14 +2097,11 @@ void BOOK::PadControl06()
                     sel++;
                 }
             }
-            else if ( ccSys->pad[0].push & PAD_UP )
+            else if ( ccSys->pad[0].push & PAD_UP && sel != 0 )
             {
-                if ( sel != 0 )
-                {
-                    keyWait = 2;
-                    ccSeOn( 17 );
-                    sel--;
-                }
+                keyWait = 2;
+                ccSeOn( 17 );
+                sel--;
             }
         }
     }
@@ -2167,14 +2170,11 @@ void BOOK::PadControl07()
                     sel++;
                 }
             }
-            else if ( ccSys->pad[0].push & PAD_UP )
+            else if ( ccSys->pad[0].push & PAD_UP && sel != 0 )
             {
-                if ( sel != 0 )
-                {
-                    keyWait = 2;
-                    ccSeOn( 17 );
-                    sel--;
-                }
+                keyWait = 2;
+                ccSeOn( 17 );
+                sel--;
             }
         }
     }
@@ -2584,28 +2584,31 @@ void BOOK::Disp02()
     }
     msg[2]->Disp( s1, -1, 1.0f, 1.0f );
     msg[2]->SetKt( 0 );
-    if ( helpDisp && sel == 0 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 0 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp20.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp20, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp20.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp20, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -2640,28 +2643,31 @@ void BOOK::Disp02()
     }
     msg[4]->Disp( s1, -1, 1.0f, 1.0f );
     msg[4]->SetKt( 0 );
-    if ( helpDisp && sel == 1 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 1 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp21.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp21, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp21.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp21, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -2696,28 +2702,31 @@ void BOOK::Disp02()
     }
     msg[6]->Disp( s1, -1, 1.0f, 1.0f );
     msg[6]->SetKt( 0 );
-    if ( helpDisp && sel == 2 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 2 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp22.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp22, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp22.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp22, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -2843,34 +2852,40 @@ void BOOK::Disp03()
         ccCopyStr( s1, s0 );
         msg[scrollInfo.pageIndexNum * 2 + 1]->Disp( s1, -1, 1.0f, 1.0f );
         msg[scrollInfo.pageIndexNum * 2 + 1]->SetKt( 0 );
-        if ( helpDisp && sel == 0 )
+        if ( helpDisp )
         {
-            if ( !countOver )
+            if ( sel == 0 )
             {
-                sprintf( s0, "%s%d%s", bookCharMsg0, charNum, bookCharMsg1 );
-                ccCopyStr( help, s0 );
-                BookHelp30.str[1] = help;
-                BookHelp30.str[2] = 0;
-                BookHelp30.str[3] = 0;
-                if ( !msgDispFlag )
+                if ( !countOver )
                 {
-                    ccMsg->DispMsg( &BookHelp30, 0 );
+                    sprintf( s0, "%s%d%s", bookCharMsg0, charNum, bookCharMsg1 );
+                    ccCopyStr( help, s0 );
+                    BookHelp30.str[1] = help;
+                    BookHelp30.str[2] = 0;
+                    BookHelp30.str[3] = 0;
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookHelp30, 0 );
+                    }
                 }
-            }
-            else if ( !wait )
-            {
-                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-                if ( !msgDispFlag )
+                else if ( !wait )
                 {
-                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    }
                 }
             }
         }
-        if ( !countOver && volumeNum == 4 )
+        if ( !countOver )
         {
-            if ( ccGetFriendTotal( charData ) == 999999999 )
+            if ( volumeNum == 4 )
             {
-                checkValue[2] = 999999999;
+                if ( ccGetFriendTotal( charData ) == 999999999 )
+                {
+                    checkValue[2] = 999999999;
+                }
             }
         }
         if ( sel == 1 )
@@ -2879,11 +2894,14 @@ void BOOK::Disp03()
             curY = y + 20;
         }
         checkValue[1] = CheckBookLimit( 1, tradeNum );
-        if ( !countOver && volumeNum == 4 )
+        if ( !countOver )
         {
-            if ( ccGetTradeTotal( charData ) == 999999999 )
+            if ( volumeNum == 4 )
             {
-                checkValue[3] = 999999999;
+                if ( ccGetTradeTotal( charData ) == 999999999 )
+                {
+                    checkValue[3] = 999999999;
+                }
             }
         }
         msg[scrollInfo.pageIndexNum * 2 + 2]->SetPosInt( x, y + 20 );
@@ -2910,47 +2928,53 @@ void BOOK::Disp03()
         ccCopyStr( s1, s0 );
         msg[scrollInfo.pageIndexNum * 2 + 3]->Disp( s1, -1, 1.0f, 1.0f );
         msg[scrollInfo.pageIndexNum * 2 + 3]->SetKt( 0 );
-        if ( helpDisp && sel == 1 )
+        if ( helpDisp )
         {
-            if ( !countOver )
+            if ( sel == 1 )
             {
-                sprintf( s0, "%s%d%s", bookTradeMsg0, tradeNum, bookTradeMsg1 );
-                ccCopyStr( help, s0 );
-                BookHelp30.str[1] = help;
-                BookHelp30.str[2] = 0;
-                BookHelp30.str[3] = 0;
-                if ( !msgDispFlag )
+                if ( !countOver )
                 {
-                    ccMsg->DispMsg( &BookHelp30, 0 );
+                    sprintf( s0, "%s%d%s", bookTradeMsg0, tradeNum, bookTradeMsg1 );
+                    ccCopyStr( help, s0 );
+                    BookHelp30.str[1] = help;
+                    BookHelp30.str[2] = 0;
+                    BookHelp30.str[3] = 0;
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookHelp30, 0 );
+                    }
                 }
-            }
-            else if ( !wait )
-            {
-                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-                if ( !msgDispFlag )
+                else if ( !wait )
                 {
-                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    }
                 }
             }
         }
         i = charData[now].tradeNum;
-        if ( helpDisp && sel == 2 )
+        if ( helpDisp )
         {
-            itoa_ns( s0, i );
-            ccCopyStr( s1, s0 );
-            strcpy( help, bookTradeMsg2 );
-            strcat( help, s1 );
-            strcat( help, bookTradeMsg3 );
-            strcat( help, charData[now].name );
-            strcat( help, "." );
-            BookHelp30.str[1] = help;
-            BookHelp30.str[2] = bookCharMsg2;
-            BookHelp30.str[3] = 0;
-            if ( !msgDispFlag )
+            if ( sel == 2 )
             {
-                ccMsg->DispMsg( &BookHelp30, 0 );
-                button->SetPos( 61.0f, 396.0f );
-                button->DispButton( 3 );
+                itoa_ns( s0, i );
+                ccCopyStr( s1, s0 );
+                strcpy( help, bookTradeMsg2 );
+                strcat( help, s1 );
+                strcat( help, bookTradeMsg3 );
+                strcat( help, charData[now].name );
+                strcat( help, "." );
+                BookHelp30.str[1] = help;
+                BookHelp30.str[2] = bookCharMsg2;
+                BookHelp30.str[3] = 0;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp30, 0 );
+                    button->SetPos( 61.0f, 396.0f );
+                    button->DispButton( 3 );
+                }
             }
         }
         win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 90 );
@@ -3144,44 +3168,50 @@ void BOOK::Disp04()
             curX = x;
             curY = y;
         }
-        if ( helpDisp && sel == 0 )
+        if ( helpDisp )
         {
-            if ( !countOver )
+            if ( sel == 0 )
             {
-                sprintf( s0, "%s%d%s", bookEnemyListMsg0, killNum, bookEnemyListMsg1 );
-                ccCopyStr( help, s0 );
-                BookHelp40.str[1] = help;
-                BookHelp40.str[2] = bookEnemyListMsg2;
-                BookHelp40.str[3] = 0;
-                if ( !msgDispFlag )
+                if ( !countOver )
                 {
-                    ccMsg->DispMsg( &BookHelp40, 0 );
+                    sprintf( s0, "%s%d%s", bookEnemyListMsg0, killNum, bookEnemyListMsg1 );
+                    ccCopyStr( help, s0 );
+                    BookHelp40.str[1] = help;
+                    BookHelp40.str[2] = bookEnemyListMsg2;
+                    BookHelp40.str[3] = 0;
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookHelp40, 0 );
+                    }
                 }
-            }
-            else if ( !wait )
-            {
-                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-                if ( !msgDispFlag )
+                else if ( !wait )
                 {
-                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                    if ( !msgDispFlag )
+                    {
+                        ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                    }
                 }
             }
         }
-        if ( helpDisp && sel )
+        if ( helpDisp )
         {
-            itoa_ns( s0, ccGetKillCnt( enemyData, now ) );
-            ccCopyStr( s1, s0 );
-            strcpy( help, bookEnemySlainMsg0 );
-            strcat( help, enemyData[now].name );
-            strcat( help, " " );
-            strcat( help, s1 );
-            strcat( help, bookEnemySlainMsg1 );
-            BookHelp40.str[1] = help;
-            BookHelp40.str[2] = bookCharMsg2;
-            BookHelp40.str[3] = 0;
-            ccMsg->DispMsg( &BookHelp40, 0 );
-            button->SetPos( 61.0f, 396.0f );
-            button->DispButton( 3 );
+            if ( sel )
+            {
+                itoa_ns( s0, ccGetKillCnt( enemyData, now ) );
+                ccCopyStr( s1, s0 );
+                strcpy( help, bookEnemySlainMsg0 );
+                strcat( help, enemyData[now].name );
+                strcat( help, " " );
+                strcat( help, s1 );
+                strcat( help, bookEnemySlainMsg1 );
+                BookHelp40.str[1] = help;
+                BookHelp40.str[2] = bookCharMsg2;
+                BookHelp40.str[3] = 0;
+                ccMsg->DispMsg( &BookHelp40, 0 );
+                button->SetPos( 61.0f, 396.0f );
+                button->DispButton( 3 );
+            }
         }
         win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
         win->DispLineH( 13 );
@@ -3431,63 +3461,69 @@ void BOOK::Disp05()
     msg[1]->SetKt( 1 );
     msg[1]->Disp( s0, -1, 1.0f, 1.0f );
     msg[1]->SetKt( 0 );
-    if ( helpDisp && sel == 0 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 0 )
         {
-            sprintf( s0, "%s%d%s%s", bookPresentTotal2, money, bookGP, "." );
+            if ( !countOver )
+            {
+                sprintf( s0, "%s%d%s%s", bookPresentTotal2, money, bookGP, "." );
+                ccCopyStr( s1, s0 );
+                BookHelp50.str[1] = s1;
+                BookHelp50.str[2] = 0;
+                BookHelp50.str[3] = 0;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp50, 0 );
+                }
+            }
+            else if ( !wait )
+            {
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
+            }
+        }
+    }
+    if ( helpDisp )
+    {
+        if ( sel != 0 )
+        {
+            num = charData[now].partyTime;
+            hour = num / 3600;
+            min = num % 3600 / 60;
+            sec = num % 3600 % 60;
+            if ( sec == 60 )
+            {
+                min++;
+                sec = 0;
+            }
+            if ( min == 60 )
+            {
+                hour++;
+                min = 0;
+            }
+            memset( s0, 0, sizeof( s0 ) );
+            memset( s1, 0, sizeof( s1 ) );
+            memset( s2, 0, sizeof( s2 ) );
+            memset( s3, 0, sizeof( s3 ) );
+            memset( time, 0, sizeof( time ) );
+            sprintf( s0, "%s%d%s%s", bookPresent2, charData[now].present, bookGP, "." );
             ccCopyStr( s1, s0 );
+            sprintf( time, "%d:%.2d:%.2d", hour, min, sec );
+            sprintf( s0, "%s%s%s", bookPlayTime, time, bookTime );
+            ccCopyStr( s2, s0 );
+            sprintf( s0, "%s%d%s", bookFriendly, charData[now].friendship, bookFriendly1 );
+            ccCopyStr( s3, s0 );
             BookHelp50.str[1] = s1;
-            BookHelp50.str[2] = 0;
-            BookHelp50.str[3] = 0;
+            BookHelp50.str[2] = s2;
+            BookHelp50.str[3] = s3;
             if ( !msgDispFlag )
             {
                 ccMsg->DispMsg( &BookHelp50, 0 );
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
-            {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
-            }
-        }
-    }
-    if ( helpDisp && sel != 0 )
-    {
-        num = charData[now].partyTime;
-        hour = num / 3600;
-        min = num % 3600 / 60;
-        sec = num % 3600 % 60;
-        if ( sec == 60 )
-        {
-            min++;
-            sec = 0;
-        }
-        if ( min == 60 )
-        {
-            hour++;
-            min = 0;
-        }
-        memset( s0, 0, sizeof( s0 ) );
-        memset( s1, 0, sizeof( s1 ) );
-        memset( s2, 0, sizeof( s2 ) );
-        memset( s3, 0, sizeof( s3 ) );
-        memset( time, 0, sizeof( time ) );
-        sprintf( s0, "%s%d%s%s", bookPresent2, charData[now].present, bookGP, "." );
-        ccCopyStr( s1, s0 );
-        sprintf( time, "%d:%.2d:%.2d", hour, min, sec );
-        sprintf( s0, "%s%s%s", bookPlayTime, time, bookTime );
-        ccCopyStr( s2, s0 );
-        sprintf( s0, "%s%d%s", bookFriendly, charData[now].friendship, bookFriendly1 );
-        ccCopyStr( s3, s0 );
-        BookHelp50.str[1] = s1;
-        BookHelp50.str[2] = s2;
-        BookHelp50.str[3] = s3;
-        if ( !msgDispFlag )
-        {
-            ccMsg->DispMsg( &BookHelp50, 0 );
         }
     }
     win->SetPosInt( ( 512 - ( BookOfs[type][1] + 2 ) * 14 ) / 2 + 34, BookOfs[type][0] + 70 );
@@ -3558,28 +3594,31 @@ void BOOK::Disp06()
     }
     msg[2]->Disp( s1, -1, 1.0f, 1.0f );
     msg[2]->SetKt( 0 );
-    if ( helpDisp && sel == 0 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 0 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp60.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp60, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp60.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp60, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -3615,28 +3654,31 @@ void BOOK::Disp06()
     }
     msg[4]->Disp( s1, -1, 1.0f, 1.0f );
     msg[4]->SetKt( 0 );
-    if ( helpDisp && sel == 1 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 1 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp61.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp61, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp61.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp61, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -3671,28 +3713,31 @@ void BOOK::Disp06()
     }
     msg[6]->Disp( s1, -1, 1.0f, 1.0f );
     msg[6]->SetKt( 0 );
-    if ( helpDisp && sel == 2 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 2 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp62.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp62, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp62.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp62, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -3758,28 +3803,31 @@ void BOOK::Disp07()
     msg[2]->SetKt( 1 );
     msg[2]->Disp( s1, -1, 1.0f, 1.0f );
     msg[2]->SetKt( 0 );
-    if ( helpDisp && sel == 0 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 0 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookEncountMsg );
-            strcat( help, s1 );
-            strcat( help, bookEncountMsg2 );
-            BookHelp70.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp70, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookEncountMsg );
+                strcat( help, s1 );
+                strcat( help, bookEncountMsg2 );
+                BookHelp70.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp70, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -3814,28 +3862,31 @@ void BOOK::Disp07()
     }
     msg[4]->Disp( s1, -1, 1.0f, 1.0f );
     msg[4]->SetKt( 0 );
-    if ( helpDisp && sel == 1 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 1 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookEncountMsg );
-            strcat( help, s1 );
-            strcat( help, bookEncountMsg2 );
-            BookHelp71.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp71, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookEncountMsg );
+                strcat( help, s1 );
+                strcat( help, bookEncountMsg2 );
+                BookHelp71.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp71, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }
@@ -3870,28 +3921,31 @@ void BOOK::Disp07()
     }
     msg[6]->Disp( s1, -1, 1.0f, 1.0f );
     msg[6]->SetKt( 0 );
-    if ( helpDisp && sel == 2 )
+    if ( helpDisp )
     {
-        if ( !countOver )
+        if ( sel == 2 )
         {
-            sprintf( s0, "%d", num );
-            ccCopyStr( s1, s0 );
-            strcat( s1, bookCnt0 );
-            strcpy( help, bookCnt1 );
-            strcat( help, s1 );
-            strcat( help, bookCnt2 );
-            BookHelp72.str[3] = help;
-            if ( !msgDispFlag )
+            if ( !countOver )
             {
-                ccMsg->DispMsg( &BookHelp72, 0 );
+                sprintf( s0, "%d", num );
+                ccCopyStr( s1, s0 );
+                strcat( s1, bookCnt0 );
+                strcpy( help, bookCnt1 );
+                strcat( help, s1 );
+                strcat( help, bookCnt2 );
+                BookHelp72.str[3] = help;
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookHelp72, 0 );
+                }
             }
-        }
-        else if ( !wait )
-        {
-            BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
-            if ( !msgDispFlag )
+            else if ( !wait )
             {
-                ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                BookCounterStopHelpMsg.str[3] = countStopMsg[volumeNum - 1];
+                if ( !msgDispFlag )
+                {
+                    ccMsg->DispMsg( &BookCounterStopHelpMsg, 0 );
+                }
             }
         }
     }

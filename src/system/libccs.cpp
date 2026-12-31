@@ -1315,31 +1315,28 @@ void ccStream::CompleteIndexChunkAdrs()
     // a reference that resolves skips the "unresolved" mark (the gotos), as retail's branches do
     for ( ccs = ccscRoot; ccs != 0; ccs = ccs->next )
     {
-        if ( ccs != this )
+        if ( ccs != this && ccs->chunkFlag )
         {
-            if ( ccs->chunkFlag )
+            chunkFlag = 0;
+            for ( i = 0; i < ccs->chunkIndexNum; i++ )
             {
-                chunkFlag = 0;
-                for ( i = 0; i < ccs->chunkIndexNum; i++ )
+                index = &ccs->chunkIndex[ i ];
+                if ( (int)index->chunk == 4 )
                 {
-                    index = &ccs->chunkIndex[ i ];
-                    if ( (int)index->chunk == 4 )
+                    for ( j = 0; j < chunkIndexNum; j++ )
                     {
-                        for ( j = 0; j < chunkIndexNum; j++ )
+                        if ( ccCmpChunkPathName( index->path, (char const *)index->name, &chunkIndex[ j ], 2 ) )
                         {
-                            if ( ccCmpChunkPathName( index->path, (char const *)index->name, &chunkIndex[ j ], 2 ) )
-                            {
-                                index->ccstag = chunkIndex[ j ].ccstag;
-                                index->chunk = chunkIndex[ j ].chunk;
-                                goto resolved1;
-                            }
+                            index->ccstag = chunkIndex[ j ].ccstag;
+                            index->chunk = chunkIndex[ j ].chunk;
+                            goto resolved1;
                         }
-                        chunkFlag = 1;
                     }
-resolved1:      ;
+                    chunkFlag = 1;
                 }
-                ccs->chunkFlag = chunkFlag;
+resolved1:      ;
             }
+            ccs->chunkFlag = chunkFlag;
         }
     }
 

@@ -134,13 +134,11 @@ int ccCheckSkillUseful( int sid )
             {
                 cmnd = ccGetPartyChar( i );
 
-                if ( cmnd )
+                if ( cmnd
+                     && ( sid != 180 || ( cmnd->condition.dead != 0 && cmnd->condition.dead != 5 ) ) )
                 {
-                    if ( sid != 180 || ( cmnd->condition.dead != 0 && cmnd->condition.dead != 5 ) )
-                    {
-                        ret = 1;
-                        break;
-                    }
+                    ret = 1;
+                    break;
                 }
             }
         }

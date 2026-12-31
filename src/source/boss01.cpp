@@ -243,12 +243,9 @@ void ccBoss01::Affect()
     {
     case 1:
     case 3:
-        if ( m_patMode == 0 )
+        if ( m_patMode == 0 && GetPP() >= GetMaxPP() >> 1 )
         {
-            if ( GetPP() >= GetMaxPP() >> 1 )
-            {
-                SetPatternMode( 1 );
-            }
+            SetPatternMode( 1 );
         }
         break;
     case 21:

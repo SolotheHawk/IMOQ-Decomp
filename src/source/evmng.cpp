@@ -446,12 +446,15 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
     int onum1 = 0;
     int tag;
 
-    if ( ev >= 0 && lv > 0 )
+    if ( ev >= 0 )
     {
-        onum0++;
-        if ( CheckCurrentOpen( grp ) == 1 )
+        if ( lv > 0 )
         {
-            onum1++;
+            onum0++;
+            if ( CheckCurrentOpen( grp ) == 1 )
+            {
+                onum1++;
+            }
         }
     }
     for ( ;; )
@@ -601,9 +604,12 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( game->GetArea() == 0 && eos->town == game->GetTown() )
+                    if ( game->GetArea() == 0 )
                     {
-                        onum1++;
+                        if ( eos->town == game->GetTown() )
+                        {
+                            onum1++;
+                        }
                     }
                 }
             }
@@ -652,9 +658,12 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( eos->floor == game->GetFloor() && eos->block == game->GetBlock() )
+                    if ( eos->floor == game->GetFloor() )
                     {
-                        onum1++;
+                        if ( eos->block == game->GetBlock() )
+                        {
+                            onum1++;
+                        }
                     }
                 }
             }
@@ -1079,9 +1088,12 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( ccGetPartyNum() == 2 && ccPartyManager.CheckMemberID( eos->code ) != -1 )
+                    if ( ccGetPartyNum() == 2 )
                     {
-                        onum1++;
+                        if ( ccPartyManager.CheckMemberID( eos->code ) != -1 )
+                        {
+                            onum1++;
+                        }
                     }
                 }
             }
@@ -1159,9 +1171,12 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         num = g_entCtrl->gimNum;
                         break;
                     case 7:
-                        if ( bossEntry == eos->code && bossTscb && bossTscb->param[0] == 0 )
+                        if ( bossEntry == eos->code && bossTscb )
                         {
-                            onum1++;
+                            if ( bossTscb->param[0] == 0 )
+                            {
+                                onum1++;
+                            }
                         }
                         break;
                     }
@@ -1213,9 +1228,12 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                         num = g_entCtrl->gimNum;
                         break;
                     case 7:
-                        if ( bossEntry == eos->code && bossTscb && bossTscb->param[0] != 0 )
+                        if ( bossEntry == eos->code && bossTscb )
                         {
-                            onum1++;
+                            if ( bossTscb->param[0] != 0 )
+                            {
+                                onum1++;
+                            }
                         }
                         break;
                     }
@@ -2110,42 +2128,48 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             eot = (short *)( eos + 1 );
             if ( lv > 1 )
             {
-                if ( game->GetStatus() == 5 && game->GetArea() == game->GetAreaPrev() )
+                if ( game->GetStatus() == 5 )
                 {
-                    switch ( game->area )
+                    if ( game->GetArea() == game->GetAreaPrev() )
                     {
-                    case 0:
-                        ccSetFileListTownDel();
-                        break;
-                    case 1:
-                        fieldSel();
-                        ccSetFileListFieldDel();
-                        break;
-                    case 2:
-                        dungeonSel();
-                        ccSetFileListDungeonDel();
-                        break;
+                        switch ( game->area )
+                        {
+                        case 0:
+                            ccSetFileListTownDel();
+                            break;
+                        case 1:
+                            fieldSel();
+                            ccSetFileListFieldDel();
+                            break;
+                        case 2:
+                            dungeonSel();
+                            ccSetFileListDungeonDel();
+                            break;
+                        }
+                        ccFileExistCheck( 0 );
                     }
-                    ccFileExistCheck( 0 );
                 }
                 ccEventStream( eos->num, 1 );
-                if ( game->GetStatus() == 5 && game->GetArea() == game->GetAreaPrev() )
+                if ( game->GetStatus() == 5 )
                 {
-                    switch ( game->area )
+                    if ( game->GetArea() == game->GetAreaPrev() )
                     {
-                    case 0:
-                        ccSetFileListTown();
-                        break;
-                    case 1:
-                        fieldSel();
-                        ccSetFileListField();
-                        break;
-                    case 2:
-                        dungeonSel();
-                        ccSetFileListDungeon();
-                        break;
+                        switch ( game->area )
+                        {
+                        case 0:
+                            ccSetFileListTown();
+                            break;
+                        case 1:
+                            fieldSel();
+                            ccSetFileListField();
+                            break;
+                        case 2:
+                            dungeonSel();
+                            ccSetFileListDungeon();
+                            break;
+                        }
+                        ccFileExistCheck( 0 );
                     }
-                    ccFileExistCheck( 0 );
                 }
             }
             break;
@@ -2429,9 +2453,12 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             eot = (short *)( eos + 1 );
             if ( lv > 1 )
             {
-                if ( saveData->GetMailState( eos->msg ) == 0 && ( saveData->CheckMemberSave( eos->code ) ) )
+                if ( saveData->GetMailState( eos->msg ) == 0 )
                 {
-                    saveData->NewMail( eos->msg );
+                    if ( saveData->CheckMemberSave( eos->code ) )
+                    {
+                        saveData->NewMail( eos->msg );
+                    }
                 }
             }
             else if ( lv > 0 )
@@ -4332,9 +4359,12 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 {
                     ch = (ccSpcChar *)ccGetPartyChar( 2 );
                 }
-                if ( ch && eos->code == ch->GetID() )
+                if ( ch )
                 {
-                    ch = 0;
+                    if ( eos->code == ch->GetID() )
+                    {
+                        ch = 0;
+                    }
                 }
                 if ( ch )
                 {
@@ -4412,9 +4442,12 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 {
                     ch = (ccSpcChar *)ccGetPartyChar( 2 );
                 }
-                if ( ch && eos->code == ch->GetID() )
+                if ( ch )
                 {
-                    ch = 0;
+                    if ( eos->code == ch->GetID() )
+                    {
+                        ch = 0;
+                    }
                 }
                 if ( ch )
                 {
@@ -5723,9 +5756,12 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             if ( lv > 0 )
             {
                 int tn = eos->num;
-                if ( eos->code == 1 && saveData->parodyFlag )
+                if ( eos->code == 1 )
                 {
-                    tn = 0;
+                    if ( saveData->parodyFlag )
+                    {
+                        tn = 0;
+                    }
                 }
                 saveData->talkNum[eos->code] = tn;
             }
@@ -6555,25 +6591,34 @@ int ccEvent::CheckOperate( int num, int flag )
 
     if ( num >= 0 )
     {
-        if ( flag == 0 && operateSet < 0 )
+        if ( flag == 0 )
         {
-            operateSet = num;
-        }
-        if ( operate != 0 && ( operate & ( 1 << num ) ) )
-        {
-            ret = 0;
-        }
-        if ( num == 9 && cmndTarget != 0 )
-        {
-            operateTarget = cmndTarget;
-            ccCharBaseParam *b = operateTarget->GetBaseParam();
-            for ( int i = 0; i < 16; i++ )
+            if ( operateSet < 0 )
             {
-                ccEvTarget *t = GetTarget( i );
-                if ( ( b->type & ( 1 << t->type ) ) && b->id == t->code )
+                operateSet = num;
+            }
+        }
+        if ( operate != 0 )
+        {
+            if ( operate & ( 1 << num ) )
+            {
+                ret = 0;
+            }
+        }
+        if ( num == 9 )
+        {
+            if ( cmndTarget != 0 )
+            {
+                operateTarget = cmndTarget;
+                ccCharBaseParam *b = operateTarget->GetBaseParam();
+                for ( int i = 0; i < 16; i++ )
                 {
-                    ret = 0;
-                    break;
+                    ccEvTarget *t = GetTarget( i );
+                    if ( ( b->type & ( 1 << t->type ) ) && b->id == t->code )
+                    {
+                        ret = 0;
+                        break;
+                    }
                 }
             }
         }
@@ -7412,10 +7457,13 @@ static void ccThEvHold( ccTscb *tscb )
         case 7:
         {
             ccTscb *bossTscb = eventMng->bossTscb;
-            if ( id == eventMng->GetBossEntry() && bossTscb && bossTscb->param[0] )
+            if ( id == eventMng->GetBossEntry() && bossTscb )
             {
-                ccChar *ch = ccCheckTargetTypeId( 1 << cate, id );
-                ch->EntryAffect( 0, 5, 0, 0, 0 );
+                if ( bossTscb->param[0] )
+                {
+                    ccChar *ch = ccCheckTargetTypeId( 1 << cate, id );
+                    ch->EntryAffect( 0, 5, 0, 0, 0 );
+                }
             }
             break;
         }

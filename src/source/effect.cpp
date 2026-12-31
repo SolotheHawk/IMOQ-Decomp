@@ -3584,12 +3584,9 @@ void ccEffect2::Main()
             break;
         }
         cnt++;
-        if ( lifeTime != -1 )
+        if ( lifeTime != -1 && lifeTime < age++ )
         {
-            if ( lifeTime < age++ )
-            {
-                endFlag = 1;
-            }
+            endFlag = 1;
         }
     }
 }

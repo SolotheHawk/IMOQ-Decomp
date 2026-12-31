@@ -696,14 +696,12 @@ unsigned char FOOT::CheckDirection( int level, MAP_INFO (*RealMap)[80][80] )
     }
     if ( x + roomsize < 80 )
     {
-        if ( RealMap[level][x + roomsize - 1][y + door].d )
+        if ( RealMap[level][x + roomsize - 1][y + door].d
+             && RealMap[level][x + roomsize][y + door].d && RealMap[level][x + roomsize][y + door + 1].d )
         {
-            if ( RealMap[level][x + roomsize][y + door].d && RealMap[level][x + roomsize][y + door + 1].d )
-            {
-                RealMap[level][x + roomsize - 1][y + door].next = RealMap[level][x + roomsize][y + door].here;
-                RealMap[level][x + roomsize - 1][y + door + 1].next = RealMap[level][x + roomsize][y + door + 1].here;
-                d |= 8;
-            }
+            RealMap[level][x + roomsize - 1][y + door].next = RealMap[level][x + roomsize][y + door].here;
+            RealMap[level][x + roomsize - 1][y + door + 1].next = RealMap[level][x + roomsize][y + door + 1].here;
+            d |= 8;
         }
     }
     return d;
@@ -5349,75 +5347,114 @@ void DUNGEON::DrawMap()
     float d[4];
     ccEntryObj *temp;
 
-    if ( worldman->dungeonMapMode != 1 )
+    if ( worldman->dungeonMapMode != 1 && worldman->specialRoom == -1 )
     {
-        if ( worldman->specialRoom == -1 )
+        if ( mapHideFlag )
         {
-            if ( mapHideFlag )
+            tex = (ccTexChunk *)ccs->GetChunk( "TEX_xdsmap02" );
+            texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
+            for ( j = 0; j < 200; j++ )
             {
-                tex = (ccTexChunk *)ccs->GetChunk( "TEX_xdsmap02" );
-                texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
-                for ( j = 0; j < 200; j++ )
+                k = 199;
+                for ( i = 0; i < 200; i++ )
                 {
-                    k = 199;
-                    for ( i = 0; i < 200; i++ )
+                    switch ( smallmap[level][i][j] )
                     {
-                        switch ( smallmap[level][i][j] )
-                        {
-                        case 1:
-                            texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 255;
-                            break;
-                        case 2:
-                            texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 254;
-                            break;
-                        case 3:
-                            texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 253;
-                            break;
-                        case 4:
-                            texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 251;
-                            break;
-                        default:
-                            texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 1;
-                            break;
-                        }
-                        k--;
+                    case 1:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 255;
+                        break;
+                    case 2:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 254;
+                        break;
+                    case 3:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 253;
+                        break;
+                    case 4:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 251;
+                        break;
+                    default:
+                        texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 1;
+                        break;
                     }
+                    k--;
                 }
-                if ( mapHideFlag != 2 && !eventMng->puppetShow )
+            }
+            if ( mapHideFlag != 2 && !eventMng->puppetShow )
+            {
+                ccMenu->SetMapStatus( 1 );
+            }
+            mapHideFlag = 0;
+        }
+        map->transp = worldman->GetMapAlpha();
+        map1->transp = worldman->GetMapAlpha();
+        map2->transp = worldman->GetMapAlpha();
+        map3->transp = worldman->GetMapAlpha();
+        kanji[0]->transp = worldman->GetMapAlpha();
+        ccRotate( r, 0.31415927f );
+        alpha = (int)( 64.0f * cosf( r ) ) + 80;
+        if ( alpha > 128 )
+        {
+            alpha = 128;
+        }
+        sceVu0CopyVector( p, plw.pw->pos );
+        sx = (int)( p[0] / 300.0f );
+        sx = 200 - sx;
+        sy = (int)( p[1] / 300.0f );
+        sx = (int)( (float)( sx * 2 ) - 80.0f );
+        sy = (int)( (float)( sy * 2 ) - 80.0f );
+        sceVu0CopyVector( d, plw.pw->dirc );
+        temp = g_entCtrl->mcHead;
+        map1->rot = 0.0f;
+        map1->SetCenter( 0.0f, 0.0f );
+        map1->SetUV( 3824, 1 );
+        map1->SetSrcSize( 4, 4 );
+        map1->SetDrawSize( 4.0f, 4.0f );
+        for ( ; temp; temp = temp->next )
+        {
+            if ( temp->entParam.floor == level )
+            {
+                if ( minimap[level][temp->entParam.block].flag == 1 )
                 {
-                    ccMenu->SetMapStatus( 1 );
+                    tx = (int)temp->entParam.pos[0];
+                    ty = (int)temp->entParam.pos[1];
+                    x = tx / 300;
+                    x = 200 - x;
+                    y = ty / 300;
+                    x *= 2;
+                    y *= 2;
+                    x--;
+                    if ( tx % 300 > 200 )
+                    {
+                        x -= 2;
+                    }
+                    if ( ty % 300 <= 200 )
+                    {
+                        y -= 2;
+                    }
+                    map1->SetPosInt( x - sx, y - sy );
+                    map1->SetAlpha( 128 );
+                    map1->MakePacket( 0, 1 );
                 }
-                mapHideFlag = 0;
             }
-            map->transp = worldman->GetMapAlpha();
-            map1->transp = worldman->GetMapAlpha();
-            map2->transp = worldman->GetMapAlpha();
-            map3->transp = worldman->GetMapAlpha();
-            kanji[0]->transp = worldman->GetMapAlpha();
-            ccRotate( r, 0.31415927f );
-            alpha = (int)( 64.0f * cosf( r ) ) + 80;
-            if ( alpha > 128 )
+        }
+        temp = g_entCtrl->gimHead;
+        map1->rot = 0.0f;
+        map1->SetCenter( 0.0f, 0.0f );
+        map1->SetUV( 3888, 1 );
+        map1->SetSrcSize( 4, 4 );
+        map1->SetDrawSize( 4.0f, 4.0f );
+        for ( ; temp; temp = temp->next )
+        {
+            if ( temp->entParam.floor == level )
             {
-                alpha = 128;
-            }
-            sceVu0CopyVector( p, plw.pw->pos );
-            sx = (int)( p[0] / 300.0f );
-            sx = 200 - sx;
-            sy = (int)( p[1] / 300.0f );
-            sx = (int)( (float)( sx * 2 ) - 80.0f );
-            sy = (int)( (float)( sy * 2 ) - 80.0f );
-            sceVu0CopyVector( d, plw.pw->dirc );
-            temp = g_entCtrl->mcHead;
-            map1->rot = 0.0f;
-            map1->SetCenter( 0.0f, 0.0f );
-            map1->SetUV( 3824, 1 );
-            map1->SetSrcSize( 4, 4 );
-            map1->SetDrawSize( 4.0f, 4.0f );
-            for ( ; temp; temp = temp->next )
-            {
-                if ( temp->entParam.floor == level )
+                if ( minimap[level][temp->entParam.block].flag == 1 )
                 {
-                    if ( minimap[level][temp->entParam.block].flag == 1 )
+                    idol = 0;
+                    if ( temp->entParam.id >= 38 && temp->entParam.id < 45 )
+                    {
+                        idol = 1;
+                    }
+                    if ( temp->entParam.id <= 5 || temp->entParam.id == 17 || idol == 1 )
                     {
                         tx = (int)temp->entParam.pos[0];
                         ty = (int)temp->entParam.pos[1];
@@ -5437,154 +5474,112 @@ void DUNGEON::DrawMap()
                         }
                         map1->SetPosInt( x - sx, y - sy );
                         map1->SetAlpha( 128 );
-                        map1->MakePacket( 0, 1 );
-                    }
-                }
-            }
-            temp = g_entCtrl->gimHead;
-            map1->rot = 0.0f;
-            map1->SetCenter( 0.0f, 0.0f );
-            map1->SetUV( 3888, 1 );
-            map1->SetSrcSize( 4, 4 );
-            map1->SetDrawSize( 4.0f, 4.0f );
-            for ( ; temp; temp = temp->next )
-            {
-                if ( temp->entParam.floor == level )
-                {
-                    if ( minimap[level][temp->entParam.block].flag == 1 )
-                    {
-                        idol = 0;
-                        if ( temp->entParam.id >= 38 && temp->entParam.id < 45 )
+                        if ( temp->entParam.id == 17 || idol == 1 )
                         {
-                            idol = 1;
-                        }
-                        if ( temp->entParam.id <= 5 || temp->entParam.id == 17 || idol == 1 )
-                        {
-                            tx = (int)temp->entParam.pos[0];
-                            ty = (int)temp->entParam.pos[1];
-                            x = tx / 300;
-                        x = 200 - x;
-                            y = ty / 300;
-                            x *= 2;
-                            y *= 2;
-                            x--;
-                            if ( tx % 300 > 200 )
-                            {
-                                x -= 2;
-                            }
-                            if ( ty % 300 <= 200 )
-                            {
-                                y -= 2;
-                            }
-                            map1->SetPosInt( x - sx, y - sy );
-                            map1->SetAlpha( 128 );
-                            if ( temp->entParam.id == 17 || idol == 1 )
-                            {
-                                if ( temp->entParam.param[2] )
-                                {
-                                    map1->MakePacket( 0, 1 );
-                                }
-                            }
-                            else
+                            if ( temp->entParam.param[2] )
                             {
                                 map1->MakePacket( 0, 1 );
                             }
                         }
+                        else
+                        {
+                            map1->MakePacket( 0, 1 );
+                        }
                     }
                 }
             }
-            if ( UpRoom[level] != 15 )
+        }
+        if ( UpRoom[level] != 15 )
+        {
+            if ( minimap[level][UpRoom[level]].flag == 1 )
             {
-                if ( minimap[level][UpRoom[level]].flag == 1 )
+                x = (int)( startpos[0][level][0] / 300.0f );
+                x = 200 - x;
+                y = (int)( startpos[0][level][1] / 300.0f );
+                map1->SetUV( 3728, 45 );
+                map1->SetSrcSize( 14, 10 );
+                map1->SetDrawSize( 14.0f, 10.0f );
+                map1->SetPosInt( x * 2 - sx, y * 2 - sy );
+                map1->rot = 0.0f;
+                map1->SetCenter( -6.0f, -5.0f );
+                map1->SetAlpha( alpha );
+                if ( type != 8 && type != 9 )
                 {
-                    x = (int)( startpos[0][level][0] / 300.0f );
-                    x = 200 - x;
-                    y = (int)( startpos[0][level][1] / 300.0f );
-                    map1->SetUV( 3728, 45 );
-                    map1->SetSrcSize( 14, 10 );
-                    map1->SetDrawSize( 14.0f, 10.0f );
-                    map1->SetPosInt( x * 2 - sx, y * 2 - sy );
-                    map1->rot = 0.0f;
-                    map1->SetCenter( -6.0f, -5.0f );
-                    map1->SetAlpha( alpha );
-                    if ( type != 8 && type != 9 )
-                    {
-                        map1->MakePacket( 0, 1 );
-                    }
-                }
-            }
-            if ( DownRoom[level] != 15 )
-            {
-                if ( minimap[level][DownRoom[level]].flag == 1 )
-                {
-                    x = (int)( startpos[1][level][0] / 300.0f );
-                    x = 200 - x;
-                    y = (int)( startpos[1][level][1] / 300.0f );
-                    map1->SetUV( 3600, 19 );
-                    map1->SetSrcSize( 29, 10 );
-                    map1->SetDrawSize( 29.0f, 10.0f );
-                    map1->SetPosInt( x * 2 - sx, y * 2 - sy );
-                    map1->rot = 0.0f;
-                    map1->SetCenter( -15.0f, -5.0f );
-                    map1->SetAlpha( alpha );
                     map1->MakePacket( 0, 1 );
                 }
             }
-            if ( type == 8 || type == 9 )
+        }
+        if ( DownRoom[level] != 15 )
+        {
+            if ( minimap[level][DownRoom[level]].flag == 1 )
             {
-                temp = g_entCtrl->gimHead;
-                for ( i = 0; i < g_entCtrl->gimNum; temp = temp->next, i++ )
+                x = (int)( startpos[1][level][0] / 300.0f );
+                x = 200 - x;
+                y = (int)( startpos[1][level][1] / 300.0f );
+                map1->SetUV( 3600, 19 );
+                map1->SetSrcSize( 29, 10 );
+                map1->SetDrawSize( 29.0f, 10.0f );
+                map1->SetPosInt( x * 2 - sx, y * 2 - sy );
+                map1->rot = 0.0f;
+                map1->SetCenter( -15.0f, -5.0f );
+                map1->SetAlpha( alpha );
+                map1->MakePacket( 0, 1 );
+            }
+        }
+        if ( type == 8 || type == 9 )
+        {
+            temp = g_entCtrl->gimHead;
+            for ( i = 0; i < g_entCtrl->gimNum; temp = temp->next, i++ )
+            {
+                if ( temp->entParam.id == 20 && minimap[level][temp->entParam.block].flag == 1 )
                 {
-                    if ( temp->entParam.id == 20 && minimap[level][temp->entParam.block].flag == 1 )
-                    {
-                        x = (int)( temp->entParam.pos[0] / 300.0f );
-                        x = 200 - x;
-                        y = (int)( temp->entParam.pos[1] / 300.0f );
-                        map1->rot = 0.0f;
-                        map1->SetCenter( 0.0f, 0.0f );
-                        map1->SetUV( 3600, 70 );
-                        map1->SetSrcSize( 18, 18 );
-                        map1->SetDrawSize( 18.0f, 18.0f );
-                        map1->SetPosInt( x * 2 - 9 - sx, y * 2 - 9 - sy );
-                        map1->SetAlpha( 128 );
-                        map1->MakePacket( 0, 1 );
-                        break;
-                    }
+                    x = (int)( temp->entParam.pos[0] / 300.0f );
+                    x = 200 - x;
+                    y = (int)( temp->entParam.pos[1] / 300.0f );
+                    map1->rot = 0.0f;
+                    map1->SetCenter( 0.0f, 0.0f );
+                    map1->SetUV( 3600, 70 );
+                    map1->SetSrcSize( 18, 18 );
+                    map1->SetDrawSize( 18.0f, 18.0f );
+                    map1->SetPosInt( x * 2 - 9 - sx, y * 2 - 9 - sy );
+                    map1->SetAlpha( 128 );
+                    map1->MakePacket( 0, 1 );
+                    break;
                 }
             }
-            map3->SetUV( 0, 0 );
-            map3->SetSrcSize( 16, 16 );
-            map3->SetDrawSize( 16.0f, 16.0f );
-            map3->SetPos( 80.0f, 80.0f );
-            map3->rot = d[2];
-            map3->SetCenter( -8.0f, -4.0f );
-            map3->SetAlpha( alpha );
-            map3->ctrl |= 0x40;
-            map3->MakePacketS( 0, 1 );
-            ClearSpriteCtrl( map3, 0x40 );
-            map->SetUV( 0, 0 );
-            map->SetDrawSize( 448.0f, 448.0f );
-            map->SetSrcSize( 224, 224 );
-            map->SetPosInt( -24 - sx, -24 - sy );
-            map->SetAlpha( (int)( 64.0f * alpharate ) );
-            map->MakePacket( 0, 1 );
-            map2->SetUV( 0, 0 );
-            map2->SetDrawSize( 448.0f, 448.0f );
-            map2->SetSrcSize( 224, 224 );
-            map2->SetPosInt( -24 - sx, -24 - sy );
-            map2->SetAlpha( 128 );
-            map2->MakePacket( 0, 1 );
-            map3->SendPacketS();
-            map1->SendPacketS();
-            map2->SendPacket();
-            map->SendPacket();
-            worldman->SetActiveLayer( 1 );
-            if ( type != 8 && type != 9 )
-            {
-                kanji[0]->SetPos( 350.0f, 34.0f );
-                SetSpriteColor( kanji[0], 7 );
-                kanji[0]->Disp( levelstr[level], -1, 1.0f, 1.0f );
-            }
+        }
+        map3->SetUV( 0, 0 );
+        map3->SetSrcSize( 16, 16 );
+        map3->SetDrawSize( 16.0f, 16.0f );
+        map3->SetPos( 80.0f, 80.0f );
+        map3->rot = d[2];
+        map3->SetCenter( -8.0f, -4.0f );
+        map3->SetAlpha( alpha );
+        map3->ctrl |= 0x40;
+        map3->MakePacketS( 0, 1 );
+        ClearSpriteCtrl( map3, 0x40 );
+        map->SetUV( 0, 0 );
+        map->SetDrawSize( 448.0f, 448.0f );
+        map->SetSrcSize( 224, 224 );
+        map->SetPosInt( -24 - sx, -24 - sy );
+        map->SetAlpha( (int)( 64.0f * alpharate ) );
+        map->MakePacket( 0, 1 );
+        map2->SetUV( 0, 0 );
+        map2->SetDrawSize( 448.0f, 448.0f );
+        map2->SetSrcSize( 224, 224 );
+        map2->SetPosInt( -24 - sx, -24 - sy );
+        map2->SetAlpha( 128 );
+        map2->MakePacket( 0, 1 );
+        map3->SendPacketS();
+        map1->SendPacketS();
+        map2->SendPacket();
+        map->SendPacket();
+        worldman->SetActiveLayer( 1 );
+        if ( type != 8 && type != 9 )
+        {
+            kanji[0]->SetPos( 350.0f, 34.0f );
+            SetSpriteColor( kanji[0], 7 );
+            kanji[0]->Disp( levelstr[level], -1, 1.0f, 1.0f );
         }
     }
 }
