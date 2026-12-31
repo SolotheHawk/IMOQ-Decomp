@@ -832,7 +832,7 @@ void kyviaGomora::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );

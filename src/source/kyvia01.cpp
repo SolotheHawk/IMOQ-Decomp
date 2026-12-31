@@ -538,7 +538,7 @@ void ccBossKyvia01::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );
@@ -899,7 +899,7 @@ int ccBossKyvia01::KyviaMagicDamage( float * )
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) && ch->HP > 0 )
         {
             ccBossSkillDamage( CORE_THIS, ch, 34 );
@@ -1047,7 +1047,7 @@ void ccBossKyvia01::HandAtk()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
                     ccBossSkillDamage( CORE_THIS, ch, 33 );
@@ -1158,7 +1158,7 @@ void ccBossKyvia01::LightAtk()
         charNum = 0;
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ccCheckTarget( ch ) && ch->HP > 0 )
             {
                 sceVu0CopyVector( LChar[charNum], ch->pos );
@@ -1294,7 +1294,7 @@ void ccBossKyvia01::LightAtk()
                 {
                     Bgp2[i]->ParticleKill();
                 }
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
                     this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
@@ -1311,7 +1311,7 @@ void ccBossKyvia01::LightAtk()
     case 6:
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ccCheckTarget( ch ) && ch->HP > 0 )
             {
                 ccBossSkillDamage( CORE_THIS, ch, 32 );

@@ -412,7 +412,7 @@ void kyviaCore::Action()
             {
                 for ( i = 0; i < 3; i++ )
                 {
-                    ch = ccPartyManager.memberChar[i];
+                    ch = ccGetPartyChar( i );
                     if ( ch )
                     {
                         ch->EntryAffect( this, 1, 10, 0, 0 );
@@ -520,7 +520,7 @@ void kyviaCore::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );
@@ -1145,7 +1145,7 @@ void kyviaCore::CharHoldON( float *Vec, int RangeX, int RangeY )
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) )
         {
             sceVu0CopyVector( pos, ch->pos );

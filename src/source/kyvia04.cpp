@@ -736,7 +736,7 @@ void ccBossKyvia04::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );
@@ -1505,7 +1505,7 @@ void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) )
         {
             ccVu0ClearVector( Offset );
@@ -1546,7 +1546,7 @@ int ccBossKyvia04::KyviaMagicDamage( float * )
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) && ch->HP > 0 )
         {
             ccBossSkillDamage( CORE_THIS, ch, 38 );
@@ -1596,7 +1596,7 @@ void ccBossKyvia04::Kyvia_HellE_Damage( ccChar *target )
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) && ch->HP > 0 )
         {
             Damage = ch->HP;
@@ -1792,7 +1792,7 @@ void ccBossKyvia04::HandAtk()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
                     ccBossSkillDamage( CORE_THIS, ch, 44 );
@@ -1953,7 +1953,7 @@ void ccBossKyvia04::LightAtk()
         charNum = 0;
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ccCheckTarget( ch ) && ch->HP > 0 )
             {
                 sceVu0CopyVector( LChar[charNum], ch->pos );
@@ -2117,7 +2117,7 @@ void ccBossKyvia04::LightAtk()
                 {
                     Bgp2[i]->ParticleKill();
                 }
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
                     this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
@@ -2134,7 +2134,7 @@ void ccBossKyvia04::LightAtk()
     case 6:
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ccCheckTarget( ch ) && ch->HP > 0 )
             {
                 ccBossSkillDamage( SlaveCore, ch, 52 );
@@ -2730,7 +2730,7 @@ void ccBossKyvia04::ThunderboltAtk()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->HP > 0 )
                 {
                     sceVu0CopyVector( boltpos, ch->pos );
