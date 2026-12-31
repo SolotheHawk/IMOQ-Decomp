@@ -53,6 +53,12 @@ static inline void ccDeleteFade( int pn )
     scFadeDef->DeleteFade( pn );
 }
 
+// invented name: starts a fade of the whole screen (ccPuccigusoStart's; ChooseMode calls the fader itself, as its records show)
+static inline int ccEntryFade( int t, int c0, int c1 )
+{
+    return scFadeDef->EntryFade( t, c0, c1 );
+}
+
 struct ccScFadeZbufDL
 {   // size 0x30
     _sceDmaTag nextTag;                          // 0x00

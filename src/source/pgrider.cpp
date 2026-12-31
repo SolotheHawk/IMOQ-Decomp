@@ -148,7 +148,7 @@ void ccPuccigusoStart( int num )
         pgDIN = 0;
         camTypeLock = 1;
         ccPgBgmInit();
-        fd = scFadeDef->EntryFade( 10, 0, 0x80000000 );
+        fd = ccEntryFade( 10, 0, 0x80000000 );
         while ( scFadeDef->CheckFade( fd ) )
         {
             ccBreathThread( 1 );
@@ -205,7 +205,7 @@ static void ccPuccigusoExit()
             camTypeLock = 1;
             ccDeleteCmnd( pcgs );
             pcgs->bodyHit.HitDisable();
-            fd = scFadeDef->EntryFade( 10, 0, 0x80000000 );
+            fd = ccEntryFade( 10, 0, 0x80000000 );
             while ( scFadeDef->CheckFade( fd ) )
             {
                 pcgs->Main();

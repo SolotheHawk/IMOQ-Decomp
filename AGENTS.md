@@ -56,6 +56,9 @@ tree serves all four: Infection is the default build and stays at 100%; `make GA
   without the precompiled engine headers (it has no `-include`). It refuses the names `$t0` and `$t1` in an asm helper `system/libcc3d.cpp` uses, so that unit isn't compiled for those two yet.
 - **Source that differs** is written `#if GAME >= 2` (the games from that volume on), as little as needed; Infection's build doesn't define
   `GAME`, so it counts as 0. After any change to shared source, Infection's `check` must pass and no other game may lose a match.
+  Such a loss is evidence, too: Outbreak's and Quarantine's compiler is another one, so a spelling exact here that breaks a match there is probably not the original's
+  (a row-height helper in the `SetLength` functions: `h` still lacks its cause), and one that makes a function match there is confirmed (`paramCalc`, `ccEvent::CamCtrl`,
+  `ccSkillRecovery`: their locals in the original's order). To ask it: `port outbreak`, then the function's row in `build/outbreak/port.tsv`.
 - `config/uninit/` and `config/helper-regs.tsv` were made for Infection and apply to every build; whether each row also holds for Mutation is not checked.
 
 ## Skills
@@ -292,6 +295,8 @@ every tracked function.
     number leaves an empty one, which gets `v0`. So `v0`, with the code keeping the value elsewhere, means that retail set it straight
     from an inline's result, a `?:`, an expression the compiler keeps, or a parameter; a real register means a variable of its own,
     which was *not*. `regs` prints a hint for each local where ours is the other way round.
+  - **A recorded local "nothing reads", and `return` with a constant in each `case`:** try `n = 40; return n;` (`ccGetArmsEffectAttribute`).
+  - **Shared `J` text at two sites, or a whole run of member stores on one retail line,** is a helper or the assignment of the whole structure (`currentOpen.phase = *eos;`).
   - **An `S` row on the head of a `for`** (its first value on a line of its own) means that the original set the counter in a statement before the loop
     (`eventSub`, `ccEventFlagSet`).
   - **A recorded pointer that seems unread, beside a walking element pointer,** can be the pointer the code walks through: `elm = &elements->elm;`, then every

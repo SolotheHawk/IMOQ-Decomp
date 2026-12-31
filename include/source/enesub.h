@@ -162,6 +162,8 @@ public:
     void delLight();
     void create();
     ccPrimRadiate( ccPrimRadInfo *inf, ccChar *chr );
+    // invented name: whose burst it is
+    ccChar *GetUser() { return user; }
     void setColorRadiate( unsigned int col0, unsigned int col1 );
     // invented name: restarts the burst at p (ccEnemyWeapon::setCell inlines it: its arguments are read
     // before the call to init)
