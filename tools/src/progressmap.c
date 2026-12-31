@@ -304,7 +304,7 @@ static void DrawUnit( const Unit *un, const Fn *fn, Rect c )
     }
     // a label on the big units: the name and how much of it matches
     b = strrchr( un->name, '/' );
-    snprintf( label, sizeof label, "%s", b ? b + 1 : un->name );
+    snprintf( label, sizeof label, "%s", !strcmp( un->name, "?" ) ? "others" : b ? b + 1 : un->name );
     label[strcspn( label, "." )] = 0;
     if ( c.w > 10 + 5.3 * strlen( label ) && c.w > 34 && c.h > 26 )
     {
@@ -387,6 +387,10 @@ static void Panel( const char *title, const char *note, const Fn *fn, int nfn, d
         {
             printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"rg\">%s %.0f%%</text>\n", q.x + 2, q.y + 11, regionName[r], 100 * rm / rb[r] );
         }
+        else if ( q.w > 34 )
+        {
+            printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"rg\">%s</text>\n", q.x + 2, q.y + 11, regionName[r] );
+        }
         qsort( ui, nu, sizeof( Item ), ItemDesc );
         Squarify( ui, nu, ( Rect ){ q.x, q.y + 15, q.w - 2, q.h - 15 }, ur );
         for ( k = 0; k < nu; k++ )
@@ -398,7 +402,7 @@ static void Panel( const char *title, const char *note, const Fn *fn, int nfn, d
 
 int main( int argc, char **argv )
 {
-    static const struct { const char *c, *t; } key[3] = { { "m", "matches the retail game" }, { "s", "in our source, but differs" }, { "n", "not in our source yet" } };
+    static const struct { const char *c, *t; } key[3] = { { "m", "matches the retail game" }, { "s", "in our source, but differs" }, { "n", "not in our source, or not compiled yet" } };
     int games = ( argc - 1 ) / 4, i;
     double h = TOP + ( ( games + 1 ) / 2 ) * ( HEAD + MAPH + GAP ), x = 12;
 

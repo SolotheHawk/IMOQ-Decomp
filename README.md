@@ -14,6 +14,12 @@ This repository holds no game data. To build or check anything you need your own
 ![Progress](docs/progress.svg)
 
 <!-- figures:begin series -->
+| game | functions matching | of the code bytes |
+|---|---|---|
+| **Infection** (Vol. 1) | 4,462 of 4,462 | 100% |
+| **Mutation** (Vol. 2) | 3,494 of 4,617 | 50% |
+| **Outbreak** (Vol. 3) | 2,837 of 4,688 | 34% |
+| **Quarantine** (Vol. 4) | 2,808 of 4,737 | 33% |
 <!-- figures:end series -->
 
 Nobody has worked on Mutation, Outbreak or Quarantine yet: their figures are what Infection's source already gives when it
@@ -22,6 +28,10 @@ is built for them as it stands.
 ### Infection
 
 <!-- figures:begin status -->
+**All 4,462 functions of Infection's own code are matched**, 100% of its 2,783,960 bytes.
+
+With retail's own bytes for the vendor libraries and the data, the rebuilt executable and its four overlays are
+identical to retail's. So are all 2,322 data objects defined so far.
 <!-- figures:end status -->
 
 - **What the total covers:** the game and its engine, in the main executable and four overlays. Sony's SDK and Metrowerks'
