@@ -2937,7 +2937,7 @@ void ccBossKyvia04::BIGMegidFlame()
         }
         break;
     case 3:
-        abgr = bossBlur->m_abgr;
+        abgr = ccGetBossBlurColor( bossBlur );
         if ( abgr <= DefaultARGB && anmStatus )
         {
             ccSetBossBlurScale( bossBlur, 1.0f );

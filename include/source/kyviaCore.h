@@ -138,6 +138,8 @@ public:
 
     // invented name: retail has no out-of-line copy; SwitchDeadCheck (kyvia01-04)
     // expands it, loading the object before the value
+    // invented name: the first of its Gomora (retail's record of slv in StepGomoraList)
+    class kyviaGomora *GetGomoras() { return (class kyviaGomora *)slaveCtrl[0]; }
     void SetAtkFlg( short f ) { kAtkFlg = f; }
     // invented name: CheckDmgSmokeEff (kyvia01-04) expands it
     short GetHP() { return HP; }
