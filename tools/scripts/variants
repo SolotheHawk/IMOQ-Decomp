@@ -18,6 +18,8 @@
 #      @@ swapped, the short way: part of a line
 #      a <= b ==> b >= a
 # `<<<< above` ... `>>>>` puts a helper before the function.
+# variants -g GAME ...       against another game of the series (`port`): its build, its code, its rounds (SYMBOL+GAME). Every variant is compiled
+#                             for Infection too, and `breaks Infection` names what it would lose there: put such a spelling under #if GAME
 # variants -j ...            each variant against the second witness too: compiled by the older compiler, the words that differ from Vol. 2's
 #                             code on the Japanese disc (common.sh, witness_align). Only where that game's source is the same (sister -d jp2).
 # The format is in tools/src/variants.c (several replacements per variant, header variants, at most 24).
@@ -28,17 +30,25 @@
 # The whole batch counts as one round of the stall limit (tools/src/stall.c); a stalled function is refused. A
 # match here is a candidate: put the spelling in the source, if it is source the original could have had.
 source "$(dirname "$0")/common.sh"
-decls=; write=; vol1=; order=
-while :; do case $1 in -d) decls=1; shift ;; -j) vol1=1; shift ;; -w) write=${2:?-w NAME}; shift 2 ;; *) break ;; esac; done
+decls=; write=; vol1=; order=; game=
+while :; do case $1 in -d) decls=1; shift ;; -j) vol1=1; shift ;; -g) game=${2:?-g GAME}; shift 2 ;; -w) write=${2:?-w NAME}; shift 2 ;; *) break ;; esac; done
 u=${1:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}; s=${2:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 is_parked "$u" "$s" && dir=parked || dir=obj
-host=$(host_of "$u"); o=build/$dir/${host%.*}.o
-make -s tools "$o" || exit 2
-if [ $dir = obj ]; then
+host=$(host_of "$u"); o=build/$dir/${host%.*}.o; key=$s
+if [ -n "$game" ]; then
+  [ -z "$vol1$decls" ] || { echo "variants: -g goes without -j and -d"; exit 2; }
+  elf=$(ls "iso/$game"/SLUS_* 2>/dev/null | head -1); [ -n "$elf" ] || { echo "no program in iso/$game"; exit 2; }
+  [ -s "build/$game/names.tsv" ] || tools/scripts/port "$game" > /dev/null
+  dir=obj; key=$s+$game; io=$o; make -s tools "$io" || exit 2
+  icmd=$(compile_cmd "$u" "$io"); ipch=$(pch_cmd); IPCH=$PCH
+  game_setup "$game"; o=build/$game/obj/${host%.*}.o
+fi
+make -s $GAME_ARG tools "$o" || exit 2
+if [ $dir = obj ] && [ -z "$game" ]; then
   tools/build/fcheck -u "$u" -s "$s" "$o" | grep -q "^[A-Z]* *$s\b" || { echo "variants: $u has no function $s"; exit 2; }
 fi
-tools/build/stall check "$s" || exit 3
+tools/build/stall check "$key" || exit 3
 # the script's own files start with +, which no variant's name can
 W=$(mktemp -d); P=$(mktemp -d build/pch.XXXXXX); trap 'rm -rf "$W" "$P"' EXIT   # P: the compiler takes precompiled headers by relative paths only
 if [ -n "$decls" ]; then
@@ -62,10 +72,29 @@ cmd=$(compile_cmd "$u" "$o"); pch=$(pch_cmd)
 src=src/$host; [ $dir = obj ] || src=build/parked/$src
 group=$(group_of "$u"); [ "$group" = "$u" ] && group=
 # every function of the object: the other files of a group too
-matches() { tools/build/fcheck -U "$1" | awk -F'\t' '$2 ~ /^MATCH/ { split($2, w, " "); if (w[2] !~ /^__sinit_/) print w[2] }' | sort; }
+infection() { tools/build/fcheck -U "$1" | awk -F'\t' '$2 ~ /^MATCH/ { split($2, w, " "); if (w[2] !~ /^__sinit_/) print w[2] }' | sort; }
+in_game() { tools/build/port check "$@" -N "build/$game/names.tsv" "$elf" "iso/$game/DATA" "config/$game/functions.tsv" "$obj"; }
+matches() { if [ -z "$game" ]; then infection "$1"; else obj=$1 in_game -v | awk -F'\t' '$1 == "MATCH" && $6 !~ /^__sinit_/ { print $6 }' | sort; fi; }
+# the function's own line, as fcheck writes it
+judge() { if [ -z "$game" ]; then tools/build/fcheck -u "$u" -s "$s" "$1" | head -1; else obj=$1 in_game -w "$s" 2>&1 | head -1; fi; }
 matches "$o" > "$W/+match"
+[ -z "$game" ] || infection "$io" > "$W/+imatch"
 [ -z "$vol1" ] || [ -d "iso/$WITNESS" ] || { echo "variants: -j needs iso/jp2 or iso/jp1"; exit 2; }
+export game elf icmd ipch IPCH; export -f infection in_game judge
 export W P u s cmd pch PCH OD src dir host group vol1 WITNESS order OLDCC ROOT; export -f code_hash distance matches old_cmd witness_align retail_text compiled_text out_of_order
+# one variant's text compiled by one command; prints the result row and fails when it doesn't compile
+build_one() { # NAME COMMAND PCH-COMMAND PCH OBJECT
+  local n=$1 k=$2 bp=$3 BP=$4 bo=$5 x tag=; [[ $bo != "$W/$n.i/"* ]] || tag=.i
+  if [ -d "$W/$n/include" ]; then   # a header changed: its text has to be in the precompiled one as well
+    k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
+    x=${bp/ -Iinclude/ -I$W/$n/include -Iinclude}
+    MWCIncludes=include eval "${x/-precompile $BP/-precompile $P/$n$tag.mch}" < /dev/null > "$W/$n.log" 2>&1 ||
+      { printf '99999\t%s\tthe engine headers do not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return 1; }
+    k=${k/ -include ..\/$BP/ -include ../$P/$n$tag.mch}   # looked for from the include directories
+  fi
+  MWCIncludes=include eval "$k -o $bo" < /dev/null > "$W/$n.log" 2>&1 ||
+    { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return 1; }
+}
 one() { # NAME: "words name note", and the code's hash
   local n=$1 k w x j
   [ $dir = obj ] || { tools/scripts/written "$W/$n.cpp" > "$W/$n.w" && mv "$W/$n.w" "$W/$n.cpp"; }
@@ -74,16 +103,8 @@ one() { # NAME: "words name note", and the code's hash
     mkdir -p "$W/$n.g"; for x in $group; do cp "${src%"$host"}$x" "$W/$n.g/"; done
     cp "$W/$n.cpp" "$W/$n.g/${u##*/}"; k=${cmd/ $src/ $W/$n.g/${host##*/}}
   fi
-  if [ -d "$W/$n/include" ]; then   # a header changed: its text has to be in the precompiled one as well
-    k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
-    x=${pch/ -Iinclude/ -I$W/$n/include -Iinclude}
-    MWCIncludes=include eval "${x/-precompile $PCH/-precompile $P/$n.mch}" < /dev/null > "$W/$n.log" 2>&1 ||
-      { printf '99999\t%s\tthe engine headers do not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
-    k=${k/ -include ..\/$PCH/ -include ../$P/$n.mch}   # looked for from the include directories
-  fi
-  MWCIncludes=include eval "$k -o $W/$n.o" < /dev/null > "$W/$n.log" 2>&1 ||
-    { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
-  w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
+  build_one "$n" "$k" "$pch" "$PCH" "$W/$n.o" || return
+  w=$(judge "$W/$n.o")
   j=
   [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$k") -o $W/$n.j.o" < /dev/null > /dev/null 2>&1; j="  $WITNESS: $(witness_align "$W/$n.j.o" "$s" 2>/dev/null)"; }
   [ -z "$order" ] || j="$j  out of order: $(out_of_order "$W/$n.o" "$s" "$W/+order")"
@@ -94,6 +115,13 @@ one() { # NAME: "words name note", and the code's hash
   x=$(comm -23 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  breaks " NR ":" r (NR > 3 ? " ..." : "") }'
       comm -13 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  also matches " NR ":" r (NR > 3 ? " ..." : "") }')
   x=${x//$'\n'/}
+  if [ -n "$game" ]; then   # and Infection's build of the same text
+    mkdir -p "$W/$n.i/obj/${host%/*}"; v="$W/$n.i/obj/${host%.*}.o"
+    if [ -z "$group" ]; then k=${icmd/ src\/$host/ $W/$n.cpp}; else k=${icmd/ src\/$host/ $W/$n.g/${host##*/}}; fi
+    if build_one "$n" "$k" "$ipch" "$IPCH" "$v" > /dev/null; then
+      x=$x$(infection "$v" | comm -23 "$W/+imatch" - | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  breaks Infection " NR ":" r (NR > 3 ? " ..." : "") }')
+    else x="$x  breaks Infection: does not compile"; fi
+  fi
   case $w in
     MATCH*) printf '0\t%s\tMATCH%s\n' "$n" "$j$x" ;;
     DIFF*) printf '%s\t%s\t%s%s\n' "$(distance <<< "$w")" "$n" "${w#* *  }" "$j$x" ;;
@@ -101,14 +129,14 @@ one() { # NAME: "words name note", and the code's hash
   esac
   code_hash "$W/$n.o" "$s" > "$W/$n.hash"
 }
-export -f one
+export -f one build_one
 # half the CPUs: other lanes build beside this one
 printf '%s\n' $names | xargs -P "${VARIANTS_JOBS:-$HALF}" -I{} bash -c 'one "$1" > "$W/$1.res"' _ {}
 cat "$W"/*.res | sort -t$'\t' -k1,1n -k2,2 > "$W/+all"
 awk -F'\t' '{ printf "%-5s  %-24s %s\n", $1 >= 99998 ? "-" : $1, $2, $3 }' "$W/+all"
 j=; [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$cmd") -o $W/+j.o" < /dev/null > /dev/null 2>&1; j="  $WITNESS: $(witness_align "$W/+j.o" "$s")"; }
 [ -z "$order" ] || j="$j  out of order: $(out_of_order "$o" "$s" "$W/+order")"
-echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)$j"
+echo "source: $(judge "$o")$j"
 # one round for the batch, under the best variant's code: applying that one next costs no further round
 read -r best name _ < "$W/+all"
 if [ -n "$write" ]; then
@@ -119,9 +147,9 @@ if [ -n "$write" ]; then
     (cd "$W/$write" && find include -type f) | while read -r h; do cat "$W/$write/$h" > "$h"; echo "written: $h, which $(grep -rlF "\"${h#include/}\"" src include | grep -c .) files include: make, then report"; done
   fi
 fi
-if [ $dir = parked ] && [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
+if { [ $dir = parked ] || { [ -n "$game" ] && ! grep -qxF "$s" "$W/+match"; }; } && [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
   same=$(awk -F'\t' '$1 < 99998 && !/size differs/ { print $1; exit }' "$W/+all")
   grep -q "^$best$(printf '\t')$name$(printf '\t').*size differs" "$W/+all" && best=${best}s
-  tools/build/stall batch "$s" "$best" "$(cat "$W/$name.hash")" $same || tools/build/stall check "$s"
+  tools/build/stall batch "$key" "$best" "$(cat "$W/$name.hash")" $same || tools/build/stall check "$key"
 fi
 exit 0

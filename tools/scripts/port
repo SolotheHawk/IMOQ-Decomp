@@ -1,20 +1,24 @@
 #!/bin/bash
 # port GAME [UNIT...]      another game of the series (mutation, outbreak, quarantine) built from our source: functions that match, and with a UNIT its
-#                          functions that don't, with the first difference; without one, the units with the most open code
+#                          functions that don't, with the words unpaired and the first difference, then those it lacks; without one, the units with the most open code
 # port -s SYMBOL GAME      one function
-# port -d SYMBOL GAME      one function side by side, the game left, ours right: a call by its name where one is known, a branch by its offset in
-#                          the function; a word with a relocation shows what the object holds, so it differs there without meaning anything
+# port -d [-r] [-a | -c N] SYMBOL GAME
+#                          one function side by side, the game left, ours right, lined up by content (tools/src/align.c: *, <, >, ~, and -r, -c, -a as in
+#                          `diff`). What the game's words refer to is worked out from their addresses: `@` is one no matched function
+#                          gives a name to. Counts a round of the stall limit, under the name SYMBOL+GAME
 # port -t GAME             make config/GAME/functions.tsv, the game's function table (tools/src/port.c), again
 #                          (config/GAME/names.tsv: our names for functions that no disc with symbols has)
 # The game's program files are in iso/GAME (SLUS_*, DATA/*.PRG). They carry no symbols, debug info or relocations, so the
 # functions are found and named by their likeness to Infection's and to the Japanese Vol. 2's and 3's (iso/jp2, iso/jp3), which have them.
 # Mutation, which Infection's compiler built, has tables of its own beside Infection's (config/GAME/uninit/, config/GAME/helper-regs.tsv: `uninit -g`,
 # `helperregs -g`). The last lines say how many matches have a row in one, and name the game's own rows whose function doesn't match
-# build/GAME/port.tsv: every compiled function; build/GAME/names.tsv: the address of every name the matches use
+# build/GAME/port.tsv: every compiled function (last column: the words unpaired); build/GAME/names.tsv: the address of every name the matches use
 source "$(dirname "$0")/common.sh"
-usage="usage: port [-s SYMBOL | -d SYMBOL] GAME [UNIT...] | port -t GAME"
-only=; table=; side=
-case $1 in -s) only=${2:?$usage}; shift 2 ;; -d) only=${2:?$usage}; side=1; shift 2 ;; -t) table=1; shift ;; esac
+usage="usage: port [-s SYMBOL | -d [-r] [-a | -c N] SYMBOL] GAME [UNIT...] | port -t GAME"
+only=; table=; side=; ctx=3; regs=
+case $1 in -s) only=${2:?$usage}; shift 2 ;; -d) side=1; shift
+  while :; do case $1 in -r) regs=-r; shift ;; -a) ctx=-1; shift ;; -c) ctx=${2:?$usage}; shift 2 ;; *) break ;; esac; done
+  only=${1:?$usage}; shift ;; -t) table=1; shift ;; esac
 g=${1:?$usage}; shift
 elf=$(ls "iso/$g"/SLUS_* 2>/dev/null | head -1); [ -n "$elf" ] || { echo "no program in iso/$g"; exit 2; }
 make -s tools || exit 2
@@ -36,26 +40,27 @@ out=build/$g/port.tsv
 tools/build/port check -v -m "build/$g/names.tsv" "$elf" "iso/$g/DATA" "$T" $(find "build/$g/obj" -name '*.o' | sort) > "$out" || { cat "$out"; exit 2; }
 if [ -n "$side" ]; then
   IFS=$'\t' read -r _ u ov a sz _ < <(awk -F'\t' -v s="$only" '$2 != "?" && $6 == s' "$out"); [ -n "$a" ] || { echo "$only: not compiled, or not in the table"; exit 1; }
-  # code: "address: instruction" lines to instructions, branches and calls as said above
-  code() { awk -v ov="$ov" -v base="$1" -v names="$2" '
-    function hex(s,  i, v) { v = 0; for (i = 1; i <= length(s); i++) v = v * 16 + index("0123456789abcdef", substr(s, i, 1)) - 1; return v }
-    BEGIN { base = hex(base); while (names != "" && (getline l < names) > 0) { split(l, f, "\t"); if (f[1] == ov || f[1] == "main" || ov == "main" && f[1] == "gcmn") name[hex(f[2])] = f[7] } }
-    /R_MIPS_26/ { sub(/ .*/, "", line); line = line " " $3; next }
-    !/^ *[0-9a-f]+:\t[0-9a-f]+/ { next }
-    { if (line != "") print line
-      sub(/^ *[0-9a-f]+:\t[0-9a-f]+ *\t/, ""); sub(/ *<.*/, ""); gsub(/\t/, " "); line = $0
-      if (match(line, /^(b[a-z0-9]*|jal?) /) && match(line, /[^ ,]+$/)) {
-        t = substr(line, RSTART); sub(/^0x/, "", t); t = hex(t); line = substr(line, 1, RSTART - 1)
-        line = line (line !~ /^jal? / ? sprintf("+0x%x", t - base) : t in name ? name[t] : sprintf("%x", t)) } }
-    END { print line }'; }
+  o=build/$g/obj/$(host_of "$u"); o=${o%.*}.o
+  W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+  tools/build/port check -w "$only" -N "build/$g/names.tsv" "$elf" "iso/$g/DATA" "$T" "$o" > "$W/v" || exit 2
+  # the stall limit, as `diff` has it; the function is tracked under SYMBOL+GAME
+  stall_record "$o" "$only+$g" "$(head -1 "$W/v" | stall_words)" > "$W/s" || { cat "$W/s"; exit 3; }
   if [ "$ov" = main ]; then file=("$elf"); else f=$(find "iso/$g/DATA" -iname "$ov.prg"); file=(-b binary -m mips:5900 -EL --adjust-vma="$(($(od -An -tu4 -j8 -N4 "$f")))" "$f"); fi
-  o=build/$g/obj/${u%.*}.o; b=$("$OD" -t "$o" | awk -v s="$only" '$NF == s { print $1; exit }')
-  diff -y -W 120 <("$OD" -D -z --start-address="0x$a" --stop-address="$((0x$a + sz))" "${file[@]}" | code "$a" "$T") \
-    <("$OD" -drz "$o" | awk -v s="<$only>:" 'index($0, s) { p = 1; next } /^$/ { p = 0 } p' | code "$b" "") | expand
+  "$OD" -D -z --start-address="0x$a" --stop-address="$((0x$a + sz))" "${file[@]}" | awk -v base="$((0x$a))" '/^ *[0-9a-f]+:\t/ { sub(/^ *[0-9a-f]+:\t[0-9a-f]+ *\t/, ""); sub(/ *<.*/, "")
+    if (match($0, /0x[0-9a-f]+$/) && /^(b|j)/) { v = strtonum(substr($0, RSTART)); if (v >= base && v < base + 0x100000) $0 = substr($0, 1, RSTART - 1) sprintf("+0x%x", v - base) }
+    print }' | paste -d'\0' - <(tools/build/port check -n "$only" -N "build/$g/names.tsv" "$elf" "iso/$g/DATA" "$T") > "$W/l"
+  compiled_text "$o" "$only" > "$W/r"
+  tools/build/align $regs -c "$ctx" "$W/l" "$W/r"
+  head -1 "$W/v"; awk -F'\t' -v s="$only" '$6 == s && $1 == "DIFF" { print "in the whole game: " $7 }' "$out"
   exit
 fi
+if [ -n "$only" ]; then [ "$(awk -F'\t' -v s="$only" '$6 == s { print $1; exit }' "$out")" != MATCH ] || [ ! -f build/stall.tsv ] || tools/build/stall clear "$only+$g"; fi
 if [ -n "$only" ]; then awk -F'\t' -v s="$only" '$6 == s { f = 1; print } END { if (!f) { print s ": not compiled, or not in the table"; exit 1 } }' "$out"; exit; fi
-for u; do awk -F'\t' -v u="$u" '$1 == "DIFF" && $2 == u { print "  " $6 "  (" $5 " bytes)  " $7 }' "$out"; done
+for u; do
+  awk -F'\t' -v u="$u" -v g="$g" -v lim="$(cat build/stall.limit 2>/dev/null || echo 6)" 'FILENAME == "build/stall.tsv" { if ($3 >= lim) st[$1] = 1; next }
+    $1 == "DIFF" && $2 == u { print "  " $6 "  (" $5 " bytes)  " ((($6 "+" g) in st) ? "STALLED" : $8 " words unpaired; " $7) }' $(ls build/stall.tsv 2>/dev/null) "$out"
+  awk -F'\t' -v u="$u" 'FNR == NR { h[$4 $3]; next } $4 == u && ($5 == "game" || $5 == "inline") && !(($2 $1) in h) { print "  " $7 "  (" $3 " bytes)  not in our source" ($8 == "new" ? "" : "; the donor disc has it (" $8 ")") }' "$out" "$T"
+done
 if [ $# = 0 ]; then
   echo "open code by unit: functions, bytes"
   awk -F'\t' 'FNR == NR { if ($1 == "MATCH") ok[$4 $3] = 1; next } ($5 == "game" || $5 == "inline") && !(($2 $1) in ok) { n[$4]++; b[$4] += $3 } END { for (u in n) printf "%5d %7d  %s\n", n[u], b[u], u }' "$out" "$T" | sort -k2,2nr | head -15

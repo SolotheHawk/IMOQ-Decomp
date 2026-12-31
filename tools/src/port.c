@@ -2,10 +2,13 @@
  * port.c -- the other games of the series, whose discs carry no symbols, debug info or relocations.
  *
  *   port table ELF PRGDIR DONOR...            find and name the game's functions; DONOR is ELF:PRGDIR:FUNCTIONS.TSV:XREF.TSV
- *   port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ...
- *                                             compare compiled functions with the game's (-m: write the address of every name)
- *   port check -w SYMBOL ELF PRGDIR TABLE OBJ  one function word by word, in fcheck -v's format (`uninit -g`): the verdict covers
- *                                             its code and literals, not whether its names lead where other functions' do
+ *   port check [-v] [-s SYMBOL] [-m FILE] [-N FILE] ELF PRGDIR TABLE OBJ...
+ *                                             compare compiled functions with the game's (-m: write the address of every name;
+ *                                             -N: such a file from a whole run, for a run on one unit alone)
+ *   port check -w SYMBOL ELF PRGDIR TABLE OBJ  one function word by word, in fcheck -v's format (`uninit -g`): without -N the
+ *                                             verdict doesn't cover whether its names lead where other units' uses do
+ *   port check -n SYMBOL -N FILE ELF PRGDIR TABLE   what each word of the game's function refers to, one line a word, as
+ *                                             tools/src/align.c reads it: `  <- TYPE NAME`, `@` for an address without a name
  *
  * table. A function ends at the `jr ra` no branch of its own passes, or where the next called address starts. The linker
  * kept the order of the units, so the game's functions, by address, are lined up with those of a game that has symbols,
@@ -194,7 +197,8 @@ static uint32_t EndOf( const Game *g, int o, uint32_t start, uint32_t limit )
             return a;
         }
         if ( t > far && t < start + 0x20000 && t < limit ) far = t;
-        if ( w == 0x03e00008 && a + 8 > far ) return a + 8;
+        /* a called address right behind it is the next function, not a delay slot: this `jr ra` is a stray one after hand-written code */
+        if ( w == 0x03e00008 && a + 8 > far ) return a + 4 < limit && g_called[o][( a + 4 - m->base ) / 4] ? a + 4 : a + 8;
         /* a loop without an exit, or a jump to another function: nothing reaches what follows */
         if ( ( w >> 16 == 0x1000 || w >> 26 == 2 ) && a + 8 > far ) return a + 8;
     }
@@ -392,7 +396,7 @@ static int Table( int argc, char **argv )
 /* ------------------------------------------------------------------ check */
 
 typedef struct { char *key; uint32_t addr; int fn; } Use;             /* one use of a name, and the address it gives */
-typedef struct { char *key; uint32_t addr; int fns; } Name;
+typedef struct { char *key; uint32_t addr, size; int fns; } Name;
 typedef struct { const char *path; char unit[200]; uint8_t *b; Elf32_Shdr *sh; int nsh; Elf32_Sym *sym; int nsym; const char *str; } Obj;
 typedef struct { Obj *ob; Elf32_Sym *s; Fn *to; int bad, words, use0, use1; char why[300]; } Cand;
 
@@ -593,6 +597,8 @@ static int CmpUse( const void *a, const void *b )
     return k ? k : x->addr != y->addr ? ( x->addr < y->addr ? -1 : 1 ) : x->fn - y->fn;
 }
 
+static Name *g_known; static int g_nknown;                             /* -N */
+
 static Name *FindName( const char *key )
 {
     int lo = 0, hi = g_nname;
@@ -619,9 +625,12 @@ static void Settle( const Game *g )
             for ( k = j; k < n && !strcmp( v[k]->key, v[i]->key ) && v[k]->addr == v[j]->addr; k++ ) if ( v[k]->fn != last ) { fns++; last = v[k]->fn; }
             if ( fns > m->fns ) { m->fns = fns; m->addr = v[j]->addr; }
         }
+        for ( k = 0; k < g_nknown; k++ ) if ( !strcmp( g_known[k].key, m->key ) ) { m->addr = g_known[k].addr; m->fns = g_known[k].fns + 1; break; }
     }
     free( v );
 }
+
+static int Unpaired( const Game *g, const Cand *c );
 
 /* one compiled function's words beside the game's; `*` marks one that differs outside its relocated field */
 static void Words( const Game *g, const Cand *c )
@@ -633,7 +642,14 @@ static void Words( const Game *g, const Cand *c )
     if ( !q ) die( "outside the image", c->to->sym );
     for ( pass = 0; pass < 2; pass++ )
     {
-        if ( pass ) printf( "%s %s %u of %u\n", c->bad ? "DIFF" : "MATCH", c->to->sym, bad, n / 4 );
+        if ( pass ) 
+        {
+            printf( "%s  %s", c->bad ? "DIFF" : "MATCH", c->to->sym );
+            if ( c->bad ) printf( "  %u of %u words  (%d unpaired)", bad, n / 4, Unpaired( g, c ) );
+            if ( c->to->size != c->s->st_size ) printf( "  size differs: the game's %u, compiled %u", c->to->size, c->s->st_size );
+            if ( c->bad ) printf( "  first: %s", c->why );
+            puts( "" );
+        }
         for ( i = 0; i < n; i += 4 )
         {
             int inG = i < c->to->size, inO = i < c->s->st_size, k = 0, differs = 1;
@@ -650,21 +666,159 @@ static void Words( const Game *g, const Cand *c )
     }
 }
 
+static void LoadNames( const char *path )
+{
+    static char l[8192];
+    char *c[4];
+    FILE *f = fopen( path, "r" );
+    int max = 0;
+    if ( !f ) die( "can't read", path );
+    while ( fgets( l, sizeof l, f ) )
+    {
+        if ( Split( l, c, 4 ) < 4 ) continue;
+        if ( g_nknown == max ) g_known = realloc( g_known, ( max = max * 2 + 4096 ) * sizeof( Name ) );
+        g_known[g_nknown].key = strdup( c[0] ); g_known[g_nknown].addr = strtoul( c[1], NULL, 16 );
+        g_known[g_nknown].fns = atoi( c[2] ); g_known[g_nknown++].size = strtoul( c[3], NULL, 10 );
+    }
+    fclose( f );
+}
+
+/* the name an address of overlay o has: a function's, else the one of the names (this run's, or -N's) it lies in; `@` without one */
+static const char *NameAt( const Game *g, int o, uint32_t addr )
+{
+    static char out[4][700];
+    static int turn;
+    char *r = out[turn++ & 3];
+    const Name *t = g_nknown ? g_known : g_name;
+    int n = g_nknown ? g_nknown : g_nname, i;
+    for ( i = 0; i < g->nfn; i++ ) if ( g->fn[i].addr == addr && ( g->fn[i].o == o || !g->fn[i].o ) ) return g->fn[i].sym;
+    for ( i = 0; i < n; i++ )
+    {
+        const char *at = strrchr( t[i].key, '@' );
+        if ( addr < t[i].addr || addr - t[i].addr >= ( t[i].size ? t[i].size : 1 ) ) continue;
+        if ( strcmp( at + 1, g_ov[o] ) && strcmp( at + 1, "main" ) ) continue;
+        snprintf( r, 700, "%.*s", (int)( at - t[i].key ), t[i].key );
+        { char *col = strrchr( r, ':' ); if ( col && strchr( col, '/' ) ) *col = 0; }
+        return r;
+    }
+    return "@";
+}
+
+typedef struct { int type; const char *name; } Ref;
+
+/* what the game's words refer to: calls, gp-relative operands, and lui with the addiu, load or store that completes it */
+static void GameRefs( const Game *g, const Fn *x, Ref *ref )
+{
+    const uint8_t *q = At( g, x->o, x->addr, x->size );
+    int at[32], r;
+    uint32_t hi[32], i;
+    for ( r = 0; r < 32; r++ ) at[r] = -1;
+    memset( ref, 0, ( x->size / 4 ) * sizeof( Ref ) );
+    for ( i = 0; q && i < x->size / 4; i++ )
+    {
+        uint32_t w = rd32( q + i * 4 ), op = w >> 26, rs = ( w >> 21 ) & 31, rt = ( w >> 16 ) & 31, rd = ( w >> 11 ) & 31;
+        int load = ( op >= 32 && op <= 39 ) || op == 26 || op == 27 || op == 30 || op == 55, mem = load || ( op >= 40 && op <= 63 ) || op == 31;
+        if ( op == 3 ) { ref[i].type = R_MIPS_26; ref[i].name = strdup( NameAt( g, x->o, ( w & 0x3ffffff ) << 2 ) ); continue; }
+        if ( ( mem || op == 9 ) && rs == 28 ) { ref[i].type = R_MIPS_GPREL16; ref[i].name = strdup( NameAt( g, x->o, g->gp + (int16_t)w ) ); }
+        else if ( ( mem || op == 9 ) && at[rs] >= 0 )
+        {
+            uint32_t a = ( hi[rs] << 16 ) + (int16_t)w;
+            if ( a >= g->img[0].base && a < 0x2000000 )
+            {
+                ref[i].type = R_MIPS_LO16; ref[i].name = strdup( NameAt( g, x->o, a ) );
+                ref[at[rs]].type = R_MIPS_HI16; ref[at[rs]].name = ref[i].name;
+            }
+        }
+        /* a register written holds no address half any more */
+        if ( op == 15 ) { at[rt] = i; hi[rt] = w & 0xffff; }
+        else if ( load || ( op >= 8 && op < 15 ) || op == 24 || op == 25 ) at[rt] = -1;
+        else if ( op == 0 || op == 28 ) at[rd] = -1;
+        else if ( op == 17 && rs < 4 ) at[rt] = -1;
+    }
+}
+
+static const char *TypeName( int t )
+{
+    return t == R_MIPS_26 ? "R_MIPS_26" : t == R_MIPS_GPREL16 ? "R_MIPS_GPREL16" : t == R_MIPS_HI16 ? "R_MIPS_HI16" : "R_MIPS_LO16";
+}
+
+/* a word by content: a relocated one by its symbol, a branch without its offset */
+static uint64_t WordKey( uint32_t w, int type, const char *name )
+{
+    uint64_t h = 1469598103934665603ull;
+    uint32_t op = w >> 26;
+    if ( type )
+    {
+        for ( ; *name && *name != '$'; name++ ) { h = ( h ^ (uint8_t)*name ) * 1099511628211ull; if ( *name == '@' ) break; }
+        return ( h << 32 ) ^ ( w & ~FieldMask( type ) );
+    }
+    if ( op == 1 || ( op >= 4 && op <= 7 ) || ( op >= 20 && op <= 23 ) || ( op == 17 && ( ( w >> 21 ) & 31 ) == 8 ) ) w &= 0xffff0000;
+    return w;
+}
+
+/* the words left without a partner when the two sides are lined up by content: the stall limit's count */
+static int Unpaired( const Game *g, const Cand *c )
+{
+    const Obj *ob = c->ob;
+    const uint8_t *p = ob->b + ob->sh[c->s->st_shndx].sh_offset + c->s->st_value, *q = At( g, c->to->o, c->to->addr, c->to->size );
+    int na = c->to->size / 4, nb = c->s->st_size / 4, i, j, k, res;
+    Ref *ref = calloc( na + 1, sizeof( Ref ) );
+    uint64_t *a = calloc( na + 1, 8 ), *b = calloc( nb + 1, 8 );
+    int *prev = calloc( nb + 1, sizeof( int ) ), *cur = calloc( nb + 1, sizeof( int ) );
+    if ( !q ) return na;
+    GameRefs( g, c->to, ref );
+    for ( i = 0; i < na; i++ ) a[i] = WordKey( rd32( q + i * 4 ), ref[i].type, ref[i].name );
+    for ( i = 0; i < nb; i++ ) b[i] = WordKey( rd32( p + i * 4 ), 0, NULL );
+    for ( k = 0; k < ob->nsh; k++ ) if ( ob->sh[k].sh_type == SHT_REL && ob->sh[k].sh_info == c->s->st_shndx )
+        for ( i = 0; i < (int)( ob->sh[k].sh_size / 8 ); i++ )
+        {
+            const Elf32_Rel *r = (Elf32_Rel *)( ob->b + ob->sh[k].sh_offset ) + i;
+            const Elf32_Sym *s = &ob->sym[ELF32_R_SYM( r->r_info )];
+            uint32_t off = r->r_offset - c->s->st_value;
+            if ( off < c->s->st_size ) b[off / 4] = WordKey( rd32( p + off ), ELF32_R_TYPE( r->r_info ), Anonymous( ob, s ) ? "@" : ob->str + s->st_name );
+        }
+    for ( i = 1; i <= na; i++ )
+    {
+        int *t;
+        for ( j = 1; j <= nb; j++ ) cur[j] = a[i - 1] == b[j - 1] ? prev[j - 1] + 1 : prev[j] > cur[j - 1] ? prev[j] : cur[j - 1];
+        t = prev; prev = cur; cur = t;
+    }
+    res = ( na > nb ? na : nb ) - prev[nb];
+    free( ref ); free( a ); free( b ); free( prev ); free( cur );
+    return res;
+}
+
+typedef struct { const char *name; uint32_t size; } Sized;
+static int CmpSized( const void *a, const void *b ) { return strcmp( ( (const Sized *)a )->name, ( (const Sized *)b )->name ); }
+
 static int Check( int argc, char **argv )
 {
     static Game g;
     int verbose = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
-    const char *only = NULL, *mapTo = NULL, *words = NULL;
+    const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL;
+    Sized *sized = NULL;
+    int nsized = 0, maxSized = 0;
     for ( ; a < argc && argv[a][0] == '-'; a++ )
     {
         if ( !strcmp( argv[a], "-v" ) ) verbose = 1;
         else if ( !strcmp( argv[a], "-s" ) && a + 1 < argc ) only = argv[++a];
         else if ( !strcmp( argv[a], "-w" ) && a + 1 < argc ) words = argv[++a];
+        else if ( !strcmp( argv[a], "-n" ) && a + 1 < argc ) refs = argv[++a];
+        else if ( !strcmp( argv[a], "-N" ) && a + 1 < argc ) LoadNames( argv[++a] );
         else if ( !strcmp( argv[a], "-m" ) && a + 1 < argc ) mapTo = argv[++a];
         else die( "unknown option", argv[a] );
     }
-    if ( argc - a < 4 ) die( "usage", "port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ..." );
+    if ( argc - a < ( refs ? 3 : 4 ) ) die( "usage", "port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ..." );
     LoadImages( &g, argv[a], argv[a + 1] ); LoadTable( &g, argv[a + 2] );
+    if ( refs )
+    {
+        for ( k = 0; k < g.nfn && strcmp( g.fn[k].sym, refs ); k++ ) ;
+        if ( k == g.nfn ) die( "not in the table", refs );
+        Ref *ref = calloc( g.fn[k].size / 4 + 1, sizeof( Ref ) );
+        GameRefs( &g, &g.fn[k], ref );
+        for ( i = 0; i < (int)g.fn[k].size / 4; i++ ) if ( ref[i].type ) printf( "  <- %s %s\n", TypeName( ref[i].type ), ref[i].name ); else puts( "" );
+        return 0;
+    }
     g_cand = calloc( MAXFN * 4, sizeof( Cand ) );
     for ( i = a + 3; i < argc; i++ )
     {
@@ -673,6 +827,14 @@ static int Check( int argc, char **argv )
         for ( j = 0; j < ob->nsym; j++ )
         {
             Elf32_Sym *s = &ob->sym[j];
+            if ( ELF32_ST_TYPE( s->st_info ) == STT_OBJECT && s->st_size && s->st_shndx )
+            {
+                char nm[700];
+                if ( ELF32_ST_BIND( s->st_info ) == STB_LOCAL ) snprintf( nm, sizeof nm, "%s:%s", ob->str + s->st_name, ob->unit );
+                else snprintf( nm, sizeof nm, "%s", ob->str + s->st_name );
+                if ( nsized == maxSized ) sized = realloc( sized, ( maxSized = maxSized * 2 + 8192 ) * sizeof( Sized ) );
+                sized[nsized].name = strdup( nm ); sized[nsized++].size = s->st_size;
+            }
             if ( ELF32_ST_TYPE( s->st_info ) != STT_FUNC || !s->st_size || !s->st_shndx || s->st_shndx >= ob->nsh ) continue;
             for ( k = 0; k < g.nfn; k++ )
             {
@@ -685,13 +847,20 @@ static int Check( int argc, char **argv )
             }
         }
     }
-    for ( i = 0; i < g_ncand; i++ ) if ( !words || !strcmp( words, g_cand[i].to->sym ) )
-    {
-        CompareCode( &g, i );
-        if ( words ) { Words( &g, &g_cand[i] ); return 0; }
-    }
-    if ( words ) die( "not in the object, or not in the table", words );
+    for ( i = 0; i < g_ncand; i++ ) CompareCode( &g, i );
     Settle( &g );
+    /* each name's size: its definition's; without one (data no unit of ours defines) up to the next name, 1 KB at most */
+    qsort( sized, nsized, sizeof( Sized ), CmpSized );
+    for ( i = 0; i < g_nname; i++ )
+    {
+        char nm[700];
+        Sized w = { nm, 0 }, *z;
+        snprintf( nm, sizeof nm, "%s", g_name[i].key ); *strrchr( nm, '@' ) = 0;
+        z = bsearch( &w, sized, nsized, sizeof( Sized ), CmpSized );
+        if ( ( g_name[i].size = z ? z->size : 0 ) ) continue;
+        for ( g_name[i].size = 1024, j = 0; j < g_nname; j++ )
+            if ( g_name[j].addr > g_name[i].addr && g_name[j].addr - g_name[i].addr < g_name[i].size ) g_name[i].size = g_name[j].addr - g_name[i].addr;
+    }
     for ( i = 0; i < g_ncand; i++ )
     {
         Cand *c = &g_cand[i];
@@ -711,6 +880,13 @@ static int Check( int argc, char **argv )
         }
         c->use0 = one;
     }
+    if ( words )
+    {
+        for ( i = 0; i < g_ncand && strcmp( words, g_cand[i].to->sym ); i++ ) ;
+        if ( i == g_ncand ) die( "not in the object, or not in the table", words );
+        Words( &g, &g_cand[i] );
+        return 0;
+    }
     /* a function several objects hold is one: right if any copy is */
     for ( i = 0; i < g_ncand; i++ )
     {
@@ -720,7 +896,7 @@ static int Check( int argc, char **argv )
         if ( only && strcmp( only, c->to->sym ) ) continue;
         tot++;
         if ( !b->bad ) { ok++; okb += c->to->size; lone += b->use0; }
-        if ( verbose || only ) printf( "%s\t%s\t%s\t%08x\t%d\t%s\t%s\n", b->bad ? "DIFF" : "MATCH", c->to->unit, g_ov[c->to->o], c->to->addr, c->to->size, c->to->sym, b->bad ? b->why : "" );
+        if ( verbose || only ) printf( "%s\t%s\t%s\t%08x\t%d\t%s\t%s\t%d\n", b->bad ? "DIFF" : "MATCH", c->to->unit, g_ov[c->to->o], c->to->addr, c->to->size, c->to->sym, b->bad ? b->why : "", b->bad ? Unpaired( &g, b ) : 0 );
     }
     for ( i = j = k = 0; i < g.nfn; i++ ) if ( !strcmp( g.fn[i].kind, "game" ) || !strcmp( g.fn[i].kind, "inline" ) ) { j++; k += g.fn[i].size; }
     printf( "port: %d of %d functions match, %d of %d bytes (%.2f%%); %d compiled ones differ, %d are not in our source\n", ok, j, okb, k, 100.0 * okb / k, tot - ok, j - tot );
@@ -729,7 +905,7 @@ static int Check( int argc, char **argv )
     {
         FILE *f = fopen( mapTo, "w" );
         if ( !f ) die( "can't write", mapTo );
-        for ( i = 0; i < g_nname; i++ ) fprintf( f, "%s\t%08x\t%d\n", g_name[i].key, g_name[i].addr, g_name[i].fns );
+        for ( i = 0; i < g_nname; i++ ) fprintf( f, "%s\t%08x\t%d\t%u\n", g_name[i].key, g_name[i].addr, g_name[i].fns, g_name[i].size );
         fclose( f );
     }
     return 0;

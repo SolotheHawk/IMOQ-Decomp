@@ -40,9 +40,12 @@ source_files() { find include src -name '*.h' -o -name '*.cpp' -o -name '*.CPP' 
 func_row() { awk -F'\t' -v u="$1" -v s="$2" '$7 == s && ($4 == u || $4 == "?" || $4 ~ /\.h$/) { print; exit }' "$FT"; }
 # the engine headers' precompiled header (Makefile, PCH), and the command that makes it
 PCH=build/mwcc/engine.mch
-pch_cmd() { make -n -W include/system/engine.pch $PCH 2>/dev/null | grep -m1 -F -- "-precompile $PCH"; }
+# for another game of the series (`game_setup GAME`) both, and the objects, are that build's
+GAME_ARG=
+game_setup() { GAME_ARG=GAME=$1; PCH=build/$1/engine.mch; }
+pch_cmd() { make $GAME_ARG -n -W include/system/engine.pch $PCH 2>/dev/null | grep -m1 -F -- "-precompile $PCH"; }
 # the command that compiles UNIT into OBJECT, as the Makefile runs it, without its "-o OBJECT"; the header it needs is made first
-compile_cmd() { local c; make -s $PCH >&2; c=$(make -n -W "src/$1" "$2" 2>/dev/null | grep -m1 -E "^tools/bin/wibo .* -o $2\$"); echo "${c% -o *}"; }
+compile_cmd() { local c; make $GAME_ARG -s $PCH >&2; c=$(make $GAME_ARG -n -W "src/$1" "$2" 2>/dev/null | grep -m1 -E "^tools/bin/wibo .* -o $2\$"); echo "${c% -o *}"; }
 # half the CPUs, for work side by side: lanes build beside this checkout
 HALF=$(( ($(nproc) + 1) / 2 ))
 # the longest a search runs on a lane-* branch: a worker's prompt cache lasts 5 minutes, so a longer wait makes it pay for

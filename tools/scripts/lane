@@ -1,8 +1,10 @@
 #!/bin/bash
 # lane     start, merge and push lanes (AGENTS.md, "Lanes"). Run from the main checkout.
-#   lane start [--stall N] SLOT NAME UNIT...
+#   lane start [--stall N] [--game GAME] SLOT NAME UNIT...
 #                                       branch lane-NAME from main in slot SLOT (1-3), drafts linked, function list,
-#                                       findings file notes/lanes/NAME.md; the slot's stall state cleared and its stall limit set (N, default 6)
+#                                       findings file notes/lanes/NAME.md; the slot's stall state cleared and its stall limit set (N, default 6).
+#                                       --game: a lane on another game of the series; the list holds that game's functions of the units, and
+#                                       build/lane-open.txt the open ones, nearest first, each with what the Japanese Vol. 3 has of it
 #   lane merge SLOT [--tools-reviewed] [--accept SYMBOL...]
 #                                        rebase (else merge) main into the lane, make, check, regression gate,
 #                                        fast-forward main, park the slot, delete the branch
@@ -18,7 +20,8 @@ case $cmd in
 start)
   stall=6
   if [ "$1" = --stall ]; then stall=$2; shift 2; case $stall in ''|*[!0-9]*|0) die "--stall needs a positive number";; esac; fi
-  [ $# -ge 3 ] || die "usage: lane start [--stall N] SLOT NAME UNIT..."
+  game=; if [ "$1" = --game ]; then game=$2; shift 2; [ -s "config/$game/functions.tsv" ] || die "--game: mutation, outbreak or quarantine"; fi
+  [ $# -ge 3 ] || die "usage: lane start [--stall N] [--game GAME] SLOT NAME UNIT..."
   S=$(slot_dir "$1"); name=$2; shift 2; br=lane-$name
   [ -d "$S" ] || die "$S does not exist"
   [ -z "$(git -C "$S" status --porcelain --untracked-files=no)" ] || die "slot $S has uncommitted changes"
@@ -42,6 +45,28 @@ start)
   # a unit of a compile-unit group brings the group's other files, each once
   mapfile -t units < <(for u in "$@"; do group_of "$u"; done | awk '!seen[$0]++')
   set -- "${units[@]}"
+  if [ -n "$game" ]; then
+    # unit, address, size, symbol, state (MATCH, the words unpaired, or missing), and Vol. 3's of the same name: same (the size too), other, none
+    for u in "$@"; do [ -f "src/$u" ] || die "no src/$u (with --game a unit's whole path)"; done
+    tools/scripts/port "$game" > /dev/null || die "port $game failed"
+    j3=$(DISC=jp3; source tools/scripts/common.sh; echo "$FT")
+    awk -F'\t' -v OFS='\t' -v us="$*" 'BEGIN { n = split(us, a, " "); for (i = 1; i <= n; i++) want[a[i]] = 1 }
+      FILENAME == ARGV[1] { st[$3 $4] = $1 == "MATCH" ? "MATCH" : $8; next }
+      FILENAME == ARGV[2] { j[$7] = $3; next }
+      ($4 in want) && ($5 == "game" || $5 == "inline") { k = $1 $2
+        print $4, $2, $3, $7, (k in st) ? st[k] : "missing", !($7 in j) ? "none" : j[$7] == $3 ? "same" : "other" }' \
+      "build/$game/port.tsv" "$j3" "config/$game/functions.tsv" > "$S/build/lane-functions.tsv"
+    [ -s "$S/build/lane-functions.tsv" ] || die "no functions of $game in those units"
+    awk -F'\t' '$5 != "MATCH"' "$S/build/lane-functions.tsv" | sort -t$'\t' -k5,5n -k3,3n |
+      awk -F'\t' '{ printf "%-8s %6d  %-24s %-60s jp3: %s\n", $5, $3, $1, $4, $6 }' > "$S/build/lane-open.txt"
+    awk -F'\t' -v name="$name" -v g="$game" '{ n++; if ($5 == "MATCH") next; o++; b += $3; if ($5 == "missing") m++; if ($6 == "same") s++ }
+      END { printf "lane %s (%s): %d functions, %d open (%d bytes), %d of them not in our source, %d with the same size on the Japanese Vol. 3\n", name, g, n, o, b, m, s }' "$S/build/lane-functions.tsv"
+    # build/report.tsv is in the slot for the merge gate and `clones`
+    cp build/report.tsv "$S/build/report.tsv"
+    echo "list: $S/build/lane-functions.tsv   open, nearest first: $S/build/lane-open.txt"
+    echo "findings: notes/lanes/$name.md"; echo "branch: $br   stall limit: $stall"
+    exit
+  fi
   for u in "$@"; do
     # a bare name (kyviaCore, kyviaCore.cpp) finds its unit under source/ or system/
     if ! awk -F'\t' -v u="$u" '$4==u{f=1} END{exit !f}' "$FT"; then

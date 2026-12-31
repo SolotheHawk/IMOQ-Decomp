@@ -2,7 +2,7 @@
 # sister [-d] DISC SYMBOL     one function on the American disc beside a Japanese one: DISC is jp1 or jp2 (Vol. 1 and 2, SLPS_251.21 and 251.43,
 #                             earlier versions, an older CodeWarrior build) or jp3 (Vol. 3, SLPS_251.58, a later one, a compiler like ours).
 #                             Every instruction with the source line each disc's debug info gives it; -d: only the rows that differ
-# sister -l DISC SYMBOL       the Japanese one's locals and lines: source line, words, first instruction
+# sister -l DISC SYMBOL       the Japanese one's locals and lines: source line, words, first instruction; Infection needn't have the function
 # sister -s DISC [SYMBOL...]  one row per function (all parked and provisional ones without a name): both sizes, both line spans, words that differ
 # sister -c [-a] UNIT SYMBOL  our source (a parked body too) compiled by the older compiler, beside the code of Vol. 2 (left): the second witness;
 #                             WITNESS=jp1 before the command takes Vol. 1
@@ -88,12 +88,13 @@ if [ "$mode" = -s ]; then
   exit
 fi
 s=${1:?$usage}
-load "$s" || exit 2
-if [ "$mode" = -l ]; then
+if [ "$mode" = -l ]; then   # the American disc needn't have it: a later game's own function (`port`)
+  DISC=$disc side jp "$s" || { echo "$s isn't on $disc"; exit 2; }
   tools/build/dwarf1 func "$(ls iso/"$disc"/SLPS_* | head -1)" "$s"
   # a row per line of the source: where its code starts, and what that is
   awk -F'\t' 'FNR == NR { at[strtonum("0x" $1)] = $2; next } { o = (FNR - 1) * 4; if (o in at && at[o] != cur) { cur = at[o]; printf "%6d  +%-5x %s\n", cur, o, $0 } }' "$W/jp.l" "$W/jp.t"
   exit
 fi
+load "$s" || exit 2
 echo "# $s   left: American disc, right: $disc"
 tools/build/align -c "$([ "$mode" = -d ] && echo 3 || echo -1)" -L "$W/us.l" "$W/jp.l" "$W/us.t" "$W/jp.t"

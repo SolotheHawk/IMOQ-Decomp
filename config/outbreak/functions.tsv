@@ -601,8 +601,8 @@ main	0011a4a8	60	sdk	sdk	sceSifSendCmd	sceSifSendCmd	same
 main	0011a4e8	60	sdk	sdk	isceSifSendCmd	isceSifSendCmd	same
 main	0011a528	296	sdk	sdk	_sceSifCmdIntrHdlr	_sceSifCmdIntrHdlr	same
 main	0011a650	172	sdk	sdk	sceSifWriteBackDCache	sceSifWriteBackDCache	0.97
-main	0011a6fc	8	sdk	sdk	func_0011a6fc	func_0011a6fc	new
-main	0011a704	408	sdk	sdk	sceSifInitRpc	sceSifInitRpc	0.97
+main	0011a6fc	4	sdk	sdk	func_0011a6fc	func_0011a6fc	new
+main	0011a700	412	sdk	sdk	sceSifInitRpc	sceSifInitRpc	same
 main	0011a8a0	36	sdk	sdk	sceSifExitRpc	sceSifExitRpc	same
 main	0011a8c8	168	sdk	sdk	_sceRpcGetPacket	_sceRpcGetPacket	same
 main	0011a970	28	sdk	sdk	_sceRpcFreePacket	_sceRpcFreePacket	same

@@ -61,6 +61,8 @@ the volume. Their program files are in `iso/<game>/`.
 - They are stripped: `port -t GAME` names their functions by likeness, into `config/<game>/functions.tsv` (generated). A name is a deduction.
   Our names for functions no disc names are in `config/<game>/names.tsv`, by hand.
   A match means that every word agrees and every use of a name leads to one address in the whole game; data and images aren't compared.
+- **Evidence for a function of Mutation's:** Vol. 3's debug info: `sister -l jp3 SYMBOL` (locals, blocks, line spacing), `DISC=jp3 disasm SYMBOL`. Where Vol. 3 has the
+  same size, its source is most likely the same too, texts apart. An open function stays in the default build, where Infection needs it; its measured note goes in the findings file, not in a park note.
 - Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a
   header that lacks an `#include` fails only there. `system/libcc3d.cpp` isn't compiled for those two (an asm helper's `$t0`, `$t1`).
 - Source that differs is written `#if GAME >= 2`, as little as needed; Infection's build leaves `GAME` undefined.
@@ -140,7 +142,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `locals` | `locals UNIT SYMBOL`: each local's register or slot, retail beside ours. `-m`, `-v`: functions with an accessor too few or too many; `-o`: declaration order |
 | `regs` | `regs UNIT SYMBOL [NAME=REG...]`: why the registers differ, and which local has to move |
 | `sister` | `sister [-d] jp1\|jp2\|jp3 SYMBOL`: the same function on a Japanese disc. `-c UNIT SYMBOL`: our source by the older compiler; `-m`: matched functions it disagrees with |
-| `port` | `port GAME [UNIT...]`: another game built from our source; `port -s SYMBOL GAME`: one function; `port -d SYMBOL GAME`: its code beside ours |
+| `port` | `port GAME [UNIT...]`: another game built from our source, a unit's open functions with their words unpaired; `port -s SYMBOL GAME`: one function; `port -d [-r] [-a \| -c N] SYMBOL GAME`: its code beside ours, as `diff` shows it (a round of the stall limit) |
 | `clones` | `clones [-m MIN%] [UNIT...]`: unmatched functions that nearly repeat another one |
 | `helpers` | `helpers WORD...`: the inline helpers that exist (search before inventing one); `-d`: the same body in several files |
 | `decompile` | `decompile SYMBOL...`, `decompile -u`: Ghidra's draft, never source (Repository hygiene) |
@@ -150,7 +152,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 
 | verb | command |
 |---|---|
-| `variants` | `variants [-j] [-w NAME] UNIT SYMBOL [SPEC]`: up to 24 spellings side by side, `src/` untouched but for `-w`. SPEC is written by hand in the command: `@@ NAME` lines, each followed by `OLD ==> NEW` or a `<<<<`/`====`/`>>>>` block (all forms: `tools/src/variants.c`). `-d`: the orders of its declarations; `-j`: Vol. 2's verdict too |
+| `variants` | `variants [-g GAME] [-j] [-w NAME] UNIT SYMBOL [SPEC]`: up to 24 spellings side by side, `src/` untouched but for `-w`. SPEC is written by hand in the command: `@@ NAME` lines, each followed by `OLD ==> NEW` or a `<<<<`/`====`/`>>>>` block (all forms: `tools/src/variants.c`). `-d`: the orders of its declarations; `-j`: Vol. 2's verdict too; `-g GAME`: against another game, naming what the spelling would break in Infection |
 | `probe` | `probe [-b] [-l] [-j] UNIT FILE [SPEC]`: what the compiler does with a small test file, kept outside `src/` |
 | `flags` | `flags UNIT [FLAGS...]`; `flags -w UNIT "FLAGS" "EVIDENCE"` |
 | `uninit` | `uninit [-g GAME] [-l \| -w \| -t] UNIT SYMBOL [SET]`: is the float-load order only the uninitialized byte? `-w` writes the row, `-t` a trial one (take it out before parking) |
@@ -274,7 +276,7 @@ One header per module, `include/<dir>/<unit>.h`, maintained by hand (`headergen`
 
 ### The stall limit
 
-`diff`, `match`, `variants` and `regs` enforce it; `tools/build/stall list` shows the state (`build/stall.tsv`, per checkout).
+`diff`, `match`, `variants`, `regs` and `port -d` enforce it (another game's function is tracked as `SYMBOL+GAME`); `tools/build/stall list` shows the state (`build/stall.tsv`, per checkout).
 
 - **A round** is one change of the function's compiled code, or one `variants` batch. **The count** is the words left unpaired when both sides are
   lined up by content, so it can fall while `N of M words` stands still.
@@ -291,7 +293,7 @@ One header per module, `include/<dir>/<unit>.h`, maintained by hand (`headergen`
 ## Lanes
 
 Lanes run in git worktrees, `Decomp-slots/slot{1,2,3}` next to the main checkout, parked at `main` between lanes; on Sonnet, or on Opus where the user
-asks for it (no Haiku). **A lane starts only on the user's go-ahead.** `lane start` makes the branch, the function list and the leads (`build/lane-*.txt`);
+asks for it (no Haiku). **A lane starts only on the user's go-ahead.** `lane start` makes the branch, the function list and the leads (`build/lane-*.txt`; `--game GAME` for another game's);
 `lane merge` rebases, reruns every check, refuses a lost match (here or in another game) and fast-forwards `main`.
 
 - **Ownership:** a lane owns its units' source, module headers, `config/uninit/` tables and rows of `config/flags.tsv` (through `flags -w`). A header that other
