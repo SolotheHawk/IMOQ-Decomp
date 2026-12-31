@@ -809,6 +809,12 @@ void ccBoss04::OnThinkDrainAtk()
             CalcTargetInfo();
             LockPlayer( 0 );
             _EraseCmndTarget();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( -1 );
+            }
+#endif
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
             ccRequestBossStream( ccMenu, 68, 1 << pn );
             actProccess++;
@@ -823,6 +829,12 @@ void ccBoss04::OnThinkDrainAtk()
             }
             UnlockPlayer();
             _EntryCmndTarget();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeNextPattern();
         }
         break;

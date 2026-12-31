@@ -1277,6 +1277,12 @@ void ccBoss05::OnThinkDataDrainAtk()
             CalcTargetInfo();
             LockPlayer( 0 );
             _EraseBrotherTargets();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( -1 );
+            }
+#endif
             pn = ccPartyManager.CheckMemberID( targetChar->base->id );
             ccRequestBossStream( ccMenu, 72, 1 << pn );
             actProccess++;
@@ -1291,6 +1297,12 @@ void ccBoss05::OnThinkDataDrainAtk()
             }
             UnlockPlayer();
             _EntryBrotherTargets();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ChangeNextPattern();
         }
         break;
@@ -1374,6 +1386,12 @@ void ccBoss05::OnThinkTornade()
             CalcTargetInfo();
             LockPlayer( 1 );
             _EraseBrotherTargets();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( 68 );
+            }
+#endif
             ccVu0ClearVector( d );
             ccVu0ClearVector( offset );
             sceVu0CopyVector( vp, targetPos );
@@ -1510,6 +1528,12 @@ void ccBoss05::OnThinkTalk()
             ccRequestBossStream( ccMenu, 71, 1 << pn );
             LockPlayer( 0 );
             _EraseBrotherTargets();
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OnCinemaMode( -1 );
+            }
+#endif
             actProccess++;
         }
         break;
@@ -1517,6 +1541,12 @@ void ccBoss05::OnThinkTalk()
         if ( ccMenu->CheckMenuType() == -1 )
         {
             ccBossSkillDamage( m_brotherM, targetChar, 20 );
+#if GAME >= 2
+            if ( _g_bossEffManager )
+            {
+                _g_bossEffManager->OffCinemaMode();
+            }
+#endif
             ccBoss05Flash();
             UnlockPlayer();
             _EntryBrotherTargets();
