@@ -280,6 +280,19 @@ void ccGimSymbol::deleteFire()
     fireFlag = 0;
 }
 
+// invented name: a new fire's state (setFire has it on one retail line)
+inline void ccSymFire::reset()
+{
+    actNum = 0;
+    actCnt = 0;
+    speed = 0.0f;
+    radCnt = 0.0f;
+    anmFlag = 0;
+    effAnmPat = 0;
+    ccVu0ClearVector( eff->pos );
+    eff->color = 0;
+}
+
 /*
 ================
 ccGimSymbol::setFire
@@ -301,14 +314,7 @@ void ccGimSymbol::setFire( int ftype, int fnum )
             fr = &symFire[i];
             if ( fr->status == 0 )
             {
-                fr->actNum = 0;
-                fr->actCnt = 0;
-                fr->speed = 0.0f;
-                fr->radCnt = 0.0f;
-                fr->anmFlag = 0;
-                fr->effAnmPat = 0;
-                ccVu0ClearVector( fr->eff->pos );
-                fr->eff->color = 0;
+                fr->reset();
                 fr->status = ftype;
                 sceVu0CopyVector( lpos, effPos );
                 sceVu0UnitMatrix( lmat );

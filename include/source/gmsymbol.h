@@ -21,6 +21,8 @@ class ccSymFire
 {   // size 0x20
 public:
     void main( int sw );
+    // invented name: a new fire's state (setFire has it on one retail line)
+    void reset();
     void fade( int act, int var );
 
     int status;                                  // 0x00
