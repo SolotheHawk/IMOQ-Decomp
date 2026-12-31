@@ -455,13 +455,49 @@ int WORLD_MAN::IsProtectArea()
 WORLD_MAN::SetDungeonTypeFromField
 ================
 */
+// invented name: whether the field's dungeon takes its crisis form (the later games ignore the save's flag)
+#if GAME >= 2
+#define CRISIS_FIELD( info ) ( ( info )->flag == 3 )
+#else
+#define CRISIS_FIELD( info ) ( ( info )->flag == 3 || saveData->crisis )
+#endif
+
 void WORLD_MAN::SetDungeonTypeFromField()
 {
     EVENTAREA_INFO *info;
 
     info = SearchEventAreaInfo( eventAreaNumber );
+#if GAME >= 2
+    if ( eventAreaNumber == 0 || saveData->CheckEventFlag( 314, 62 ) )
+    {
+        if ( eventAreaNumber == 21 || eventAreaNumber == 18 || eventAreaNumber == 16 || eventAreaNumber == 66
+             || eventAreaNumber == 91 || eventAreaNumber == 120 )
+        {
+            switch ( eventAreaNumber )
+            {
+            case 21:
+                dungeonType[0] = 2;
+                break;
+            case 18:
+                dungeonType[0] = 0;
+                break;
+            case 16:
+            case 91:
+                dungeonType[0] = 3;
+                break;
+            case 66:
+                dungeonType[0] = 1;
+                break;
+            case 120:
+                dungeonType[0] = 3;
+                break;
+            }
+        }
+        else
+#else
     if ( eventAreaNumber == 0 )
     {
+#endif
         switch ( fieldtype )
         {
         case 0:
@@ -525,7 +561,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
             switch ( fieldtype )
             {
             case 0:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 6;
                 }
@@ -535,7 +571,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
                 }
                 break;
             case 1:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 5;
                 }
@@ -545,7 +581,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
                 }
                 break;
             case 9:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 6;
                 }
@@ -557,7 +593,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
             case 2:
             case 3:
             case 8:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 7;
                 }
@@ -567,7 +603,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
                 }
                 break;
             case 4:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 9;
                 }
@@ -575,7 +611,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
                 {
                     dungeonType[0] = 8;
                 }
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[1] = 6;
                 }
@@ -586,7 +622,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
                 break;
             case 5:
             case 6:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 5;
                 }
@@ -597,7 +633,7 @@ void WORLD_MAN::SetDungeonTypeFromField()
                 break;
             case 7:
             case 10:
-                if ( info->flag == 3 || saveData->crisis )
+                if ( CRISIS_FIELD( info ) )
                 {
                     dungeonType[0] = 4;
                 }
