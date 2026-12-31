@@ -271,8 +271,7 @@ void ccDog::move()
     float deg;
     unsigned short deg0;
     unsigned short deg1;
-    char **markPosOld2;
-    float tp[4];
+
 
     ds = ccGetDist3D( pos, nextPos );
     deg = ccGetDirc( pos, nextPos );
@@ -345,6 +344,7 @@ void ccDog::move()
             }
             else
             {
+                char **markPosOld2;
                 ccDummyPosChunk *dmy;
 
                 markPosOld2 = markPos;
@@ -356,6 +356,7 @@ void ccDog::move()
             posCnt = 0;
         }
     }
+    float tp[4];
     ccTransPosW2M( tp, pos );
     pos[2] = ccLandHitCheck( tp, 0x20000002 );
     hitAttribute = checkHitResultAttlibute();

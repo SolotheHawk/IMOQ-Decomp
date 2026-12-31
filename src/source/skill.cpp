@@ -3100,9 +3100,12 @@ void ccSkill::UpheavalSystem()
 {
     int START = 20, TC1 = START + 15, TC2 = TC1 + 20, TC3 = TC2 + 20, TC4 = TC3 + 20, TS = 2, TE = TS * 3 + 30;
     int s = 0;
+    int dmg = 0;    // recorded by the debug info; nothing reads it
     // invented name: the debug info has no such local, because its constant is loaded again at each use, so it had no
     // register to record; a literal 14 would be folded into the additions
     int HIT = 14;
+    int s1;
+    int sc;
 
     if ( count == 0 )
     {
@@ -3137,7 +3140,6 @@ void ccSkill::UpheavalSystem()
     }
     else if ( count == START )
     {
-        int s1;
         float pp[4];
         ccParticleGenerator *gp;
 
@@ -3197,7 +3199,6 @@ void ccSkill::UpheavalSystem()
     }
     if ( level < 3 && s )
     {
-        int sc;
         ccEffect *eff;
         int p;
         float d;
@@ -3257,7 +3258,7 @@ void ccSkill::UpheavalSystem()
     }
     if ( ( level < 3 && count == TC1 + HIT ) || ( level == 2 && count == TC2 + HIT ) )
     {
-        int dmg = 0;    // recorded by the debug info; nothing reads it
+
 
         ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
         ccSeOn3DNote( 56, tPos, 67 );

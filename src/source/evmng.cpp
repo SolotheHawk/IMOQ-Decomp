@@ -6705,10 +6705,6 @@ ccEvent::CamCtrl
 */
 void ccEvent::CamCtrl()
 {
-    short tr1;
-    short r0;
-    short r1;
-    short dv;
 
     if ( cam.vpCtrl == 8 )
     {
@@ -7027,6 +7023,11 @@ void ccEvent::CamCtrl()
             }
             break;
         case 7:
+            short tr1;
+            short r0;
+            short r1;
+            short dv;
+
             sceVu0CopyVector( s->rot, plw.pw->dirc );
             tr1 = RAD2DEG( s->rot[2] );
             r0 = RAD2DEG( cam.rot[0] );
@@ -7649,6 +7650,7 @@ void ccEventStream( int num, int mf )
         }
         if ( sm )
         {
+            ccMsgData m;
             int msg = ccGetStreamDemoMsg();
             if ( msg == -1 )
             {
@@ -7659,7 +7661,7 @@ void ccEventStream( int num, int mf )
                 ccEvMsgData *smn = &sm[msg];
                 if ( saveData->strWinMode || ( smn->emode & 0x800 ) )
                 {
-                    ccMsgData m;
+
                     m.emode = 512;
                     m.str[0] = 0;
                     m.str[1] = ccKanjiStrSeparate( smn->str, 0 );
@@ -8591,13 +8593,13 @@ ccRegisterRandomNpc
 */
 static void ccRegisterRandomNpc( int entNum )
 {
+    int i;
     int m;
     char list[50];
-    int id;
 
     if ( game->area == 0 )
     {
-        for ( int i = 0; i < 16; i++ )
+        for ( i = 0; i < 16; i++ )
         {
             eventMng->SetRegistNpc( i, -1 );
         }
@@ -8610,7 +8612,7 @@ static void ccRegisterRandomNpc( int entNum )
             }
             for ( int i = 0; i < m; i++ )
             {
-                id = ccRand() % 50;
+                int id = ccRand() % 50;
                 if ( id < 0 )
                 {
                     id = -id;
