@@ -1917,6 +1917,12 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
         {
         case 8:
         case 58:
+#if GAME >= 2
+        case 127:
+        case 128:
+        case 129:
+        case 130:
+#endif
             ccSnd->stageParam = 0;
             hdSynPortVol[2] = 256;
             ccPortVolSet( 2, hdSynPortVol[2] );
@@ -1941,6 +1947,44 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
             ccSqFade( 1, 0, 30, 3 );
             break;
 
+#if GAME >= 2
+        case 87:
+            ccSqFade( 0, 0, 30, 3 );
+            break;
+
+        case 126:
+            ccSqFade( 0, 0, 30, 3 );
+            break;
+
+        case 131:
+            ccSqFade( 0, 0, 30, 3 );
+            break;
+
+        case 132:
+            ccSqFade( 1, 0, 30, 3 );
+            break;
+
+        case 133:
+            ccSnd->battleField = 0;
+            ccSndCmd3( 304, 0 );
+            ccSqFade( 0, 0, 30, 3 );
+            ccSqFade( 1, 256, 30, 1 );
+            sqStatus[1] = 1;
+            break;
+
+        case 134:
+            ccSqFade( 0, 0, 30, 3 );
+            break;
+
+        case 118:
+        case 119:
+        case 120:
+        case 121:
+        case 122:
+        case 123:
+        case 124:
+        case 125:
+#else
         case 112:
         case 113:
         case 114:
@@ -1949,6 +1993,7 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
         case 117:
         case 118:
         case 119:
+#endif
             ccSqFade( 0, 128, 30, 1 );
             break;
         }
@@ -1994,7 +2039,36 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
                 ccSqFade( 0, 256, 30, 1 );
                 break;
 
+#if GAME >= 2
+            case 87:
+                ccSqPlayVol( 1, 0 );
+                ccSqFade( 1, 256, 30, 1 );
+                break;
+
+            case 131:
+                ccSqPlayVol( 1, 0 );
+                ccSqFade( 1, 256, 30, 1 );
+                break;
+
+            case 133:
+                ccSnd->battleField = 1;
+                ccSqStop( 1 );
+                ccSqPlayVol( 0, 0 );
+                ccSqFade( 0, 256, 30, 1 );
+                break;
+
+            case 134:
+                ccSqPlayVol( 0, 0 );
+                ccSqFade( 0, 256, 30, 1 );
+                break;
+
+            case 135:
+                break;
+
+            case 113:
+#else
             case 107:
+#endif
                 if ( game->field == 16 )
                 {
                     ccSqPlay( 0 );
@@ -2002,6 +2076,16 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
                 }
                 break;
 
+#if GAME >= 2
+            case 118:
+            case 119:
+            case 120:
+            case 121:
+            case 122:
+            case 123:
+            case 124:
+            case 125:
+#else
             case 112:
             case 113:
             case 114:
@@ -2010,6 +2094,7 @@ void ccSndStreamCtrl( int code, STREAMDATA *sdata, int param )
             case 117:
             case 118:
             case 119:
+#endif
                 ccSqFade( 0, 256, 30, 1 );
                 break;
             }
