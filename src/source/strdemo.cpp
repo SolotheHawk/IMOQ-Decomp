@@ -45,6 +45,7 @@ static void Func_str0820( ccTscb *tscb );
 static void Func_str0821( ccTscb *tscb );
 static void Func_str0880( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
+static void Func_str1090( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
 static void Func_str9204( ccTscb *tscb );
 static void Func_str9902( ccTscb *tscb );
@@ -84,6 +85,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str0880", Func_str0880 },
     { "str0885", Func_str0880 },
     { "str0932", Func_str0932 },
+    { "str1090", Func_str1090 },
     { "str9903", Func_str9903 },
     { "str9204", Func_str9204 },
     { "str9902", Func_str9902 },
@@ -2990,6 +2992,86 @@ static void Func_str0932( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str1090
+================
+*/
+static void Func_str1090( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 500:
+                ccTransferStrNote( eventExNote, 0, strEffLayer );
+                break;
+            case 501:
+                ccTransferStrNote( eventExNote, 15, strEffLayer );
+                break;
+            case 900:
+            case 910:
+            case 920:
+            case 930:
+            case 940:
+            case 950:
+                fd->Fade( 6, 0x80ffffff, 0xffffff );
+                break;
+            case 809:
+            case 819:
+            case 829:
+            case 839:
+            case 849:
+            case 859:
+                fd->Fade( 40, 0, 0x60000000 );
+                break;
+            case 869:
+                fd->Fade( 1, 0, 0x80000000 );
+                break;
+            default:
+                switch ( eventExNoteParam % 10 )
+                {
+                case 5:
+                    bs->Reflex( 1.01f, 0x30808080 );
+                    break;
+                case 6:
+                    bs->Stop();
+                    break;
+                }
+                break;
+            }
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 
 #if GAME >= 2
 /*
