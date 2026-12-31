@@ -36,3 +36,34 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   with `i` used after the block), Upheaval `_Level4` (`level` is set before the switch whose locals precede it),
   effect's Main (one `ep`): not solved. CalcCamera, moveEnemy, ccThEffect: the original's order changes the code.
   Thunder3's constructor: `clt` before `cltstr` costs the initialised declaration (36 words).
+
+## Unused recorded locals that hold a statement's value
+
+- Three "nothing reads it" locals are the original's intermediate, shown by two retail lines and exact code:
+  `ccEnemyL::animColor` `lf = <float>; lfix = lf;` (8 sites), `ccBoss08_b::_DrawElement` `dist` (2 sites). Look
+  for this first where a recorded float has a stack slot and nothing reads it.
+- Ruled out: Main (effect) `vibrateOffset = sinf( ... ); pos[2] -= velocity * vibrateOffset;` (9 words).
+- Still unexplained: moveEDD `ls` (case 3 has 11 free retail lines before the next label; no code to test),
+  Phantom::Draw `vR` (the assignment matches but records $f1, not sp+432), LightningMissile::Draw `Spoint`
+  (`= 0.0f` costs code), bosscam SetTransfer `Len`/`HiLen`, boss03 SetupLaserShock `li`, particle
+  GenerateParticle `i`, ccBoss02Slave `setP`, ccThEffect/ccThEffectStr `Instance()` (exact on Vol. 2, 7 words here).
+
+## Other splits tried
+
+- Exact and applied: OnThinkKerse `t -= k`, dispEnemy `ltrans *=`, ctrlCell `ai =`, moveEU `lrnd`, CalcRealEx
+  `PPcount--`, OnThinkLeafDrop through `proccess`.
+- Ruled out by one `variants` run each: Pad_Control `ExLockFlg ^= 1`, CheckMoveCamera `cou = count`,
+  affectEnemy `afp /= 10`, ccEnemyBrPart::move `lrad = cosf( lrad )`, _Generate (`h` is no retail local; through
+  `v` or `s` 2 words), _DrawElement `t /= 1000.0f`, effOpenTrapBox `m` as a two-statement `if` (`if`/`else` is exact,
+  but the two retail lines also fit a wrapped `?:`; unchanged), TeraLaser `offset[0] +=` (breaks 2).
+
+## Vol. 2 (lane-witness)
+
+- The seven `calls` rows looked at are other source or older-compiler differences on Vol. 2 (other switch arms in
+  ccBoss08::Think, a constructor with a parameter in ccThKyvia04, another loop in ccParticleForceField::Calc);
+  nothing taken. The `size` rows looked at (the eight smallest) are one reload or an address computed twice.
+
+## Not checked
+
+- lane-witness `size` rows beyond the smallest; the four other provisional statements (ccLattice::MakePacket,
+  ccBoss06's and ccFallElement's constructors, ccBoss03::_GetLeafIndex) were not retried.
