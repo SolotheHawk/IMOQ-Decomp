@@ -804,9 +804,9 @@ MailList_control::PreviewMail
 */
 void MailList_control::PreviewMail( ccMailData *mail )
 {
-    int breakRemit = 0; // the debug info records it; nothing reads it
+    int breakRemit;
     ccMailData *damymail = 0; // the debug info records it; nothing reads it
-    int check = 0; // the debug info records it; nothing reads it
+    int check;
 
     switch ( preMode )
     {
@@ -815,7 +815,8 @@ void MailList_control::PreviewMail( ccMailData *mail )
         preMode = 6;
     case 6:
         MoveLine( PrePos, mail->line );
-        SetLength( PrePos, PrePos, mail );
+        breakRemit = PrePos;
+        SetLength( PrePos, breakRemit, mail );
         WriteMail( PrePos, mail );
         if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && dtMenu->CheckMenuType() == -1 )
         {
@@ -836,7 +837,8 @@ void MailList_control::PreviewMail( ccMailData *mail )
                 SetLength( PrePos, 0, mail );
                 Redel = 0;
                 PrePos = 0;
-                if ( saveData->GetMailState( mail->NO ) != 5 && saveData->GetMailState( mail->NO ) != 6 )
+                check = saveData->GetMailState( mail->NO );
+                if ( check != 5 && check != 6 )
                 {
                     saveData->SetMailState( mail->NO, 4 );
                 }
@@ -952,7 +954,7 @@ void MailList_control::SubReplyMail( ccMailData *Mail )
     int n = 0; // the debug info records it; nothing reads it
     int point = 0; // the debug info records it; nothing reads it
     int remitpos = 0; // the debug info records it; nothing reads it
-    int breakRemit = 0; // the debug info records it; nothing reads it
+    int breakRemit;
     int Resflg;
 
     Resflg = -1;
@@ -978,7 +980,8 @@ void MailList_control::SubReplyMail( ccMailData *Mail )
         {
             preMode = 7;
         }
-        SetLength( RePos, RePos, Mail );
+        breakRemit = RePos;
+        SetLength( RePos, breakRemit, Mail );
         WriteMail( RePos, Mail );
         if ( ResubMode == 8
             && ( ccSys->pad[0].push & ( saveData->assignPADok | saveData->assignPADcancel ) )

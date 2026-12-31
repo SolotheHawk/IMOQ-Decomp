@@ -1257,7 +1257,7 @@ int ccAI::ActInTown()
     ccSpcChar *leaderPtr;
     float mp[4];
     float tp[4];
-    float dd = 0.0f; // the debug info records it; nothing reads it
+    float dd;
     float dt;
 
     bp = (ccSpcChar *)bodyPtr;
@@ -1344,7 +1344,8 @@ int ccAI::ActInTown()
             {
                 TownNavigator( tp, mp, 1 );
             }
-            if ( MoveP2P( mp, naviMapPtr[GetRoutePoint( navi.landmark )].pos, 1 ) < 50.0f )
+            dd = MoveP2P( mp, naviMapPtr[GetRoutePoint( navi.landmark )].pos, 1 );
+            if ( dd < 50.0f )
             {
                 navi.landmark++;
                 if ( navi.step <= navi.landmark )
@@ -1410,7 +1411,8 @@ int ccAI::ActInTown()
                     else
                     {
                         navi.GetDestination( tp );
-                        if ( MoveP2P( mp, tp, 1 ) < 150.0f )
+                        dd = MoveP2P( mp, tp, 1 );
+                        if ( dd < 150.0f )
                         {
                             if ( !navi.finishFlag )
                             {
@@ -1456,7 +1458,8 @@ int ccAI::ActInTown()
             break;
         case 4:
             ccNaviGetLandmarkPos( tp, actDummy );
-            if ( MoveP2P( mp, tp, 1 ) < 50.0f )
+            dd = MoveP2P( mp, tp, 1 );
+            if ( dd < 50.0f )
             {
                 bp->moveFlag = 0;
                 bp->runFlag = 0;
@@ -1548,7 +1551,8 @@ int ccAI::ActInTown()
             break;
         case 12:
             ccNaviGetLandmarkPos( tp, actDummy );
-            if ( MoveP2P( mp, tp, 1 ) < 50.0f )
+            dd = MoveP2P( mp, tp, 1 );
+            if ( dd < 50.0f )
             {
                 bp->moveFlag = 0;
                 bp->runFlag = 0;
@@ -1566,7 +1570,8 @@ int ccAI::ActInTown()
         case 20:
         walk:
             navi.GetDestination( tp );
-            if ( MoveP2P( mp, tp, 1 ) < 2.0f * ( (ccSpcParam *)bodyPtr->personality )->velocity )
+            dd = MoveP2P( mp, tp, 1 );
+            if ( dd < 2.0f * ( (ccSpcParam *)bodyPtr->personality )->velocity )
             {
                 if ( !navi.finishFlag )
                 {
@@ -1812,7 +1817,7 @@ int ccAI::ManualControl()
     float dirc[4];
     float pos[4];
     float tp[4];
-    float dd = 0.0f; // the debug info records it; nothing reads it
+    float dd;
     int rflag;
 
     sp = (ccSpcChar *)bodyPtr;
@@ -1846,7 +1851,8 @@ int ccAI::ManualControl()
         }
         if ( gPoint == -1 )
         {
-            if ( MoveP2P( pos, gPos, rflag ) < 50.0f )
+            dd = MoveP2P( pos, gPos, rflag );
+            if ( dd < 50.0f )
             {
                 sp->moveFlag = 0;
                 sp->runFlag = 0;
@@ -1863,7 +1869,8 @@ int ccAI::ManualControl()
                 gPoint = -2;
             }
             navi.GetDestination( tp );
-            if ( MoveP2P( pos, tp, rflag ) < 50.0f )
+            dd = MoveP2P( pos, tp, rflag );
+            if ( dd < 50.0f )
             {
                 if ( !navi.finishFlag )
                 {

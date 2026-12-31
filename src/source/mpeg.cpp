@@ -765,10 +765,11 @@ strFileOpen
 */
 int strFileOpen( StrFile *file, char *filename )
 {
-    int ret = 0;                             // recorded in the debug info; nothing reads it
+    int ret;
     char fn[256];
     char fn2[128];
     sceCdRMode mode;
+
     file->isOnCD = 1;
     strcpy( fn2, filename );
     strupr( fn2 );
@@ -810,7 +811,8 @@ int strFileOpen( StrFile *file, char *filename )
             sceClose( file->fd );
             return 0;
         }
-        if ( sceLseek( file->fd, 0, SCE_SEEK_SET ) < 0 )
+        ret = sceLseek( file->fd, 0, SCE_SEEK_SET );
+        if ( ret < 0 )
         {
             sceClose( file->fd );
             return 0;
