@@ -859,12 +859,17 @@ void ccSeOnPCStep( ccChar *pc )
     bp = pc->GetBaseParam();
     name = bp->id;
     code = seHitAttr( hitAttr );
+#if GAME >= 2
+    // no sound for code 202 here
+    if ( code != 202 )
+#else
     if ( code == 202 )
     {
         note = 67;
         ccSeOn3DNote( code, pos, note );
     }
     else
+#endif
     {
         switch ( name )
         {
@@ -1045,12 +1050,17 @@ static inline void ccSeStepPC( ccChar *ch, int ccstype )
     hitAttr = ch->GetHitAttribute();
     sceVu0CopyVector( pos, ch->pos );
     code = seHitAttr( hitAttr );
+#if GAME >= 2
+    // no sound for code 202 here
+    if ( code != 202 )
+#else
     if ( code == 202 )
     {
         note = 67;
         ccSeOn3DNote( code, pos, note );
     }
     else
+#endif
     {
         switch ( ccstype )
         {
@@ -1093,12 +1103,17 @@ void ccSeSetParamPC( unsigned int param, ccChar *ch, int ccstype )
         hitAttr = ch->GetHitAttribute();
         sceVu0CopyVector( pos, ch->pos );
         code = seHitAttr( hitAttr );
+#if GAME >= 2
+        // no sound for code 202 here
+        if ( code != 202 )
+#else
         if ( code == 202 )
         {
             note = 67;
             ccSeOn3DNote( code, pos, note );
         }
         else
+#endif
         {
             switch ( ccstype )
             {
@@ -1170,12 +1185,17 @@ static inline void ccSeStepInu( ccChar *ch )
     hitAttr = ch->GetHitAttribute();
     sceVu0CopyVector( pos, ch->pos );
     code = seHitAttr( hitAttr );
+#if GAME >= 2
+    // no sound for code 202 here
+    if ( code != 202 )
+#else
     if ( code == 202 )
     {
         note = 67;
         ccSeOn3DNote( code, pos, note );
     }
     else
+#endif
     {
         note = 60;
         ccSeOn3DNote( code, pos, note );
