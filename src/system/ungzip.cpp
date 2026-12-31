@@ -216,7 +216,10 @@ unsigned int ccUngzip::Decode( unsigned int )
         outcnt = 0;
     }
     GetMethod( 0 );
-    ccASSERT( method >= 0 );
+    if ( method < 0 )
+    {
+        ccASSERT( 0 );
+    }
     updcrc( 0, 0 );
     if ( method == DEFLATED )
     {
@@ -359,7 +362,10 @@ void ccUngzip::flush_window()
         bytes_out += (ulg)outcnt;
         outcnt = 0;
         WSIZE = wb->CheckWriteBlock( (char **)&window2 );
-        ccASSERT( WSIZE != 0 );
+        if ( WSIZE == 0 )
+        {
+            ccASSERT( 0 );
+        }
     }
     else
     {

@@ -500,10 +500,10 @@ ccLoadResourceFL
 void ccLoadResourceFL()
 {
     // the debug info records sec, i and tsm2; nothing reads them
-    int sec = 0;
-    int i = 0;
-    ccTscb *tsm2 = 0;
     ccTscb *tsm;
+    ccTscb *tsm2 = 0;
+    int i = 0;
+    int sec = 0;
 
     if ( sceneFileListNum )
     {
@@ -546,13 +546,16 @@ void FileReadTh( ccTscb *tsm )
         }
         rp = (ccRingBufferTh *)tsm->GetParam( 2 );
         ccCd = (ccCdvd *)tsm->GetParam( 3 );
-        blocksize = rp->blockSize;
+        blocksize = rp->GetBlockSize();
         while ( rest )
         {
             sect = rp->CheckWriteBlock( &radrs );
             if ( sect )
             {
-                ccASSERT( blocksize == sect );
+                if ( blocksize != sect )
+                {
+                    ccASSERT( 0 );
+                }
                 rsize = sect < rest ? sect : rest;
                 ccCd->ReadSt( ( rsize + 2047 ) / 2048, radrs );
                 rp->SetWriteBlock( rsize );
@@ -970,9 +973,9 @@ ccLoadFLStart
 static void ccLoadFLStart()
 {
     // the debug info records sec and i; nothing reads them
-    int sec = 0;
-    int i = 0;
     ccTscb *tsm;
+    int i = 0;
+    int sec = 0;
 
     ccFileExistCheck( 1 );
     tsm = ccStartThread( ccFileListLoad, 16, 4096 );

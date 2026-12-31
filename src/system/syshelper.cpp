@@ -269,7 +269,10 @@ void ccChunkSearchResult::SetTbl( ccChunkBasis *data )
     }
     if ( num == tblSize )
     {
-        ccASSERT( tblSize < 0x8000 );
+        if ( tblSize >= 0x8000 )
+        {
+            ccASSERT( 0 );
+        }
         tblSize <<= 1;
         newTbl = new ccChunkSearchTbl[tblSize];
         for ( i = 0; i < num; i++ )
@@ -321,7 +324,10 @@ void ccSubstSearchResult::SetTbl( void *data, unsigned short ccstag )
     }
     if ( num == tblSize )
     {
-        ccASSERT( tblSize < 0x8000 );
+        if ( tblSize >= 0x8000 )
+        {
+            ccASSERT( 0 );
+        }
         tblSize <<= 1;
         newTbl = new ccSubstSearchTbl[tblSize];
         for ( i = 0; i < num; i++ )

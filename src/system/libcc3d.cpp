@@ -2241,7 +2241,10 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
         DuplicateMaterial();
     }
     f = 0;
-    ccASSERT( ( type & 2 ) == 0 );
+    if ( type & 2 )
+    {
+        ccASSERT( 0 );
+    }
     if ( type & 4 )
     {
         if ( dup & CC_DUP_CSBONE )
@@ -3749,7 +3752,10 @@ ccCoord *ccClump::GetObjAdrsF( char const *name, int f, ccSubstSearchResult *res
     }
     if ( result == 0 )
     {
-        ccASSERT( f );
+        if ( !f )
+        {
+            ccASSERT( 0 );
+        }
     }
     return 0;
 }

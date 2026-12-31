@@ -599,22 +599,34 @@ void ccStream::DecodeSetup()
     readBuff = reader;
     readBuff->overCheck = overCheck;
     vcheck = readBuff->ReadU32();
-    ccASSERT( vcheck != 0x46534343 );
+    if ( vcheck == 0x46534343 )
+    {
+        ccASSERT( 0 );
+    }
     version = 0x80;
     readBuff->ReadU32();
     category = (unsigned short)vcheck;
-    ccASSERT( category == 1 );
+    if ( category != 1 )
+    {
+        ccASSERT( 0 );
+    }
     readBuff->ReadU32();
     DecodeHeaderSection();
     category = readBuff->ReadU16();
     readBuff->ReadU16();
     readBuff->ReadU32();
-    ccASSERT( category == 2 );
+    if ( category != 2 )
+    {
+        ccASSERT( 0 );
+    }
     DecodeIndexSection();
     category = readBuff->ReadU16();
     readBuff->ReadU16();
     readBuff->ReadU32();
-    ccASSERT( category == 3 );
+    if ( category != 3 )
+    {
+        ccASSERT( 0 );
+    }
     DecodeSetupSection();
 }
 
@@ -666,7 +678,10 @@ ccChunkBasis *ccStream::GetChunkAdrsF( char const *name, int f )
             }
         }
     }
-    ccASSERT( f != 0 );
+    if ( f == 0 )
+    {
+        ccASSERT( 0 );
+    }
     return 0;
 }
 
@@ -703,7 +718,10 @@ void *ccStream::GetSubstAdrsF( char const *name, int f )
             }
         }
     }
-    ccASSERT( f != 0 );
+    if ( f == 0 )
+    {
+        ccASSERT( 0 );
+    }
     return 0;
 }
 
@@ -1202,7 +1220,10 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
             ccASSERT( 0 );
             break;
         }
-        ccASSERT( num < 1024 );
+        if ( num >= 1024 )
+        {
+            ccASSERT( 0 );
+        }
     } while ( frame < 0xffffff00 );
 }
 
@@ -2075,7 +2096,10 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
             l_anmIndex[ i ].subst = &modifyMat->modifyMatTbl[ k++ ];
             break;
         case 0x1800:
-            ccASSERT( ( (ccShadowChunk *)index->chunk )->buffw != 0 );
+            if ( ( (ccShadowChunk *)index->chunk )->buffw == 0 )
+            {
+                ccASSERT( 0 );
+            }
             l_anmIndex[ i ].subst = new ccStreamShadow( (ccShadowChunk *)index->chunk, layer->view );
             l_anmIndex[ i ].flag = 1;
             break;
@@ -2085,7 +2109,10 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
             break;
         }
     }
-    ccASSERT( drawLayerList == 0 );
+    if ( drawLayerList != 0 )
+    {
+        ccASSERT( 0 );
+    }
     layerList = (ccStreamDrawLayerList *)operator new( 4 );
     if ( layerList != 0 )
     {

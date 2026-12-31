@@ -1568,7 +1568,10 @@ static void Func_str0580( ccTscb *tscb )
         ccChunkSearchResult res( 64 );
 
         ccse->GetChunkAdrs( "OBJ_se1_6ro*", &res );
-        ccASSERT( res.num == 4 );
+        if ( res.num != 4 )
+        {
+            ccASSERT( 0 );
+        }
         for ( i = 0; i < 4; i++ )
         {
             rockChunk[i] = (ccObjChunk *)res.tbl[i].adrs;

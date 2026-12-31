@@ -45,7 +45,10 @@ ccStreamLoadPlay::ccStreamLoadPlay
 */
 ccStreamLoadPlay::ccStreamLoadPlay()
 {
-    ccsNum = readNum = sceneNum = decodeNum = 0;
+    decodeNum = 0;
+    sceneNum = 0;
+    readNum = 0;
+    ccsNum = 0;
     blocksize = 0x8000;
     blocknum = 4;
     hsync = 200;
@@ -207,16 +210,16 @@ ccStreamLoadPlay::ReadThread
 */
 void ccStreamLoadPlay::ReadThread( ccTscb *tsm )
 {
-    unsigned int rsize;
-    char *radrs;
-    ccStreamReader *rp;
-    unsigned int lsn;
-    unsigned int sect;
-    int rest;
-    // the debug info records these three; nothing reads them
-    int filesize = 0;
+    // the debug info records loopNum, readBuff and filesize; nothing reads them
     int loopNum = 0;
+    int rest;
     char *readBuff = 0;
+    int filesize = 0;
+    unsigned int sect;
+    unsigned int lsn;
+    ccStreamReader *rp;
+    char *radrs;
+    unsigned int rsize;
 
     while ( readNum < ccsNum )
     {
@@ -260,8 +263,7 @@ void ccStreamLoadPlay::ReadThread( ccTscb *tsm )
         {
             rp = &reader;
         }
-        rest = ccsTbl[readNum].size;
-        fileSize[readNum] = rest;
+        rest = fileSize[readNum] = ccsTbl[readNum].size;
         while ( rest )
         {
             if ( rp->CheckCancelWriteBlock() )
@@ -271,7 +273,10 @@ void ccStreamLoadPlay::ReadThread( ccTscb *tsm )
             rsize = rp->CheckWriteBlock( &radrs );
             if ( rsize )
             {
-                ccASSERT( blocksize == rsize );
+                if ( blocksize != rsize )
+                {
+                    ccASSERT( 0 );
+                }
                 rsize = rsize < rest ? rsize : rest;
                 sect = ( rsize + 2047 ) / 2048;
                 if ( !testFlag )
@@ -536,6 +541,27 @@ ccStreamLoadPlay *ccStreamInit( int code )
 
 /*
 ================
+ccStreamLoadPlay::StartLoadThread
+================
+*/
+inline void ccStreamLoadPlay::StartLoadThread()
+{
+    tsm0 = ccStartThread( (void (*)( void * ))ccReadThread, pri + 2, 2048 );
+    tsm0->SetName( "Read" );
+    tsm0->SetParam( 0, (int)this );
+    tsm0->SetParam( 1, 0 );
+    tsm2 = ccStartThread( (void (*)( void * ))ccGzipThread, pri + 3, 0x10000 );
+    tsm2->SetName( "Gzip" );
+    tsm2->SetParam( 0, (int)this );
+    tsm1 = ccStartThread( (void (*)( void * ))ccDecodeThread, pri + 4, 4096 );
+    tsm1->SetName( "Decode" );
+    tsm1->SetParam( 0, (int)this );
+    tsm1->SetParam( 1, 0 );
+}
+
+
+/*
+================
 ccStreamLoadPlay::RequestStrPlay
 ================
 */
@@ -555,7 +581,8 @@ void ccStreamLoadPlay::RequestStrPlay( int param )
     reader.SetStreamBuffer( adrs, 0x8000, 4, ccCheckReadBlock, 0 );
     reader2.SetStreamBuffer( adrs2, 0x8000, 4, ccCheckReadBlock, 0 );
     searchPreLoad();
-    strtbl = sd + 1;
+    strtbl = sd;
+    strtbl++;
     while ( strtbl->name )
     {
         if ( strtbl->flag == 2 )
@@ -584,17 +611,7 @@ void ccStreamLoadPlay::RequestStrPlay( int param )
     effTscb2->SetParam( 0, 1 );
     saveLayer = ccLayer::active;
     saveDrawEnv = ccDrawEnv::active;
-    tsm0 = ccStartThread( (void (*)( void * ))ccReadThread, pri + 2, 2048 );
-    tsm0->SetName( "Read" );
-    tsm0->SetParam( 0, (int)this );
-    tsm0->SetParam( 1, 0 );
-    tsm2 = ccStartThread( (void (*)( void * ))ccGzipThread, pri + 3, 0x10000 );
-    tsm2->SetName( "Gzip" );
-    tsm2->SetParam( 0, (int)this );
-    tsm1 = ccStartThread( (void (*)( void * ))ccDecodeThread, pri + 4, 4096 );
-    tsm1->SetName( "Decode" );
-    tsm1->SetParam( 0, (int)this );
-    tsm1->SetParam( 1, 0 );
+    StartLoadThread();
     WaitEnd();
     if ( effTscb1 )
     {
@@ -673,31 +690,24 @@ ccLoadStreamOnMemReadTh
 */
 static void ccLoadStreamOnMemReadTh( ccTscb *tsm )
 {
-    unsigned int rsize;
-    char *radrs;
-    unsigned int rest;
-    unsigned int lsn;
-    unsigned int sect;
-    ccRingBufferTh *rp;
-    int *param;
-    STREAMDATA *sdata;
     ccStreamLoadOnmTbl *onm;
+    STREAMDATA *sdata;
+    int *param;
+    ccRingBufferTh *rp;
+    unsigned int sect;
+    unsigned int lsn;
+    unsigned int rest;
     unsigned int blocksize;
+    char *radrs;
+    unsigned int rsize;
 
     onm = (ccStreamLoadOnmTbl *)tsm->GetParam( 0 );
     sdata = onm->sd;
     param = onm->param;
-    if ( sdata->gzip )
-    {
-        rp = onm->rb0;
-    }
-    else
-    {
-        rp = onm->rb1;
-    }
+    rp = sdata->gzip ? onm->rb0 : onm->rb1;
     tsm->mask |= 4;
     tsm->SetName( "StreamRead" );
-    blocksize = rp->blockSize;
+    blocksize = rp->GetBlockSize();
     if ( !saveData->parodyFlag )
     {
         if ( !saveData->voice )
@@ -721,7 +731,10 @@ static void ccLoadStreamOnMemReadTh( ccTscb *tsm )
         rsize = rp->CheckWriteBlock( &radrs );
         if ( rsize )
         {
-            ccASSERT( blocksize == rsize );
+            if ( blocksize != rsize )
+            {
+                ccASSERT( 0 );
+            }
             sect = rsize < rest ? rsize : rest;
             ccCd->ReadSt( ( sect + 2047 ) / 2048, radrs );
             rp->SetWriteBlock( sect );
@@ -817,7 +830,10 @@ void ccStreamLoadPlay::ccLoadStreamOnMem( STREAMDATA *sd, int *param )
 
     buffsize = 0x8000;
     buffnum = 4;
-    ccASSERT( onmNum <= 4 );
+    if ( onmNum > 4 )
+    {
+        ccASSERT( 0 );
+    }
     blnum = ( sd->size + 32767u ) / 32768;
     bsize = blnum * 32768;
     onm = new ccStreamLoadOnmTbl;
@@ -935,16 +951,16 @@ ccStreamLoadPlay::RequestStrPlayGH
 */
 void ccStreamLoadPlay::RequestStrPlayGH( int nowArea, int afterArea )
 {
-    ccLayer *saveLayer;
-    STREAMDATA *data;
-    ccDrawEnv *saveDrawEnv;
-    ccTscb *tsm01;
-    ccGateHackOut *outTbl;
-    int offset;
-    STREAMDATA *afterEventArea;
-    STREAMDATA *nowtown;
-    STREAMDATA *strtbl;
     int i;
+    STREAMDATA *strtbl;
+    STREAMDATA *nowtown;
+    STREAMDATA *data;
+    int offset;
+    ccGateHackOut *outTbl;
+    ccTscb *tsm01;
+    STREAMDATA *afterEventArea;
+    ccLayer *saveLayer;
+    ccDrawEnv *saveDrawEnv;
 
     flag = 1;
     adrs = ccMemalignB( 128, 0x20000 );
@@ -1019,30 +1035,24 @@ void ccStreamLoadPlay::RequestStrPlayGH( int nowArea, int afterArea )
     tsm01->mask |= 0x10;
     data = ccsPreRead;
     binOfs = sd->ofs;
-    for ( ; data->name; data++ )
+    while ( data->name )
     {
         ccLoadStreamOnMem( data, (int *)&binOfs );
+        data++;
     }
     searchPreLoad();
     tsm01->mask &= ~0x10;
-    for ( strtbl = sd + 1; strtbl->name; strtbl++ )
+    strtbl = sd;
+    strtbl++;
+    while ( strtbl->name )
     {
         AddTbl( strtbl );
+        strtbl++;
     }
     AddTbl( &afterEventArea[1] );
     saveLayer = ccLayer::active;
     saveDrawEnv = ccDrawEnv::active;
-    tsm0 = ccStartThread( (void (*)( void * ))ccReadThread, pri + 2, 2048 );
-    tsm0->SetName( "Read" );
-    tsm0->SetParam( 0, (int)this );
-    tsm0->SetParam( 1, 0 );
-    tsm2 = ccStartThread( (void (*)( void * ))ccGzipThread, pri + 3, 0x10000 );
-    tsm2->SetName( "Gzip" );
-    tsm2->SetParam( 0, (int)this );
-    tsm1 = ccStartThread( (void (*)( void * ))ccDecodeThread, pri + 4, 4096 );
-    tsm1->SetName( "Decode" );
-    tsm1->SetParam( 0, (int)this );
-    tsm1->SetParam( 1, 0 );
+    StartLoadThread();
     WaitEnd();
     while ( !tsm1->GetParam( 1 ) )
     {

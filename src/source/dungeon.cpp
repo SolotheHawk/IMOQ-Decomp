@@ -2804,7 +2804,10 @@ retry:
         foot[i] = 0;
     }
     foot[roomNum] = new FOOT( level, realmap );
-    ccASSERT( foot[roomNum] );
+    if ( !foot[roomNum] )
+    {
+        ccASSERT( 0 );
+    }
     cnt = 0;
     while ( 1 )
     {

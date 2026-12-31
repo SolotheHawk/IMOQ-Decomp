@@ -73,6 +73,8 @@ public:
         }
     }
     void searchPreLoad();
+    // invented name: starts the reading, unpacking and decoding threads (one line of retail in both players)
+    void StartLoadThread();
 
     ccStreamReader reader;                       // 0x00
     ccStreamLoadTbl ccsTbl[16];                  // 0x40

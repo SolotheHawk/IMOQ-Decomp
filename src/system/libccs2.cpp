@@ -136,7 +136,10 @@ void ccStream::DecodeHeaderSection()
     readBuff->ReadStruct( ccsName, sizeof( ccsName ) );
     version = readBuff->ReadU16();
     readBuff->ReadPadding( 4 );
-    ccASSERT( version >= 0x90 );
+    if ( version < 0x90 )
+    {
+        ccASSERT( 0 );
+    }
     frameMax = readBuff->ReadU32();
     sceneNum = readBuff->ReadU32();
     if ( sceneNum )
@@ -702,7 +705,10 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             *d32++ = 0;
         }
         mmat->csBoneSize = ( (char *)d32 - (char *)mmat->csBoneData ) >> 4;
-        ccASSERT( size >> 2 >= mmat->csBoneSize );
+        if ( size >> 2 < mmat->csBoneSize )
+        {
+            ccASSERT( 0 );
+        }
         delete s;
     }
     else
@@ -1024,7 +1030,10 @@ void ccStream::Decode_Model()
         index->chunk = 0;
         return;
     }
-    ccASSERT( index->chunk == 0 || index->chunk == CC_CHUNK_UNSET );
+    if ( index->chunk != 0 && index->chunk != CC_CHUNK_UNSET )
+    {
+        ccASSERT( 0 );
+    }
     chunk = (ccModelChunk *)ccMalloc( sizeof( ccModelChunk ) + mmatNum * sizeof( ccMmatChunk ) );
     index->chunk = chunk;
     chunk->next = modelChunkRoot;
@@ -1316,7 +1325,10 @@ void ccStream::Decode_Layer()
     ccLayerChunk *layerChunk;
     ccShadowChunk *shadowChunk;
 
-    ccASSERT( !layerChunkTbl );
+    if ( layerChunkTbl )
+    {
+        ccASSERT( 0 );
+    }
     layerNum = readBuff->ReadU16();
     readBuff->ReadPadding( 4 );
     sltbl = new StreamLayer[layerNum];
@@ -4056,7 +4068,10 @@ void *ccAnm::GetSubstAdrsF( char const *name, bool f )
             return anmIndex[i].subst;
         }
     }
-    ccASSERT( f != 0 );
+    if ( f == 0 )
+    {
+        ccASSERT( 0 );
+    }
     return 0;
 }
 

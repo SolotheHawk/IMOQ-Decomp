@@ -26,3 +26,16 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - For the orchestrator (units not the lane's): the cast `(void (*)( void * ))` can go in acces, boss, evmng, gmcircle, menu, mpeg, pgrider,
   sdmng, useitem, webnews, main; and `ccStartStreamThread( pri, size )` can be `ccStartThread( ccThExecuteStream, pri, size )` in audio, book,
   evmng, menu, after which the helper in mother.h goes. All of it was compiled: exact.
+
+## stream.cpp, filelib.cpp
+- `ccStreamLoadPlay::StartLoadThread()`: retail has the 46 words that start the three threads on one line in RequestStrPlay (970) and
+  RequestStrPlayGH (1597). `ccRingBufferTh::GetBlockSize()`: `blocksize` in both reading threads. `rp = gzip ? rb0 : rb1` (one line, v0).
+- Open: `afterEventArea` in RequestStrPlayGH (retail v0, on all three Japanese discs too). In the original's order of declarations the
+  registers rotate (47 words); `regs` wants its number between AddTbl's temporaries and `tsm01`, the place of a `?:`'s or a
+  several-return inline's result. Tried: a `?:` for the table, `&t[offset]`, an offset helper, the table in `strtbl`, `nowtown` or `data`, AddTbl by
+  reference, with an index or stepping its parameter. It stands declared after `tsm01`, which is exact.
+
+## Halts of the engine
+- 29 `ccASSERT( condition )` have the test and the store on two lines of retail, one or two apart: written `if ( !condition ) { ccASSERT( 0 ); }`,
+  as the 44 plain ones already are. The nine with one line (dungeon 1689, field 230 and 357, ungzip 137, system 546 and 548, libccs2 1215; not the
+  lane's: effect, ccnavi) keep the condition in the macro.

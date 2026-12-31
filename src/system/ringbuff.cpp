@@ -281,7 +281,10 @@ done:
     {
         *wadrs = wbptr;
     }
-    ccASSERT( !wblock->state );
+    if ( wblock->state )
+    {
+        ccASSERT( 0 );
+    }
     return wsize;
 }
 

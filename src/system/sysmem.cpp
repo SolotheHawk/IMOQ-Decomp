@@ -29,10 +29,16 @@ void ccHeap::InitFirst()
     ccHeap *he;
     ccHeapFree *free;
 
-    ccASSERT( (int)_stack_size == 0x8000 );
+    if ( (int)_stack_size != 0x8000 )
+    {
+        ccASSERT( 0 );
+    }
     heap_size = 0x1ffe000 - ( (int)( (char *)_end + ( (int)_stack_size + 0x1000 ) ) + 0x1000 );
     ht = (ccHeap *)malloc( heap_size - 16 );
-    ccASSERT( ht );
+    if ( !ht )
+    {
+        ccASSERT( 0 );
+    }
     he = (ccHeap *)( (int)ht + heap_size - 16 ) - 1;
     ht = (ccHeap *)( ( (int)ht + 15 ) & ~15 );
     he = (ccHeap *)( (int)he & ~15 );

@@ -39,6 +39,8 @@ public:
     void OpenBufferData( void *adrs, unsigned int size, unsigned int bsize );
     void SetWriteBlock( unsigned int wsize );
     void CancelReadBlock();
+    // invented name: read into a local of the loading threads (retail records it as set from an inline call)
+    unsigned int GetBlockSize() { return blockSize; }
 
     unsigned int buffSize;                       // 0x00
     char *buffAdrs;                              // 0x04
