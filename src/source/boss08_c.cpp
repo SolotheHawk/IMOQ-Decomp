@@ -1212,7 +1212,7 @@ void ccBoss08_c::OnThinkSlaveAttack()
     int slaveType;
 
     bFind = 0;
-    slaveType = m_attackSlave;
+    slaveType = GetAttackSlave();
     switch ( actProccess )
     {
     case 0:
@@ -1431,7 +1431,6 @@ void ccBoss08_c::OnThinkLaser()
         int aliveNum;
         int laserNum;
         int i;
-        int k;
         ccChar *ch;
         // the debug info records this local; nothing reads it
         int id = 0;
@@ -1440,33 +1439,34 @@ void ccBoss08_c::OnThinkLaser()
         sceVu0ApplyMatrix( eyeCenter, anm->lwMatrix, dmyEye->pos );
         effTbl = m_effLaser;
         aliveNum = 0;
+        for ( i = 0; i < 3; i++ )
+        {
+            ch = ccGetPartyChar( i );
+            if ( ch && ch->condition.dead == 0 )
+            {
+                aliveNum++;
+            }
+        }
+        laserNum = 16 / aliveNum;
+        memset( effTbl, 0, sizeof( m_effLaser ) );
+        sceVu0CopyVector( sp, eyeCenter );
         {
             int i;
+            int k;
 
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccGetPartyChar( i );
                 if ( ch && ch->condition.dead == 0 )
                 {
-                    aliveNum++;
-                }
-            }
-        }
-        laserNum = 16 / aliveNum;
-        memset( effTbl, 0, sizeof( m_effLaser ) );
-        sceVu0CopyVector( sp, eyeCenter );
-        for ( i = 0; i < 3; i++ )
-        {
-            ch = ccGetPartyChar( i );
-            if ( ch && ch->condition.dead == 0 )
-            {
-                for ( k = 0; k < laserNum; k++ )
-                {
-                    CalcLaserTurningPoints( tpCharTbl, &tpNum );
-                    sceVu0CopyVector( ep, ch->pos );
-                    *effTbl = ccGetBossEffAdrs( ccBossEffRefrectionLaserCreate(
-                        sp, ep, tpCharTbl, tpNum, _RefrectLaserCB ) );
-                    effTbl++;
+                    for ( k = 0; k < laserNum; k++ )
+                    {
+                        CalcLaserTurningPoints( tpCharTbl, &tpNum );
+                        sceVu0CopyVector( ep, ch->pos );
+                        *effTbl = ccGetBossEffAdrs( ccBossEffRefrectionLaserCreate(
+                            sp, ep, tpCharTbl, tpNum, _RefrectLaserCB ) );
+                        effTbl++;
+                    }
                 }
             }
         }

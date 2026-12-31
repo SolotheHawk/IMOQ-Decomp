@@ -117,6 +117,7 @@ public:
     void _CopyDirc( ccChar *ch ) { sceVu0CopyVector( dirc, ch->dirc ); }
     // invented name: which slave the next slave attack uses (retail finishes the index step before the store)
     void _SetAttackSlave( int n ) { m_attackSlave = n; }
+    int GetAttackSlave() { return m_attackSlave; } // invented name
     void _CalcCamPos( float *cp, float *base, float d, float x, float z ); // invented: inline, boss08_c.cpp
     void _EraseEyeTargets(); // invented: inline, boss08_c.cpp
     void _EntryEyeTargets(); // invented: inline, boss08_c.cpp
