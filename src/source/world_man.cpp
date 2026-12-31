@@ -378,8 +378,11 @@ int WORLD_MAN::IsProtectArea()
     {
         return 0;
     }
-    // retail inverts the test with an xor, which ! doesn't give an int
-    return ( info->protect[1] == 0 ) ^ 1;
+    if ( info->protect[1] == 0 )
+    {
+        return 0;
+    }
+    return 1;
 }
 
 /*
@@ -754,8 +757,8 @@ void WORLD_MAN::RoomSelect( int floor, int block )
 {
     unsigned int bgcol;
 
-    bgcol = 0;
-    ccSetBGColor( ccSys, bgcol );
+    bgcol = ccSys->bgColor; // retail reads it and doesn't use it
+    ccSetBGColor( ccSys, 0 );
     dungeon[game->dungeon]->ClearRoom();
     dungeon[game->dungeon]->SetRoom( floor, block );
     dungeon[game->dungeon]->RoomSelect( position, floor, block );
@@ -1918,12 +1921,15 @@ void WORLD_MAN::GO( int f )
         maxy = 60000.0f;
         dungeonback = 0;
         info = SearchEventAreaInfo( eventAreaNumber );
-        if ( eventAreaNumber != 0 && info != 0 )
+        if ( eventAreaNumber != 0 )
         {
-            worldman->hackFlag = info->flag;
-            if ( saveData->crisis )
+            if ( info != 0 )
             {
-                worldman->hackFlag = 3;
+                worldman->hackFlag = info->flag;
+                if ( saveData->crisis )
+                {
+                    worldman->hackFlag = 3;
+                }
             }
         }
         if ( !dungeon[game->dungeon] )
@@ -2346,7 +2352,8 @@ void WORLD_MAN::SetCharPosition( float *p, float *f0, float *f1, float *f2 )
         p[1] = position[0];
         p[2] = position[1];
         p[3] = position[2];
-        rot[2] = p[4] = position[3];
+        p[4] = position[3];
+        rot[2] = p[4];
         if ( f0[0] != -1.0f )
         {
             temp[0] = 300.0f;
@@ -3565,60 +3572,63 @@ void WORLD_MAN::SetEventData()
     int i;
 
     now = GetEditDungeonPtr( eventAreaNumber );
-    if ( now != 0 && game->area == 2 )
+    if ( now != 0 )
     {
-        if ( now != 0 )
+        if ( game->area == 2 )
         {
-            roomdata = now->roomname;
-            for ( i = 0; i < now->roomnum; i++ )
+            if ( now != 0 )
             {
-                if ( roomdata[i].eventFlag )
+                roomdata = now->roomname;
+                for ( i = 0; i < now->roomnum; i++ )
                 {
-                    eventMng->SetEventPoint( roomdata[i].floor,
-                                             roomdata[i].index,
-                                             roomdata[i].eventFlag );
-                }
-            }
-            for ( i = 0; i < now->gimnum; i++ )
-            {
-                switch ( now->gimname[i].type )
-                {
-                case 2:
-                    dmy[0] = now->gimname[i].x;
-                    dmy[1] = now->gimname[i].y;
-                    dmy[2] = 0.0f;
-                    switch ( now->gimname[i].direc )
+                    if ( roomdata[i].eventFlag )
                     {
-                    case 0:
-                        dirc = 0.0f;
-                        break;
-                    case 1:
-                        dirc = 3.1415927f;
-                        break;
-                    case 2:
-                        dirc = 1.5707964f;
-                        break;
-                    case 3:
-                        dirc = -1.5707964f;
-                        break;
+                        eventMng->SetEventPoint( roomdata[i].floor,
+                                                 roomdata[i].index,
+                                                 roomdata[i].eventFlag );
                     }
-                    eventMng->SetEventPos( now->gimname[i].floor,
-                                           now->gimname[i].index,
-                                           now->gimname[i].kind, dirc, dmy );
-                    break;
-                case 3:
-                    if ( now->gimname[i].kind >= 7
-                         && now->gimname[i].kind < 27 )
+                }
+                for ( i = 0; i < now->gimnum; i++ )
+                {
+                    switch ( now->gimname[i].type )
                     {
+                    case 2:
                         dmy[0] = now->gimname[i].x;
                         dmy[1] = now->gimname[i].y;
                         dmy[2] = 0.0f;
-                        sceVu0CopyVector( warpPoint[now->gimname[i].kind - 7].pos,
-                                          dmy );
-                        warpPoint[now->gimname[i].kind - 7].block =
-                            now->gimname[i].index;
+                        switch ( now->gimname[i].direc )
+                        {
+                        case 0:
+                            dirc = 0.0f;
+                            break;
+                        case 1:
+                            dirc = 3.1415927f;
+                            break;
+                        case 2:
+                            dirc = 1.5707964f;
+                            break;
+                        case 3:
+                            dirc = -1.5707964f;
+                            break;
+                        }
+                        eventMng->SetEventPos( now->gimname[i].floor,
+                                               now->gimname[i].index,
+                                               now->gimname[i].kind, dirc, dmy );
+                        break;
+                    case 3:
+                        if ( now->gimname[i].kind >= 7
+                             && now->gimname[i].kind < 27 )
+                        {
+                            dmy[0] = now->gimname[i].x;
+                            dmy[1] = now->gimname[i].y;
+                            dmy[2] = 0.0f;
+                            sceVu0CopyVector( warpPoint[now->gimname[i].kind - 7].pos,
+                                              dmy );
+                            warpPoint[now->gimname[i].kind - 7].block =
+                                now->gimname[i].index;
+                        }
+                        break;
                     }
-                    break;
                 }
             }
         }
@@ -3792,14 +3802,16 @@ int ccCheckEventAreaNum( int A, int B, int C )
     wC = worldman->GetWordParamPtr( C );
     for ( i = 0; i < eventAreaInfoNum; i++ )
     {
-        if ( eventAreaInfo[i].wordA
-             && eventAreaInfo[i].server == game->GetServer()
-             && strcmp( eventAreaInfo[i].wordA, wA->word ) == 0
-             && strcmp( eventAreaInfo[i].wordB, wB->word ) == 0
-             && strcmp( eventAreaInfo[i].wordC, wC->word ) == 0 )
+        if ( eventAreaInfo[i].wordA )
         {
-            ret = eventAreaInfo[i].code;
-            return ret;
+            if ( eventAreaInfo[i].server == game->GetServer()
+                && strcmp( eventAreaInfo[i].wordA, wA->word ) == 0
+                && strcmp( eventAreaInfo[i].wordB, wB->word ) == 0
+                && strcmp( eventAreaInfo[i].wordC, wC->word ) == 0 )
+            {
+                ret = eventAreaInfo[i].code;
+                return ret;
+            }
         }
     }
     return 0;

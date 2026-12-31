@@ -190,9 +190,12 @@ halt:
             free = (ccHeapFree *)( (unsigned int)before + before->size );
             fsize = (unsigned int)next - (unsigned int)free;
         } while ( fsize < size && before != top );
-        if ( (unsigned int)free < ccHeap::useEndB && fsize >= 32 )
+        if ( (unsigned int)free < ccHeap::useEndB )
         {
-            free->DelTbl();
+            if ( fsize >= 32 )
+            {
+                free->DelTbl();
+            }
         }
         now = (ccHeap *)( (unsigned int)next - size );
         if ( (unsigned int)now < ccHeap::useEnd )

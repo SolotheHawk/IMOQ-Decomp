@@ -234,11 +234,14 @@ void EVENTAREA03::Draw()
             ccMsg->Open( kiteSelfTalk, 0, -1, -1 );
             cnt++;
         }
-        if ( cnt == 141 && ccMsg->Check( 0 ) )
+        if ( cnt == 141 )
         {
-            eventMng->MenuClr();
-            changeCamera( 1 );
-            game->ChangeArea( 0, 1 );
+            if ( ccMsg->Check( 0 ) )
+            {
+                eventMng->MenuClr();
+                changeCamera( 1 );
+                game->ChangeArea( 0, 1 );
+            }
         }
     }
     worldman->SetActiveLayer( 1 );

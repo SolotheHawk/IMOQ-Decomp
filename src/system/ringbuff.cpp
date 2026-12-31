@@ -389,7 +389,11 @@ unsigned int ccRingBufferTh::CheckReadBlock( char * *radrs )
     if ( rbend )
     {
         rsize = rbend - rbptr;
-        if ( rsize != 0 || rblock->state == 2 )
+        if ( rsize != 0 )
+        {
+            goto done;
+        }
+        if ( rblock->state == 2 )
         {
             goto done;
         }

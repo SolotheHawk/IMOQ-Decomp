@@ -1262,10 +1262,12 @@ void ccOpening_Control::PlayOption()
         break;
 
     case 2:
-        if ( dtMenu->CheckMenuType() == 1 &&
-             ( ccSys->pad[0].push & saveData->assignPADcancel ) )
+        if ( dtMenu->CheckMenuType() == 1 )
         {
-            m_OptAct++;
+            if ( ccSys->pad[0].push & saveData->assignPADcancel )
+            {
+                m_OptAct++;
+            }
         }
         break;
 
@@ -1282,7 +1284,8 @@ void ccOpening_Control::PlayOption()
         {
             m_OptAct = 0;
             ChangeMainAct( 5 );
-            m_Transparency = m_Transparency_ico = 1.0f;
+            m_Transparency_ico = 1.0f;
+            m_Transparency = 1.0f;
             m_Mask |= 2;
         }
         break;
@@ -1478,7 +1481,8 @@ ccOpening_Control::EndDataLoad
 */
 void ccOpening_Control::EndDataLoad()
 {
-    m_Transparency = m_Transparency_ico = 1.0f;
+    m_Transparency_ico = 1.0f;
+    m_Transparency = 1.0f;
     m_Mask |= 2;
     m_StartMode = 3;
 }

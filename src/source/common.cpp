@@ -86,42 +86,45 @@ void ccChar::EntryAffect( ccChar *ch, short t, short p0, short p1, short p2 )
         {
             condition.hold = 1;
         }
-        else if ( t != 6 && affectFunc )
+        else if ( t != 6 )
         {
-            affectPerson = ch;
-            affectType = t;
-            affectParam[0] = p0;
-            affectParam[1] = p1;
-            affectParam[2] = p2;
-            affectColor = 0;
-            switch ( t )
+            if ( affectFunc )
             {
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-                affectColorCnt = -10;
-                affectColorRate = 70;
-                affectColor = 255;
-                break;
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-                affectColorCnt = -5;
-                affectColorRate = 65;
-                affectColor = 0xd0ff60;
-                break;
-            }
-            if ( affectColor )
-            {
-                conditionColor = 0;
-                conditionColorRate = 0;
-                conditionColorCnt = 12;
-            }
-            if ( ( affectMask & ( 1 << t ) ) == 0 )
-            {
-                affectFunc( this );
+                affectPerson = ch;
+                affectType = t;
+                affectParam[0] = p0;
+                affectParam[1] = p1;
+                affectParam[2] = p2;
+                affectColor = 0;
+                switch ( t )
+                {
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                    affectColorCnt = -10;
+                    affectColorRate = 70;
+                    affectColor = 255;
+                    break;
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                    affectColorCnt = -5;
+                    affectColorRate = 65;
+                    affectColor = 0xd0ff60;
+                    break;
+                }
+                if ( affectColor )
+                {
+                    conditionColor = 0;
+                    conditionColorRate = 0;
+                    conditionColorCnt = 12;
+                }
+                if ( ( affectMask & ( 1 << t ) ) == 0 )
+                {
+                    affectFunc( this );
+                }
             }
         }
     }
@@ -138,7 +141,7 @@ int ccChar::Draw()
     float rate;
     short conCol = 0;
     int near;
-    float limit = 0.0f;
+    float limit;
     float amb[4];
     float ambs[4];
 
@@ -248,7 +251,8 @@ int ccChar::Draw()
     anm->localtp = transparency;
     if ( !( transparency < 0.05f ) || near )
     {
-        ccDrawEnv::active->SetShadowLength( base->height + 2.0f * base->height );
+        limit = base->height + 2.0f * base->height;
+        ccDrawEnv::active->SetShadowLength( limit );
         if ( hitAttribute & 0x40000 )
         {
             ccDrawEnv::active->GetAmbient( amb );
@@ -370,17 +374,13 @@ ccChar::CalcReal
 */
 void ccChar::CalcReal( int flag )
 {
-    ccBossParam *b;
-    ccEquipmentParam *eq;
-    ccCharParamElement *elm;
-    ccCharParamElement *real;
-    ccCharParamElement *tune;
-    ccBossParamData *dt;
-    int siz;
-
     if ( GetType() & 0x7 )
     {
         ccSpcParam *b;
+        ccEquipmentParam *eq;
+        ccCharParamElement *elm;
+        ccCharParamElement *real;
+        ccCharParamElement *tune;
 
         b = ccGetSpcParam( this );
         // the debug info records elm and real as locals; nothing else reads them
@@ -410,8 +410,8 @@ void ccChar::CalcReal( int flag )
     }
     else if ( GetType() & 0x60 )
     {
-        ccEnemyParam *b;
         ccEnemyParamData *dt;
+        ccEnemyParam *b;
 
         dt = ccGetEnemyParam( base->id );
         b = ccGetEnemyParam( this );
@@ -424,20 +424,26 @@ void ccChar::CalcReal( int flag )
         }
         ConditionBattleEffect();
         ccAddParamElement( &b->real, &b->temp, 32767, 0 );
-        if ( flag == 0 && b->PPcount != 0 )
+        if ( flag == 0 )
         {
-            b->PPcount--;
-            if ( b->PPcount <= 0 )
+            if ( b->PPcount != 0 )
             {
-                b->PPcount = 0;
-                b->PP = dt->maxPP / 2;
-                effProtect( this, 1, -1 );
-                ccMenu->SetProtect( 1, this );
+                b->PPcount--;
+                if ( b->PPcount <= 0 )
+                {
+                    b->PPcount = 0;
+                    b->PP = dt->maxPP / 2;
+                    effProtect( this, 1, -1 );
+                    ccMenu->SetProtect( 1, this );
+                }
             }
         }
     }
     else if ( GetType() & 0x80 )
     {
+        ccBossParamData *dt;
+        ccBossParam *b;
+
         dt = ccGetBossParam( base->id );
         b = ccGetBossParam( this );
         b->real = dt->elm;
@@ -447,35 +453,41 @@ void ccChar::CalcReal( int flag )
         }
         ConditionBattleEffect();
         ccAddParamElement( &b->real, &b->temp, 32767, 0 );
-        if ( flag == 0 && b->PPcount != 0 && b->PP >= 0 )
+        if ( flag == 0 )
         {
-            b->PPcount--;
-            if ( b->PPcount <= 0 )
+            if ( b->PPcount != 0 && b->PP >= 0 )
             {
-                b->PPcount = 0;
-                b->PPrestore++;
-                if ( b->PPrestore >= 2 )
+                b->PPcount--;
+                if ( b->PPcount <= 0 )
                 {
-                    b->PPrestore = 2;
-                    b->PP = dt->maxPP * 3 / 4;
+                    b->PPcount = 0;
+                    b->PPrestore++;
+                    if ( b->PPrestore >= 2 )
+                    {
+                        b->PPrestore = 2;
+                        b->PP = dt->maxPP * 3 / 4;
+                    }
+                    else
+                    {
+                        b->PP = dt->maxPP / 2;
+                    }
+                    int siz = 2;
+                    if ( base->id == 0 )
+                    {
+                        siz = 1;
+                    }
+                    effProtect( this, 1, siz );
+                    ccMenu->SetProtect( 1, this );
                 }
-                else
-                {
-                    b->PP = dt->maxPP / 2;
-                }
-                siz = 2;
-                if ( base->id == 0 )
-                {
-                    siz = 1;
-                }
-                effProtect( this, 1, siz );
-                ccMenu->SetProtect( 1, this );
             }
         }
     }
-    if ( flag <= 0 && game->area != 0 )
+    if ( flag <= 0 )
     {
-        DispConditionEffect();
+        if ( game->area != 0 )
+        {
+            DispConditionEffect();
+        }
     }
 }
 
@@ -489,8 +501,6 @@ void ccChar::ConditionTimeCount()
     ccCharParamElement *temp;
     ccCharParamElement *time;
     int t;
-    ccBossParam *b;
-    int sv;
 
     t = GetType();
     if ( t & 0x7 )
@@ -511,6 +521,8 @@ void ccChar::ConditionTimeCount()
     }
     else if ( t & 0x80 )
     {
+        ccBossParam *b;
+
         b = ccGetBossParam( this );
         temp = &b->temp;
         time = &b->time;
@@ -707,6 +719,7 @@ void ccChar::ConditionTimeCount()
         condition.speed = 0;
         condition.speedValue = 1.0f;
     }
+    int sv;
     if ( condition.regeneHP != 0 )
     {
         condition.regeneHP--;
@@ -720,33 +733,36 @@ void ccChar::ConditionTimeCount()
             EntryAffect( this, 9, sv, 0, 0 );
         }
     }
-    if ( condition.poison != 0 && ccMenu != 0 )
+    if ( condition.poison != 0 )
     {
-        if ( ccMenu->CheckMenuType() == -1 )
+        if ( ccMenu != 0 )
         {
-            condition.poison--;
-            if ( condition.poison % 90 == 0 )
+            if ( ccMenu->CheckMenuType() == -1 )
             {
-                sv = 0;
-                if ( t & 0x7 )
+                condition.poison--;
+                if ( condition.poison % 90 == 0 )
                 {
-                    ccSpcChar *spc;
-
-                    spc = (ccSpcChar *)this;
-                    if ( spc->noDeathFlag )
+                    sv = 0;
+                    if ( t & 0x7 )
                     {
-                        // a no-death party member takes no poison damage
-                        sv = -1;
+                        ccSpcChar *spc;
+
+                        spc = (ccSpcChar *)this;
+                        if ( spc->noDeathFlag )
+                        {
+                            // a no-death party member takes no poison damage
+                            sv = -1;
+                        }
                     }
-                }
-                if ( sv == 0 )
-                {
-                    sv = maxHP / 100;
                     if ( sv == 0 )
                     {
-                        sv = 1;
+                        sv = maxHP / 100;
+                        if ( sv == 0 )
+                        {
+                            sv = 1;
+                        }
+                        EntryAffect( this, 3, sv, 0, 0 );
                     }
-                    EntryAffect( this, 3, sv, 0, 0 );
                 }
             }
         }
@@ -878,7 +894,8 @@ void ccChar::ConditionBattleEffect()
     condition.critical = 0;
     condition.dying = 0;
     condition.invincible = 0;
-    if ( GetType() & 0x7 )
+    t = GetType();
+    if ( t & 0x7 )
     {
         eq = &( (ccSpcParam *)personality )->equipment;
         eqp = ccGetEquipHeadParam( eq->head );
@@ -889,8 +906,7 @@ void ccChar::ConditionBattleEffect()
         ccSetBeffToCondition( &condition, &eqp->beff );
         eqp = ccGetEquipLegParam( eq->leg );
         ccSetBeffToCondition( &condition, &eqp->beff );
-        t = ( (ccSpcParam *)personality )->job;
-        switch ( t )
+        switch ( ( (ccSpcParam *)personality )->job )
         {
         case 0:
             eqp = ccGetEquipWeapon1Param( eq->weapon );
@@ -913,14 +929,14 @@ void ccChar::ConditionBattleEffect()
         }
         ccSetBeffToCondition( &condition, &eqp->beff );
     }
-    else if ( GetType() & 0x60 )
+    else if ( t & 0x60 )
     {
         ccEnemyParamData *dt;
 
         dt = ccGetEnemyParam( base->id );
         ccSetBeffToCondition( &condition, &dt->beff );
     }
-    else if ( GetType() & 0x80 )
+    else if ( t & 0x80 )
     {
         ccBossParamData *dt;
 
@@ -1042,8 +1058,11 @@ void ccRestoreSpcCondition( ccChar *ch )
     ccStoreCondition *con;
     ccSpcParam *param;
 
-    if ( !( game->area == 1 && game->GetField() == 13 && saveData->eventStatus[39] == 1 )
-        && game->area != 0 && game->areaPrev != -1 )
+    if ( game->area == 1 && game->GetField() == 13 && saveData->eventStatus[39] == 1 )
+    {
+        return;
+    }
+    if ( game->area != 0 && game->areaPrev != -1 )
     {
         con = storeCondition;
         i = ch->base->id;
@@ -1274,11 +1293,6 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
     int awidmg;
     int athdmg;
     int adadmg;
-    int dsp;
-    int dhp;
-    int hp;
-    ccEnemy *en;
-    ccCondition *con;
 
     if ( ccCheckTarget( this ) == 0 )
     {
@@ -1722,58 +1736,61 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
 
                     ep = ccGetBossParam( t );
                     epd = ccGetBossParam( t->base->id );
-                    if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
+                    if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 )
                     {
-                        if ( adef == 0 )
+                        if ( ep->PPcount == 0 && ep->PP >= 0 && epd->maxPP >= 0 && npd == 0 )
                         {
-                            d0 = bbt->pAtk + sk->atk;
-                            d1 = epd->pDefPP;
-                            if ( d0 <= 0 )
+                            if ( adef == 0 )
                             {
-                                d0 = 1;
+                                d0 = bbt->pAtk + sk->atk;
+                                d1 = epd->pDefPP;
+                                if ( d0 <= 0 )
+                                {
+                                    d0 = 1;
+                                }
+                                if ( d1 <= 0 )
+                                {
+                                    d1 = 1;
+                                }
+                                pdmg = d0 * d0 / ( d1 * 2 );
+                                pdmg *= hit;
+                                pdmg /= 80;
+                                if ( pdmg <= 0 )
+                                {
+                                    pdmg = 1;
+                                }
+                                pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
+                                pdmg = pdmg * sk->dmgRate / 100;
+                                if ( pdmg > 9999 )
+                                {
+                                    pdmg = 9999;
+                                }
+                                pdmg = (int)( pdmg * mag );
                             }
-                            if ( d1 <= 0 )
+                            else
                             {
-                                d1 = 1;
+                                pdmg = 0;
                             }
-                            pdmg = d0 * d0 / ( d1 * 2 );
-                            pdmg *= hit;
-                            pdmg /= 80;
-                            if ( pdmg <= 0 )
+                            ep->PP += pdmg;
+                            if ( ep->PP >= epd->maxPP )
                             {
-                                pdmg = 1;
+                                ep->PPcount = 300;
+                                ep->PP = 0;
+                                int siz = 2;
+                                if ( base->id == 0 )
+                                {
+                                    siz = 1;
+                                }
+                                effProtect( t, 0, siz );
+                                ccMenu->SetProtect( 0, t );
                             }
-                            pdmg += asodmg + awadmg + afidmg + awidmg + athdmg + adadmg;
-                            pdmg = pdmg * sk->dmgRate / 100;
-                            if ( pdmg > 9999 )
-                            {
-                                pdmg = 9999;
-                            }
-                            pdmg = (int)( pdmg * mag );
-                        }
-                        else
-                        {
-                            pdmg = 0;
-                        }
-                        ep->PP += pdmg;
-                        if ( ep->PP >= epd->maxPP )
-                        {
-                            ep->PPcount = 300;
-                            ep->PP = 0;
-                            int siz = 2;
-                            if ( base->id == 0 )
-                            {
-                                siz = 1;
-                            }
-                            effProtect( t, 0, siz );
-                            ccMenu->SetProtect( 0, t );
                         }
                     }
                 }
             }
             if ( h < 0 && sk->cost == 0 && ( adef & 0xfd ) == 0 )
             {
-                con = ccGetCondition( this );
+                ccCondition *con = ccGetCondition( this );
                 if ( condition.critical != 0 )
                 {
                     if ( rand() % 100 <= con->critical )
@@ -1782,18 +1799,21 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                         ccParticleCritical( t );
                     }
                 }
-                if ( con->dying != 0 && !( charType & 0x80 ) )
+                if ( con->dying != 0 )
                 {
-                    en = (ccEnemy *)t;
-                    if ( en->entParam.entRoot != 0 )
+                    if ( !( charType & 0x80 ) )
                     {
-                        if ( rand() % 100 <= con->dying )
+                        ccEnemy *en = (ccEnemy *)t;
+                        if ( en->entParam.entRoot != 0 )
                         {
-                            hp = t->HP * 3 / 4;
-                            if ( dmg < hp )
+                            if ( rand() % 100 <= con->dying )
                             {
-                                dmg = hp;
-                                ccParticleDying( t );
+                                int hp = t->HP * 3 / 4;
+                                if ( dmg < hp )
+                                {
+                                    dmg = hp;
+                                    ccParticleDying( t );
+                                }
                             }
                         }
                     }
@@ -1802,7 +1822,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( rand() % 100 <= con->drainHP )
                     {
-                        dhp = ( dmg + 1 ) / 2;
+                        int dhp = ( dmg + 1 ) / 2;
                         if ( t->HP < dmg )
                         {
                             dhp = ( t->HP + 1 ) / 2;
@@ -1815,7 +1835,7 @@ int ccChar::CalcBattleDamage( ccChar *t, ccSkillParam *sk, float mag, int h )
                 {
                     if ( rand() % 100 <= con->drainSP )
                     {
-                        dsp = ( dmg + 1 ) / 2;
+                        int dsp = ( dmg + 1 ) / 2;
                         if ( t->HP < dmg )
                         {
                             dsp = ( t->HP + 1 ) / 2;
@@ -2797,31 +2817,34 @@ int ccChar::CheckCharAttribute( int flag )
     {
         an = -1;
     }
-    if ( an >= 0 && flag )
+    if ( an >= 0 )
     {
-        if ( an == 2 )
+        if ( flag )
         {
-            an = 5;
-        }
-        else if ( an == 5 )
-        {
-            an = 2;
-        }
-        else if ( an == 3 )
-        {
-            an = 4;
-        }
-        else if ( an == 4 )
-        {
-            an = 3;
-        }
-        else if ( an == 6 )
-        {
-            an = 7;
-        }
-        else if ( an == 7 )
-        {
-            an = 6;
+            if ( an == 2 )
+            {
+                an = 5;
+            }
+            else if ( an == 5 )
+            {
+                an = 2;
+            }
+            else if ( an == 3 )
+            {
+                an = 4;
+            }
+            else if ( an == 4 )
+            {
+                an = 3;
+            }
+            else if ( an == 6 )
+            {
+                an = 7;
+            }
+            else if ( an == 7 )
+            {
+                an = 6;
+            }
         }
     }
     return an;
@@ -3497,43 +3520,49 @@ void ccExpDistributor( short lv )
             float pos[4];
 
             pc = ccGetPartyChar( n );
-            if ( pc->condition.dead == 0 && pc->base->level < 99 )
+            if ( pc->condition.dead == 0 )
             {
-                dlv = lv - pc->base->level;
-                if ( dlv < -10 )
+                if ( pc->base->level < 99 )
                 {
-                    dlv = -10;
+                    dlv = lv - pc->base->level;
+                    if ( dlv < -10 )
+                    {
+                        dlv = -10;
+                    }
+                    else if ( dlv > 10 )
+                    {
+                        dlv = 10;
+                    }
+                    exp = expCalcTbl[dlv + 10];
+                    pc->SetExp( exp + pc->GetExp() );
+                    sceVu0CopyVector( pos, pc->pos );
+                    ccEntryFlyFontNewExp( 19, exp, pos, pc );
                 }
-                else if ( dlv > 10 )
-                {
-                    dlv = 10;
-                }
-                exp = expCalcTbl[dlv + 10];
-                pc->SetExp( exp + pc->GetExp() );
-                sceVu0CopyVector( pos, pc->pos );
-                ccEntryFlyFontNewExp( 19, exp, pos, pc );
             }
         }
-        else if ( saveData->CheckPartyMember( i ) && saveData->CheckPartyMemberExp( i ) )
+        else if ( saveData->CheckPartyMember( i ) )
         {
-            int dlv;
-            int exp;
-
-            sp = &saveData->spcParam[i];
-            if ( sp->base.level < 99 )
+            if ( saveData->CheckPartyMemberExp( i ) )
             {
-                dlv = lv - sp->base.level;
-                if ( dlv < -10 )
+                int dlv;
+                int exp;
+
+                sp = &saveData->spcParam[i];
+                if ( sp->base.level < 99 )
                 {
-                    dlv = -10;
+                    dlv = lv - sp->base.level;
+                    if ( dlv < -10 )
+                    {
+                        dlv = -10;
+                    }
+                    else if ( dlv > 10 )
+                    {
+                        dlv = 10;
+                    }
+                    exp = expCalcTbl[dlv + 10];
+                    exp = exp * 60 / 100;
+                    sp->base.exp += exp;
                 }
-                else if ( dlv > 10 )
-                {
-                    dlv = 10;
-                }
-                exp = expCalcTbl[dlv + 10];
-                exp = exp * 60 / 100;
-                sp->base.exp += exp;
             }
         }
     }

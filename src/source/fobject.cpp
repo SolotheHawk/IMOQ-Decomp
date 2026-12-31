@@ -172,9 +172,12 @@ FOBJECT2::~FOBJECT2()
     {
         delete model;
     }
-    if ( clump && flag == 0 )
+    if ( clump )
     {
-        delete clump;
+        if ( flag == 0 )
+        {
+            delete clump;
+        }
     }
     if ( anm )
     {
@@ -407,7 +410,8 @@ void FCOVER::SetPosition( int , int , int t, FIELD *, ccStream *ccs, char *name,
         pos[1] = 300.0f;
         break;
     }
-    pos[2] = 2.5f;
+    z = 2.5f; // the height passed in isn't used
+    pos[2] = z;
 }
 
 /*

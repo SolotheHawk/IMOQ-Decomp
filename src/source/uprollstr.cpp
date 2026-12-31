@@ -281,8 +281,7 @@ void ccDamUprStr::CtrlAll()
                 {
                     if ( checkCameraID() == 1 && checkCameraType() == 1 )
                     {
-                        tpc = damupr->ch->base->id;
-                        n = checkPartyMenberNum( tpc );
+                        n = checkPartyMenberNum( damupr->ch->base->id );
                         n1 = ccConditionIconNum( damupr->ch ) + 4;
                         damupr->uproll.SetPos( n * 170 + 60, 360 - ( n1 / 5 ) * 32 );
                         damupr->uproll.dispSw = 1;
@@ -299,7 +298,8 @@ void ccDamUprStr::CtrlAll()
                 f = 0;
                 ccVu0ClearVector( vec2 );
                 vec2[2] = 160.0f;
-                if ( ccCalcTagPosChar( damupr->ch, ivec, vec2, 1 ) == 1 )
+                tpc = ccCalcTagPosChar( damupr->ch, ivec, vec2, 1 );
+                if ( tpc == 1 )
                 {
                     ccCalcTagPos( vec, ivec, FZeroVector );
                     if ( ivec[0] < 26 )

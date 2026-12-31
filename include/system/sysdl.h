@@ -36,7 +36,6 @@ public:
     static void *MakeCheckTag( int size, ccDrawPacketTag * &grpRoot, int csize1 );  // invented name (inline, below)
     void UnifyFreeWork();   // invented name: merges neighbouring free tags (inline, sysdl.cpp)
     static void FreeTag( ccDrawPacketTag *tag, unsigned int size );  // invented name (inline, sysdl.cpp)
-    static void ReleaseCheckWork( int size );  // invented name (inline, sysdl.cpp)
     static unsigned short delGrpNum;
     static ccDrawPacketTag *checkTag;
     static int checkSize;

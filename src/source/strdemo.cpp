@@ -238,7 +238,6 @@ static ccEventObjTbl eventObjTbl_0581[6] = {
 };
 static float str0581Fog[2] = { 30000.0f, 50000.0f };
 
-
 // the scales of the three rocks of str0580
 static float rockScaleTbl[4] = { 0.2f, 0.4f, 1.0f, 1.0f };
 
@@ -459,11 +458,14 @@ static void ccSetStreamDemoNote( ccAnmNote *anmNote )
     switch ( anmNote->event )
     {
     case NOTE_EVENT_EX:
-        if ( eventExTscb && eventExNum < 8 )
+        if ( eventExTscb )
         {
-            eventExNoteTbl[eventExNum] = *anmNote;
-            eventExNoteParamTbl[eventExNum] = anmNote->param;
-            eventExNum++;
+            if ( eventExNum < 8 )
+            {
+                eventExNoteTbl[eventExNum] = *anmNote;
+                eventExNoteParamTbl[eventExNum] = anmNote->param;
+                eventExNum++;
+            }
         }
         break;
     case NOTE_EVENT_MSG_CLEAR:
@@ -1535,16 +1537,6 @@ static void Func_str0580( ccTscb *tscb )
     ccStream *ccse;
     ccEffChunk *smeff;
     ccObjChunk *rockChunk[4];
-    ccEventObj *evobj;
-    ccStrPartGrp *part;
-    ccStrEffectCtrl *ectrl;
-    ccRasterNoizeSDM_sc *rn;
-    ccScFade_sc *fd;
-    ccBufferSampling_sc *bs;
-    ccBufferReverce_sc *br;
-    ccBufferShade_sc *sd;
-    ccAnmNote *eventExNote;
-    unsigned int eventExNoteParam;
 
     ccs = (ccStream *)tscb->GetParam( 0 );
     ccse = ccGetStreamCcs( "str0580e" );
@@ -1564,14 +1556,14 @@ static void Func_str0580( ccTscb *tscb )
         }
     }
     ccs->defaultLayer->view->divZ = 2000.0f;
-    evobj = new ccEventObj( ccs, eventObjTbl_0580 );
-    part = new ccStrPartGrp;
-    ectrl = new ccStrEffectCtrl( ccs );
-    rn = ectrl->rn;
-    fd = ectrl->fd;
-    bs = ectrl->bs;
-    br = ectrl->br;
-    sd = ectrl->sd; // the debug info records it; nothing reads it
+    ccEventObj *evobj = new ccEventObj( ccs, eventObjTbl_0580 );
+    ccStrPartGrp *part = new ccStrPartGrp;
+    ccStrEffectCtrl *ectrl = new ccStrEffectCtrl( ccs );
+    ccRasterNoizeSDM_sc *rn = ectrl->rn;
+    ccScFade_sc *fd = ectrl->fd;
+    ccBufferSampling_sc *bs = ectrl->bs;
+    ccBufferReverce_sc *br = ectrl->br;
+    ccBufferShade_sc *sd = ectrl->sd; // the debug info records it; nothing reads it
     while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
     {
         switch ( ccs->frameNow )
@@ -1602,6 +1594,8 @@ static void Func_str0580( ccTscb *tscb )
             bs->StartFadeOut();
             break;
         }
+        ccAnmNote *eventExNote;
+        unsigned int eventExNoteParam;
         while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
         {
             if ( eventExNoteParam >= 500 && eventExNoteParam <= 610 )

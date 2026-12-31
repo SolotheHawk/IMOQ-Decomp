@@ -221,12 +221,12 @@ ccCharHit::CollisionDetection
 */
 int ccCharHit::CollisionDetection()
 {
-    float tp[4] __attribute__( ( aligned( 16 ) ) );
     // the debug info records cnt; nothing reads it
     int cnt = 0;
     float dd;
     int result;
     ccCharHit *pp;
+    float tp[4] __attribute__( ( aligned( 16 ) ) );
 
     result = 0;
     sceVu0CopyVector( offset, FloatZeroVector );
@@ -244,19 +244,26 @@ int ccCharHit::CollisionDetection()
         }
         while ( pp )
         {
-            if ( pp != this && pp->hitSW && ( mask & pp->type ) )
+            if ( pp != this )
             {
-                sceVu0SubVector( tp, pp->pos, pos );
-                dd = pp->radius + radius - sqrtf( sceVu0InnerProduct( tp, tp ) );
-                if ( !( dd < 0.0f ) )
+                if ( pp->hitSW )
                 {
-                    sceVu0SubVector( tp, pos, pp->pos );
-                    sceVu0Normalize( tp, tp );
-                    sceVu0ScaleVector( tp, tp, dd );
-                    tp[3] = 0.0f;
-                    sceVu0AddVector( offset, offset, tp );
-                    result = 1;
-                    hitResultCharType |= pp->type;
+                    if ( mask & pp->type )
+                    {
+                        sceVu0SubVector( tp, pp->pos, pos );
+                        dd = sqrtf( sceVu0InnerProduct( tp, tp ) );
+                    dd = pp->radius + radius - dd;
+                        if ( !( dd < 0.0f ) )
+                        {
+                            sceVu0SubVector( tp, pos, pp->pos );
+                            sceVu0Normalize( tp, tp );
+                            sceVu0ScaleVector( tp, tp, dd );
+                            tp[3] = 0.0f;
+                            sceVu0AddVector( offset, offset, tp );
+                            result = 1;
+                            hitResultCharType |= pp->type;
+                        }
+                    }
                 }
             }
             pp = pp->next;
@@ -840,7 +847,10 @@ float collisionQM( HIT_SPHERE *q, ccModelHit *mhit, int maskType )
                             }
                         }
                         step = 2;
-                        if ( !( poly->dv1[0] == 0.0f && poly->dv1[1] == 0.0f && poly->dv1[2] == 0.0f ) )
+                        if ( poly->dv1[0] == 0.0f && poly->dv1[1] == 0.0f && poly->dv1[2] == 0.0f )
+                        {
+                        }
+                        else
                         {
                             t = sceVu0InnerProduct( poly->dv1, q->cp ) - sceVu0InnerProduct( poly->vp1, poly->dv1 );
                             if ( t >= 0.0f && t <= poly->dvs[0] )
@@ -857,7 +867,10 @@ float collisionQM( HIT_SPHERE *q, ccModelHit *mhit, int maskType )
                                 }
                             }
                         }
-                        if ( !( poly->dv2[0] == 0.0f && poly->dv2[1] == 0.0f && poly->dv2[2] == 0.0f ) )
+                        if ( poly->dv2[0] == 0.0f && poly->dv2[1] == 0.0f && poly->dv2[2] == 0.0f )
+                        {
+                        }
+                        else
                         {
                             t = sceVu0InnerProduct( poly->dv2, q->cp ) - sceVu0InnerProduct( poly->vp2, poly->dv2 );
                             if ( t >= 0.0f && t <= poly->dvs[1] )
@@ -879,7 +892,10 @@ float collisionQM( HIT_SPHERE *q, ccModelHit *mhit, int maskType )
                                 }
                             }
                         }
-                        if ( !( poly->dv3[0] == 0.0f && poly->dv3[1] == 0.0f && poly->dv3[2] == 0.0f ) )
+                        if ( poly->dv3[0] == 0.0f && poly->dv3[1] == 0.0f && poly->dv3[2] == 0.0f )
+                        {
+                        }
+                        else
                         {
                             t = sceVu0InnerProduct( poly->dv3, q->cp ) - sceVu0InnerProduct( poly->vp3, poly->dv3 );
                             if ( t >= 0.0f && t <= poly->dvs[2] )
@@ -1042,7 +1058,6 @@ int ccHitResultGrouping()
     {
         float t[4] __attribute__( ( aligned( 16 ) ) );
     };
-    float tp[4] __attribute__( ( aligned( 16 ) ) );
     SP *sp;
     int i;
     int j;
@@ -1050,6 +1065,7 @@ int ccHitResultGrouping()
     float f;
     int result;
     int hitNum;
+    float tp[4] __attribute__( ( aligned( 16 ) ) );
 
     result = 0;
     sp = (SP *)ccSpadAlloc( sizeof( SP ) );

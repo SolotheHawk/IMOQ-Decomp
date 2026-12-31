@@ -211,7 +211,8 @@ void ccCdvd::StStart( unsigned int lsn )
             break;
         }
         ccBreathThread( 1 );
-        if ( ++errCnt > 300 )
+        errCnt++;
+        if ( errCnt > 300 )
         {
             errCnt = 0;
         }

@@ -640,6 +640,7 @@ void ROOTTOWN03::DrawMap()
 {
     float direc[4];
     float pos[4];
+    int i;
     int addy = 0;
     int cy = ( maph - 160 ) / 2;
     float x;
@@ -647,7 +648,6 @@ void ROOTTOWN03::DrawMap()
     int alpha;
     int coveralpha;
     static float r = 0.0f;
-    int i;
 
     if ( worldman->townMapMode != 1 )
     {
@@ -883,9 +883,12 @@ void ROOTTOWN03::Draw()
     modelArray[33]->DrawWithOutFog();
     for ( i = 0; i < sizeof( RT_MODELTABLE03 ) / sizeof( RT_MODELTABLE03[0] ); i++ )
     {
-        if ( modelArray[i]->type == 0 && i < 29 )
+        if ( modelArray[i]->type == 0 )
         {
-            modelArray[i]->DrawWithOutFog();
+            if ( i < 29 )
+            {
+                modelArray[i]->DrawWithOutFog();
+            }
         }
     }
     DrawMap();

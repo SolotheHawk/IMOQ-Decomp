@@ -407,7 +407,8 @@ int ccUngzip::huft_build( unsigned int *b, unsigned int n, unsigned int s, unsig
     i = n;
     do
     {
-        c[*p++]++;
+        c[*p]++;
+        p++;
     } while ( --i );
     if ( c[0] == n )
     {

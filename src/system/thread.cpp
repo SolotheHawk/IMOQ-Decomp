@@ -121,15 +121,21 @@ ccDeleteThread
 */
 void ccDeleteThread( ccTscb *tscb )
 {
-    if ( !( tscb->mask & TSCB_NODELETE ) && !tscb->del )
+    if ( !( tscb->mask & TSCB_NODELETE ) )
     {
-        tscb->del = 1;
+        if ( !tscb->del )
+        {
+            tscb->del = 1;
+        }
     }
-    if ( tscb->tid == GetThreadId() && !( tscb->mask & TSCB_NODELETE ) )
+    if ( tscb->tid == GetThreadId() )
     {
-        tscb->mask |= TSCB_SLEEPING;
-        SleepThread();
-        tscb->mask &= ~TSCB_SLEEPING;
+        if ( !( tscb->mask & TSCB_NODELETE ) )
+        {
+            tscb->mask |= TSCB_SLEEPING;
+            SleepThread();
+            tscb->mask &= ~TSCB_SLEEPING;
+        }
     }
 }
 
@@ -149,9 +155,12 @@ void ccDeleteAllThread()
         {
             break;
         }
-        if ( !( tscb->mask & TSCB_NODELETE ) && !tscb->del )
+        if ( !( tscb->mask & TSCB_NODELETE ) )
         {
-            tscb->del = 1;
+            if ( !tscb->del )
+            {
+                tscb->del = 1;
+            }
         }
     }
     tscb = ccCheckThreadMoving( GetThreadId() );
@@ -174,11 +183,14 @@ void ccSleepThread( ccTscb *tscb )
     {
         tscb->sleep++;
     }
-    if ( tscb->tid == GetThreadId() && !( tscb->mask & TSCB_NOSLEEP ) )
+    if ( tscb->tid == GetThreadId() )
     {
-        tscb->mask |= TSCB_SLEEPING;
-        SleepThread();
-        tscb->mask &= ~TSCB_SLEEPING;
+        if ( !( tscb->mask & TSCB_NOSLEEP ) )
+        {
+            tscb->mask |= TSCB_SLEEPING;
+            SleepThread();
+            tscb->mask &= ~TSCB_SLEEPING;
+        }
     }
 }
 

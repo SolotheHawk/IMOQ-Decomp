@@ -42,7 +42,8 @@ static void calcPos( float *pos, float *direc, float range, float speed )
     r = fieldrand( (int)range );
     r = ( r - range / 2.0f ) / 10.0f;
     direc[1] = r;
-    r = -1.0f * ( fieldrand( 5 ) + 1 );
+    r = fieldrand( 5 ) + 1;
+    r = -1.0f * r;
     direc[2] = r * speed;
     direc[3] = 1.0f;
 }
@@ -220,8 +221,8 @@ SNOW::SNOW
 */
 SNOW::SNOW( ccStream *ccs, int tp )
 {
-    float r;
     int rd;
+    float r;
 
     type = tp;
     switch ( type )
@@ -528,7 +529,8 @@ void CLOUD::SetPos()
         p = fieldrand( 400 );
         pos[2] = ( p - 200 ) + ppos[2];
         speed = fieldrand( 15 ) + 5;
-        rot = (int)fieldrand( 360 );
+        p = fieldrand( 360 );
+        rot = p;
         break;
     case 1:
         p = fieldrand( 25000 );
@@ -539,7 +541,8 @@ void CLOUD::SetPos()
         pos[2] = -800 - p;
         speed = fieldrand( 100 );
         speed += 100;
-        rot = (int)fieldrand( 360 );
+        p = fieldrand( 360 );
+        rot = p;
         break;
     case 2:
         eff->scaleX = 0.5f;
@@ -551,7 +554,8 @@ void CLOUD::SetPos()
         pos[2] = 0.0f;
         speed = fieldrand( 20 );
         speed += 60;
-        rot = (int)fieldrand( 360 );
+        p = fieldrand( 360 );
+        rot = p;
         break;
     case 3:
         sceVu0CopyVector( ppos, plw.pw->pos );
@@ -577,7 +581,8 @@ void CLOUD::SetPos()
         p = fieldrand( 400 );
         pos[2] = ( p - 200 ) + ppos[2];
         speed = fieldrand( 15 ) + 20;
-        rot = (int)fieldrand( 360 );
+        p = fieldrand( 360 );
+        rot = p;
         break;
     }
     eff->rotate = DegToRad( rot );
@@ -718,7 +723,8 @@ static void calcLeafPos( float *pos, float *direc, float range, float speed )
     r = fieldrand( (int)range );
     r = ( r - range / 2.0f ) / 10.0f;
     direc[1] = r;
-    r = -1.0f * ( fieldrand( 5 ) + 1 );
+    r = fieldrand( 5 ) + 1;
+    r = -1.0f * r;
     direc[2] = r * speed;
     direc[3] = 1.0f;
 }

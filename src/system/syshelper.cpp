@@ -55,10 +55,12 @@ ccCmpChunkName
 int ccCmpChunkName( char const *name1, char const *name2 )
 {
     if ( ccChunkNameWord( name1, 0 ) == ccChunkNameWord( name2, 0 ) && ccChunkNameWord( name1, 1 ) == ccChunkNameWord( name2, 1 )
-        && ccChunkNameWord( name1, 2 ) == ccChunkNameWord( name2, 2 )
-        && ( ( ccChunkNameWord( name1, 3 ) ^ ccChunkNameWord( name2, 3 ) ) & 0xffffffffffff ) == 0 )
+        && ccChunkNameWord( name1, 2 ) == ccChunkNameWord( name2, 2 ) )
     {
-        return 1;
+        if ( ( ( ccChunkNameWord( name1, 3 ) ^ ccChunkNameWord( name2, 3 ) ) & 0xffffffffffff ) == 0 )
+        {
+            return 1;
+        }
     }
     return 0;
 }

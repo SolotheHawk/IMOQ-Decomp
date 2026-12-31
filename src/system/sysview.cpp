@@ -191,7 +191,8 @@ void ccView::SetView( ccCam const &cam, float (*mat)[4] )
     fview[3][2] = 0.0f;
     fview[3][3] = 1.0f;
     sceVu0ApplyMatrix( viewVector, s->m2, lightVector );
-    proj = tanf( cam.viewRange * 0.017453292f / 2.0f );
+    proj = cam.viewRange * 0.017453292f / 2.0f;
+    proj = tanf( proj );
     proj = 2.0f * proj;
     proj = (float)ccSys->screenW / proj;
     screenZ = proj;

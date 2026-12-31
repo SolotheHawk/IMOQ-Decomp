@@ -279,10 +279,10 @@ ROOTTOWN02::DrawBG
 */
 void ROOTTOWN02::DrawBG()
 {
-    ccDummyPosChunk *dmy;
-    ccMaterial *mat;
     float pos[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    ccMaterial *mat;
+    ccDummyPosChunk *dmy;
     static float v2 = 0.0f;
     static float v[2];
 

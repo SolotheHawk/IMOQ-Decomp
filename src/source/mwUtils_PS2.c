@@ -24,7 +24,7 @@ mwBload
 int mwBload( char *pFilePath, void *pAddress )
 {
     int rfd;
-    void *pBuffer;  // recorded by the debug info, never used
+    void *pBuffer;
     int size;
     int size2;
     unsigned char argp[16];
@@ -38,12 +38,13 @@ int mwBload( char *pFilePath, void *pAddress )
     }
     if ( size > 0 )
     {
+        pBuffer = pAddress;
         size2 = size;
         // RULE-EXCEPTION: R17, PROVISIONAL-CAST: mwBload (AGENTS.md; to be revisited)
         // retail stores through the address it then passes, which only a pointer conversion gives, here and in mpeg.cpp's ccDecodeMpeg
         *(unsigned char *)argp = 16;
         sceDevctl( "cdrom0:", 0x4382, argp, 1, 0, 0 );
-        size = sceRead( rfd, pAddress, size );
+        size = sceRead( rfd, pBuffer, size );
         if ( size >= 0 && size != size2 )
         {
             size = -1;

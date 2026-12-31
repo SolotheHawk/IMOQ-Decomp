@@ -125,19 +125,21 @@ void ccStreamLoadPlay::WaitEnd()
             }
             goto cancel;
         }
-        else if ( !( ccsTbl[decodeNum].flag & 0x80 ) && frameStart == 1 &&
-                  ( ( ( ~ccsTbl[decodeNum].flag & 0x40 ) && ( ccSys->pad[0].push & saveData->assignPADcancel ) ) ||
-                    ( ( ccsTbl[decodeNum].flag & 0x40 ) && ( ccSys->pad[0].push & 0x800 ) ) ) )
+        else if ( !( ccsTbl[decodeNum].flag & 0x80 ) && frameStart == 1 )
         {
-        cancel:
-            canselFlag = 1;
-            if ( decodeNum == readNum )
+            if ( ( ( ~ccsTbl[decodeNum].flag & 0x40 ) && ( ccSys->pad[0].push & saveData->assignPADcancel ) ) ||
+                 ( ( ccsTbl[decodeNum].flag & 0x40 ) && ( ccSys->pad[0].push & 0x800 ) ) )
             {
-                ResetPause();
+            cancel:
+                canselFlag = 1;
+                if ( decodeNum == readNum )
+                {
+                    ResetPause();
+                }
+                ExitScene();
+                eventMsg = -1;
+                strEffectStopFlag = 1;
             }
-            ExitScene();
-            eventMsg = -1;
-            strEffectStopFlag = 1;
         }
         PrtBlock( 5, 6 );
         ccBreathThread( 1 );
@@ -161,9 +163,12 @@ ccStreamLoadPlay::CheckPause
 */
 ccStream *ccStreamLoadPlay::CheckPause()
 {
-    if ( ( ccsTbl[readNum].flag & 0x20 ) && readNum == sceneNum )
+    if ( ccsTbl[readNum].flag & 0x20 )
     {
-        return ccsTbl[sceneNum].adrs;
+        if ( readNum == sceneNum )
+        {
+            return ccsTbl[sceneNum].adrs;
+        }
     }
     return 0;
 }
@@ -175,7 +180,6 @@ ccStreamLoadPlay::PrtBlock
 */
 void ccStreamLoadPlay::PrtBlock( int , int  )
 {
-
 }
 
 /*
@@ -442,10 +446,13 @@ void ccStreamLoadPlay::DecodeThread( ccTscb *tsm )
         ccsadrs = ccsTbl[decodeNum].adrs;
         while ( !( ccsadrs->state & 0x20 ) )
         {
-            if ( ( sceneFlag & 4 ) && ( ccsadrs->state & 0x10 ) )
+            if ( sceneFlag & 4 )
             {
-                ccsadrs->reader->EndReadBlock();
-                goto release;
+                if ( ccsadrs->state & 0x10 )
+                {
+                    ccsadrs->reader->EndReadBlock();
+                    goto release;
+                }
             }
             if ( ( ccsTbl[decodeNum].type == -2 && pauseFlag ) || canselFlag )
             {
@@ -558,7 +565,6 @@ inline void ccStreamLoadPlay::StartLoadThread()
     tsm1->SetParam( 0, (int)this );
     tsm1->SetParam( 1, 0 );
 }
-
 
 /*
 ================

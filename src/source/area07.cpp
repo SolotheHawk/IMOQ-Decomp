@@ -109,6 +109,9 @@ EVENTAREA07::ChangeBlock
 void EVENTAREA07::ChangeBlock( int block )
 {
     int i;
+    int r;
+    int g;
+    int b;
     ccDistantLight *dist;
     ccOmniLight *omni;
     float amb[4];
@@ -146,9 +149,6 @@ void EVENTAREA07::ChangeBlock( int block )
     if ( block == 0 )
     {
         unsigned int fogcolor;
-        int r;
-        int g;
-        int b;
 
         r = 230;
         g = 250;

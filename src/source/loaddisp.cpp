@@ -184,9 +184,9 @@ void ccLoadDisp::townSetup()
         kanji[i]->SetLayer( loadLayer );
         kanji[i]->SetKt( 2 );
     }
-    towntype = worldman->GetTownType();
-    strcpy( dest1, townNameTbl[towntype * 3] );
-    strcpy( dest2, townNameTbl[towntype * 3 + 1] );
+    towntype = worldman->GetTownType() * 3;
+    strcpy( dest1, townNameTbl[towntype] );
+    strcpy( dest2, townNameTbl[towntype + 1] );
     x1 = 256.0f - (float)ccKanjiStrWidth( dest1, 2 ) / 2.0f;
     y1 = 168.0f;
     x2 = 256.0f - (float)ccKanjiStrWidth( dest2, 2 ) / 2.0f;

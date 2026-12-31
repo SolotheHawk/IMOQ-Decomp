@@ -154,8 +154,7 @@ void ccThToppageCtrl::_ChangeMode( int mode )
     m_anmNeutral->SetAnm( ccStream::GetCCSAdrs( "xdttopen0" ), nameTbl[volumeNum - 1], 0 );
     if ( mode == 1 )
     {
-        cmnd = m_bc->CheckNewMessage();
-        if ( cmnd )
+        if ( m_bc->CheckNewMessage() )
         {
             m_bBBSNew = 1;
         }
@@ -166,7 +165,8 @@ void ccThToppageCtrl::_ChangeMode( int mode )
     }
     else if ( mode == 2 )
     {
-        if ( m_cmd != 1 )
+        cmnd = m_cmd;
+        if ( cmnd != 1 )
         {
             ccSoundFadeOut();
         }

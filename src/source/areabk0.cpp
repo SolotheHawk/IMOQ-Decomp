@@ -476,13 +476,19 @@ void EVENTAREAB8::Move()
     if ( game->field != 9 )
     {
         discCnt++;
-        if ( game->field == 10 && discCnt == 3 )
+        if ( game->field == 10 )
         {
-            discCnt = 2;
+            if ( discCnt == 3 )
+            {
+                discCnt = 2;
+            }
         }
-        if ( game->field == 11 && discCnt == 4 )
+        if ( game->field == 11 )
         {
-            discCnt = 3;
+            if ( discCnt == 4 )
+            {
+                discCnt = 3;
+            }
         }
     }
 }

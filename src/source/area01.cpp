@@ -41,7 +41,6 @@ LIGHT_INFO eventarea01Light[11] =
     { 1, "LGT_se1_1omn10" },
 };
 
-
 /*
 ================
 EVENTAREA01::EVENTAREA01
@@ -60,7 +59,6 @@ EVENTAREA01::EVENTAREA01()
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     unsigned int fogcolor;
     ccDummyPosRotChunk *dmy;
-    ccDummyPosChunk *dmyPos;
 
     ccs = ccStream::GetCCSAdrs( "se1_1" );
     r = 30;
@@ -145,7 +143,7 @@ EVENTAREA01::EVENTAREA01()
     }
     for ( i = 0; i < 7; i++ )
     {
-        dmyPos = (ccDummyPosChunk *)ccs->GetChunk( effPosName[i] );
+        ccDummyPosChunk *dmyPos = (ccDummyPosChunk *)ccs->GetChunk( effPosName[i] );
         sceVu0CopyVector( effPos[i], dmyPos->pos );
     }
 }

@@ -133,27 +133,30 @@ float ccLandHitCheck2( float *pos, float offsetZ, unsigned int mask )
     z = sp->e[2] + offsetZ;
     sp->e[2] = z;
     d = ccHitCheckLM2( sp->s, sp->e, mask );
-    if ( game->area == 1 && !worldman->CheckEventArea() )
+    if ( game->area == 1 )
     {
-        d2 = ccSetGroundHeight( sp->mp[0], sp->mp[1] );
-        if ( d == -1.0f )
+        if ( !worldman->CheckEventArea() )
         {
-            if ( d2 >= z )
+            d2 = ccSetGroundHeight( sp->mp[0], sp->mp[1] );
+            if ( d == -1.0f )
+            {
+                if ( d2 >= z )
+                {
+                    result = d2;
+                }
+            }
+            else if ( d2 >= z && d2 > sp->e[2] )
             {
                 result = d2;
             }
-        }
-        else if ( d2 >= z && d2 > sp->e[2] )
-        {
-            result = d2;
-        }
-        else if ( sp->e[2] >= z && sp->e[2] > d2 )
-        {
-            result = sp->e[2];
-        }
-        if ( result != -1.0f )
-        {
-            goto done;
+            else if ( sp->e[2] >= z && sp->e[2] > d2 )
+            {
+                result = sp->e[2];
+            }
+            if ( result != -1.0f )
+            {
+                goto done;
+            }
         }
     }
     if ( d != -1.0f && sp->e[2] >= z )

@@ -151,3 +151,39 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Left, layout only: `ccPageNum( ... ) * 64` on two lines (SetScreenModeMain), CompleteChunk 2865 (`n` and its test on one line).
 - `calls` rows of ConvALCNum_*, ApplyClump, ~ccAnm, DelModelChunk, DelSceneObject, DecodeF_Note, PlayScene: only delay slots and one register order of the older
   compiler; the calls and their order are the same. ccAnmFindCntIndex with `return` in the loop 3, `| 1` 1 unpaired; index, pointer, reference: no difference.
+
+## Conditions and statements (the `S` rows of every unit)
+- **Two `&&` conditions on two retail lines are two nested `if`s, not one wrapped condition.** Some 55 `if`s of the lane changed, all exact. Evidence: the original
+  put its brace at the end of the line (`} else if` shares a line with the statement before it), so a nested `if` stands on the very next line; after
+  the block, retail's next line number leaves room for both closing braces, in seven places for exactly those and no blank line (town03 1012, dungeon 3158, 3221, 7373,
+  7417, message 909, world 3609); in ccDeleteThread, EVENTAREAB8::Move and ~FOBJECT2 the second line holds the test and its statement; ConditionTimeCount's second
+  line holds `ccMenu != 0` with the CheckMenuType test after it; CalcBattleDamage 1868/1869 had tested PPcount, PP and maxPP twice: once in each `if`.
+  Which `&&` is the border was taken from the instructions' lines. Vol. 2's distance didn't change where it was tried (about ten of them). **For the orchestrator:** the units of the other lanes
+  have the same rows (`lines -m`, `S` on an `if` with `&&`).
+- A `for` whose set-up, test and step have lines of their own is a `while` (gamectrl's walks of the target lists, DrawCircleOnMiniMap).
+- `x = y = 1.0f;` is two statements (opening, fractal, ccEntryFlyFontNew, CLOUD::SetPos); `x = f(); x &= 3;` (changeRoute), `* 3` (townSetup),
+  `r = -1.0f * r;` (snow), `proj = tanf( proj );` in ccView::SetView. calcLeafPos, CheckSceneReplace, CollisionDetection, ccTransCode2Name, ConditionBattleEffect
+  and cameraSoftResetParam match in Outbreak and Quarantine since then.
+- Locals that had no use before and have one now: `deg0` and `cofst` (cameraPosCalc), `pcdist`, `step`, `bp` (rtownnpc), `openfile` (ccFileListLoad), `limit`
+  (ccChar::Draw), `t` (ConditionBattleEffect: the type, not the job), `tpc` (the result of ccCalcTagPosChar), `cmnd` (_ChangeMode: `m_cmd`),
+  `pBuffer` (mwBload: the address parameter; it isn't what stores through `argp`: 1 unpaired, so the marker stays), `z` (FCOVER::SetPosition: the parameter is set to 2.5).
+- `bgcol = ccSys->bgColor;` before the test (DUNGEON::Draw) and, unused, in WORLD_MAN::RoomSelect, where retail loads ccSys on that line. ccGetBGColor
+  (invented) is gone.
+- ccCamDegMin fits cameraSoftResetParam as well, with `dd = 1950.0f; df = ( dd - dist ) / ( dd - 280.0f );`.
+- ccDrawPacket::ReleaseCheckWork (invented) is gone: its statements have three lines. `i` holds the size (its recorded register); that `i` was used isn't proven.
+- collisionQM: the three zero tests of an edge have an empty block and an `else` two lines below: the branch's target carries the `else`'s line. A negated
+  condition, `||`, `goto` or wrapping keep the row.
+- ccKanji::Init: `scw` and `sch` recorded, unread; the 8 of `new` is loaded on a line of its own, so one of the two is set to 8. Which one isn't known.
+- ccRestoreSpcCondition: `return` for the event, then the second test (six lines apart).
+- Declaration orders of all units but four functions as recorded. DrawMap of town02, 04 and 05: retail declares `px` first and spills `py`; with that order ours spills
+  the other one (declared at use, other conditions, no casts: 8 to 34 unpaired). RequestStrPlayGH: `afterEventArea` isn't exact in retail's place.
+
+### Left as it is
+- `calls` rows: ChangeRequest (another overload in the older version), DrawRock, `_Random` (Vol. 2's Japanese font code), strdemo's
+  Func_str9001, 0350, 0130, 0301 (the older compiler's array construction): nothing to change.
+- FileReadTh, ccLoadStreamOnMemReadTh: `( rsize + 2047 ) / 2048` has a line of its own, but no recorded local takes it (`sect`, `rsize`, `blocksize`: 4 to 26 unpaired;
+  a new local is exact and unrecorded).
+- SetReadPointer: `cnt /= blockSize` is exact and gives `cnt` a register retail doesn't record. PlayThread 665: `data` or a wrapped call, same rows.
+- SetAnalogStick (StickPow written out leaves an unrecorded `n`), NOISE (`DungeonFogOff` written out 4 unpaired), collisionLM and collisionQM 1258 and 1470 (`||` with
+  its second half three lines below), ccMaterial::Init (two nested tests with one `else`), ccChatMsg::Disp 940 (only the load of the party's first member),
+  ccChar::Draw 492 and boss.cpp's twin (only the load of `game->area`).

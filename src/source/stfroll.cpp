@@ -48,6 +48,8 @@ ccTransCode2Name
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize )
 {
     int writeIndex;
+    char *playerName;
+    char *playerRealName;
     int i;
 
     writeIndex = 0;
@@ -62,7 +64,7 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
             if ( inBuffer[i + 1] == '0' )
             {
                 int readIndex = 0;
-                char *playerName = saveData->GetPlName();
+                playerName = saveData->GetPlName();
 
                 for ( ;; )
                 {
@@ -77,7 +79,7 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
             else if ( inBuffer[i + 1] == '1' )
             {
                 int readIndex = 0;
-                char *playerRealName = saveData->GetPlRealName();
+                playerRealName = saveData->GetPlRealName();
 
                 for ( ;; )
                 {
@@ -519,15 +521,15 @@ ccThStaffRollCtrl::_Fix
 void ccThStaffRollCtrl::_Fix()
 {
     ccThStaffRollLine *line;
+    int i;
     int allOut = 0; // the debug info records it; nothing reads it
     float t;
     float bgt;
-    ccMask *maskBG;
 
     line = m_lineTbl;
     t = m_transparency;
     bgt = m_bgTransparency;
-    for ( int i = 0; i < 19; i++ )
+    for ( i = 0; i < 19; i++ )
     {
         line->m_transparency = 1.0f;
         line->DrawFix();
@@ -542,7 +544,7 @@ void ccThStaffRollCtrl::_Fix()
         line->DrawBackShadow( m_maskBackShadow );
         line++;
     }
-    maskBG = m_maskBG;
+    ccMask *maskBG = m_maskBG;
     maskBG->SetTransp( m_bgTransparency );
     maskBG->SetUV( 0, 0 );
     maskBG->SetDrawSize( 512.0f, 384.0f );

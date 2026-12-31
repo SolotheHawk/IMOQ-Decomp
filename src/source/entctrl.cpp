@@ -1520,8 +1520,10 @@ void ccEntryCtrl::initEntryCCS()
         {
             ccGetNameCCS( ccsName, &ent->fileList );
             ent->ccsc = ccStream::GetCCSAdrs( ccsName );
+            int ctype;
             ccFileList bossFileList = { 13, "EUGX.CCS" };
-            int ctype = enemyTbl[i].param.base.type;
+
+            ctype = enemyTbl[i].param.base.type;
             if ( ctype == 64 )
             {
                 // RULE-EXCEPTION: R17, LOCAL-ALIGNMENT: as above
@@ -2716,7 +2718,6 @@ void ccThEntryCtrlDelete( void *t )
     }
 }
 
-
 /*
 ================
 ccThDrainEnemy
@@ -2797,7 +2798,11 @@ void ccThDrainEnemy( void *data )
     while ( 1 )
     {
         tsm->Breath( 1 );
-        if ( !strmccs->GetCCSAdrs( strmccs ) || !( strmccs->state & 0x40 ) )
+        if ( !strmccs->GetCCSAdrs( strmccs ) )
+        {
+            break;
+        }
+        if ( !( strmccs->state & 0x40 ) )
         {
             break;
         }

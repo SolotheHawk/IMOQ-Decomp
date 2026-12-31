@@ -421,127 +421,130 @@ void ccPad::Read()
     int pf;
     int nowid;
 
-    if ( connect != PADCON_NONE && connect != PADCON_CLOSED )
+    if ( connect != PADCON_NONE )
     {
-        p0 = 0;
-        pf = 0;
-        status = scePadGetState( port, slot );
-        switch ( status )
+        if ( connect != PADCON_CLOSED )
         {
-        case scePadStateDiscon:
-            connect = PADCON_FOUND;
-            id = 0;
-            break;
-        case scePadStateStable:
-        case scePadStateFindCTP1:
-            if ( scePadRead( port, slot, data ) )
+            p0 = 0;
+            pf = 0;
+            status = scePadGetState( port, slot );
+            switch ( status )
             {
-                nowid = data[1] >> 4;
-                if ( connect == PADCON_FOUND || ( nowid != id && nowid == 7 ) )
+            case scePadStateDiscon:
+                connect = PADCON_FOUND;
+                id = 0;
+                break;
+            case scePadStateStable:
+            case scePadStateFindCTP1:
+                if ( scePadRead( port, slot, data ) )
                 {
-                    connect = PADCON_IDENT;
-                    id = nowid;
-                }
-                else if ( connect == PADCON_READY && press == 1 && data[1] == 0x73 )
-                {
-                    connect = PADCON_IDENT;
-                    id = nowid;
-                }
-                else if ( connect == PADCON_READY )
-                {
-                    p0 = ( ( data[2] << 8 ) | data[3] ) ^ 0xffff;
-                    if ( data[1] == 0x79 )
+                    nowid = data[1] >> 4;
+                    if ( connect == PADCON_FOUND || ( nowid != id && nowid == 7 ) )
                     {
-                        pf = 1;
-                        for ( int i = 0; i < 12; i++ )
-                        {
-                            pow[i] = data[i + 8];
-                        }
+                        connect = PADCON_IDENT;
+                        id = nowid;
                     }
-                    if ( nowid == 5 || nowid == 7 )
+                    else if ( connect == PADCON_READY && press == 1 && data[1] == 0x73 )
                     {
-                        if ( SetAnalogStick( &dircL, &powL, data[6], data[7] ) )
+                        connect = PADCON_IDENT;
+                        id = nowid;
+                    }
+                    else if ( connect == PADCON_READY )
+                    {
+                        p0 = ( ( data[2] << 8 ) | data[3] ) ^ 0xffff;
+                        if ( data[1] == 0x79 )
+                        {
+                            pf = 1;
+                            for ( int i = 0; i < 12; i++ )
+                            {
+                                pow[i] = data[i + 8];
+                            }
+                        }
+                        if ( nowid == 5 || nowid == 7 )
+                        {
+                            if ( SetAnalogStick( &dircL, &powL, data[6], data[7] ) )
+                            {
+                                SetDigitalStick( p0 );
+                            }
+                            else if ( ( p0 & 0xf000 ) == 0 )
+                            {
+                                if ( dircL > 2.7488937f )
+                                {
+                                    p0 |= 0x1000;
+                                }
+                                else if ( dircL > 1.9634955f )
+                                {
+                                    p0 |= 0x9000;
+                                }
+                                else if ( dircL > 1.1780972f )
+                                {
+                                    p0 |= 0x8000;
+                                }
+                                else if ( dircL > 0.3926991f )
+                                {
+                                    p0 |= 0xc000;
+                                }
+                                else if ( dircL > -0.3926991f )
+                                {
+                                    p0 |= 0x4000;
+                                }
+                                else if ( dircL > -1.1780972f )
+                                {
+                                    p0 |= 0x6000;
+                                }
+                                else if ( dircL > -1.9634955f )
+                                {
+                                    p0 |= 0x2000;
+                                }
+                                else if ( dircL > -2.7488937f )
+                                {
+                                    p0 |= 0x2000;
+                                }
+                                else
+                                {
+                                    p0 |= 0x1000;
+                                }
+                            }
+                            SetAnalogStick( &dircR, &powR, data[4], data[5] );
+                        }
+                        else
                         {
                             SetDigitalStick( p0 );
+                            dircR = 0.0f;
+                            powR = 0;
                         }
-                        else if ( ( p0 & 0xf000 ) == 0 )
-                        {
-                            if ( dircL > 2.7488937f )
-                            {
-                                p0 |= 0x1000;
-                            }
-                            else if ( dircL > 1.9634955f )
-                            {
-                                p0 |= 0x9000;
-                            }
-                            else if ( dircL > 1.1780972f )
-                            {
-                                p0 |= 0x8000;
-                            }
-                            else if ( dircL > 0.3926991f )
-                            {
-                                p0 |= 0xc000;
-                            }
-                            else if ( dircL > -0.3926991f )
-                            {
-                                p0 |= 0x4000;
-                            }
-                            else if ( dircL > -1.1780972f )
-                            {
-                                p0 |= 0x6000;
-                            }
-                            else if ( dircL > -1.9634955f )
-                            {
-                                p0 |= 0x2000;
-                            }
-                            else if ( dircL > -2.7488937f )
-                            {
-                                p0 |= 0x2000;
-                            }
-                            else
-                            {
-                                p0 |= 0x1000;
-                            }
-                        }
-                        SetAnalogStick( &dircR, &powR, data[4], data[5] );
-                    }
-                    else
-                    {
-                        SetDigitalStick( p0 );
-                        dircR = 0.0f;
-                        powR = 0;
                     }
                 }
+                break;
             }
-            break;
-        }
-        if ( pf == 0 )
-        {
-            for ( int i = 0; i < 12; i++ )
+            if ( pf == 0 )
             {
-                pow[i] = 0;
+                for ( int i = 0; i < 12; i++ )
+                {
+                    pow[i] = 0;
+                }
             }
-        }
-        push = ~direct & p0;
-        unpush = direct & ~p0;
-        if ( p0 != 0 && p0 == direct )
-        {
-            if ( repeatCnt < 15 )
+            push = ~direct & p0;
+            unpush = direct & ~p0;
+            if ( p0 != 0 && p0 == direct )
             {
-                repeatCnt++;
-                repeat = 0;
+                if ( repeatCnt < 15 )
+                {
+                    repeatCnt++;
+                    repeat = 0;
+                }
+                else
+                {
+                    repeat = p0;
+                }
             }
             else
             {
                 repeat = p0;
+                repeatCnt = 0;
             }
+            direct = p0;
         }
-        else
-        {
-            repeat = p0;
-            repeatCnt = 0;
-        }
-        direct = p0;
     }
 }
 

@@ -193,9 +193,12 @@ void ccGameOverNoise::NOISE()
     }
     if ( noiztime > 0 )
     {
-        if ( noiztime % 10 == 1 && S_Sw == 0 )
+        if ( noiztime % 10 == 1 )
         {
-            ccSeOn( 94 );
+            if ( S_Sw == 0 )
+            {
+                ccSeOn( 94 );
+            }
         }
         if ( RnSW <= 0 )
         {

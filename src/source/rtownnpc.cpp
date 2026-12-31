@@ -48,7 +48,6 @@ static unsigned char talkFlagChatPC;
 static ccRtownPC *rtpcPtr;
 static int rtpcChatCnt[3];
 
-
 static char *rtpcCcsName[49] =
 {
     "ctwit",
@@ -1063,9 +1062,10 @@ changeTEX
 static void changeTEX( ccEntry *ent, ccClump *clump )
 {
     ccStream *ccsc;
-    char *cp;
-    ccTexChunk *clut;
     ccMaterialChunk *mater;
+    ccTexChunk *clut;
+    char *cp;
+
     ccsc = ent->ccsc;
     cp = ent->clut;
     if ( *cp )
@@ -1109,7 +1109,7 @@ void ccRtownPC::move()
 {
     float ds;
     float deg;
-    float pcdist = 0.0f;                     // recorded, nothing reads it
+    float pcdist;
     unsigned short deg0;
     unsigned short deg1;
     char *words;
@@ -1194,7 +1194,8 @@ void ccRtownPC::move()
     hitAttribute = checkHitResultAttlibute();
     if ( posCnt == 60 )
     {
-        if ( ccGetDist3D( pos, oldPos ) > 100.0f )
+        pcdist = ccGetDist3D( pos, oldPos );
+        if ( pcdist > 100.0f )
         {
             posCnt = 0;
             changeRouteCnt = 0;
@@ -1770,7 +1771,8 @@ void ccRtownPC::changeRoute( int changetype )
     navi.finishFlag = 1;
     do
     {
-        randomize = ccRand() & 3;
+        randomize = ccRand();
+        randomize &= 3;
         targetNum = markPos[randomize];
     } while ( targetNum == targetNumOld );
     targetNumStart = targetNumOld;
@@ -1796,9 +1798,10 @@ void ccRtownPC::returnRoute()
     int markNum;
     navi.finishFlag = 1;
     ccNaviGetLandmarkPos( pos2, targetNumStart );
-    if ( navi.landmark < 2 )
+    step = navi.landmark;
+    if ( step < 2 )
     {
-        step = 1;                            // recorded, nothing reads it
+        step = 1;                            // nothing reads it
     }
     markNum = targetNumStart;
     targetNum = markNum;
@@ -1817,12 +1820,13 @@ rtpcCheckNote
 */
 static void rtpcCheckNote( ccAnmNote *note )
 {
-    ccCharBaseParam *bp = 0;                 // recorded, nothing reads it
+    ccCharBaseParam *bp;
 
     switch ( note->event )
     {
     case 1:
     case 2:
+        bp = rtpcPtr->base;                  // nothing reads it
         ccSeSetParamPC( note->param, rtpcPtr, rtpcPtr->ccsType );
         ccEffPawSmoke( rtpcPtr, rtpcPtr->walkSpd );
         break;

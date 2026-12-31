@@ -546,8 +546,6 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
         {
             ccBufferSamplingPacket1 *bs1;
             ccBufferSamplingPacket2 *bs2;
-            int iw;
-            int ih;
             struct S
             {   // size 0xb0
                 int wpos[4];                                 // 0x00
@@ -560,6 +558,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
                 int i0[4];                                   // 0xa0
             };
             S *s;
+            int iw;
+            int ih;
             float w;
             float h;
             int thw;
@@ -715,8 +715,7 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
                                                        ccDrawPacket::checkSize );
         if ( pk0 )
         {
-            float w;
-            float h;
+            ccBufferSamplingPacket0 *bs0;
             struct S
             {   // size 0xb0
                 int wpos[4];                                 // 0x00
@@ -729,7 +728,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
                 int i0[4];                                   // 0xa0
             };
             S *s;
-            ccBufferSamplingPacket0 *bs0;
+            float w;
+            float h;
 
             _sceDmaTag *tag0 = ccSetCntTag( &pk0->bs0.nextTag, 20 );
             layer->packetCtrl.AddPacketFront( &pk0->bs0.nextTag, tag0 );

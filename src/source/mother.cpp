@@ -280,7 +280,11 @@ int ccGame::CheckSceneReplace()
     {
         return 1;
     }
-    return CompDungeon() == 0;
+    if ( CompDungeon() == 0 )
+    {
+        return 1;
+    }
+    return 0;
 }
 
 /*
@@ -518,40 +522,46 @@ restart:
             ccDeleteAllThread();
             break;
         default:
-            if ( eventMng->enablePhase >= 4 && game->pauseFlag == 0 && PadOn( &ccSys->pad[0] ) == 0 )
+            if ( eventMng->enablePhase >= 4 )
             {
-                game->StopFlip();
-                evTscb->mask &= ~2;
-                ccSleepThread( evTscb );
-                fn = game->fade->EntryFade( 1, 0, 0x58000000 );
-                for ( ;; )
+                if ( game->pauseFlag == 0 )
                 {
-                    game->fade->SendPacket();
-                    fb = font;
-                    font = fontSys;
-                    font->SetType( 1 );
-                    SetFontAlpha( font, 128 );
-                    SetFontCell( font, 16.0f, 10.0f );
-                    SetFontColor( font, 20 );
-                    ccMakeFontStr( "P A U S E" );
-                    font->SetType( 0 );
-                    if ( PadOn( &ccSys->pad[0] ) )
+                    if ( PadOn( &ccSys->pad[0] ) == 0 )
                     {
-                        SetFontCell( font, 18.0f, 16.0f );
-                        ccMakeFontStr( "START button: Retun to game" );
-                        SetFontColor( font, 7 );
-                        if ( ccSys->pad[0].push & 0x800 )
+                        game->StopFlip();
+                        evTscb->mask &= ~2;
+                        ccSleepThread( evTscb );
+                        fn = game->fade->EntryFade( 1, 0, 0x58000000 );
+                        for ( ;; )
                         {
-                            break;
+                            game->fade->SendPacket();
+                            fb = font;
+                            font = fontSys;
+                            font->SetType( 1 );
+                            SetFontAlpha( font, 128 );
+                            SetFontCell( font, 16.0f, 10.0f );
+                            SetFontColor( font, 20 );
+                            ccMakeFontStr( "P A U S E" );
+                            font->SetType( 0 );
+                            if ( PadOn( &ccSys->pad[0] ) )
+                            {
+                                SetFontCell( font, 18.0f, 16.0f );
+                                ccMakeFontStr( "START button: Retun to game" );
+                                SetFontColor( font, 7 );
+                                if ( ccSys->pad[0].push & 0x800 )
+                                {
+                                    break;
+                                }
+                            }
+                            font = fb;
+                            tsm->Breath( 1 );
                         }
+                        game->fade->DeleteFade( fn );
+                        game->CloseFade();
+                        ccWakeThread( evTscb );
+                        evTscb->mask |= 2;
                     }
-                    font = fb;
-                    tsm->Breath( 1 );
                 }
-                game->fade->DeleteFade( fn );
-                game->CloseFade();
-                ccWakeThread( evTscb );
-                evTscb->mask |= 2;
             }
             break;
         }
@@ -901,7 +911,11 @@ static void ccSetupGameCtrl()
                 }
                 for ( ;; )
                 {
-                    if ( strPtr == 0 || strPtr->CheckPause() )
+                    if ( strPtr == 0 )
+                    {
+                        break;
+                    }
+                    if ( strPtr->CheckPause() )
                     {
                         break;
                     }
@@ -909,14 +923,17 @@ static void ccSetupGameCtrl()
                 }
             }
             ccLoadResourceFL();
-            if ( game->setupMode && strPtr )
+            if ( game->setupMode )
             {
-                strPtr->ResetPause();
-                while ( tscb->param[0] != -1 )
+                if ( strPtr )
                 {
-                    ccBreathThread( 1 );
+                    strPtr->ResetPause();
+                    while ( tscb->param[0] != -1 )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                    ccDeleteThread( tscb );
                 }
-                ccDeleteThread( tscb );
             }
             game->SetEnableReset( 1 );
             initHitCheck();

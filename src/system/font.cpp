@@ -332,10 +332,10 @@ ccKanji::Init
 */
 void ccKanji::Init( int l, int m )
 {
-    int sch;
-    int scw;
-    int sth;
     int stw;
+    int sth;
+    int scw;
+    int sch;
 
     SetPrim( m, 0 );
     kt = 0;
@@ -349,6 +349,10 @@ void ccKanji::Init( int l, int m )
     tex0.TBW = tex0.TBW >> 1;
     stw = 1 << tex0.TW;
     sth = 1 << tex0.TH;
+    // the debug info records scw and sch, and nothing reads them; retail loads the 8 on a line of its own, before the one
+    // of `new`, so one of the two is set to 8 there: which one, and what the other gets, isn't known
+    scw = 8;
+    sch = 0;
     bltGrp = new ccBltGrp;
     biT = new ccBltData( 0, tex0.PSM, stw, sth );
     bltGrp->AddBltInfo( biT );

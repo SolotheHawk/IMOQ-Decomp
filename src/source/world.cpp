@@ -207,7 +207,8 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
         minimap->SetTexel( 88, 8 );
         minimap->SetSize( 4, 4 );
     }
-    for ( temp = g_entCtrl->mcHead; temp; temp = temp->next )
+    temp = g_entCtrl->mcHead;
+    while ( temp )
     {
         if ( worldman->fieldMapMode == 1 )
         {
@@ -257,6 +258,7 @@ void WORLD::DrawCircleOnMiniMap( int subx, int suby, int *xpos, int *ypos )
             }
             minimap->MakePacket( 0, 1 );
         }
+        temp = temp->next;
     }
 }
 
@@ -667,11 +669,14 @@ void WORLD::Quit()
     delete bird;
     delete worldman->mapLayer;
     delete lgtAnm;
-    if ( ( worldman->GetTime() == 2 || isHacked == 3 ) && worldman->GetFieldType() != 9 )
+    if ( worldman->GetTime() == 2 || isHacked == 3 )
     {
-        for ( i = 0; i < 5; i++ )
+        if ( worldman->GetFieldType() != 9 )
         {
-            delete firefly[i];
+            for ( i = 0; i < 5; i++ )
+            {
+                delete firefly[i];
+            }
         }
     }
     if ( worldman->GetFieldType() == 9 )
@@ -857,8 +862,6 @@ void WORLD::Init()
     int g;
     int b;
     unsigned int fogcolor;
-    ccDistantLight *light;
-    ccTexChunk *texc;
 
     texChunk = 0;
     fireNum = 0;
@@ -996,6 +999,7 @@ void WORLD::Init()
         BG[5]->SetFogSw( 0 );
     }
     float ambient[4];
+    ccDistantLight *light;
 
     fogcolor = r | ( ( b << 16 ) | ( g << 8 ) );
     if ( isHacked == 2 )
@@ -1140,7 +1144,7 @@ void WORLD::Init()
         obj->Duplicate( 8200 );
         desc.Init( 80, 0, 7, 7, 112, 0 );
         desc.pos[0].Set( 896, 0 );
-        texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
+        ccTexChunk *texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
         texChunk = texc;
         ChangeObjTex( obj, texChunk );
     }
@@ -1392,18 +1396,21 @@ void WORLD::Generate()
             for ( i = 0; i < 40; i++ )
             {
                 if ( field->check[i][j] == 0 && field->check[i + 1][j] == 0 && field->check[i][j + 1] == 0
-                    && field->check[i + 1][j + 1] == 0 && fieldrand( 100 ) > 95 )
+                    && field->check[i + 1][j + 1] == 0 )
                 {
-                    field->CalcWorldMeshPosition( startPos, i, j );
-                    flag = worldman->IsProtectArea();
-                    if ( !flag )
+                    if ( fieldrand( 100 ) > 95 )
                     {
-                        goto found;
-                    }
-                    dist = ccGetDist( startPos, worldman->dungeonPos[0] );
-                    if ( !( dist <= 7000.0f ) )
-                    {
-                        goto found;
+                        field->CalcWorldMeshPosition( startPos, i, j );
+                        flag = worldman->IsProtectArea();
+                        if ( !flag )
+                        {
+                            goto found;
+                        }
+                        dist = ccGetDist( startPos, worldman->dungeonPos[0] );
+                        if ( !( dist <= 7000.0f ) )
+                        {
+                            goto found;
+                        }
                     }
                 }
             }
@@ -1415,11 +1422,13 @@ void WORLD::Generate()
         field->CalcWorldMeshPosition( startPos, 20, 20 );
     }
     worldman->SetStartPos( startPos );
-    if ( ( game->server == 0 || game->server == 1 || game->server == 2 || game->server == 3
-        || game->server == 4 ) && fieldrand( 100 ) > 85 )
+    if ( game->server == 0 || game->server == 1 || game->server == 2 || game->server == 3 || game->server == 4 )
     {
-        tobj = new TOBJ;
-        tobj->Init( tccs, tobjAnm[game->server], game->server );
+        if ( fieldrand( 100 ) > 85 )
+        {
+            tobj = new TOBJ;
+            tobj->Init( tccs, tobjAnm[game->server], game->server );
+        }
     }
     if ( worldman->GetWeather() == 2 || worldman->GetWeather() == 3 )
     {
@@ -1495,12 +1504,14 @@ void WORLD::Generate()
             k--;
         }
     }
-    if ( fieldType == 10 && worldman->GetTime() != 2 && worldman->GetWeather() != 2
-        && worldman->GetWeather() != 3 )
+    if ( fieldType == 10 )
     {
-        bird = new BIRD;
-        bird->Init( effccs, "CMP_sfp8how1", 0 );
-        bird->SetPos( worldman->dungeonPos[0][0], worldman->dungeonPos[0][1] );
+        if ( worldman->GetTime() != 2 && worldman->GetWeather() != 2 && worldman->GetWeather() != 3 )
+        {
+            bird = new BIRD;
+            bird->Init( effccs, "CMP_sfp8how1", 0 );
+            bird->SetPos( worldman->dungeonPos[0][0], worldman->dungeonPos[0][1] );
+        }
     }
     desc.Init( 80, 0, 7, 7, 112, 0 );
     desc.pos[0].Set( 896, 0 );
@@ -1894,9 +1905,9 @@ WORLD::DrawEffect
 */
 void WORLD::DrawEffect()
 {
+    int i;
     int weather = worldman->GetWeather();
     static int sleep = 0;                    // recorded; nothing reads it
-    int i;
     float dist;
     float tmp[4];
     float camPos[4];
@@ -1916,24 +1927,27 @@ void WORLD::DrawEffect()
             ccTransPosW2P( tmp, firePos[i] );
             ccTransPosP2W( firePos[i], tmp );
             dist = ccGetDist( camPos, firePos[i] );
-            if ( dist < 6500.0f && !( ccSys->count & 1 ) )
+            if ( dist < 6500.0f )
             {
-                sceVu0UnitMatrix( lmat );
-                sceVu0RotMatrixX( lmat, lmat, DEG2RAD( (unsigned short)ccRand() ) );
-                sceVu0RotMatrixY( lmat, lmat, DEG2RAD( (unsigned short)ccRand() ) );
-                sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( (unsigned short)ccRand() ) );
-                ccVu0ClearVector( expSpd );
-                expSpd[0] = 10.0f;
-                sceVu0ApplyMatrix( expSpd, lmat, expSpd );
-                sceVu0CopyVector( expPos, firePos[i] );
-                expPos[0] += expSpd[0];
-                expPos[1] += expSpd[1];
-                expPos[2] += expSpd[2];
-                ccVu0ClearVector( expSpd );
-                expSpd[0] = 1.0f;
-                sceVu0ApplyMatrix( expSpd, lmat, expSpd );
-                expSpd[2] += 2.5f;
-                effSmoke( expPos, expSpd, 1.0f, 8, 208, 512, 32 );
+                if ( !( ccSys->count & 1 ) )
+                {
+                    sceVu0UnitMatrix( lmat );
+                    sceVu0RotMatrixX( lmat, lmat, DEG2RAD( (unsigned short)ccRand() ) );
+                    sceVu0RotMatrixY( lmat, lmat, DEG2RAD( (unsigned short)ccRand() ) );
+                    sceVu0RotMatrixZ( lmat, lmat, DEG2RAD( (unsigned short)ccRand() ) );
+                    ccVu0ClearVector( expSpd );
+                    expSpd[0] = 10.0f;
+                    sceVu0ApplyMatrix( expSpd, lmat, expSpd );
+                    sceVu0CopyVector( expPos, firePos[i] );
+                    expPos[0] += expSpd[0];
+                    expPos[1] += expSpd[1];
+                    expPos[2] += expSpd[2];
+                    ccVu0ClearVector( expSpd );
+                    expSpd[0] = 1.0f;
+                    sceVu0ApplyMatrix( expSpd, lmat, expSpd );
+                    expSpd[2] += 2.5f;
+                    effSmoke( expPos, expSpd, 1.0f, 8, 208, 512, 32 );
+                }
             }
         }
     }
@@ -2646,22 +2660,25 @@ void WORLD::SetSpecialObj()
         {
             fobj2[i]->clump->GetObjAdrsF( "OBJ_xgsymb*", 0, &result );
         }
-        if ( result.num && fieldrand( 100 ) > 40 )
+        if ( result.num )
         {
-            k = fieldrand( result.num );
-            coord = (ccCoord *)result.tbl[k].adrs;
-            coord->GetWorldPos( pos );
-            sceVu0AddVector( pos, pos, fobj2[i]->wp );
-            pos[3] = 1.0f;
-            ccEntryParamClear( &param );
-            sceVu0CopyVector( param.pos, pos );
-            param.type = 1;
-            param.id = 18;
-            param.area = 1;
-            param.entRoot = -1;
-            param.areaNum = game->field;
-            param.land = 0;
-            g_entCtrl->entryObject( &param );
+            if ( fieldrand( 100 ) > 40 )
+            {
+                k = fieldrand( result.num );
+                coord = (ccCoord *)result.tbl[k].adrs;
+                coord->GetWorldPos( pos );
+                sceVu0AddVector( pos, pos, fobj2[i]->wp );
+                pos[3] = 1.0f;
+                ccEntryParamClear( &param );
+                sceVu0CopyVector( param.pos, pos );
+                param.type = 1;
+                param.id = 18;
+                param.area = 1;
+                param.entRoot = -1;
+                param.areaNum = game->field;
+                param.land = 0;
+                g_entCtrl->entryObject( &param );
+            }
         }
     }
     for ( j = 0; j < 40; j++ )
@@ -2675,22 +2692,25 @@ void WORLD::SetSpecialObj()
                 {
                     fobj[i][j]->anm->GetSubstAdrs( "OBJ_xgsymb*", &result );
                 }
-                if ( result.num && fieldrand( 100 ) > 40 )
+                if ( result.num )
                 {
-                    k = fieldrand( result.num );
-                    coord = (ccCoord *)result.tbl[k].adrs;
-                    coord->GetWorldPos( pos );
-                    sceVu0AddVector( pos, pos, fobj[i][j]->wp );
-                    pos[3] = 1.0f;
-                    ccEntryParamClear( &param );
-                    sceVu0CopyVector( param.pos, pos );
-                    param.type = 1;
-                    param.id = 18;
-                    param.area = 1;
-                    param.entRoot = -1;
-                    param.areaNum = game->field;
-                    param.land = 0;
-                    g_entCtrl->entryObject( &param );
+                    if ( fieldrand( 100 ) > 40 )
+                    {
+                        k = fieldrand( result.num );
+                        coord = (ccCoord *)result.tbl[k].adrs;
+                        coord->GetWorldPos( pos );
+                        sceVu0AddVector( pos, pos, fobj[i][j]->wp );
+                        pos[3] = 1.0f;
+                        ccEntryParamClear( &param );
+                        sceVu0CopyVector( param.pos, pos );
+                        param.type = 1;
+                        param.id = 18;
+                        param.area = 1;
+                        param.entRoot = -1;
+                        param.areaNum = game->field;
+                        param.land = 0;
+                        g_entCtrl->entryObject( &param );
+                    }
                 }
             }
         }
@@ -2934,7 +2954,6 @@ void WORLD::SetDungeonEnter( int index, FOBJECT_TABLE *tbl )
     int y;
     float dpos[4];
     float dist;
-    ccDummyPosRotChunk *dmy;
 
     for ( i = 0; i <= 0; i++ )
     {
@@ -2984,7 +3003,7 @@ void WORLD::SetDungeonEnter( int index, FOBJECT_TABLE *tbl )
         worldman->dungeonPos[i][2] = 0.0f;
         float in0[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
         float in1[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_inpoint0" );
+        ccDummyPosRotChunk *dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_inpoint0" );
         sceVu0AddVector( in0, in0, dmy->pos );
         sceVu0AddVector( in0, in0, fp->wp );
         dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_inpoint1" );

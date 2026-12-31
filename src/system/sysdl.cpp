@@ -50,19 +50,6 @@ inline void ccDrawPacket::FreeTag( ccDrawPacketTag *tag, unsigned int size )
 
 /*
 ================
-ccDrawPacket::ReleaseCheckWork
-
-invented name: no out-of-line copy survives; gives the unused rest of the check work back to its free tag
-================
-*/
-inline void ccDrawPacket::ReleaseCheckWork( int size )
-{
-    checkTag->size -= size;
-    FreeTag( (ccDrawPacketTag *)checkAdrs, size );
-}
-
-/*
-================
 ccDrawPacket::UnifyFreeWork
 
 invented name: no out-of-line copy survives
@@ -117,7 +104,10 @@ void ccDrawPacket::UnifyFreeWorkAll()
     delGrpNum = 0;
     if ( checkSize )
     {
-        ReleaseCheckWork( checkSize + 16 );
+        i = checkSize + 16;
+        checkTag->size -= i;
+        ntag = (ccDrawPacketTag *)checkAdrs;
+        FreeTag( ntag, i );
         checkSize = 0;
         checkTag = 0;
     }

@@ -105,9 +105,12 @@ int ccSysMenuItemSel::MenuFunc()
         {
             sw = ( sw + 1 ) % swnum;
         }
-        if ( ( event & 0x800 ) && func )
+        if ( event & 0x800 )
         {
-            ( (void (*)( ccSysMenuItemSel * ))func )( this );
+            if ( func )
+            {
+                ( (void (*)( ccSysMenuItemSel * ))func )( this );
+            }
         }
     }
     return 0;
@@ -162,22 +165,25 @@ int ccSysMenu::MenuFunc()
     {
         event &= ~0x2020;
     }
-    if ( ItemsFunc( x, y ) == 0 && !( event & 0xa860 ) )
+    if ( ItemsFunc( x, y ) == 0 )
     {
-        if ( event & 0x1000 )
+        if ( !( event & 0xa860 ) )
         {
-            activeItem--;
-            if ( activeItem < 0 )
+            if ( event & 0x1000 )
             {
-                activeItem = itemMax - 1;
+                activeItem--;
+                if ( activeItem < 0 )
+                {
+                    activeItem = itemMax - 1;
+                }
             }
-        }
-        if ( event & 0x4000 )
-        {
-            activeItem++;
-            if ( activeItem > itemMax - 1 )
+            if ( event & 0x4000 )
             {
-                activeItem = 0;
+                activeItem++;
+                if ( activeItem > itemMax - 1 )
+                {
+                    activeItem = 0;
+                }
             }
         }
     }
