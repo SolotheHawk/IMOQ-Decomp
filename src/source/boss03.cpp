@@ -656,6 +656,51 @@ void ccBoss03::SetupLaserShock()
 
 }
 
+#if GAME >= 2
+/*
+================
+ccBoss03::Move
+
+ccBoss::Move, counting the frames on end that the body has been pushed out.
+================
+*/
+void ccBoss03::Move()
+{
+    float spd;
+
+    ccTransPosW2P( posP, pos );
+    spd = GetMoveSpd();
+    if ( spd != 0.0f )
+    {
+        posP[0] += spd * sinf( moveDirc );
+        posP[1] -= spd * cosf( moveDirc );
+    }
+    sceVu0AddVector( posP, posP, moveVector );
+    ccTransPosP2W( pos, posP );
+    bodyHit.SetHitSW( bodyHitSW );
+    if ( bodyHitSW )
+    {
+        sceVu0CopyVector( bodyHit.pos, pos );
+        if ( bodyHit.CollisionDetection() )
+        {
+            bodyHit.offset[2] = 0;
+            sceVu0AddVector( pos, pos, bodyHit.offset );
+            sceVu0AddVector( posP, posP, bodyHit.offset );
+            sceVu0CopyVector( bodyHit.pos, pos );
+            unk_52724++;
+        }
+        else
+        {
+            unk_52724 = 0;
+        }
+    }
+    else
+    {
+        unk_52724 = 0;
+    }
+}
+#endif
+
 /*
 ================
 ccBoss03::Main
@@ -799,6 +844,65 @@ void ccBoss03::Affect()
     }
 
 }
+#if GAME >= 2
+/*
+================
+ccBoss03::PreDrawAfterImageCB
+================
+*/
+void ccBoss03::PreDrawAfterImageCB( ccAnm *anm )
+{
+    if ( s_boss )
+    {
+        s_boss->PreDrawAfterImage( anm );
+    }
+}
+
+/*
+================
+ccBoss03::PreDrawAfterImage
+
+Hides the dropped leaves and their lights in an after-image of the boss.
+================
+*/
+void ccBoss03::PreDrawAfterImage( ccAnm *anm )
+{
+    ccBoss03Leaf *leaf;
+    int i;
+    ccObj *obj;
+
+    if ( !CheckEpitaph() && actNum != 26 )
+    {
+        leaf = (ccBoss03Leaf *)slaveCtrl[0];
+        if ( leaf->m_objLeaf )
+        {
+            for ( i = 0; i < 12; i++ )
+            {
+                if ( leaf->m_bDrop )
+                {
+                    obj = (ccObj *)anm->GetSubst( leaf->m_objLeaf->index->name );
+                    obj->SetTransparency( 0.0f );
+                }
+                leaf++;
+            }
+        }
+        leaf = (ccBoss03Leaf *)slaveCtrl[0];
+        if ( leaf->m_objLight )
+        {
+            for ( i = 0; i < 12; i++ )
+            {
+                if ( leaf->m_bDrop )
+                {
+                    obj = (ccObj *)anm->GetSubst( leaf->m_objLight->index->name );
+                    obj->SetTransparency( 0.0f );
+                }
+                leaf++;
+            }
+        }
+    }
+}
+#endif
+
 /*
 ================
 ccBoss03::CheckEpitaph

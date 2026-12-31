@@ -162,6 +162,9 @@ public:
     virtual void ChangeAction( short n, short forbid, int af );
     virtual int ExecPatternIndex( int *tbl, int _index );
     virtual int CheckEpitaph();
+#if GAME >= 2
+    virtual void Move();
+#endif
     virtual void Action();
     virtual void Think();
     virtual void Slave();
@@ -263,6 +266,8 @@ public:
 #if GAME >= 2
     // invented name: the boss there is (PreDrawAfterImageCB, a plain function, draws through it)
     static ccBoss03 *s_boss;
+    static void PreDrawAfterImageCB( ccAnm *anm );
+    void PreDrawAfterImage( ccAnm *anm );
 
     int unk_52720;
     int unk_52724;
