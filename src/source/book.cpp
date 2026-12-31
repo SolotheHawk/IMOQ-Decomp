@@ -797,27 +797,15 @@ BOOK::BOOK( int t )
     {
     case 2:
         selMax = 2;
-        scrollInfo.pageIndexNum = 7;
-        scrollInfo.allIndexNum = 67;
-        scrollInfo.pageIndex = 0;
-        scrollInfo.allIndex = 0;
-        scrollInfo.pageTop = 0;
+        scrollInfo.Init( 7, 67 );
         break;
     case 3:
         selMax = 1;
-        scrollInfo.pageIndexNum = 9;
-        scrollInfo.allIndexNum = 303;
-        scrollInfo.pageIndex = 0;
-        scrollInfo.allIndex = 0;
-        scrollInfo.pageTop = 0;
+        scrollInfo.Init( 9, 303 );
         break;
     case 4:
         selMax = 1;
-        scrollInfo.pageIndexNum = 9;
-        scrollInfo.allIndexNum = 17;
-        scrollInfo.pageIndex = 0;
-        scrollInfo.allIndex = 0;
-        scrollInfo.pageTop = 0;
+        scrollInfo.Init( 9, 17 );
         break;
     }
 }
@@ -2241,11 +2229,7 @@ void BOOK::PadControl08()
                 {
                     sel = 0;
                     win->InitCursol( 0 );
-                    scrollInfo.pageIndexNum = 8;
-                    scrollInfo.allIndexNum = 16;
-                    scrollInfo.pageIndex = 0;
-                    scrollInfo.allIndex = 0;
-                    scrollInfo.pageTop = 0;
+                    scrollInfo.Init( 8, 16 );
                     ccSeOn( 16 );
                     BookOfs[type][0] = 40;
                     BookOfs[type][1] = 17;

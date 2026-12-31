@@ -46,6 +46,16 @@ struct SCROLL_INFO
     int allIndexNum;                             // 0x08
     int allIndex;                                // 0x0c
     int pageTop;                                 // 0x10
+
+    // invented name: a list from its top (retail has each use on one line)
+    void Init( int pageNum, int allNum )
+    {
+        pageIndexNum = pageNum;
+        allIndexNum = allNum;
+        pageIndex = 0;
+        allIndex = 0;
+        pageTop = 0;
+    }
 };
 
 class BOOK
