@@ -111,53 +111,6 @@ inline void ccBoss02::_HoldPartyInRange( int range )
 
 /*
 ================
-ccBoss02::_ThinkAct
-================
-*/
-inline void ccBoss02::_ThinkAct()
-{
-    if ( !ExSpinBackFlg )
-    {
-        if ( endFlg == 0 && ActionStartFlg == 1.0f )
-        {
-            ActionEnd();
-        }
-        if ( endFlg == 1 && ActionStartFlg == 0.0f )
-        {
-            ActionDecision();
-        }
-    }
-    if ( ccCheckTarget( targetChar ) )
-    {
-        if ( ActionStartFlg )
-        {
-            if ( condition.hold == 0 || ExSpinBackFlg || Escape )
-            {
-                SwitchActionPattern( MoveFlg );
-            }
-            else
-            {
-                moveSpd = 0;
-            }
-        }
-    }
-    else
-    {
-        SetCameraEyes();
-        targetChar = RndTarget();
-        if ( targetChar )
-        {
-            moveDirc = targetDirc;
-        }
-        if ( targetChar )
-        {
-            PosA = targetDist;
-        }
-    }
-}
-
-/*
-================
 ccBoss02::_CopyPos
 ================
 */
@@ -924,7 +877,44 @@ void ccBoss02::Think()
     switch ( actNum )
     {
     case 0:
-        _ThinkAct();
+        if ( !ExSpinBackFlg )
+        {
+            if ( endFlg == 0 && ActionStartFlg == 1.0f )
+            {
+                ActionEnd();
+            }
+            if ( endFlg == 1 && ActionStartFlg == 0.0f )
+            {
+                ActionDecision();
+            }
+        }
+        if ( ccCheckTarget( targetChar ) )
+        {
+            if ( ActionStartFlg )
+            {
+                if ( condition.hold == 0 || ExSpinBackFlg || Escape )
+                {
+                    SwitchActionPattern( MoveFlg );
+                }
+                else
+                {
+                    moveSpd = 0;
+                }
+            }
+        }
+        else
+        {
+            SetCameraEyes();
+            targetChar = RndTarget();
+            if ( targetChar )
+            {
+                moveDirc = targetDirc;
+            }
+            if ( targetChar )
+            {
+                PosA = targetDist;
+            }
+        }
         break;
     case 1:
         ParticularCount();
@@ -946,7 +936,44 @@ void ccBoss02::Think()
         NowMode = 3;
         break;
     case 12:
-        _ThinkAct();
+        if ( !ExSpinBackFlg )
+        {
+            if ( endFlg == 0 && ActionStartFlg == 1.0f )
+            {
+                ActionEnd();
+            }
+            if ( endFlg == 1 && ActionStartFlg == 0.0f )
+            {
+                ActionDecision();
+            }
+        }
+        if ( ccCheckTarget( targetChar ) )
+        {
+            if ( ActionStartFlg )
+            {
+                if ( condition.hold == 0 || ExSpinBackFlg || Escape )
+                {
+                    SwitchActionPattern( MoveFlg );
+                }
+                else
+                {
+                    moveSpd = 0;
+                }
+            }
+        }
+        else
+        {
+            SetCameraEyes();
+            targetChar = RndTarget();
+            if ( targetChar )
+            {
+                moveDirc = targetDirc;
+            }
+            if ( targetChar )
+            {
+                PosA = targetDist;
+            }
+        }
         break;
     default:
         ChangeAction( 0, 0, 4 );
