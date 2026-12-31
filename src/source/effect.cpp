@@ -237,7 +237,11 @@ void ccThEffect( void *data )
     ccTscb *tsm;
 
     tsm = (ccTscb *)data;
-    elmMngr = ccEffectElementManager::Instance();
+    if ( !ccEffectElementManager::m_instance )
+    {
+        ccEffectElementManager::m_instance = new ccEffectElementManager;
+    }
+    elmMngr = ccEffectElementManager::m_instance;
     effc = new ccEffectCtrl( 0 );
     tsm->SetName( "EFFECT" );
     tsm->func = ccThEffectDelete;
