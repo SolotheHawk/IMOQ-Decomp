@@ -1780,18 +1780,21 @@ void ccParticle::Main()
                 fadeFlag = 2;
             }
         }
-        if ( tex && !endFlag && ( anmType == 2 || anmType == 3 ) )
+        if ( tex )
         {
-            anmPat++;
-            if ( anmPat >= tex->patNum )
+            if ( !endFlag && ( anmType == 2 || anmType == 3 ) )
             {
-                if ( anmType == 3 )
+                anmPat++;
+                if ( anmPat >= tex->patNum )
                 {
-                    anmPat = 0;
-                }
-                else
-                {
-                    endFlag = 1;
+                    if ( anmType == 3 )
+                    {
+                        anmPat = 0;
+                    }
+                    else
+                    {
+                        endFlag = 1;
+                    }
                 }
             }
         }
@@ -1973,18 +1976,21 @@ void ccParticle::MainStr()
                     fadeFlag = 2;
                 }
             }
-            if ( tex && !endFlag && ( anmType == 2 || anmType == 3 ) )
+            if ( tex )
             {
-                anmPat++;
-                if ( anmPat >= tex->patNum )
+                if ( !endFlag && ( anmType == 2 || anmType == 3 ) )
                 {
-                    if ( anmType == 3 )
+                    anmPat++;
+                    if ( anmPat >= tex->patNum )
                     {
-                        anmPat = 0;
-                    }
-                    else
-                    {
-                        endFlag = 1;
+                        if ( anmType == 3 )
+                        {
+                            anmPat = 0;
+                        }
+                        else
+                        {
+                            endFlag = 1;
+                        }
                     }
                 }
             }

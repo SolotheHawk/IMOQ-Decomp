@@ -1173,9 +1173,12 @@ void ccEnemyG::thinkGold()
         }
         else
         {
-            if ( !mycon->hold && goldPreHold == 1 && !goldDisHold )
+            if ( !mycon->hold && goldPreHold == 1 )
             {
-                goldDisHold = 1;
+                if ( !goldDisHold )
+                {
+                    goldDisHold = 1;
+                }
             }
         }
     }

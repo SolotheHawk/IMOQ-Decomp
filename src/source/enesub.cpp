@@ -1750,9 +1750,12 @@ void ccEnemyBrPart::move()
     {
         s->pos[2] = hrf;
     }
-    if ( ( landFlag || wallFlag ) && actCnt < 7 && ( actCnt & 1 ) )
+    if ( landFlag || wallFlag )
     {
-        explode();
+        if ( actCnt < 7 && ( actCnt & 1 ) )
+        {
+            explode();
+        }
     }
     sceVu0SubVector( s->mov, s->pos, eff->pos );
     mov2rot( s->mov, mdirc, mdirc );
@@ -2552,9 +2555,12 @@ void ccEnemyWeapon::setCell()
         lv = &lc->vert[i];
         sceVu0CopyVector( lv->pos, lpos );
     }
-    if ( ( ( type & 0x20 ) || ( type & 0x40 ) ) && cellActive > 3 )
+    if ( ( type & 0x20 ) || ( type & 0x40 ) )
     {
-        interpolateCell();
+        if ( cellActive > 3 )
+        {
+            interpolateCell();
+        }
     }
     if ( type & 0x10 )
     {

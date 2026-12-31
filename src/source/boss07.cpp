@@ -1314,17 +1314,20 @@ void ccBoss07::OnThinkTransfer()
         {
             ccBossEffTransEffectCreate( pos );
         }
-        if ( actCount > 45 && actProccess != 0 )
+        if ( actCount > 45 )
         {
-            float v[4];
-
-            v[0] = 35.0f;
-            v[1] = 15.0f;
-            v[2] = 35.0f;
-            v[3] = 1.0f;
-            if ( bossCam )
+            if ( actProccess != 0 )
             {
-                bossCam->QuakeCam( v );
+                float v[4];
+
+                v[0] = 35.0f;
+                v[1] = 15.0f;
+                v[2] = 35.0f;
+                v[3] = 1.0f;
+                if ( bossCam )
+                {
+                    bossCam->QuakeCam( v );
+                }
             }
         }
         if ( anm->frameNow >= 80 && anm->frameNow <= 100 )

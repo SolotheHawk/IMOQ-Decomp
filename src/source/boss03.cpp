@@ -1749,10 +1749,13 @@ void ccBoss03::OnThinkDie()
         actProccess++;
         break;
     case 1:
-        if ( m_effDead && !m_effDead->m_bEnabled )
+        if ( m_effDead )
         {
-            m_effDead = 0;
-            actProccess++;
+            if ( !m_effDead->m_bEnabled )
+            {
+                m_effDead = 0;
+                actProccess++;
+            }
         }
         break;
     case 2:
@@ -3340,19 +3343,22 @@ float ccBoss03LaserShock::Draw()
         eff->SetTransMatrix( ep );
         eff->SetLWMatrix();
         eff->eff.Draw( eff->lwMatrix[3], 0 );
-        if ( m_actCount++ == 5 && m_index % 3 == 0 )
+        if ( m_actCount++ == 5 )
         {
-            v = 45.0f;
-            ccVu0ClearVector( rot );
-            ccVu0ClearVector( spd );
-            spd[2] = 10.0f;
-            ccParticleExplode( ep, spd, 5.0f, 1 );
-            spd[2] = 15.0f;
-            ccParticleExplode( ep, spd, 5.0f, 1 );
-            rot[0] = DEG2RAD( -16384 );
-            rot[2] = ccRandF( 3.1415927f );
-            effSmokeRock( ep, rot, v, 2, 2, -1 );
-            m_actCount = 0;
+            if ( m_index % 3 == 0 )
+            {
+                v = 45.0f;
+                ccVu0ClearVector( rot );
+                ccVu0ClearVector( spd );
+                spd[2] = 10.0f;
+                ccParticleExplode( ep, spd, 5.0f, 1 );
+                spd[2] = 15.0f;
+                ccParticleExplode( ep, spd, 5.0f, 1 );
+                rot[0] = DEG2RAD( -16384 );
+                rot[2] = ccRandF( 3.1415927f );
+                effSmokeRock( ep, rot, v, 2, 2, -1 );
+                m_actCount = 0;
+            }
         }
     }
     m_bDraw = bdraw;

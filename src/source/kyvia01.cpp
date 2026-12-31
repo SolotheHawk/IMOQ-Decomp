@@ -710,10 +710,13 @@ void ccBossKyvia01::SwitchDeadCheck()
         }
         SlaveCore->kDmgFlg = 0;
     }
-    if ( LiveFlg == 0 && !checkPartyAnnihilation() && compulsionGameOver == 0 )
+    if ( LiveFlg == 0 )
     {
-        ccClearSpcCondition();
-        ChangeAction( 14, 2, 4 );
+        if ( !checkPartyAnnihilation() && compulsionGameOver == 0 )
+        {
+            ccClearSpcCondition();
+            ChangeAction( 14, 2, 4 );
+        }
     }
 }
 

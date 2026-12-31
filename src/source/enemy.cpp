@@ -1100,9 +1100,12 @@ void ccEnemy::defaultThink()
         break;
     case 2:
         actCnt++;
-        if ( !(unsigned char)actCnt && ( ccRand() & 3 ) )
+        if ( !(unsigned char)actCnt )
         {
-            setAct( 5 );
+            if ( ccRand() & 3 )
+            {
+                setAct( 5 );
+            }
         }
         if ( selectTarget() )
         {
@@ -1122,18 +1125,27 @@ void ccEnemy::defaultThink()
         {
             setAct( 5 );
         }
-        if ( actCnt > 240 && !( ccRand() & 7 ) )
+        if ( actCnt > 240 )
         {
-            setAct( 5 );
+            if ( !( ccRand() & 7 ) )
+            {
+                setAct( 5 );
+            }
         }
         break;
     case 4:
         actCnt++;
         if ( baseDist > tParam->territory )
         {
-            if ( actCnt > 240 && !( actCnt & 31 ) && ( ccRand() & 1 ) )
+            if ( actCnt > 240 )
             {
-                setAct( 5 );
+                if ( !( actCnt & 31 ) )
+                {
+                    if ( ccRand() & 1 )
+                    {
+                        setAct( 5 );
+                    }
+                }
             }
         }
         else
@@ -1266,9 +1278,12 @@ void ccEnemy::interruptThink()
             {
                 atkDellay--;
             }
-            if ( ( actNum == 1 || actNum == 3 ) && !atkDellay )
+            if ( actNum == 1 || actNum == 3 )
             {
-                setAct( 6 );
+                if ( !atkDellay )
+                {
+                    setAct( 6 );
+                }
             }
         }
     }
@@ -1808,10 +1823,13 @@ ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
             if ( checkSkillRange( cmnd, spp->triggerRange ) )
             {
                 per = ( (ccEnemy *)cmnd )->lifeRate;
-                if ( per < 0.5f && ( perMin > per || -1.0f == perMin ) )
+                if ( per < 0.5f )
                 {
-                    ret = cmnd;
-                    perMin = per;
+                    if ( perMin > per || -1.0f == perMin )
+                    {
+                        ret = cmnd;
+                        perMin = per;
+                    }
                 }
             }
         }
@@ -1830,22 +1848,27 @@ ccChar *ccEnemy::selectSkillTarget( int sid, ccSkillParam *spp )
     {
         for ( cmnd = cmndPcRoot; cmnd; cmnd = ccNextCmnd( cmnd ) )
         {
-            if ( checkSkillRange( cmnd, spp->triggerRange ) && !ccCheckTargetConditionBySkill( cmnd, sid )
-                 && ccCheckConditionSkillSuccess( cmnd, sid ) )
+            if ( checkSkillRange( cmnd, spp->triggerRange ) )
             {
-                if ( ( (ccSpcChar *)cmnd )->noDeathFlag )
+                if ( !ccCheckTargetConditionBySkill( cmnd, sid ) )
                 {
-                    per = 2000.0f;
-                }
-                else
-                {
-                    tot = &( (ccSpcParam *)cmnd->personality )->real.tolerance;
-                    per = tot->body + tot->spirit;
-                }
-                if ( perMin > per || -1.0f == perMin )
-                {
-                    ret = cmnd;
-                    perMin = per;
+                    if ( ccCheckConditionSkillSuccess( cmnd, sid ) )
+                    {
+                        if ( ( (ccSpcChar *)cmnd )->noDeathFlag )
+                        {
+                            per = 2000.0f;
+                        }
+                        else
+                        {
+                            tot = &( (ccSpcParam *)cmnd->personality )->real.tolerance;
+                            per = tot->body + tot->spirit;
+                        }
+                        if ( perMin > per || -1.0f == perMin )
+                        {
+                            ret = cmnd;
+                            perMin = per;
+                        }
+                    }
                 }
             }
         }
@@ -2081,10 +2104,13 @@ unsigned char ccEnemy::selectTarget( int lttype )
         {
             sw = &s0->s1[index];
             fart = sw->GetDist();
-            if ( fart && fart < fmin )
+            if ( fart )
             {
-                fmin = fart;
-                min_index = index;
+                if ( fart < fmin )
+                {
+                    fmin = fart;
+                    min_index = index;
+                }
             }
         }
     }
