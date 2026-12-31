@@ -240,7 +240,8 @@ void ccThEffect( void *data )
     elmMngr = ccEffectElementManager::Instance();
     effc = new ccEffectCtrl( 0 );
     tsm->SetName( "EFFECT" );
-    tsm->SetDelete( ccThEffectDelete, 0 );
+    tsm->func = ccThEffectDelete;
+    tsm->tmng = 0;
     for ( ;; )
     {
         tsm->Breath( 1 );
