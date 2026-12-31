@@ -6143,16 +6143,16 @@ void DUNGEON::Draw()
                 switch ( smallmap[level][i][j] )
                 {
                 case 1:
-                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 255;
+                    texp[( 255 - ( j + yp ) ) * 256 + k + xp] = 255;
                     break;
                 case 2:
-                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 254;
+                    texp[( 255 - ( j + yp ) ) * 256 + k + xp] = 254;
                     break;
                 case 3:
-                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 253;
+                    texp[( 255 - ( j + yp ) ) * 256 + k + xp] = 253;
                     break;
                 case 4:
-                    texp[( 255 - ( j + 12 ) ) * 256 + k + 12] = 251;
+                    texp[( 255 - ( j + yp ) ) * 256 + k + xp] = 251;
                     break;
                 }
                 k--;
