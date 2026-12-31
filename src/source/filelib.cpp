@@ -458,6 +458,9 @@ void ccFileExistCheck( int loadtype )
     int i;
     int j;
     int num;
+#if GAME >= 2
+    char nameCheck[32];
+#endif
 
     if ( existCheckFlag && !loadtype )
     {
@@ -491,6 +494,22 @@ void ccFileExistCheck( int loadtype )
                 exist[i] = 0;
             }
         }
+#if GAME >= 2
+        // only the stream that bears the entry's name is deleted
+        if ( !exist[i] && ccsLoad[i] )
+        {
+            strcpy( nameCheck, ccsLoad[i]->ccsName );
+            strcat( nameCheck, ".CCS" );
+            strupr( nameCheck );
+            if ( strcmp( dbgList[i].name, nameCheck ) == 0 )
+            {
+                delete ccsLoad[i];
+                ccsLoad[i] = 0;
+                dbgList[i].category = -1;
+                strcpy( dbgList[i].name, "NULL" );
+            }
+        }
+#else
         if ( !exist[i] )
         {
             delete ccsLoad[i];
@@ -498,6 +517,7 @@ void ccFileExistCheck( int loadtype )
             dbgList[i].category = -1;
             strcpy( dbgList[i].name, "NULL" );
         }
+#endif
     }
     existNum = num;
     existCheckFlag = 1;
