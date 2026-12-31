@@ -1225,10 +1225,17 @@ int ccBoss04::OnIceBreak()
             ccBossSkillDamage( this, targetPos, 2 );
             delete m_br;
             delete m_predInfo.revLayer;
+#if GAME >= 2
+            ccSeOn3DNote( 66, targetPos, 52 );
+            ccSeOn3D( 65, targetPos );
+            ccSeOn3D( 56, targetPos );
+            return 1;
+#else
             ccSeOn3DNote( 66, pos, 52 );
             ccSeOn3D( 65, pos );
             ccSeOn3D( 56, pos );
             ChangeNextPattern();
+#endif
         }
         else
         {

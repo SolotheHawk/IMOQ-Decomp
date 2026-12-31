@@ -681,6 +681,15 @@ void ccBoss03::Main()
     CalcCamera();
     condition.hold = 0;
     _ClearLeafHold();
+#if GAME >= 2
+    if ( lockPlayer )
+    {
+        if ( ccGetBossParam( this )->PPcount > 0 )
+        {
+            ccGetBossParam( this )->PPcount++;
+        }
+    }
+#endif
 }
 
 /*
