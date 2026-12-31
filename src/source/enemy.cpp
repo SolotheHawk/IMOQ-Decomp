@@ -880,13 +880,13 @@ void ccEnemy::animEnemy()
         case 0:
             if ( !mycon->dead && actNum != 6 )
             {
-                lspf = 1.0f + crisisRate;
-                lspd = 256.0f * lspf;
+                lspf = 256.0f * ( 1.0f + crisisRate );
+                lspd = lspf;
             }
             break;
         case 1:
-            lspf = speed / maxSpd;
-            lspd = tParam->anmSpd * ( 256.0f * lspf );
+            lspf = tParam->anmSpd * ( 256.0f * ( speed / maxSpd ) );
+            lspd = lspf;
             break;
         case 2:
             lact = actNum;
@@ -902,7 +902,8 @@ void ccEnemy::animEnemy()
                 lcr = 0.0f;
             }
             lcr = 1.0f - lcr;
-            lspd = 256.0f + 512.0f * lcr;
+            lspf = 256.0f + 512.0f * lcr;
+            lspd = lspf;
             actNum = lact;
             selectTarget();
             break;
