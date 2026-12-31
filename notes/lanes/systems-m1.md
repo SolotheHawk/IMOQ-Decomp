@@ -39,3 +39,29 @@ invented). `ROOTTOWN05` and `EVENTAREAB0` are 8 and 4 bytes larger than the head
 Field and dungeon types: `CRISIS_FIELD` (macro, invented) in world_man.cpp. `cateCDOfsTbl` has one set per volume, from
 each image. Not checked: values of `eventAreaInfo` (127 entries), `eventAreaCCS` (21 entries), `eventAreaInfoNum`'s table and
 the other tables of world_man that our source only declares.
+
+## sndlib: matched (Mutation)
+`ccSndStreamCtrl` (new stream codes; 112-119 became 118-125, 107 became 113), `ccVoiceRequest` (returns at once when
+`rejectWavFlag` is set; three kinds take new English lines once character 1 has a talk count), `ccEvVoiceRequest` (Vol. 2
+events have English voices and are skipped in parody mode), `ccPgBgmInit` (by `game->area`), `wavPlay` (the two arms of
+the `outputMode` branch are the same in retail). `bgmParam` has 8 entries in all later games; `port` can't see a table
+made longer. Invented names: `evVoiceDataVol2ME`, `evVoiceDataVol2SE`, `spcEventVoiceTblE`.
+Open, outbreak and quarantine data: `spcVoiceData`, `spcVoiceDataE` (VOICE2 folders) and `evVoiceFileE` differ there (not
+this lane's goal; not changed).
+
+## Open (Mutation)
+- `ccThFellow01Delete` to `ccThFellow17Delete`, 2 words each: retail loads the byte at 0xe1 before the word at 0xe0, ours
+  after. Ruled out with `variants`: getters, declaration orders, initializers, bool and unsigned char. Outbreak and
+  Quarantine match as written. Stalled.
+- `ccSeOn`, `ccSeOnNote` (3 words), `ccSndEvRequest` (6): retail sign-extends `progNo` again after the negative check. The only
+  exact spelling found needs an invented `int progNo` with a `(char)` cast at the use; not taken. Outbreak matches `ccSeOn`
+  as written. Helpers with an `int` parameter came to 1 word (load order).
+- `func_001b7230`: the source is there (`SetLightDirection( float * )`); needs its row in names.tsv (above).
+
+## Needed from the orchestrator (added)
+- `include/source/personal.h`: `ccAI::receiveDamage( int )` and `ccAI::EndOfTalk()` were declared under `GAME >= 2` (both in
+  functions.tsv, personal.cpp). Header not owned by this lane.
+- `ROOTTOWN06` (invented): constructor gcmn 0x5fbd90, destructor 0x5fc490, unit in none of our sources.
+
+Not checked: the values in the `extern` tables of world_man and sndlib that our source does not define (`eventAreaInfo`
+[127], `eventAreaCCS` [21], `bgmWavTbl`, the voice tables).
