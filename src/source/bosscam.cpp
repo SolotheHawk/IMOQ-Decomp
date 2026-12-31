@@ -543,6 +543,9 @@ ccBossCam::ccBossCam( float *pos, float (*view)[4] )
     RemitRotMax = 1280;
     RemitRot = 1280;
     MaxRenge = 1000.0f;
+#if GAME >= 2
+    MaxZRenge = 0;
+#endif
     ExTransfer = 0.0f;
     QuakeFlg = 0;
     InitLock = 1;

@@ -1627,7 +1627,11 @@ void ccBoss08_c::SetupSlave()
         eye->Order( 0 );
         sceVu0UnitMatrix( mat );
         ccVu0ClearVector( offset );
+#if GAME >= 2
+        offset[0] = fabs( ccRandF( 1000.0f ) ) + 4500.0f;
+#else
         offset[0] = fabs( ccRandF( 1000.0f ) ) + 2000.0f;
+#endif
         dircY = ccRandF( PI );
         if ( dircY < 0.5235988f )
         {
@@ -2088,7 +2092,11 @@ void ccBoss08Eye::OnThinkLaser()
 {
     float tposP[4];
 
+#if GAME >= 2
+    sceVu0CopyVector( tposP, master->targetChar->posP );
+#else
     sceVu0CopyVector( tposP, master->posP );
+#endif
     ccVu0ClearVector( dirc );
     dirc[0] = atan2f( posP[2] - tposP[2], ccGetDist( posP, tposP ) );
     dirc[2] = ccGetDirc( posP, tposP );

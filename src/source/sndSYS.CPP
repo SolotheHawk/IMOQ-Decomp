@@ -155,6 +155,10 @@ ccSound::ccSound()
     staffRollFlag = 0;
     voiceCmdBuf[1] = -1;
     voiceCmdBuf[0] = -1;
+#if GAME >= 2
+    rejectWavFlag = 0;
+    pgRaceFlag = 0;
+#endif
 }
 
 /*

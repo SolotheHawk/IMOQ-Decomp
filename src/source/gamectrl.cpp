@@ -963,7 +963,11 @@ static int ccCheckTargetRange( ccChar *cmnd )
                     ds = 400.0f;
                 }
             }
+#if GAME >= 2
+            else if ( cmnd->base->type & 0x18001f00 )
+#else
             else if ( cmnd->base->type & 0x08001f00 )
+#endif
             {
                 ds = 300.0f;
             }

@@ -279,7 +279,11 @@ void ROOTTOWN04::DrawBG()
         cbg[2]->SetMatrix_PosRotZYX( pos, rot );
         cbg[2]->Draw();
     }
+#if GAME >= 2
+    ccLayer::active = worldman->bgLayer[5];
+#else
     worldman->SetActiveLayer( 3 );
+#endif
     bg2[1]->SetMatrix_PosRotZYX( pos, rot );
     bg2[1]->Draw();
     bg2[2]->SetMatrix_PosRotZYX( pos, rot );

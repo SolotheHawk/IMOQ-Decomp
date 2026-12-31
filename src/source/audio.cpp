@@ -75,6 +75,9 @@ int Audio_control::MainAudio_control()
             ccSleepAllThread();
             SimplePlayStream( TempStr->StrNum );
             ccWakeAllThread();
+#if GAME >= 2
+            scFadeDef->Init();
+#endif
             kanji = new ccKanji[Numremit];
             Strkanji = new ccKanji[Numremit];
             for ( m = 0; m < Numremit; m++ )
@@ -352,15 +355,31 @@ void Audio_control::AddWaveList()
         {
             break;
         }
+#if GAME >= 2
+        if ( checkListNo != waveDefault )
+        {
+            Flg = ccCheckBgmList( saveData, checkListNo );
+            if ( checkListNo < MAX_WAVE_NUM && Flg )
+            {
+                WaveList.push_back( &Wave[checkListNo] );
+                WaveNumber = WaveList.size();
+            }
+        }
+#else
         Flg = ccCheckBgmList( saveData, checkListNo );
         if ( checkListNo < MAX_WAVE_NUM && Flg )
         {
             WaveList.push_back( &Wave[checkListNo] );
             WaveNumber = WaveList.size();
         }
+#endif
         checkListNo++;
     }
+#if GAME >= 2
+    WaveList.push_back( &Wave[waveDefault] );
+#else
     WaveList.push_back( &Wave[MAX_WAVE_NUM] );
+#endif
     WaveNumber = WaveList.size();
 }
 
@@ -660,8 +679,16 @@ void Audio_control::ChangeWeve()
             bgmLoad->param[1] = 0;
             bgmLoad->SetParam( 2, NowNum );
             loadFlag = 1;
+#if GAME >= 2
+            if ( NO != 51 )
+            {
+                NowNum = NO;
+                ccSetSaveBgm( saveData, NowNum );
+            }
+#else
             NowNum = NO;
             ccSetSaveBgm( saveData, NowNum );
+#endif
             game->enableReset = 0;
         }
     }

@@ -55,6 +55,9 @@ void ccThBoss03( ccTscb *tscb )
     do
     {
         tscb->Breath( 1 );
+#if GAME >= 2
+        font->SetType( 0 );
+#endif
         bs->Main();
     } while ( !bs->CheckExit() );
     tscb->param[0] = 1;
@@ -1936,6 +1939,12 @@ void ccBoss03::OnThinkEscape()
     if ( cnt > 120 )
     {
         EntryCmndTarget();
+#if GAME >= 2
+        if ( ccMenu )
+        {
+            ccMenu->cursolOff = 0;
+        }
+#endif
         ChangeNextPattern();
         return;
     }

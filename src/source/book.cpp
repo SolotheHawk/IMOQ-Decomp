@@ -113,11 +113,11 @@ inline int BOOK::NextFriend( int idx )
 {
     int i;
 
-    if ( idx >= 67 )
+    if ( idx >= FRIEND_NUM )
     {
         return -1;
     }
-    for ( i = idx; i < 67; i++ )
+    for ( i = idx; i < FRIEND_NUM; i++ )
     {
         if ( charData[i].isFriend > 0 )
         {
@@ -205,11 +205,11 @@ The next entry from idx that the list shows, or -1 (invented name).
 */
 inline int BOOK::NextMember( int idx )
 {
-    if ( idx >= 18 )
+    if ( idx >= SPC_NUM )
     {
         return -1;
     }
-    for ( int i = idx; i < 17; i++ )
+    for ( int i = idx; i < SPC_NUM - 1; i++ )
     {
         if ( charData[i].isFriend > 0 )
         {
@@ -440,7 +440,7 @@ static void SetCharInfo( CHARINFO *charinfo )
     int i;
     int j;
 
-    for ( i = 1; i < 18; charinfo++, i++ )
+    for ( i = 1; i < SPC_NUM; charinfo++, i++ )
     {
         spc = ccGetCharParam( i );
         strcpy( charinfo->name, spc->base.name );
@@ -474,8 +474,8 @@ static void SetCharInfo( CHARINFO *charinfo )
                 iln++;
             }
         }
-        charinfo->partyTime = saveData->partyTime[i - 1] / 60;
-        charinfo->present = saveData->spcPresent[i - 1];
+        charinfo->partyTime = saveData->GetPartyTime( i ) / 60;
+        charinfo->present = saveData->GetSpcPresent( i );
         charinfo->friendship = spc->friendship;
     }
     for ( i = 0; i < 36; charinfo++, i++ )
@@ -749,6 +749,9 @@ BOOK::BOOK( int t )
 
     type = t;
     exit = 0;
+#if GAME >= 2
+    unk_5158 = 0;
+#endif
     msgDispFlag = 0;
     sel = 0;
     scrollTop = 0;
@@ -785,7 +788,7 @@ BOOK::BOOK( int t )
     {
     case 2:
         selMax = 2;
-        scrollInfo.Init( 7, 67 );
+        scrollInfo.Init( 7, FRIEND_NUM );
         break;
     case 3:
         selMax = 1;
@@ -793,7 +796,7 @@ BOOK::BOOK( int t )
         break;
     case 4:
         selMax = 1;
-        scrollInfo.Init( 9, 17 );
+        scrollInfo.Init( 9, SPC_NUM - 1 );
         break;
     }
 }
@@ -2260,7 +2263,11 @@ void BOOK::PadControl08()
             {
                 if ( ccSys->pad[0].push & saveData->assignPADcancel )
                 {
+#if GAME == 2
+                    sel = 1;
+#else
                     sel = 0;
+#endif
                     win->InitCursol( 0 );
                     ccSeOn( 19 );
                     BookOfs[type][0] = 80;
@@ -2418,7 +2425,7 @@ static inline int ccCountFriend( CHARINFO *c )
 {
     int num = 0;
 
-    for ( int i = 0; i < 67; c++, i++ )
+    for ( int i = 0; i < FRIEND_NUM; c++, i++ )
     {
         if ( c->isFriend != -1 )
         {
@@ -2437,7 +2444,7 @@ As ccGetInuTotal, over the friends list (invented name).
 */
 static inline int ccGetFriendTotal( CHARINFO *c )
 {
-    for ( int i = 0; i < 67; c++, i++ )
+    for ( int i = 0; i < FRIEND_NUM; c++, i++ )
     {
         if ( c->isFriend == -1 )
         {
@@ -2460,7 +2467,7 @@ static inline int ccGetTradeTotal( CHARINFO *c )
     {
         return 0;
     }
-    for ( int i = 0; i < 67; c++, i++ )
+    for ( int i = 0; i < FRIEND_NUM; c++, i++ )
     {
         if ( c->tradeNum <= 0 )
         {
@@ -2769,7 +2776,7 @@ void BOOK::Disp03()
     {
         y += 60;
         tradeNum = 0;
-        for ( i = 0; i < 67; i++ )
+        for ( i = 0; i < FRIEND_NUM; i++ )
         {
             tradeNum += charData[i].tradeNum;
         }
@@ -2836,7 +2843,11 @@ void BOOK::Disp03()
             SetSpriteColor( msg[scrollInfo.pageIndexNum * 2 + 1], 7 );
         }
         itoa( s0, charNum );
+#if GAME >= 2
+        strcat( s0, "/76" );
+#else
         strcat( s0, "/67" );
+#endif
         msg[scrollInfo.pageIndexNum * 2 + 1]->SetKt( 1 );
         ccCopyStr( s1, s0 );
         msg[scrollInfo.pageIndexNum * 2 + 1]->Disp( s1, -1, 1.0f, 1.0f );
@@ -3423,7 +3434,7 @@ void BOOK::Disp05()
         msg[i + scrollInfo.pageIndexNum + 1]->SetKt( 0 );
         y += 20;
     }
-    for ( i = 0; i < 17; i++ )
+    for ( i = 0; i < SPC_NUM - 1; i++ )
     {
         money += charData[i].present;
     }
@@ -4208,7 +4219,11 @@ void ccThBook( void *data )
     tsm->name = (char *)"BOOK";
     tsm->SetDelete( ccThBookDelete, 0 );
     tsm->Breath( 1 );
+#if GAME >= 2
+    streamNum = tsm->param[0] + 118;
+#else
     streamNum = tsm->param[0] + 112;
+#endif
     fd = ccGetMenuFade();
     fn = fd->EntryFade( 12, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 448.0f );
     while ( fd->CheckFade( fn ) )

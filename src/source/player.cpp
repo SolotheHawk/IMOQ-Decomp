@@ -122,6 +122,9 @@ ccThPlayerDelete
 void ccThPlayerDelete( void * )
 {
     delete plw.pw;
+#if GAME >= 2
+    plw.pw = 0;
+#endif
 }
 
 /*

@@ -224,7 +224,11 @@ void AIRSHIP::Move()
             sceVu0ApplyMatrix( pos2, m, pos2 );
             sceVu0AddVector( smokePos, smokePos, pos );
             effSmokeN( smokePos, pos2, fieldrand( 3 ) + 3, fieldrand( 40 ) + 40, 0x6d, 0x200, 0x20 );
+#if GAME >= 2
+            ccSeOn3D( 257, pos );
+#else
             ccSeOn3D( 235, pos );
+#endif
             smokeSleep = fieldrand( 8 ) + 6;
         }
         else

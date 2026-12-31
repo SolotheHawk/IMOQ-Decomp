@@ -821,6 +821,10 @@ ccChar *ccSetRtownPC( int npcId, int marker )
     ep.block = game->block;
     ep.entRoot = -1;
     ep.param[0] = marker;
+#if GAME >= 2
+    ep.param[1] = 0;
+    ep.param[2] = 0;
+#endif
     if ( ep.param[0] >= 0 )
     {
         posptr = markPosTbl[marker];
@@ -1640,6 +1644,9 @@ int ccRtownPC::eventMode()
             transrate = 0.0f;
             anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
             evActProcess++;
+#if GAME >= 2
+            effTransfer( this );
+#endif
             break;
         case 1:
             transrate += 0.02f;
@@ -1827,6 +1834,12 @@ static void rtpcCheckNote( ccAnmNote *note )
     case 1:
     case 2:
         bp = rtpcPtr->base;                  // nothing reads it
+#if GAME >= 2
+        if ( rtpcPtr->signFlag )
+        {
+            break;
+        }
+#endif
         ccSeSetParamPC( note->param, rtpcPtr, rtpcPtr->ccsType );
         ccEffPawSmoke( rtpcPtr, rtpcPtr->walkSpd );
         break;

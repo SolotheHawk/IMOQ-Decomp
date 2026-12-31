@@ -196,6 +196,14 @@ ROOTTOWN05::~ROOTTOWN05()
     {
         delete LensFlare[i];
     }
+#if GAME >= 2
+    delete mapLayer2;
+    delete flagLayer;
+    for ( i = 0; i < 19; i++ )
+    {
+        ::operator delete( unk_1b4[i] );
+    }
+#endif
 }
 
 /*

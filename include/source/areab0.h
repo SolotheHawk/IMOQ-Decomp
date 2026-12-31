@@ -33,6 +33,9 @@ public:
     int sw[3];                                   // 0x29c
     ccStream *ccs2;                              // 0x2a8
     ccAnm *lastStage;                            // 0x2ac
+#if GAME >= 2
+    ccClump *unk_2b0;
+#endif
     int stageSW;                                 // 0x2b0
     int layerSw;                                 // 0x2b4
 };

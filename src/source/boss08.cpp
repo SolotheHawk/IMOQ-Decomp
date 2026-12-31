@@ -1085,6 +1085,12 @@ void ccBoss08::OnThinkFlash()
             }
             EntryCmndTarget();
             _EntrySeedTargets();
+#if GAME >= 2
+            if ( ccMenu )
+            {
+                ccMenu->cursolOff = 0;
+            }
+#endif
             _ChangeVibeType( 0 );
             ChangeAction( 0, 1, 4 );
         }
@@ -1888,7 +1894,11 @@ void ccBoss08Seed::OnThinkFire()
         {
             m_effFlush = 0;
             eff = effExplode3( pos, moveVector, 1.0f, 0 );
+#if GAME >= 2
+            ccSeOn3DNote( 35, pos, 53 );
+#else
             ccSeOn3D( 35, pos );
+#endif
             if ( eff )
             {
                 eff->SetScaleAnm( 1.0f, 4.0f, 15.0f );

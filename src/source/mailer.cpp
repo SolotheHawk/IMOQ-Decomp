@@ -208,10 +208,16 @@ MailList_control::~MailList_control()
     if ( ResSentence )
     {
         delete [] ResSentence;
+#if GAME >= 2
+        ResSentence = 0;
+#endif
     }
     if ( ResSen )
     {
         delete [] ResSen;
+#if GAME >= 2
+        ResSen = 0;
+#endif
     }
     TempResDataDel();
     delete [] InfoKanji;
@@ -485,7 +491,11 @@ int MailList_control::AddMailList()
 
     NewFlg = 0;
     parodyFlag = saveData->parodyFlag;
+#if GAME >= 2
+    for ( no = 0; no < 375; no++ )
+#else
     for ( no = 0; no < 326; no++ )
+#endif
     {
         mn = saveData->GetMailOrder( no );
         if ( mn < 0 )

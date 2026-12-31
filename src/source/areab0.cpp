@@ -85,6 +85,10 @@ EVENTAREAB0::EVENTAREAB0()
     sw[0] = 0;
     sw[1] = 1;
     layerSw = 0;
+#if GAME >= 2
+    lastStage = 0;
+    unk_2b0 = 0;
+#endif
     switch ( game->field )
     {
     case 1:

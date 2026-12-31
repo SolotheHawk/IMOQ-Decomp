@@ -586,6 +586,12 @@ void ccSeOn3DNote( int code, float *pos, char note )
     unsigned short cdeg;
 
     se = &seData[code];
+#if GAME >= 2
+    if ( se->progNo < 0 )
+    {
+        return;
+    }
+#endif
     if ( note < 0 || note > 127 )
     {
         return;

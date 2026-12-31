@@ -197,6 +197,20 @@ void ccInitRegisterAll();
 int ccCheckActiveEnemy();
 void ccInitRegisterNpc();
 
+// invented names: the gimmicks and the NPCs there are, and the NPCs that can be registered at once
+#if GAME >= 2
+#define GIMMICK_NUM 46
+#define NPC_NUM 184
+#else
+#define GIMMICK_NUM 45
+#define NPC_NUM 175
+#endif
+#if GAME >= 3
+#define NPC_REGISTER_NUM 24
+#else
+#define NPC_REGISTER_NUM 16
+#endif
+
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 // tables entctrl.cpp reads (defined in the table units)
 extern ccEnemyTable enemyTbl[];
@@ -211,8 +225,8 @@ extern ccEntryList g_entryList;
 extern ccEnemyList ccEnemyListInfo[5][7];
 extern int ccRegisterEnemyTbl[8];
 extern int ccRegisterDrainTbl[16];
-extern int ccRegisterGimmickTbl[45];
-extern int ccRegisterNpcTbl[16];
+extern int ccRegisterGimmickTbl[GIMMICK_NUM];
+extern int ccRegisterNpcTbl[NPC_REGISTER_NUM];
 
 // invented name: retail expands an integer absolute value into ccEntryCtrl::entryCircleObject
 inline int ccAbsInt( int v )

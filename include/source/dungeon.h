@@ -38,6 +38,16 @@ class LEAF;
 class ccOmniLight;
 struct MAP_INFO;
 
+// invented names: the levels of a dungeon, and where one starts: at the stairs up (0) or down (1).
+// Mutation adds a dungeon of 15 levels, and makes the tables with an entry for each level when the dungeon is made
+#if GAME >= 2
+#define LEVEL_NUM levelNum
+#define START_POS( stairs, level ) startpos[level][stairs]
+#else
+#define LEVEL_NUM 10
+#define START_POS( stairs, level ) startpos[stairs][level]
+#endif
+
 class DUNGEON
 {   // size 0xd3910
 public:
@@ -137,6 +147,24 @@ public:
     GIMPOS *gimPos;                              // 0x424
     int directNum;                               // 0x428
     int mapHideFlag;                             // 0x42c
+#if GAME >= 2
+    int levelNum;
+    MAP_INFO ( *realmap )[80][80];
+    ccAnm * room[15][15];
+    ANIM_INFO ( *animIdx )[15];
+    MINIMAP_INFO ( *minimap )[15];
+    ROOMDATA *roomdata;
+    unsigned char ( *smallmap )[256][256];
+    float ( *rotate )[15];
+    float ( *pos )[15][4];
+    char flag[15][15];
+    int UpRoom[15];
+    int DownRoom[15];
+    float ( *startpos )[2][4];
+    EDITDUNGEON *edit;
+    sceVu0FVECTOR center;
+    ccDistantLight * envLight[2];
+#else
     MAP_INFO realmap[10][80][80];                // 0x430
     ccAnm * room[10][15];                        // 0x2f230
     float rotate[10][15];                        // 0x2f488
@@ -152,6 +180,7 @@ public:
     unsigned char smallmap[10][256][256];        // 0x33538
     int UpRoom[10];                              // 0xd3538
     int DownRoom[10];                            // 0xd3560
+#endif
     ccClump * object[10];                        // 0xd3588
     ccAnm * anmobj[10];                          // 0xd35b0
     ccAnm * anmobj2[10];                         // 0xd35d8
@@ -676,6 +705,12 @@ extern float dungeonFog_hacked_TEX[36];
 extern float dungeonFog_hacked_TEX_C1[36];
 extern float dungeonFog_hacked_TEX_C2[36];
 extern float dungeonFog_forest[36];
-extern EDITDUNGEON EditDungeon[88];
+// invented name
+#if GAME >= 2
+#define EDIT_DUNGEON_NUM 90
+#else
+#define EDIT_DUNGEON_NUM 88
+#endif
+extern EDITDUNGEON EditDungeon[EDIT_DUNGEON_NUM];
 
 #endif // DUNGEON_H

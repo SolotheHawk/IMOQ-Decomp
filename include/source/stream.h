@@ -124,6 +124,13 @@ ccStreamLoadPlay *ccStreamInit( int code );
 unsigned int ccGetStreamFrame();
 void ccRequestLoadStreamGateHack( int code, int nowArea, int afterArea );
 void ccRequestLoadStream( int code );
+// invented name: the stream that runs while the game is set up
+#if GAME >= 2
+#define STREAM_SETUP 113
+#else
+#define STREAM_SETUP 107
+#endif
+
 int ccGetStreamCode();
 short ccGetStreamNum();
 ccStream *ccGetStreamAdrs();

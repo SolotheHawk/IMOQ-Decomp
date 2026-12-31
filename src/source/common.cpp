@@ -993,7 +993,7 @@ void ccChar::ClearCondition( ccEnemyParam *ep )
     ep->PPcount = 0;
 }
 
-static ccStoreCondition storeCondition[18];
+static ccStoreCondition storeCondition[SPC_NUM];
 
 /*
 ================
@@ -1006,7 +1006,7 @@ void ccStoreSpcCondition()
     int id;
     ccChar *ch;
 
-    for ( i = 0; i < 18; i++ )
+    for ( i = 0; i < SPC_NUM; i++ )
     {
         id = ccSpcManager.CheckSpc( i );
         if ( id >= 0 )
@@ -1089,7 +1089,7 @@ void ccClearSpcCondition()
     int df;
 
     ccSpcConditionEffectOFF();
-    for ( i = 0; i < 18; i++ )
+    for ( i = 0; i < SPC_NUM; i++ )
     {
         id = ccSpcManager.CheckSpc( i );
         if ( id >= 0 )
@@ -3168,7 +3168,11 @@ ccGetCharParam
 */
 ccSpcParam *ccGetCharParam( int i )
 {
+#if GAME >= 2
+    return saveData->GetSpcParam( i );
+#else
     return &saveData->spcParam[i];
+#endif
 }
 
 /*
@@ -3507,7 +3511,7 @@ void ccExpDistributor( short lv )
     int n;
 
     ccSubErosion( saveData, ccSys->count % 3 + 2 );
-    for ( i = 0; i < 18; i++ )
+    for ( i = 0; i < SPC_NUM; i++ )
     {
         n = checkPartyMenberNum( i );
         if ( n != -1 )
@@ -3544,7 +3548,11 @@ void ccExpDistributor( short lv )
                 int dlv;
                 int exp;
 
+#if GAME >= 2
+                sp = saveData->GetSpcParam( i );
+#else
                 sp = &saveData->spcParam[i];
+#endif
                 if ( sp->base.level < 99 )
                 {
                     dlv = lv - sp->base.level;

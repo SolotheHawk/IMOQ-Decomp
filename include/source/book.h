@@ -58,6 +58,13 @@ struct SCROLL_INFO
     }
 };
 
+// invented name: the characters the third book lists
+#if GAME >= 2
+#define FRIEND_NUM 76
+#else
+#define FRIEND_NUM 67
+#endif
+
 class BOOK
 {   // size 0x4d24
 public:
@@ -126,12 +133,8 @@ public:
     ccKanji *title;                              // 0x14
     ccKanji * msg[140];                          // 0x18
     int sel;                                     // 0x248
-    CHARINFO charData[68];                       // 0x24c
-#if GAME >= 2
-    ENEMYINFO enemyData[333];
-#else
+    CHARINFO charData[FRIEND_NUM + 1];           // 0x24c
     ENEMYINFO enemyData[303];                    // 0x222c
-#endif
     int scrollTop;                               // 0x4cc8
     int isSubWinOpen;                            // 0x4ccc
     int now;                                     // 0x4cd0
@@ -146,6 +149,9 @@ public:
     int curY;                                    // 0x4d14
     int selMax;                                  // 0x4d18
     int cancelFlag;                              // 0x4d1c
+#if GAME >= 2
+    int unk_5158;
+#endif
     int exit;                                    // 0x4d20
 };
 

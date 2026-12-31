@@ -37,7 +37,15 @@ int sceMcFormat( int port, int slot );
 // other results are the MCPORT_ values of sdmng.h
 #define MCPORT_READY ( -1 )
 // the free clusters a card needs for the game's save (invented name)
+#if GAME == 2
+#define MC_SAVE_CLUSTERS 706
+#elif GAME == 3
+#define MC_SAVE_CLUSTERS 682
+#elif GAME == 4
+#define MC_SAVE_CLUSTERS 683
+#else
 #define MC_SAVE_CLUSTERS 685
+#endif
 
 
 struct MC_INFO

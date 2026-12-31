@@ -347,10 +347,18 @@ int ccMcard::MakeDir( int portNum, int slot )
         ccFree( buf );
     }
 
+#if GAME >= 2
+    dummyData = (ccSaveData *)ccMalloc( sizeof( ccSaveData ) + sizeof( ccSaveDataEx ) );
+#else
     dummyData = (ccSaveData *)ccMalloc( sizeof( ccSaveData ) );
+#endif
     for ( i = 0; i < 12; i++ )
     {
+#if GAME >= 2
+        ret = DataWrite( portNum, slot, i, dummyData, sizeof( ccSaveData ) + sizeof( ccSaveDataEx ) );
+#else
         ret = DataWrite( portNum, slot, i, dummyData, sizeof( ccSaveData ) );
+#endif
         if ( ret == MCERR_WRITE )
         {
             ccFree( dummyData );

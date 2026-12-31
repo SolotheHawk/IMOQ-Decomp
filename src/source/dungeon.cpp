@@ -156,6 +156,14 @@ static int CheckBossEffect()
             return 0;
         }
         break;
+#if GAME >= 2
+    case 107:
+        if ( saveData->eventFlag[307] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+#endif
     case 103:
     case 104:
     case 105:
@@ -165,6 +173,14 @@ static int CheckBossEffect()
             return 0;
         }
         break;
+#if GAME >= 2
+    case 108:
+        if ( saveData->eventFlag[312] & ( (long)1 << 62 ) )
+        {
+            return 0;
+        }
+        break;
+#endif
     case 23:
     case 25:
     case 48:
@@ -760,6 +776,21 @@ DUNGEON::DUNGEON( int c )
     doorAnm = 0;
     lakeFlag = 0;
     isEventArea = worldman->GetEventAreaNumber();
+#if GAME >= 2
+    levelNum = 10;
+    if ( isEventArea == 125 )
+    {
+        levelNum = 15;
+    }
+    realmap = new MAP_INFO[levelNum][80][80];
+    animIdx = new ANIM_INFO[levelNum][15];
+    minimap = new MINIMAP_INFO[levelNum][15];
+    roomdata = new ROOMDATA[levelNum * 15];
+    smallmap = new unsigned char[levelNum][256][256];
+    startpos = new float[levelNum][2][4];
+    rotate = new float[levelNum][15];
+    pos = new float[levelNum][15][4];
+#endif
     if ( isEventArea )
     {
         if ( worldman->GetFieldType() == 4 && !c )
@@ -785,8 +816,8 @@ DUNGEON::DUNGEON( int c )
     {
         roomlight[i] = 0;
     }
-    gimPos = new GIMPOS[750];
-    for ( i = 0; i < 750; i++ )
+    gimPos = new GIMPOS[LEVEL_NUM * 15 * 5];
+    for ( i = 0; i < LEVEL_NUM * 15 * 5; i++ )
     {
         gimPos[i].type = -1;
     }
@@ -839,6 +870,12 @@ DUNGEON::DUNGEON( int c )
         }
     }
     ishack = worldman->hackFlag;
+#if GAME >= 2
+    if ( saveData->eventFlag[314] & ( (long)1 << 62 ) )
+    {
+        ishack = 2;
+    }
+#endif
     for ( i = 0; i < 10; i++ )
     {
         object[i] = 0;
@@ -1007,12 +1044,12 @@ DUNGEON::DUNGEON( int c )
     map3 = new ccMask( 50, 5 );
     map3->SetLayer( worldman->mapLayer );
     map3->SetTex( "xallow0", "TEX_xallow0", 1 );
-    for ( k = 0; k < 10; k++ )
+    for ( k = 0; k < LEVEL_NUM; k++ )
     {
         UpRoom[k] = 15;
         DownRoom[k] = 15;
     }
-    for ( i = 0; i < 10; i++ )
+    for ( i = 0; i < LEVEL_NUM; i++ )
     {
         for ( j = 0; j < 15; j++ )
         {
@@ -1022,7 +1059,7 @@ DUNGEON::DUNGEON( int c )
             minimap[i][j].flag = 0;
         }
     }
-    for ( k = 0; k < 10; k++ )
+    for ( k = 0; k < LEVEL_NUM; k++ )
     {
         for ( i = 0; i < 80; i++ )
         {
@@ -1034,9 +1071,9 @@ DUNGEON::DUNGEON( int c )
             }
         }
     }
-    for ( i = 0; i < 150; i++ )
+    for ( i = 0; i < LEVEL_NUM * 15; i++ )
     {
-        roomdata[i].floor = 10;
+        roomdata[i].floor = LEVEL_NUM;
     }
     edit = FindEditDungeon( worldman->eventAreaNumber, code );
     if ( edit )
@@ -1058,7 +1095,7 @@ DUNGEON::DUNGEON( int c )
     envLight[0]->SetMatrix_RotZYX( rot );
     ccAddLight( envLight[0] );
     worldman->SetLightDirection( envLight[0] );
-    for ( k = 0; k < 10; k++ )
+    for ( k = 0; k < LEVEL_NUM; k++ )
     {
         for ( j = 0; j < 200; j++ )
         {
@@ -1211,7 +1248,7 @@ DUNGEON::~DUNGEON()
     {
         ccDelLight( directLight );
     }
-    for ( i = 0; i < 10; i++ )
+    for ( i = 0; i < LEVEL_NUM; i++ )
     {
         for ( j = 0; j < 15; j++ )
         {
@@ -1240,6 +1277,16 @@ DUNGEON::~DUNGEON()
     {
         delete roomlight[i];
     }
+#if GAME >= 2
+    delete[] realmap;
+    delete[] animIdx;
+    delete[] minimap;
+    delete[] roomdata;
+    delete[] smallmap;
+    delete[] rotate;
+    delete[] pos;
+    delete[] startpos;
+#endif
 }
 
 /*
@@ -1389,44 +1436,44 @@ void DUNGEON::MakeRoom( int idx, FOOT *foot, ROOM_INFO *info, int num )
                     coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
                     coord->SetLWMatrix();
                     coord->GetWorldPos( circlePos );
-                    sceVu0CopyVector( startpos[0][level], circlePos );
+                    sceVu0CopyVector( START_POS( 0, level ), circlePos );
                     if ( rotate[level][idx] == 0.0f )
                     {
-                        startpos[0][level][3] = 3.1415927f;
+                        START_POS( 0, level )[3] = 3.1415927f;
                     }
                     if ( rotate[level][idx] == 3.1415927f )
                     {
-                        startpos[0][level][3] = 0.0f;
+                        START_POS( 0, level )[3] = 0.0f;
                     }
                     if ( rotate[level][idx] == 1.5707964f )
                     {
-                        startpos[0][level][3] = -1.5707964f;
+                        START_POS( 0, level )[3] = -1.5707964f;
                     }
                     if ( rotate[level][idx] == -1.5707964f )
                     {
-                        startpos[0][level][3] = 1.5707964f;
+                        START_POS( 0, level )[3] = 1.5707964f;
                     }
                 }
                 else
                 {
-                    sceVu0CopyVector( startpos[0][0], p );
+                    sceVu0CopyVector( START_POS( 0, 0 ), p );
                     if ( worldman->GetFieldType() == 4 && !code && !level && !idx )
                     {
                         if ( rotate[level][idx] == 0.0f )
                         {
-                            startpos[0][level][3] = 3.1415927f;
+                            START_POS( 0, level )[3] = 3.1415927f;
                         }
                         if ( rotate[level][idx] == 3.1415927f )
                         {
-                            startpos[0][level][3] = 0.0f;
+                            START_POS( 0, level )[3] = 0.0f;
                         }
                         if ( rotate[level][idx] == 1.5707964f )
                         {
-                            startpos[0][level][3] = -1.5707964f;
+                            START_POS( 0, level )[3] = -1.5707964f;
                         }
                         if ( rotate[level][idx] == -1.5707964f )
                         {
-                            startpos[0][level][3] = 1.5707964f;
+                            START_POS( 0, level )[3] = 1.5707964f;
                         }
                     }
                 }
@@ -1437,22 +1484,22 @@ void DUNGEON::MakeRoom( int idx, FOOT *foot, ROOM_INFO *info, int num )
                 coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
                 coord->SetLWMatrix();
                 coord->GetWorldPos( circlePos );
-                sceVu0CopyVector( startpos[1][level], circlePos );
+                sceVu0CopyVector( START_POS( 1, level ), circlePos );
                 if ( rotate[level][idx] == 0.0f )
                 {
-                    startpos[1][level][3] = 3.1415927f;
+                    START_POS( 1, level )[3] = 3.1415927f;
                 }
                 if ( rotate[level][idx] == 3.1415927f )
                 {
-                    startpos[1][level][3] = 0.0f;
+                    START_POS( 1, level )[3] = 0.0f;
                 }
                 if ( rotate[level][idx] == 1.5707964f )
                 {
-                    startpos[1][level][3] = -1.5707964f;
+                    START_POS( 1, level )[3] = -1.5707964f;
                 }
                 if ( rotate[level][idx] == -1.5707964f )
                 {
-                    startpos[1][level][3] = 1.5707964f;
+                    START_POS( 1, level )[3] = 1.5707964f;
                 }
             }
             SetAllGim( idx );
@@ -1467,7 +1514,7 @@ inline void DUNGEON::AddGimPos( float *p, float *dirc, int room, int kind )
 {
     int i;
 
-    for ( i = 0; i < 750; i++ )
+    for ( i = 0; i < LEVEL_NUM * 15 * 5; i++ )
     {
         if ( gimPos[i].type == -1 )
         {
@@ -1981,22 +2028,22 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                     coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
                     coord->SetLWMatrix();
                     coord->GetWorldPos( circlePos );
-                    sceVu0CopyVector( startpos[0][level], circlePos );
+                    sceVu0CopyVector( START_POS( 0, level ), circlePos );
                     if ( rotate[level][idx] == 0.0f )
                     {
-                        startpos[0][level][3] = 3.1415927f;
+                        START_POS( 0, level )[3] = 3.1415927f;
                     }
                     if ( rotate[level][idx] == 3.1415927f )
                     {
-                        startpos[0][level][3] = 0.0f;
+                        START_POS( 0, level )[3] = 0.0f;
                     }
                     if ( rotate[level][idx] == 1.5707964f )
                     {
-                        startpos[0][level][3] = -1.5707964f;
+                        START_POS( 0, level )[3] = -1.5707964f;
                     }
                     if ( rotate[level][idx] == -1.5707964f )
                     {
-                        startpos[0][level][3] = 1.5707964f;
+                        START_POS( 0, level )[3] = 1.5707964f;
                     }
                 }
             }
@@ -2008,22 +2055,22 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
                 coord = (ccCoord *)room[level][idx]->GetSubstAdrsF( name, 0 );
                 coord->SetLWMatrix();
                 coord->GetWorldPos( circlePos );
-                sceVu0CopyVector( startpos[1][level], circlePos );
+                sceVu0CopyVector( START_POS( 1, level ), circlePos );
                 if ( rotate[level][idx] == 0.0f )
                 {
-                    startpos[1][level][3] = 3.1415927f;
+                    START_POS( 1, level )[3] = 3.1415927f;
                 }
                 if ( rotate[level][idx] == 3.1415927f )
                 {
-                    startpos[1][level][3] = 0.0f;
+                    START_POS( 1, level )[3] = 0.0f;
                 }
                 if ( rotate[level][idx] == 1.5707964f )
                 {
-                    startpos[1][level][3] = -1.5707964f;
+                    START_POS( 1, level )[3] = -1.5707964f;
                 }
                 if ( rotate[level][idx] == -1.5707964f )
                 {
-                    startpos[1][level][3] = 1.5707964f;
+                    START_POS( 1, level )[3] = 1.5707964f;
                 }
             }
             SetAllGim( idx );
@@ -2046,7 +2093,7 @@ void DUNGEON::MakeRealMap()
     int door;
     int roomsize;
 
-    for ( i = 0; i < 150; i++ )
+    for ( i = 0; i < LEVEL_NUM * 15; i++ )
     {
         if ( roomdata[i].floor != level )
         {
@@ -2113,7 +2160,7 @@ inline int DUNGEON::GetGimPos( int kind )
 {
     int i;
 
-    for ( i = 0; i < 750; i++ )
+    for ( i = 0; i < LEVEL_NUM * 15 * 5; i++ )
     {
         if ( gimPos[i].type == kind )
         {
@@ -2750,9 +2797,9 @@ void DUNGEON::MakeFloor()
     if ( isEventArea )
     {
         UpRoom[level] = 0;
-        if ( level != 9 )
+        if ( level != LEVEL_NUM - 1 )
         {
-            for ( i = 0; i < 150; i++ )
+            for ( i = 0; i < LEVEL_NUM * 15; i++ )
             {
                 if ( roomdata[i].floor == level )
                 {
@@ -3119,11 +3166,11 @@ DUNGEON::Generate
 */
 void DUNGEON::Generate()
 {
-    int k = 10;
+    int k = LEVEL_NUM;
 
     if ( isEventArea )
     {
-        for ( level = 0; level < k; level++ )
+        for ( level = 0; level < LEVEL_NUM; level++ )
         {
             MakeRealMap();
         }
@@ -3754,7 +3801,7 @@ void DUNGEON::ClearRoom()
     int i;
     int j;
 
-    for ( i = 0; i < 10; i++ )
+    for ( i = 0; i < LEVEL_NUM; i++ )
     {
         for ( j = 0; j < 15; j++ )
         {
@@ -5005,7 +5052,7 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         ccMenu->SetMapStatus( 3 );
         if ( level )
         {
-            sceVu0CopyVector( nxt, startpos[1][level - 1] );
+            sceVu0CopyVector( nxt, START_POS( 1, level - 1 ) );
             SetRoom( level - 1, DownRoom[level - 1] );
         }
         roomEnterFlag = 1;
@@ -5019,7 +5066,7 @@ int DUNGEON::GotoNextRoom( float *nxt, float *now )
         {
             return -1;
         }
-        sceVu0CopyVector( nxt, startpos[0][level + 1] );
+        sceVu0CopyVector( nxt, START_POS( 0, level + 1 ) );
         SetRoom( level + 1, UpRoom[level + 1] );
         roomEnterFlag = 1;
         return -1;
@@ -5494,9 +5541,9 @@ void DUNGEON::DrawMap()
         {
             if ( minimap[level][UpRoom[level]].flag == 1 )
             {
-                x = (int)( startpos[0][level][0] / 300.0f );
+                x = (int)( START_POS( 0, level )[0] / 300.0f );
                 x = 200 - x;
-                y = (int)( startpos[0][level][1] / 300.0f );
+                y = (int)( START_POS( 0, level )[1] / 300.0f );
                 map1->SetUV( 3728, 45 );
                 map1->SetSrcSize( 14, 10 );
                 map1->SetDrawSize( 14.0f, 10.0f );
@@ -5514,9 +5561,9 @@ void DUNGEON::DrawMap()
         {
             if ( minimap[level][DownRoom[level]].flag == 1 )
             {
-                x = (int)( startpos[1][level][0] / 300.0f );
+                x = (int)( START_POS( 1, level )[0] / 300.0f );
                 x = 200 - x;
-                y = (int)( startpos[1][level][1] / 300.0f );
+                y = (int)( START_POS( 1, level )[1] / 300.0f );
                 map1->SetUV( 3600, 19 );
                 map1->SetSrcSize( 29, 10 );
                 map1->SetDrawSize( 29.0f, 10.0f );
@@ -5891,7 +5938,12 @@ void DUNGEON::DrawEff()
     if ( type == 8 || type == 9 )
     {
         flag = worldman->GetTime();
+#if GAME >= 2
+        if ( ( flag == 2 || ishack == 3 || saveData->crisis == 1 )
+             && !( saveData->eventFlag[314] & ( (long)1 << 62 ) ) )
+#else
         if ( flag == 2 || ishack == 3 )
+#endif
         {
             for ( i = 0; i < 5; i++ )
             {
@@ -6225,7 +6277,7 @@ DUNGEON::GetStartPosition
 */
 void DUNGEON::GetStartPosition( float *p )
 {
-    sceVu0CopyVector( p, startpos[0][0] );
+    sceVu0CopyVector( p, START_POS( 0, 0 ) );
 }
 
 /*

@@ -231,7 +231,11 @@ void EVENTAREA03::Draw()
         }
         if ( cnt == 140 )
         {
+#if GAME >= 2
+            ccMsg->Open( kiteSelfTalk, kiteSelfTalk->GetName(), -1, -1 );
+#else
             ccMsg->Open( kiteSelfTalk, 0, -1, -1 );
+#endif
             cnt++;
         }
         if ( cnt == 141 )

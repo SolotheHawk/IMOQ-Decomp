@@ -696,7 +696,11 @@ int ccSpcChar::CheckAction( int actType )
     switch ( actType )
     {
     case 0:
+#if GAME >= 2
+        if ( ( skillID <= 1 || skillStatus == 0 ) && actNum < 7 )
+#else
         if ( skillStatus == 0 && actNum < 7 )
+#endif
         {
             return 1;
         }
@@ -2227,13 +2231,17 @@ void ccSpcCheckLevelUp()
     {
         return;
     }
-    for ( n = 1; n < 18; n++ )
+    for ( n = 1; n < SPC_NUM; n++ )
     {
         if ( saveData->CheckPartyMember( n ) &&
              saveData->CheckPartyMemberExp( n ) &&
              checkPartyMenberNum( n ) == -1 )
         {
+#if GAME >= 2
+            p = saveData->GetSpcParam( n );
+#else
             p = &saveData->spcParam[n];
+#endif
             tbl = &LevelUpParamTbl[p->base.id];
             elm = &p->elm;
             while ( p->base.exp - 999 > 0 )

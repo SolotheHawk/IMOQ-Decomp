@@ -1949,7 +1949,7 @@ void WORLD_MAN::GO( int f )
         if ( worldman->fieldtype == 4 && game->dungeonPrev == 1 && lastRoom == game->GetBlock() && game->dungeon == 0 )
         {
             dseed = seed;
-            sceVu0CopyVector( position, dungeon[0]->startpos[1][0] );
+            sceVu0CopyVector( position, dungeon[0]->START_POS( 1, 0 ) );
             dungeon[game->dungeon]->ClearRoom();
             dungeon[game->dungeon]->SetRoom( 0, lastRoom );
             seed = dseed;
@@ -3545,7 +3545,11 @@ void WORLD_MAN::SetABC()
 {
     EVENTAREA_INFO *code;
 
+#if GAME >= 2
+    if ( eventAreaNumber > 12 && eventAreaNumber != 126 )
+#else
     if ( eventAreaNumber > 12 )
+#endif
     {
         code = ccGetEventAreaInfo( eventAreaNumber );
         if ( code )

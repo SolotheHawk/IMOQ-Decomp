@@ -290,16 +290,28 @@ int ccAI::Brains()
     }
     if ( bp->condition.dead == 0 )
     {
+#if GAME >= 2
+        if ( mode == 7 )
+#else
         if ( mode == 6 )
+#endif
         {
             ChangeMode( 1, 0 );
         }
     }
     else if ( ( bp->condition.dead == 4 || bp->condition.dead == 5 ) && ( (ccFellow *)bp )->GetGhostFlag() != 0 )
     {
+#if GAME >= 2
+        if ( mode != 7 )
+#else
         if ( mode != 6 )
+#endif
         {
+#if GAME >= 2
+            ChangeMode( 7, 0 );
+#else
             ChangeMode( 6, 0 );
+#endif
         }
     }
     else
@@ -4172,6 +4184,12 @@ void ccAI::ChatMessageModify( char *message, char *name, char *arg1, char *arg2 
                 }
                 mp += 2;
             }
+#if GAME >= 2
+            else
+            {
+                mp += 2;
+            }
+#endif
         }
         else
         {
@@ -4756,7 +4774,7 @@ SkillListOf
 // id and then the save before indexing, as for a helper's arguments)
 static inline short *SkillListOf( ccSaveData *sd, int id )
 {
-    return sd->skillList[id];
+    return sd->GetSkillList( id );
 }
 
 /*
@@ -6851,7 +6869,11 @@ ccAISystem::ccAISystem()
 {
     int i;
 
+#if GAME >= 2
+    time = 1800;
+#else
     time = 0;
+#endif
     entryNum = 0;
     nextID = 0;
     historyTop = 0;
@@ -7654,7 +7676,7 @@ int ccAI::MessageIndex()
 {
     int result = bodyPtr->base->id;
 
-    if ( result == 1 && saveData->talkNum[1] )
+    if ( result == 1 && saveData->GetTalkNum( 1 ) )
     {
         result = 18;
     }

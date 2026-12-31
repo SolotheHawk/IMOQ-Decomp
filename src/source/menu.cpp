@@ -105,7 +105,7 @@ static char *menuFaceCcsList[38] =
     "xwin_f00", "TEX_xwin_f17",
     "xwin_f00", "TEX_xwin_f18"
 };
-static ccMenuList menuList[89];
+static ccMenuList menuList[MENU_NUM];
 
 static char **ccCheckMenuFaceName( int num );
 static char **ccCheckMenuFaceNameParty( int num );
@@ -403,7 +403,7 @@ static inline short *ccGetGateOrder( short ( *tbl )[64], int server )
 // invented name: a skill's list of the saved skill tables
 static inline short *ccGetSkillTable( ccSaveData *save, int sid )
 {
-    return save->skillList[sid];
+    return save->GetSkillList( sid );
 }
 
 // invented name: an item's name and comment in a message
@@ -789,7 +789,7 @@ void ccMenuCtrl::InitMenuList()
 {
     int i;
 
-    for ( i = 0; i < 89; i++ )
+    for ( i = 0; i < MENU_NUM; i++ )
     {
         menuList[i].Init( &menuElementData[i] );
     }
@@ -895,7 +895,7 @@ void ccMenuCtrl::Disp()
     if ( game->inBattle == 1 && !game->inBattleCnt )
     {
         if ( !menuStatus
-             && ( CheckMenuType() == -1 || CheckMenuType() == 88 ) )
+             && ( CheckMenuType() == -1 || CheckMenuType() == MENU_NUM - 1 ) )
         {
             battleCnt++;
             if ( battleCnt > 48 )
@@ -3671,7 +3671,7 @@ int ccMenuCtrl::CheckMenuType()
 {
     if ( menu != menuNext )
     {
-        return 'X';
+        return MENU_NUM - 1;
     }
     return menu;
 }
@@ -4794,7 +4794,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 
 inline void ccMenuCtrl::ChangeStatus( int n )
 {
-    if ( n == 88 )
+    if ( n == MENU_NUM - 1 )
     {
         if ( menuStatus == 0 )
         {
@@ -4860,7 +4860,7 @@ void ccThMenu( void *data )
         switch ( ccMenu->GetMenu() )
         {
         case -1:
-        case 88:
+        case MENU_NUM - 1:
             break;
         case 0:
         case 1:
@@ -12332,7 +12332,7 @@ void ccMenuCtrl::PartyInMenu()
         else
         {
             ml->my = 0;
-            for ( i = 0; i < 18; i++ )
+            for ( i = 0; i < SPC_NUM; i++ )
             {
                 if ( ccCheckAddMember( i ) )
                 {
@@ -12371,7 +12371,7 @@ void ccMenuCtrl::PartyInMenu()
     case 2:
         SelectScr( 0, 0, 0 );
         y = 0;
-        for ( i = 0; i < 18; i++ )
+        for ( i = 0; i < SPC_NUM; i++ )
         {
             if ( ccCheckAddMember( i ) )
             {
@@ -12577,7 +12577,7 @@ void ccMenuCtrl::PartyInMenu()
         {
             if ( temp[0] == 0 )
             {
-                if ( !saveData->talkNum[faceNum] )
+                if ( !saveData->GetTalkNum( faceNum ) )
                 {
                     ccOpenTalk( spcMsgPartyIn10[faceNum],
                                 ccGetCharParam( faceNum )->base.name, -30,
@@ -12592,7 +12592,7 @@ void ccMenuCtrl::PartyInMenu()
             }
             else
             {
-                if ( !saveData->talkNum[faceNum] )
+                if ( !saveData->GetTalkNum( faceNum ) )
                 {
                     ccOpenTalk( spcMsgPartyIn20[faceNum],
                                 ccGetCharParam( faceNum )->base.name, -30,
@@ -12637,7 +12637,7 @@ void ccMenuCtrl::PartyInMenuDisp()
     ml = &menuList[menu];
     str[0] = 0;
     y = 0;
-    for ( i = 0; i < 18; i++ )
+    for ( i = 0; i < SPC_NUM; i++ )
     {
         if ( ccCheckPartyInvite( i ) )
         {
@@ -12843,7 +12843,7 @@ void ccMenuCtrl::PartyOutMenu()
         {
             ml->x = 9;
             id = ccGetPartyMemberID( ml->page );
-            if ( !saveData->talkNum[id] )
+            if ( !saveData->GetTalkNum( id ) )
             {
                 ccOpenTalk( spcMsgPartyOut10[id],
                             ccGetCharParam( id )->base.name, -30, id * 3 + 2 );
@@ -12953,7 +12953,7 @@ void ccMenuCtrl::PartyDisbandMenu()
             if ( cmnd )
             {
                 b = cmnd->GetBaseParam();
-                if ( saveData->talkNum[b->id] == 0 )
+                if ( saveData->GetTalkNum( b->id ) == 0 )
                 {
                     ccOpenTalk( spcMsgPartyOut10[b->id], b->name, -30,
                                  b->id * 3 + 2 );
@@ -13450,7 +13450,11 @@ void ccMenuCtrl::ControllerMenuDisp()
     {
     case 0:
     case 1:
+#if GAME >= 2
+        settingKanji[2]->SetPos( 375.0f, y );
+#else
         settingKanji[2]->SetPos( 369.0f, y );
+#endif
         settingKanji[2]->MakePacket( 2, 1 );
         break;
     case 2:
@@ -14474,7 +14478,7 @@ void ccMenuCtrl::SpcMenu()
             {
                 cmndTarget->EntryAffect( plw.pw, 14, 0, 0, 0 );
                 msgp = (ccEvMsgData **)base->msg;
-                msg = msgp[saveData->talkNum[base->id]];
+                msg = msgp[saveData->GetTalkNum( base->id )];
                 ccOpenTalk( msg, cmndTarget->base->name, -31, base->id * 2 );
             }
             ml->select = 0;
@@ -17119,7 +17123,7 @@ void ccMenuCtrl::FountainMenuDisp2()
         menuWindow->DispSquare( 11, ml->y, ccListTitle( ml ) );
     }
     str[0] = 0;
-    il0 = saveData->itemList[0];
+    il0 = saveData->GetItemList( 0 );
     my = 0;
     dy = 0;
     il = il0;
@@ -18253,7 +18257,7 @@ void ccMenuCtrl::TalkMenu()
                 msgp = (ccEvMsgData **)base->msg;
                 if ( base->type & 4 )
                 {
-                    msg = msgp[saveData->talkNum[base->id]] + talkNum;
+                    msg = msgp[saveData->GetTalkNum( base->id )] + talkNum;
                     ccOpenTalk( msg, cmndTarget->base->name, -31,
                                 base->id * 2 + 1 );
                 }
@@ -20280,17 +20284,6 @@ void ccMenuCtrl::TradeMenuDisp()
     }
 }
 
-// invented name: adds to what a character has been given, up to the most
-// counted
-static inline void ccAddPresent( ccSaveData *save, int sid, int n )
-{
-    save->spcPresent[sid - 1] += n;
-    if ( save->spcPresent[sid - 1] > 9999999 )
-    {
-        save->spcPresent[sid - 1] = 9999999;
-    }
-}
-
 /*
 ================
 ccMenuCtrl::PresentMenu
@@ -20509,7 +20502,7 @@ void ccMenuCtrl::PresentMenu()
             {
                 SetItemList( 0, ml->page, itlist, 0 );
                 il = &itlist[ml->index];
-                ccAddPresent( saveData, cmndTargetPrev->base->id,
+                saveData->AddSpcPresent( cmndTargetPrev->base->id,
                               ccGetItemPrice( il->category, il->id ) * waitCount );
                 trapNum = AddSpcItem( cmndTargetPrev, il->category, il->id,
                                       waitCount, 1 );
@@ -20565,7 +20558,7 @@ void ccMenuCtrl::PresentMenu()
             }
             fs = 0;
             voiceOfs = 0;
-            if ( saveData->talkNum[cmndTargetPrev->base->id] == 0 )
+            if ( saveData->GetTalkNum( cmndTargetPrev->base->id ) == 0 )
             {
                 m = spcMsgPresent10[cmndTargetPrev->base->id];
             }
@@ -21080,7 +21073,11 @@ void ccMenuCtrl::BuyMenu()
         ml->my = 0;
         for ( int i = 0; i < 24; i++ )
         {
+#if GAME >= 2
+            if ( il[i] < 0 )
+#else
             if ( il[i] <= 0 )
+#endif
             {
                 break;
             }
@@ -27292,7 +27289,7 @@ static char **ccCheckMenuFaceName( int num )
 {
     if ( num == 0 && saveData->plcol == 0 )
     {
-        num = 18;
+        num = SPC_NUM;
     }
     return &menuFaceCcsList[num * 2];
 }

@@ -659,7 +659,11 @@ ccPucciguso::CollisionTest
 void ccPucciguso::CollisionTest()
 {
     posP[2] = pos[2] = ccLandHitCheck( pos, 0x20000001 );
+#if GAME >= 2
+    if ( game->area && !dneFlag && hitResultNum && ( hitResultNearest.face.attlibute & 0x80000 ) )
+#else
     if ( !dneFlag && hitResultNum && ( hitResultNearest.face.attlibute & 0x80000 ) )
+#endif
     {
         pgR = 0;
         pgDIN = 1;

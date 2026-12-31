@@ -65,7 +65,11 @@ void kyviaCore::InitData()
     NowDmgtime = 0;
     DmgCount = 0;
     DmgWait = 1000;
+#if GAME >= 2
+    Dmgtime = 3000;
+#else
     Dmgtime = 5400;
+#endif
     AtkMeter = 30;
     ThinkLock = 0;
     FadeFlg = 1;
@@ -1443,7 +1447,11 @@ void kyviaCore::CheckCountGomora()
         {
             GomoraMeter = 0;
             GomoraCount = 0;
+#if GAME >= 2
+            NowDmgtime += 1800;
+#else
             NowDmgtime += 1200;
+#endif
             slv = (kyviaGomora *)slaveCtrl[0];
             for ( i = 0; i < 5; i++ )
             {

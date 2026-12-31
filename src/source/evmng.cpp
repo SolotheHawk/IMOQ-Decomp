@@ -4731,7 +4731,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                     char str0[64];
                     strcpy( str0, "#Y" );
                     char *str1 = ccKanjiStrSeparate( getItemMenuStr, 0 );
+#if GAME >= 2
+                    strcat( str0, saveData->GetSpcParam( eos->code )->base.name );
+#else
                     strcat( str0, saveData->spcParam[eos->code].base.name );
+#endif
                     strcat( str0, ccKanjiStrSeparate( getItemMenuStr, 6 ) );
                     DispInfo( str1, str0, 0 );
                 }
@@ -4970,7 +4974,11 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
             eot = (short *)( eos + 1 );
             if ( lv > 0 )
             {
+#if GAME >= 2
+                ccSpcParam *ch = saveData->GetSpcParam( eos->code );
+#else
                 ccSpcParam *ch = &saveData->spcParam[eos->code];
+#endif
                 ch->base.gold += eos->num;
                 if ( ch->base.gold > 9999999 )
                 {
@@ -5768,7 +5776,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                         tn = 0;
                     }
                 }
-                saveData->talkNum[eos->code] = tn;
+                saveData->SetTalkNum( eos->code, tn );
             }
             break;
         }
@@ -7740,6 +7748,7 @@ void ccEventStream( int num, int mf )
     ccSetBGColor( ccSys, bgcol & 0x00ffffff );
 }
 
+#if GAME < 2
 // invented name: adds the frame just passed to the time spent with a party member
 inline void ccSaveData::AddPartyTime( int id )
 {
@@ -7749,6 +7758,7 @@ inline void ccSaveData::AddPartyTime( int id )
         partyTime[id - 1] = PLAYTIME_MAX;
     }
 }
+#endif
 
 /*
 ================
@@ -7781,7 +7791,7 @@ void ccThEvent( ccTscb *tscb )
                 if ( id > 0 )
                 {
                     saveData->AddPartyTime( id );
-                    if ( saveData->partyTime[id - 1] % 7560 == 0 )
+                    if ( saveData->GetPartyTime( id ) % 7560 == 0 )
                     {
                         saveData->AddFriendship( id, 1 );
                     }

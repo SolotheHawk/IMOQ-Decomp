@@ -209,6 +209,9 @@ ROOTTOWN01::ROOTTOWN01()
         obj->model->ChangeTex( texc, (ccTexChunk *)0 );
     }
     waterObj[0] = obj;
+#if GAME >= 2
+    map[3] = 0;
+#endif
     if ( saveData->crisis )
     {
         map[0] = new ccMask( 128, 32 );

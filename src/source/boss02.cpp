@@ -979,6 +979,12 @@ void ccBoss02::ResetData()
         {
             OnBodyHit();
             EntryCmndTarget();
+#if GAME >= 2
+            if ( ccMenu )
+            {
+                ccMenu->cursolOff = 0;
+            }
+#endif
             EntryFlg = 0;
         }
     }
@@ -1475,6 +1481,12 @@ void ccBoss02::Pattern03( int time )
     {
         OnBodyHit();
         EntryCmndTarget();
+#if GAME >= 2
+        if ( ccMenu )
+        {
+            ccMenu->cursolOff = 0;
+        }
+#endif
         EntryFlg = 0;
     }
     if ( time < cou )
@@ -2527,6 +2539,12 @@ void ccBoss02::AllAttack()
             QuakeVector[2] = 5.0f;
             OnBodyHit();
             EntryCmndTarget();
+#if GAME >= 2
+            if ( ccMenu )
+            {
+                ccMenu->cursolOff = 0;
+            }
+#endif
             if ( EPITAPH_FLG == 0 )
             {
                 ChangeAction( 0, 0, 4 );

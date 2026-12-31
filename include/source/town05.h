@@ -35,6 +35,7 @@ public:
     ROOTTOWN05();
 
 #if GAME >= 2
+    STATICOBJECT *unk_1b4[152];
     ccLayer *mapLayer2;
     ccLayer *flagLayer;
 #endif

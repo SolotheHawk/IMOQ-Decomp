@@ -637,10 +637,17 @@ int ccBoss08_b::IsValidArea( float *_posP )
     float top;
     float bottom;
 
+#if GAME >= 2
+    left = centerPosP[0] - 2000.0f;
+    right = centerPosP[0] + 2000.0f;
+    top = centerPosP[1] - 2000.0f;
+    bottom = centerPosP[1] + 2000.0f;
+#else
     left = centerPosP[0] - 2500.0f;
     right = centerPosP[0] + 2500.0f;
     top = centerPosP[1] - 2500.0f;
     bottom = centerPosP[1] + 2500.0f;
+#endif
     if ( left <= _posP[0] && right >= _posP[0] && top <= _posP[1]
          && bottom >= _posP[1] )
     {

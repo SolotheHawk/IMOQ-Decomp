@@ -494,7 +494,11 @@ restart:
     game->Init();
     saveData->Init( 1 );
     eventMng->Init();
+#if GAME >= 2
+    ccStartEvent( GAME, 0 );
+#else
     ccStartEvent( 1, 0 );
+#endif
     game->ChangeRequest( 2, 7 );
     for ( ;; )
     {
@@ -546,7 +550,11 @@ restart:
                             if ( PadOn( &ccSys->pad[0] ) )
                             {
                                 SetFontCell( font, 18.0f, 16.0f );
+#if GAME >= 2
+                                ccMakeFontStr( "START button: Return to game" );
+#else
                                 ccMakeFontStr( "START button: Retun to game" );
+#endif
                                 SetFontColor( font, 7 );
                                 if ( ccSys->pad[0].push & 0x800 )
                                 {
@@ -903,7 +911,7 @@ static void ccSetupGameCtrl()
             if ( game->setupMode )
             {
                 tscb = ccStartThread( ccThExecuteStream, 65, 4096 );
-                tscb->param[0] = 107;
+                tscb->param[0] = STREAM_SETUP;
                 ccBreathThread( 1 );
                 while ( strPtr == 0 )
                 {
@@ -981,7 +989,7 @@ ccThExecuteStream
 void ccThExecuteStream( ccTscb *tscb )
 {
     tscb->SetName( "EXECUTE STREAM" );
-    if ( tscb->param[0] == 107 )
+    if ( tscb->param[0] == STREAM_SETUP )
     {
         ccRequestLoadStreamGateHack( tscb->param[0], game->GetTown(), game->GetField() );
     }

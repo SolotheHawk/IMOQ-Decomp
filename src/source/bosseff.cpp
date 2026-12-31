@@ -3393,7 +3393,11 @@ static inline CINEMASKILLNAME_T *ccGetCinemaSkillName( int skillID )
 {
     CINEMASKILLNAME_T *c;
 
+#if GAME >= 2
+    if ( skillID < 0 || skillID >= 79 )
+#else
     if ( skillID < 0 || skillID >= 61 )
+#endif
     {
         return 0;
     }
@@ -5311,6 +5315,9 @@ ccBossEffSpikeRain::ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcC
         sceVu0ApplyMatrix( tbl->velocity, mat, offset );
         tbl++;
     }
+#if GAME >= 2
+    unk_1c50 = 0;
+#endif
     m_bEnabled = 1;
 }
 
@@ -5660,6 +5667,9 @@ ccBossEffStarDustFlash::ccBossEffStarDustFlash( float *p, float *tp )
     m_camA = -4.9f;
     m_camRot = 0.0f;
     m_effRain = 0;
+#if GAME >= 2
+    unk_10 = 0;
+#endif
     m_bEnabled = 1;
 }
 
@@ -6533,6 +6543,9 @@ ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar
     m_anmHead->SetAnm( ccscEff, "ANM_ex31les3", 0 );
     m_anmHead->SetBlendType( 1 );
     m_cmpHead = new ccClump( ccscEff, "CMP_ex31les3" );
+#if GAME >= 2
+    unk_10 = 0;
+#endif
     m_bEnabled = 1;
 }
 

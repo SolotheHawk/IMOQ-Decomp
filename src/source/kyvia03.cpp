@@ -1045,11 +1045,19 @@ int ccBossKyvia03::KyviaMagicalBallDamage( float *pos, int atkFlg )
 {
     if ( atkFlg == 0 )
     {
+#if GAME >= 2
+        ccBossSkillDamage( CORE_THIS, pos, 72 );
+#else
         ccBossSkillDamage( CORE_THIS, pos, 40 );
+#endif
     }
     else if ( atkFlg == 1 )
     {
+#if GAME >= 2
+        ccBossSkillDamage( CORE_THIS, pos, 73 );
+#else
         ccBossSkillDamage( CORE_THIS, pos, 41 );
+#endif
     }
     else
     {
@@ -1234,7 +1242,11 @@ void ccBossKyvia03::HandAtk()
                 {
                     if ( ch->HP > 0 )
                     {
+#if GAME >= 2
+                        ccBossSkillDamage( CORE_THIS, ch, 76 );
+#else
                         ccBossSkillDamage( CORE_THIS, ch, 36 );
+#endif
                     }
                 }
             }
@@ -2240,6 +2252,9 @@ unsigned char ccBossKyvia03::ThunderSound()
     if ( actCount == 50 )
     {
         scFadeDef->EntryFlash( 6, 0x50ffffff );
+#if GAME >= 2
+        ccSeOn( 41 );
+#endif
     }
     if ( actCount == 80 )
     {

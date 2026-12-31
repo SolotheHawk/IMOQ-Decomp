@@ -886,6 +886,10 @@ void ccBoss05::OnThinkDead()
         vp[2] += 500.0f;
         dirc[2] = centerDirc;
         ccBoss05DeadCamera( vp, dirc, offset );
+#if GAME >= 2
+        moveSpd = 0;
+        ccVu0ClearVector( moveVector );
+#endif
         actProccess++;
         break;
     case 1:

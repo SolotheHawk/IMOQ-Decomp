@@ -230,7 +230,11 @@ void cameraMain()
     }
     if ( ccSys->pad[0].push & 1 )
     {
+#if GAME >= 2
+        if ( ( ccMenu->CheckMenuType() == -1 || pgRideFlag ) && camID == 1 && eventMng->puppetShow == 0
+#else
         if ( ccMenu->CheckMenuType() == -1 && camID == 1 && eventMng->puppetShow == 0
+#endif
                 && camResetFlag == 0 && camTypeLock == 0 )
         {
             switch ( activeCamPtr->type )
@@ -720,7 +724,11 @@ void cameraPosCalc( float *target, CAMERA *cam )
 
         ccVu0ZeroVector( mp );
         sceVu0CopyVector( pp, cp );
+#if GAME >= 2
+        if ( ccModelHitCheckQZ( mp, pp, 25.0f, 4, 0 ) != -1.0f )
+#else
         if ( ccModelHitCheckQZ( mp, pp, 25.0f, 1, 0 ) != -1.0f )
+#endif
         {
             sceVu0AddVector( cp, cp, mp );
             cp[3] = 1.0f;

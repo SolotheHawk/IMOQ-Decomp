@@ -37,6 +37,16 @@ static short GomoList2_12[5] = { 0, 3, 3, 3, 4 };
 static short GomoList2_21[5] = { 1, 3, 3, 3, 4 };
 static short GomoList2_22[5] = { 0, 3, 3, 3, 4 };
 static short GomoList2_23[5] = { 0, 0, 3, 3, 1 };
+#if GAME >= 2
+// the third battle's own lists, named after the others'
+static short GomoList3_11[5] = { 3, 3, 3, 4, 4 };
+static short GomoList3_12[5] = { 1, 1, 3, 4, 4 };
+static short GomoList3_21[5] = { 1, 3, 3, 3, 4 };
+static short GomoList3_22[5] = { 0, 3, 3, 4, 4 };
+static short GomoList3_31[5] = { 3, 3, 3, 3, 3 };
+static short GomoList3_32[5] = { 0, 3, 3, 3, 4 };
+static short GomoList3_33[5] = { 0, 3, 3, 1, 1 };
+#endif
 static short GomoList4_11[5] = { 3, 3, 3, 4, 4 };
 static short GomoList4_12[5] = { 0, 3, 3, 4, 4 };
 static short GomoList4_21[5] = { 1, 3, 3, 3, 4 };
@@ -46,11 +56,23 @@ static short GomoList4_EX_1[5] = { 3, 3, 3, 4, 4 };
 static short GomoList4_EX_2[5] = { 1, 3, 3, 4, 4 };
 static short *Gomora2_1[4] = { GomoList2_11, GomoList2_11, GomoList2_12, 0 };
 static short *Gomora2_2[4] = { GomoList2_21, GomoList2_22, GomoList2_23, 0 };
+#if GAME >= 2
+static short *Gomora3_1[3] = { GomoList3_11, GomoList3_12, 0 };
+static short *Gomora3_2[3] = { GomoList3_21, GomoList3_22, 0 };
+static short *Gomora3_3[4] = { GomoList3_31, GomoList3_32, GomoList3_33, 0 };
+#endif
 static short *Gomora4_1[4] = { GomoList4_11, GomoList4_12, GomoList2_21, 0 };
 static short *Gomora4_2[4] = { GomoList4_21, GomoList4_22, GomoList4_23, 0 };
 static short *Gomora4_3[4] = { GomoList2_21, GomoList2_22, GomoList2_23, 0 };
+#if GAME >= 2
+static short *Gomora4_EX[4] = { GomoList4_EX_1, GomoList4_EX_2, GomoList4_EX_2, 0 };
+#else
 static short *Gomora4_EX[3] = { GomoList4_EX_1, GomoList4_EX_2, 0 };
+#endif
 static short **AllGomoraList_2[3] = { Gomora2_1, Gomora2_2, 0 };
+#if GAME >= 2
+static short **AllGomoraList_3[4] = { Gomora3_1, Gomora3_2, Gomora3_3, 0 };
+#endif
 static short **AllGomoraList_4[5] = { Gomora4_1, Gomora4_2, Gomora4_3, Gomora4_EX, 0 };
 static short **AllGomoraList_1[2] = { Gomora1, 0 };
 static short Skill_VARIOUS[7] = { 156, 157, 158, 159, 160, 161, 162 };
@@ -214,7 +236,11 @@ void kyviaGomora::GomoraInit( int kLv )
     case 3:
         actAnmTbl = kyviaGomoraAnmTbl;
         ccsc = ccStream::GetCCSAdrs( "x03" );
+#if GAME >= 2
+        MasterList = AllGomoraList_3[0];
+#else
         MasterList = AllGomoraList_1[0];
+#endif
         KyviaLV = kLv;
         break;
     case 4:
@@ -1021,6 +1047,14 @@ void kyviaGomora::ListStepUp( int num )
             MasterList = AllGomoraList_2[num];
         }
         break;
+#if GAME >= 2
+    case 3:
+        if ( AllGomoraList_3[num] != 0 )
+        {
+            MasterList = AllGomoraList_3[num];
+        }
+        break;
+#endif
     case 4:
         if ( AllGomoraList_4[num] != 0 )
         {

@@ -31,6 +31,13 @@ class ccAnm;
 class ccClump;
 struct ccMenuElement;
 
+// invented name
+#if GAME >= 2
+#define MENU_NUM 93
+#else
+#define MENU_NUM 89
+#endif
+
 class ccMenuCtrl
 {   // size 0x240
 public:
@@ -47,7 +54,7 @@ public:
     void ItemDepositMenuDisp();
     void SystemMenu();
     void TradeMenuDisp();
-    // invented names: the menu shown, 88 while another one is being changed
+    // invented names: the menu shown, MENU_NUM - 1 while another one is being changed
     // to, and the step that finishes a change
     int GetMenu()
     {
@@ -55,7 +62,7 @@ public:
 
         if ( n != menuNext )
         {
-            n = 88;
+            n = MENU_NUM - 1;
         }
         return n;
     }

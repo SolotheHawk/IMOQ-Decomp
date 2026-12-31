@@ -1855,7 +1855,11 @@ void WORLD::DrawRain()
         }
         if ( !secnt && seflag == 1 )
         {
+#if GAME >= 2
+            ccSeOn( 235 );
+#else
             ccSeOn( 236 );
+#endif
             seflag = 0;
         }
         if ( thunder.cnt )

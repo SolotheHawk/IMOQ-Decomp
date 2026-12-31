@@ -1172,7 +1172,11 @@ void ccEnemy::defaultThink()
         {
             if ( ccSkillRangeCheck( skillParam, targetDist ) )
             {
+#if GAME >= 2
+                skillTarget->EntryAffect( this, 5, 0, 0, 0 );
+#else
                 targetPtr->EntryAffect( this, 5, 0, 0, 0 );
+#endif
             }
         }
         if ( actionFlag || actCnt > 240 )
@@ -1269,6 +1273,9 @@ void ccEnemy::interruptThink()
     {
         madFlag = 0;
         selectTarget();
+#if GAME >= 2
+        setAct( 0 );
+#endif
     }
     if ( madFlag )
     {

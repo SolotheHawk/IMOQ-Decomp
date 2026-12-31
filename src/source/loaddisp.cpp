@@ -285,7 +285,7 @@ void ccLoadDisp::allDisp( int sw )
         serverDisp();
         break;
     case 1:
-        if ( ccGetStreamCode() != 107 )
+        if ( ccGetStreamCode() != STREAM_SETUP )
         {
             fieldDisp();
             serverDisp();
@@ -295,7 +295,7 @@ void ccLoadDisp::allDisp( int sw )
 
     if ( loadType < 2 )
     {
-        if ( ccGetStreamCode() != 107 )
+        if ( ccGetStreamCode() != STREAM_SETUP )
         {
             wakuMask->SetUV( 0, 0 );
             wakuMask->SetDrawSize( 256.0f, 128.0f );
@@ -428,7 +428,7 @@ void ccLoadDispTh( void *data )
     {
         ccBreathThread( 1 );
         ld->allDisp( 0 );
-        if ( ccGetStreamCode() != 107 )
+        if ( ccGetStreamCode() != STREAM_SETUP )
         {
             ld->DrawBack();
         }

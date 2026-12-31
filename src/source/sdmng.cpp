@@ -4564,7 +4564,11 @@ int ccGetItemEditCode( int code )
     case '1':
         hi = EQUIP_WEAPON1;
         ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON1, 0 ) );
+#if GAME >= 2
+        ipn = 83;
+#else
         ipn = 82;
+#endif
         break;
     case '2':
         hi = EQUIP_WEAPON2;
@@ -4579,7 +4583,11 @@ int ccGetItemEditCode( int code )
     case '4':
         hi = EQUIP_WEAPON4;
         ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON4, 0 ) );
+#if GAME >= 2
+        ipn = 76;
+#else
         ipn = 75;
+#endif
         break;
     case '5':
         hi = EQUIP_WEAPON5;
@@ -4589,7 +4597,11 @@ int ccGetItemEditCode( int code )
     case '6':
         hi = EQUIP_WEAPON6;
         ep = ccGetEquipParam( ITEM_CODE( EQUIP_WEAPON6, 0 ) );
+#if GAME >= 2
+        ipn = 77;
+#else
         ipn = 76;
+#endif
         break;
     }
     if ( ip )

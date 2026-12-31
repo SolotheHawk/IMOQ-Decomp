@@ -206,6 +206,13 @@ enum
 // the save files on a card (invented name)
 #define SAVE_FILE_NUM 12
 
+// invented name: the characters with a record of their own, the player first
+#if GAME >= 2
+#define SPC_NUM 21
+#else
+#define SPC_NUM 18
+#endif
+
 #if GAME >= 2
 struct pgRaceResult
 {   // size 0x4
@@ -249,6 +256,19 @@ public:
     ccItemList *GetNpcTradeList( int n ) { return npcTradeList[n]; }
     // invented name: a character's saved parameters
     ccSpcParam *GetSpcParam( int id ) { return &spcParam[id]; }
+    // invented names: the same for the other lists (Mutation has them as functions)
+    short *GetSkillList( int pid ) { return skillList[pid]; }
+    void SetTalkNum( int n, int num ) { talkNum[n] = num; }
+    int GetPartyTime( int id ) { return partyTime[id - 1]; }
+    int GetSpcPresent( int id ) { return spcPresent[id - 1]; }
+    void AddSpcPresent( int id, int n )
+    {
+        spcPresent[id - 1] += n;
+        if ( spcPresent[id - 1] > 9999999 )
+        {
+            spcPresent[id - 1] = 9999999;
+        }
+    }
 #endif
     // invented name: a gate list mark (retail loads saveData before computing the index)
     int GetGateListMark( int t, int n ) { return gateListMark[t][n]; }
@@ -286,7 +306,6 @@ public:
     // invented names: retail loads the save data before the values (ccStartEvent)
     void SetCrisis( int c ) { crisis = c; }
     void AddClearFlag() { clearFlag++; }
-    // invented name: adds a frame to the time spent with a party member (ccThEvent)
     void AddPartyTime( int id );
     // invented names: the counters the book shows (retail keeps them in int registers of their own: BOOK's pages)
     int GetAreaCount() { return areaCount; }
@@ -685,6 +704,9 @@ extern int ORIGINAL_WALL_1;      // sdmng.cpp
 extern int ORIGINAL_WALL_2;      // sdmng.cpp
 extern int ORIGINAL_WALL_3;      // sdmng.cpp
 extern int MAX_WAVE_NUM;         // wavetbl.cpp
+#if GAME >= 2
+extern int waveDefault;          // wavetbl.cpp; invented name
+#endif
 extern ccSpcParamData charTbl[]; // chartbl.cpp
 // charitem.cpp
 extern ccItemList playerDefaultItemList[24];

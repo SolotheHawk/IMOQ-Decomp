@@ -863,6 +863,9 @@ void ccBossKyvia04::Think()
     case 11:
     case 12:
     case 13:
+#if GAME >= 2
+    case 24:
+#endif
     case 14:
         break;
     default:
@@ -1589,11 +1592,19 @@ int ccBossKyvia04::KyviaMagicalBallDamage( float *pos, int atkFlg )
 {
     if ( atkFlg == 0 )
     {
+#if GAME >= 2
+        ccBossSkillDamage( CORE_THIS, pos, 74 );
+#else
         ccBossSkillDamage( CORE_THIS, pos, 42 );
+#endif
     }
     else if ( atkFlg == 1 )
     {
+#if GAME >= 2
+        ccBossSkillDamage( CORE_THIS, pos, 75 );
+#else
         ccBossSkillDamage( CORE_THIS, pos, 43 );
+#endif
     }
     else
     {
@@ -2297,7 +2308,11 @@ void ccBossKyvia04::MegidFlame()
         }
         break;
     case 3:
+#if GAME >= 2
+        ccRequestBossStream( ccMenu, 110, 0 );
+#else
         ccRequestBossStream( ccMenu, 104, 0 );
+#endif
         if ( bossCam )
         {
             bossCam->SetMode( 5, 0.0f, 0, 0 );

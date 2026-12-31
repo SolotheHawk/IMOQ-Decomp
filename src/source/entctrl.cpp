@@ -636,8 +636,8 @@ ccEnemyList ccEnemyListInfo[5][7] = {
 
 int ccRegisterEnemyTbl[8];
 int ccRegisterDrainTbl[16];
-int ccRegisterGimmickTbl[45];
-int ccRegisterNpcTbl[16];
+int ccRegisterGimmickTbl[GIMMICK_NUM];
+int ccRegisterNpcTbl[NPC_REGISTER_NUM];
 
 /*
 ================
@@ -1145,12 +1145,12 @@ void ccInitRegisterGimmick()
     ccEntry *ent;
     int i;
 
-    for ( i = 0; i < 45; i++ )
+    for ( i = 0; i < GIMMICK_NUM; i++ )
     {
         ent = &gimmickTbl[i].entry;
         ent->exist = 0;
     }
-    for ( i = 0; i < 45; i++ )
+    for ( i = 0; i < GIMMICK_NUM; i++ )
     {
         ccRegisterGimmickTbl[i] = -1;
     }
@@ -1190,12 +1190,12 @@ void ccInitRegisterNpc()
     ccEntry *ent;
     int i;
 
-    for ( i = 0; i < 175; i++ )
+    for ( i = 0; i < NPC_NUM; i++ )
     {
         ent = &npcTbl[i].entry;
         ent->exist = 0;
     }
-    for ( i = 0; i < 16; i++ )
+    for ( i = 0; i < NPC_REGISTER_NUM; i++ )
     {
         ccRegisterNpcTbl[i] = -1;
     }
@@ -1279,7 +1279,7 @@ void ccAddRequestFileListEntry()
             }
         }
     }
-    for ( i = 0; i < 45; i++ )
+    for ( i = 0; i < GIMMICK_NUM; i++ )
     {
         ent = &gimmickTbl[i].entry;
         if ( ent->exist )
@@ -1287,7 +1287,7 @@ void ccAddRequestFileListEntry()
             ccAddFileListOne( &ent->fileList );
         }
     }
-    for ( i = 0; i < 175; i++ )
+    for ( i = 0; i < NPC_NUM; i++ )
     {
         ent = &npcTbl[i].entry;
         if ( ent->exist )
@@ -1537,7 +1537,7 @@ void ccEntryCtrl::initEntryCCS()
             }
         }
     }
-    for ( i = 0; i < 45; i++ )
+    for ( i = 0; i < GIMMICK_NUM; i++ )
     {
         ent = &gimmickTbl[i].entry;
         if ( ent->exist )
@@ -1546,7 +1546,7 @@ void ccEntryCtrl::initEntryCCS()
             ent->ccsc = ccStream::GetCCSAdrs( ccsName );
         }
     }
-    for ( i = 0; i < 175; i++ )
+    for ( i = 0; i < NPC_NUM; i++ )
     {
         ent = &npcTbl[i].entry;
         if ( ent->exist )
