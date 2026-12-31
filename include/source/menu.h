@@ -38,6 +38,9 @@ public:
     void VenderMenu();
     void SpcMenu();
     void CloseMenuDisp();
+    // invented name: the menu shut after a stream (StreamMenu has it on one
+    // retail line)
+    void CloseStream();
     void GtRecordMenuDisp();
     void PartyMenu();
     void ConditionIconDisp( ccChar *cmnd, float x, float y, int a );

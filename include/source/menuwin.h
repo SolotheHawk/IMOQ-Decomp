@@ -122,6 +122,9 @@ class ccMenuList
 {   // size 0x20
 public:
     ccMenuList();
+    // invented name: a list read from its element's data (InitMenuList has it on
+    // one retail line)
+    void Init( ccMenuElement *e );
 
     ccMenuElement *element;                      // 0x00
     short *data;                                 // 0x04

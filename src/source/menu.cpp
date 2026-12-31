@@ -781,6 +781,17 @@ ccMenuCtrl::~ccMenuCtrl()
     delete menuLayer;
 }
 
+// invented name: a list read from its element's data
+inline void ccMenuList::Init( ccMenuElement *e )
+{
+    element = e;
+    data = e->data;
+    disp = *data++;
+    x = *data++;
+    y = *data++;
+}
+/*
+
 /*
 ================
 ccMenuCtrl::InitMenuList
@@ -792,11 +803,7 @@ void ccMenuCtrl::InitMenuList()
 
     for ( i = 0; i < 89; i++ )
     {
-        menuList[i].element = &menuElementData[i];
-        menuList[i].data = menuElementData[i].data;
-        menuList[i].disp = *menuList[i].data++;
-        menuList[i].x = *menuList[i].data++;
-        menuList[i].y = *menuList[i].data++;
+        menuList[i].Init( &menuElementData[i] );
     }
 }
 
@@ -9979,6 +9986,19 @@ void ccMenuCtrl::DataDrainSubMenu()
     }
 }
 
+// invented name: the menu shut after a stream
+inline void ccMenuCtrl::CloseStream()
+{
+    menuNext = -1;
+    menu = -1;
+    menuStatus = 3;
+    bgStatus = 3;
+    panelStatus = 1;
+    panelAlpha = -24;
+    cmndTargetFix = 0;
+    firstTime = 0;
+}
+
 /*
 ================
 ccMenuCtrl::StreamMenu
@@ -10058,14 +10078,7 @@ void ccMenuCtrl::StreamMenu()
     ccDeleteThread( tsmStrm );
     ccSetBGColor( ccSys, bgcol & 0xffffff );
     ccWakeAllThread();
-    menuNext = -1;
-    menu = -1;
-    menuStatus = 3;
-    bgStatus = 3;
-    panelStatus = 1;
-    panelAlpha = -24;
-    cmndTargetFix = 0;
-    firstTime = 0;
+    CloseStream();
 }
 
 /*

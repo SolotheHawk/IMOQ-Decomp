@@ -1268,6 +1268,20 @@ int viBufGetTs( ViBuf *f, TimeStamp *ts )
     return 1;
 }
 
+// invented name (the SDK sample's): sets up the video stream's ring buffer
+static inline void viBufCreate( ViBuf *f, u_long128 *data, u_long128 *tag, int n, TimeStamp *ts, int n_ts )
+{
+    f->data = data;
+    f->tag = (u_long128 *)( (unsigned int)tag & 0x0fffffff | 0x20000000 );
+    f->n = n;
+    f->buffSize = n << 11;
+    f->ts = ts;
+    f->n_ts = n_ts;
+    f->sema = createBinarySema();
+    viBufReset( f );
+    f->totalBytes = 0;
+}
+
 /*
 ================
 videoDecCreate
@@ -1282,15 +1296,7 @@ int videoDecCreate( VideoDec *vd, unsigned char *mpegWork, int mpegWorkSize, u_l
     sceMpegAddCallback( &vd->mpeg, sceMpegCbRestartDMA, mpegRestartDMA, 0 );
     sceMpegAddCallback( &vd->mpeg, sceMpegCbTimeStamp, (sceMpegCallback)mpegTS, 0 );
     videoDecReset( vd );
-    vd->vibuf.data = data;
-    vd->vibuf.tag = (u_long128 *)( (unsigned int)tag & 0x0fffffff | 0x20000000 );
-    vd->vibuf.n = tagSize;
-    vd->vibuf.buffSize = tagSize << 11;
-    vd->vibuf.ts = pts;
-    vd->vibuf.n_ts = n_pts;
-    vd->vibuf.sema = createBinarySema();
-    viBufReset( &vd->vibuf );
-    vd->vibuf.totalBytes = 0;
+    viBufCreate( &vd->vibuf, data, tag, tagSize, pts, n_pts );
     return 1;
 }
 
