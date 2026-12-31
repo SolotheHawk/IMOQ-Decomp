@@ -531,9 +531,12 @@ void ccEnemy::routineEnemy()
     {
         atkDellay--;
     }
-    if ( eventMng->puppetShow && atkDellay > 0 )
+    if ( eventMng->puppetShow )
     {
-        atkDellay--;
+        if ( atkDellay > 0 )
+        {
+            atkDellay--;
+        }
     }
     if ( actNum != 7 && damageCnt > 0 )
     {
@@ -588,9 +591,12 @@ unsigned char ccEnemy::affectEnemy()
         if ( afp >= 0 )
         {
             afc = GetAffectPerson();
-            if ( ( afc->base->type & 4 ) && !( (ccSpcChar *)afc )->partyFlag )
+            if ( afc->base->type & 4 )
             {
-                afp = 0;
+                if ( !( (ccSpcChar *)afc )->partyFlag )
+                {
+                    afp = 0;
+                }
             }
             if ( virusFlag )
             {

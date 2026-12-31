@@ -218,30 +218,33 @@ void ccLattice::SendPacket()
     unsigned int qwc;
     ccLayer *alp;
 
-    if ( iFlag && num >= 2 )
+    if ( iFlag )
     {
-        pack = packetTop + packetSize * flip;
-        qwc = ( ( num * 4 + 6 ) * 16 + 15u ) >> 4;
-        pack[0].ul128 = 0;
-        pack[0].ul64[0] = qwc + 0x1fffffff;
-        pack[0].ui32[2] = 0x11000000;
-        pack[0].ui32[3] = 0x50000000 | ( num * 4 + 5 );
-        pack[1].ul64[0] = latticeGIFtag11[0];
-        pack[1].ul64[1] = latticeGIFtag11[1];
-        pack[2].ul64[0] = 0x73001;
-        pack[2].ul64[1] = 71;
-        pack[3].ul64[0] = ccSys->zbuf_1;
-        pack[3].ul64[1] = 78;
-        pack[4].ul64[0] = latticeGIFtag2[0];
-        pack[4].ul64[1] = latticeGIFtag2[1];
-        pack[5].ul64[0] = latticeGIFtag3[0];
-        pack[5].ul64[1] = latticeGIFtag3[1];
-        pack[5].ui32[0] |= num;
-        sortZ = sortZ / ( 2.0f * num );
-        alp = ccLayer::GetActive();
-        worldman->SetActiveLayer( 3 );
-        ccLayer::AddActive( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
-        ccLayer::active = alp;
+        if ( num >= 2 )
+        {
+            pack = packetTop + packetSize * flip;
+            qwc = ( ( num * 4 + 6 ) * 16 + 15u ) >> 4;
+            pack[0].ul128 = 0;
+            pack[0].ul64[0] = qwc + 0x1fffffff;
+            pack[0].ui32[2] = 0x11000000;
+            pack[0].ui32[3] = 0x50000000 | ( num * 4 + 5 );
+            pack[1].ul64[0] = latticeGIFtag11[0];
+            pack[1].ul64[1] = latticeGIFtag11[1];
+            pack[2].ul64[0] = 0x73001;
+            pack[2].ul64[1] = 71;
+            pack[3].ul64[0] = ccSys->zbuf_1;
+            pack[3].ul64[1] = 78;
+            pack[4].ul64[0] = latticeGIFtag2[0];
+            pack[4].ul64[1] = latticeGIFtag2[1];
+            pack[5].ul64[0] = latticeGIFtag3[0];
+            pack[5].ul64[1] = latticeGIFtag3[1];
+            pack[5].ui32[0] |= num;
+            sortZ = sortZ / ( 2.0f * num );
+            alp = ccLayer::GetActive();
+            worldman->SetActiveLayer( 3 );
+            ccLayer::AddActive( sortZ, (_sceDmaTag *)pack, (_sceDmaTag *)pack );
+            ccLayer::active = alp;
+        }
     }
     nFlag = 0;
     num = 0;

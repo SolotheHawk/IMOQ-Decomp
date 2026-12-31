@@ -450,10 +450,13 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
         stopTime = patTbl[index++];
         m_stopTime = stopTime;
         m_stopCounter = 0;
-        if ( stopTime == -1 && checkPartyAnnihilation() == 0 )
+        if ( stopTime == -1 )
         {
-            m_stopTime = 30;
-            m_stopCounter = 0;
+            if ( checkPartyAnnihilation() == 0 )
+            {
+                m_stopTime = 30;
+                m_stopCounter = 0;
+            }
         }
         if ( !CheckEpitaph() )
         {

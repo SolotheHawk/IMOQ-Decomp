@@ -657,24 +657,27 @@ ccBossKyvia01::SwitchActionPattern
 void ccBossKyvia01::SwitchActionPattern()
 {
     SwitchDeadCheck();
-    if ( SlaveCore->kAtkFlg == 2 && SlaveCore->CoreState == 0 )
+    if ( SlaveCore->kAtkFlg == 2 )
     {
-        switch ( AtkPatMode )
+        if ( SlaveCore->CoreState == 0 )
         {
-        case 1:
-            ChangeAction( 3, 0, 4 );
-            AtkPatMode++;
-            break;
-        case 2:
-            ChangeAction( 4, 0, 4 );
-            AtkPatMode++;
-            break;
-        case 3:
-            ChangeAction( 5, 0, 4 );
-            AtkPatMode = 1;
-            break;
+            switch ( AtkPatMode )
+            {
+            case 1:
+                ChangeAction( 3, 0, 4 );
+                AtkPatMode++;
+                break;
+            case 2:
+                ChangeAction( 4, 0, 4 );
+                AtkPatMode++;
+                break;
+            case 3:
+                ChangeAction( 5, 0, 4 );
+                AtkPatMode = 1;
+                break;
+            }
+            SlaveCore->kAtkFlg = 0;
         }
-        SlaveCore->kAtkFlg = 0;
     }
 }
 
@@ -956,13 +959,16 @@ void ccBossKyvia01::HandAtk()
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        if ( SlaveCore->CoreState == 0 )
         {
-            SlaveCore->SetCoreState( 8 );
-            actProccess++;
-            ccStartBossBlur( bossBlur );
-            ccSetBossBlurColor( bossBlur, DefaultARGB );
-            LockPlayer( 0 );
+            if ( SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                ccStartBossBlur( bossBlur );
+                ccSetBossBlurColor( bossBlur, DefaultARGB );
+                LockPlayer( 0 );
+            }
         }
         break;
     case 1:
@@ -1047,9 +1053,12 @@ void ccBossKyvia01::HandAtk()
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccGetPartyChar( i );
-                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                if ( ccCheckTarget( ch ) )
                 {
-                    ccBossSkillDamage( CORE_THIS, ch, 33 );
+                    if ( ch->HP > 0 )
+                    {
+                        ccBossSkillDamage( CORE_THIS, ch, 33 );
+                    }
                 }
             }
             ccSeOn3DNote( 56, DiscPos, 72 );
@@ -1356,11 +1365,14 @@ void ccBossKyvia01::MegidFlame()
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        if ( SlaveCore->CoreState == 0 )
         {
-            SlaveCore->SetCoreState( 8 );
-            actProccess++;
-            LockPlayer( 0 );
+            if ( SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                LockPlayer( 0 );
+            }
         }
         break;
     case 1:

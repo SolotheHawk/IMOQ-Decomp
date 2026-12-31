@@ -317,29 +317,37 @@ void ccBoss05::CalcRealEx( int flag )
     }
     ConditionBattleEffect();
     ccAddParamElement( &b->real, &b->temp, 32767, 0 );
-    if ( flag == 0 && b->PPcount != 0 && b->PP >= 0
-         && ( b->PPcount--, b->PPcount <= 0 ) )
+    if ( flag == 0 )
     {
-        b->PPcount = 0;
-        b->PPrestore++;
-        if ( b->PPrestore >= 2 )
+        if ( b->PPcount != 0 )
         {
-            b->PPrestore = 2;
-            b->PP = dt->maxPP * 3 / 4;
+            if ( b->PP >= 0 )
+            {
+                if ( b->PPcount--, b->PPcount <= 0 )
+                {
+                    b->PPcount = 0;
+                    b->PPrestore++;
+                    if ( b->PPrestore >= 2 )
+                    {
+                        b->PPrestore = 2;
+                        b->PP = dt->maxPP * 3 / 4;
+                    }
+                    else
+                    {
+                        b->PP = dt->maxPP / 2;
+                    }
+                    siz = 2;
+                    if ( base->id == 0 )
+                    {
+                        siz = 1;
+                    }
+                    effProtect( m_brotherP, 1, siz );
+                    ccMenu->SetProtect( 1, m_brotherP );
+                    effProtect( m_brotherM, 1, siz );
+                    ccMenu->SetProtect( 1, m_brotherM );
+                }
+            }
         }
-        else
-        {
-            b->PP = dt->maxPP / 2;
-        }
-        siz = 2;
-        if ( base->id == 0 )
-        {
-            siz = 1;
-        }
-        effProtect( m_brotherP, 1, siz );
-        ccMenu->SetProtect( 1, m_brotherP );
-        effProtect( m_brotherM, 1, siz );
-        ccMenu->SetProtect( 1, m_brotherM );
     }
     if ( flag == 0 && game->area != 0 )
     {

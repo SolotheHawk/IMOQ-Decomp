@@ -961,11 +961,14 @@ ccBoss02::ResetData
 */
 void ccBoss02::ResetData()
 {
-    if ( !lockPlayer && m_bEraseTarget )
+    if ( !lockPlayer )
     {
-        OnBodyHit();
-        EntryCmndTarget();
-        EntryFlg = 0;
+        if ( m_bEraseTarget )
+        {
+            OnBodyHit();
+            EntryCmndTarget();
+            EntryFlg = 0;
+        }
     }
     ActionFlg = 0;
     ActionStartFlg = 1.0f;

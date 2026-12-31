@@ -1336,11 +1336,14 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
         pcnum++;
         pc = ccNextCmnd( pc );
     }
-    if ( pcnum == 1 && cmndPcRoot->condition.dead != 0 )
+    if ( pcnum == 1 )
     {
-        targetDirc = dirc[2];
-        moveDirc = dirc[2];
-        return 0;
+        if ( cmndPcRoot->condition.dead != 0 )
+        {
+            targetDirc = dirc[2];
+            moveDirc = dirc[2];
+            return 0;
+        }
     }
     if ( targetType == 0 )
     {
@@ -1925,22 +1928,25 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
         for ( int i = 0; i < 3; i++ )
         {
             cmnd = ccGetPartyChar( i );
-            if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
+            if ( ccCheckTarget( cmnd ) )
             {
-                sceVu0CopyVector( s->pos1, cmnd->posP );
-                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
-                s->pos1[2] = 0.0f;
-                s->pos1[3] = 1.0f;
-                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
-                if ( s->dist <= range )
+                if ( cmnd->condition.dead == 0 )
                 {
-                    damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
-                    if ( halfDmgFlag && target != cmnd )
+                    sceVu0CopyVector( s->pos1, cmnd->posP );
+                    sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                    s->pos1[2] = 0.0f;
+                    s->pos1[3] = 1.0f;
+                    s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                    if ( s->dist <= range )
                     {
-                        damage *= 0.5f;
+                        damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
+                        if ( halfDmgFlag && target != cmnd )
+                        {
+                            damage *= 0.5f;
+                        }
+                        cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
+                        result++;
                     }
-                    cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
-                    result++;
                 }
             }
         }
@@ -2014,22 +2020,25 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
         for ( int i = 0; i < 3; i++ )
         {
             cmnd = ccGetPartyChar( i );
-            if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
+            if ( ccCheckTarget( cmnd ) )
             {
-                sceVu0CopyVector( s->pos1, cmnd->posP );
-                sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
-                s->pos1[2] = 0.0f;
-                s->pos1[3] = 1.0f;
-                s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
-                if ( s->dist <= range )
+                if ( cmnd->condition.dead == 0 )
                 {
-                    damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
-                    if ( halfDmgFlag )
+                    sceVu0CopyVector( s->pos1, cmnd->posP );
+                    sceVu0SubVector( s->pos1, s->pos1, s->pos0 );
+                    s->pos1[2] = 0.0f;
+                    s->pos1[3] = 1.0f;
+                    s->dist = sqrtf( sceVu0InnerProduct( s->pos1, s->pos1 ) ) - cmnd->GetBaseParam()->width;
+                    if ( s->dist <= range )
                     {
-                        damage *= 0.5f;
+                        damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
+                        if ( halfDmgFlag )
+                        {
+                            damage *= 0.5f;
+                        }
+                        cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
+                        result++;
                     }
-                    cmnd->EntryAffect( attacker, 1, damage, 0, 0 );
-                    result++;
                 }
             }
         }

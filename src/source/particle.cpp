@@ -563,34 +563,40 @@ int ccParticleForceField::Calc( void *p )
             }
             break;
         case 16:
-            if ( param->calcType == 1 && gp )
+            if ( param->calcType == 1 )
             {
-                sceVu0SubVector( tt, gp->pos2, gp->pos );
-                f1 = sqrtf( sceVu0InnerProduct( tt, tt ) );
-                sceVu0Normalize( nv, tt );
-                normal2Angle( tt, nv );
-                sceVu0UnitMatrix( mm );
-                sceVu0RotMatrixX( mm, mm, tt[0] );
-                sceVu0RotMatrixZ( mm, mm, tt[2] );
-                ccVu0ClearVector( tt );
-                tt[0] = (float)p2->ofstR * ( gp->param ? gp->param->gRadius : 0.0f ) * 0.01f;
-                tt[1] = f1 * (float)p2->ofstD * -0.01f;
-                sceVu0ApplyMatrix( tt, mm, tt );
-                p2->rotate[1] += param->rotate;
-                ccSetQuaternion( qq, nv, DEG2RAD( p2->rotate[1] ) );
-                ccQuaternionToMatrix( mm, qq );
-                sceVu0ApplyMatrix( p2->pos, mm, tt );
-                p2->pos[3] = 1.0f;
+                if ( gp )
+                {
+                    sceVu0SubVector( tt, gp->pos2, gp->pos );
+                    f1 = sqrtf( sceVu0InnerProduct( tt, tt ) );
+                    sceVu0Normalize( nv, tt );
+                    normal2Angle( tt, nv );
+                    sceVu0UnitMatrix( mm );
+                    sceVu0RotMatrixX( mm, mm, tt[0] );
+                    sceVu0RotMatrixZ( mm, mm, tt[2] );
+                    ccVu0ClearVector( tt );
+                    tt[0] = (float)p2->ofstR * ( gp->param ? gp->param->gRadius : 0.0f ) * 0.01f;
+                    tt[1] = f1 * (float)p2->ofstD * -0.01f;
+                    sceVu0ApplyMatrix( tt, mm, tt );
+                    p2->rotate[1] += param->rotate;
+                    ccSetQuaternion( qq, nv, DEG2RAD( p2->rotate[1] ) );
+                    ccQuaternionToMatrix( mm, qq );
+                    sceVu0ApplyMatrix( p2->pos, mm, tt );
+                    p2->pos[3] = 1.0f;
+                }
             }
             break;
         }
         if ( param->forceType == 1 )
         {
-            if ( param->force[0] < 0.0f && p2->speed <= 0.0f )
+            if ( param->force[0] < 0.0f )
             {
-                p2->speed = 0.0f;
-                ccVu0ZeroVector( p2->velocity );
-                return 1;
+                if ( p2->speed <= 0.0f )
+                {
+                    p2->speed = 0.0f;
+                    ccVu0ZeroVector( p2->velocity );
+                    return 1;
+                }
             }
             if ( param->fieldType == 3 )
             {
@@ -669,9 +675,12 @@ ccParticleGenerator::ccParticleGenerator( ccParticleGeneratorParam *p, ccParticl
                 f = f4;
                 break;
             }
-            if ( !f && param->ffNum[i] != -1 )
+            if ( !f )
             {
-                f = &particleForceFieldTbl[param->ffNum[i]];
+                if ( param->ffNum[i] != -1 )
+                {
+                    f = &particleForceFieldTbl[param->ffNum[i]];
+                }
             }
             if ( f )
             {
@@ -1403,22 +1412,25 @@ retry:
         orgCLUT = 0;
         break;
     }
-    if ( rt == 0 && patNum != 0 )
+    if ( rt == 0 )
     {
-        texOffset = rand() % patNum;
-        if ( particleTbl[texture].style == 0 )
+        if ( patNum != 0 )
         {
-            if ( particleTbl[texture].anm == 0 || particleTbl[texture].anm == 1 )
+            texOffset = rand() % patNum;
+            if ( particleTbl[texture].style == 0 )
+            {
+                if ( particleTbl[texture].anm == 0 || particleTbl[texture].anm == 1 )
+                {
+                    pTex += texOffset;
+                }
+            }
+            else
             {
                 pTex += texOffset;
             }
+            rt = 1;
+            goto retry;
         }
-        else
-        {
-            pTex += texOffset;
-        }
-        rt = 1;
-        goto retry;
     }
     anmPat = 0;
     texID = pTex;
@@ -1535,9 +1547,12 @@ void ccParticle::Main()
             fadeFlag = 3;
         }
     }
-    if ( age >= lifeTime && fadeFlag == 3 )
+    if ( age >= lifeTime )
     {
-        endFlag = 1;
+        if ( fadeFlag == 3 )
+        {
+            endFlag = 1;
+        }
     }
     if ( endFlag == 1 )
     {
@@ -1575,10 +1590,13 @@ void ccParticle::Main()
         {
             for ( i = 0; i < 4; i++ )
             {
-                if ( gene->ff[i] && gene->ff[i]->Calc( this ) )
+                if ( gene->ff[i] )
                 {
-                    lifeTime = -1;
-                    fadeFlag = 2;
+                    if ( gene->ff[i]->Calc( this ) )
+                    {
+                        lifeTime = -1;
+                        fadeFlag = 2;
+                    }
                 }
             }
         }
@@ -1842,9 +1860,12 @@ void ccParticle::MainStr()
                 fadeFlag = 3;
             }
         }
-        if ( age >= lifeTime && fadeFlag == 3 )
+        if ( age >= lifeTime )
         {
-            endFlag = 1;
+            if ( fadeFlag == 3 )
+            {
+                endFlag = 1;
+            }
         }
         if ( endFlag == 1 )
         {
@@ -1882,10 +1903,13 @@ void ccParticle::MainStr()
             {
                 for ( i = 0; i < 4; i++ )
                 {
-                    if ( gene->ff[i] && gene->ff[i]->Calc( this ) )
+                    if ( gene->ff[i] )
                     {
-                        lifeTime = -1;
-                        fadeFlag = 2;
+                        if ( gene->ff[i]->Calc( this ) )
+                        {
+                            lifeTime = -1;
+                            fadeFlag = 2;
+                        }
                     }
                 }
             }
@@ -2794,13 +2818,19 @@ ccCheckParticleGenerator
 */
 int ccCheckParticleGenerator( ccParticleGenerator *gp )
 {
-    if ( particleSystem && particleSystem->HasGenerator( gp ) )
+    if ( particleSystem )
     {
-        return 1;
+        if ( particleSystem->HasGenerator( gp ) )
+        {
+            return 1;
+        }
     }
-    if ( particleSystemStr && particleSystemStr->HasGenerator( gp ) )
+    if ( particleSystemStr )
     {
-        return 1;
+        if ( particleSystemStr->HasGenerator( gp ) )
+        {
+            return 1;
+        }
     }
     return 0;
 }

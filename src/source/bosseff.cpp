@@ -964,9 +964,12 @@ void ccBossEffIceMissile::Draw()
             ccVu0ClearVector( Rot );
         }
     }
-    if ( EnyFlg && bossCam )
+    if ( EnyFlg )
     {
-        bossCam->QuakeCam( QuakeVector );
+        if ( bossCam )
+        {
+            bossCam->QuakeCam( QuakeVector );
+        }
     }
     if ( Transparency < 0.0f )
     {
@@ -1780,9 +1783,15 @@ void ccBossEffMeteoriteMissile::Draw()
                 bossCam->QuakeCam( QuakeVector );
             }
         }
-        if ( no == 0 && ( Enyint[no] == 20 || Enyint[no] == 60 ) && m_cbFunc )
+        if ( no == 0 )
         {
-            m_cbFunc( Pos );
+            if ( Enyint[no] == 20 || Enyint[no] == 60 )
+            {
+                if ( m_cbFunc )
+                {
+                    m_cbFunc( Pos );
+                }
+            }
         }
         Time[no] += t[no];
     }

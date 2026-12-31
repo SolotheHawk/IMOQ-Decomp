@@ -2591,36 +2591,39 @@ void ccBoss08KillerEye::OnThinkGenerate()
         }
         break;
     case 1:
-        if ( moveVector[2] < -7.0f && pos[2] <= 50.0f )
+        if ( moveVector[2] < -7.0f )
         {
-            pos[2] = 50.0f;
-            m_rotSpeed[0] = 0.8f * m_rotSpeed[0];
-            m_rotSpeed[2] = 0.8f * m_rotSpeed[2];
-            if ( abs( m_rotSpeed[0] ) < 16 )
+            if ( pos[2] <= 50.0f )
             {
-                m_rotSpeed[0] = 0;
-            }
-            if ( abs( m_rotSpeed[2] ) < 16 )
-            {
-                m_rotSpeed[2] = 0;
-            }
-            moveVector[0] *= 0.8f;
-            moveVector[1] *= 0.8f;
-            moveVector[2] *= -0.5f;
-            if ( fabs( moveVector[0] ) < 4.0 )
-            {
-                moveVector[0] = 0;
-            }
-            if ( fabs( moveVector[1] ) < 4.0 )
-            {
-                moveVector[1] = 0;
-            }
-            if ( fabs( moveVector[2] ) < 16.0 )
-            {
-                ccVu0ClearVector( moveVector );
-                actCount = 0;
-                actProccess++;
-                break;
+                pos[2] = 50.0f;
+                m_rotSpeed[0] = 0.8f * m_rotSpeed[0];
+                m_rotSpeed[2] = 0.8f * m_rotSpeed[2];
+                if ( abs( m_rotSpeed[0] ) < 16 )
+                {
+                    m_rotSpeed[0] = 0;
+                }
+                if ( abs( m_rotSpeed[2] ) < 16 )
+                {
+                    m_rotSpeed[2] = 0;
+                }
+                moveVector[0] *= 0.8f;
+                moveVector[1] *= 0.8f;
+                moveVector[2] *= -0.5f;
+                if ( fabs( moveVector[0] ) < 4.0 )
+                {
+                    moveVector[0] = 0;
+                }
+                if ( fabs( moveVector[1] ) < 4.0 )
+                {
+                    moveVector[1] = 0;
+                }
+                if ( fabs( moveVector[2] ) < 16.0 )
+                {
+                    ccVu0ClearVector( moveVector );
+                    actCount = 0;
+                    actProccess++;
+                    break;
+                }
             }
         }
         moveVector[2] -= 4.0f;

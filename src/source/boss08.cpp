@@ -382,74 +382,77 @@ void ccBoss08::Affect()
     ccBoss08Seed *s;
     int i;
 
-    if ( actForbid != 2 && !lockPlayer )
+    if ( actForbid != 2 )
     {
-        hp = HP;
-        mhp = GetMaxHP();
-        p0 = GetAffectParam( 0 );
-        switch ( affectType )
+        if ( !lockPlayer )
         {
-        case 1:
-        case 3:
-            if ( !checkPartyAnnihilation() && !compulsionGameOver )
+            hp = HP;
+            mhp = GetMaxHP();
+            p0 = GetAffectParam( 0 );
+            switch ( affectType )
             {
-                _DispDamage( p0 );
-                DispHitMark( affectPerson );
-                hp -= p0;
-                if ( hp <= 0 )
+            case 1:
+            case 3:
+                if ( !checkPartyAnnihilation() && !compulsionGameOver )
                 {
-                    hp = 0;
-                    m_pauseCntDownFlag = 1;
-                    s = GetSeeds();
-                    for ( i = 0; i < 8; i++ )
+                    _DispDamage( p0 );
+                    DispHitMark( affectPerson );
+                    hp -= p0;
+                    if ( hp <= 0 )
                     {
-                        if ( !s->CheckExit() )
+                        hp = 0;
+                        m_pauseCntDownFlag = 1;
+                        s = GetSeeds();
+                        for ( i = 0; i < 8; i++ )
                         {
-                            s->ChangeAction( 14, 2, 4 );
+                            if ( !s->CheckExit() )
+                            {
+                                s->ChangeAction( 14, 2, 4 );
+                            }
+                            s++;
                         }
-                        s++;
+                        ChangeAction( 14, 2, 4 );
                     }
-                    ChangeAction( 14, 2, 4 );
+                    else
+                    {
+                        if ( m_preFlash == 0 )
+                        {
+                            m_dmgCount++;
+                        }
+                        if ( affectType == 1 )
+                        {
+                            ChangeAction( ccGetDmgActNum(), 0, 4 );
+                        }
+                    }
+                    HP = hp;
                 }
-                else
+                break;
+            case 7:
+            case 9:
+                ccEntryFlyFontNum( 20, p0, pos, 1.4f, 1.5f, -20 );
+                hp += p0;
+                if ( hp > mhp )
                 {
-                    if ( m_preFlash == 0 )
-                    {
-                        m_dmgCount++;
-                    }
-                    if ( affectType == 1 )
-                    {
-                        ChangeAction( ccGetDmgActNum(), 0, 4 );
-                    }
+                    hp = mhp;
                 }
                 HP = hp;
+                break;
+            case 13:
+                break;
+            case 5:
+                stop = 1;
+                break;
+            case 6:
+                stop = 0;
+                break;
+            case 2:
+            case 4:
+            case 8:
+            case 10:
+            case 20:
+            case 0:
+                break;
             }
-            break;
-        case 7:
-        case 9:
-            ccEntryFlyFontNum( 20, p0, pos, 1.4f, 1.5f, -20 );
-            hp += p0;
-            if ( hp > mhp )
-            {
-                hp = mhp;
-            }
-            HP = hp;
-            break;
-        case 13:
-            break;
-        case 5:
-            stop = 1;
-            break;
-        case 6:
-            stop = 0;
-            break;
-        case 2:
-        case 4:
-        case 8:
-        case 10:
-        case 20:
-        case 0:
-            break;
         }
     }
 }

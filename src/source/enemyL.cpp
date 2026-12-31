@@ -1630,9 +1630,12 @@ void ccEnemyL::setExtendSkill()
                         lsid += 193;
                     }
                     lspp = ccGetSkillParam( lsid );
-                    if ( lsid >= 193 && lspp->level == 1 )
+                    if ( lsid >= 193 )
                     {
-                        lsid++;
+                        if ( lspp->level == 1 )
+                        {
+                            lsid++;
+                        }
                     }
                     break;
                 case 1:

@@ -367,9 +367,12 @@ void ccBoss08_b::Affect()
                 hp -= p0;
                 if ( hp > 0 )
                 {
-                    if ( m_patMode == 0 && hp <= mhp / 2 )
+                    if ( m_patMode == 0 )
                     {
-                        SetPatternMode( 1 );
+                        if ( hp <= mhp / 2 )
+                        {
+                            SetPatternMode( 1 );
+                        }
                     }
                     if ( hp <= mhp / 5 )
                     {

@@ -1157,9 +1157,12 @@ void ccEnemyG::thinkGold()
                         goldEscCnt++;
                     }
                     ccTransPosFW2LW( goldEscPos, goldEscPos );
-                    if ( ccGetDist( pos, goldEscPos ) > 500.0f && !goldDisHold )
+                    if ( ccGetDist( pos, goldEscPos ) > 500.0f )
                     {
-                        goldDisHold = 1;
+                        if ( !goldDisHold )
+                        {
+                            goldDisHold = 1;
+                        }
                     }
                 }
             }
@@ -1466,9 +1469,12 @@ void ccEnemyG::moveGold()
                 lep -= 1.5f;
                 crisisRate = 0.8f;
                 actEscapeGold( lep );
-                if ( !actCnt && !goldDisHold )
+                if ( !actCnt )
                 {
-                    goldDisHold = 1;
+                    if ( !goldDisHold )
+                    {
+                        goldDisHold = 1;
+                    }
                 }
                 break;
             }

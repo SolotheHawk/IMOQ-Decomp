@@ -4020,9 +4020,12 @@ void ccDarkSummonsElement::Main()
         {
             EntryBat();
         }
-        if ( m_batShockSE && m_count - m_proccess == 60 )
+        if ( m_batShockSE )
         {
-            m_batShockSE = 0;
+            if ( m_count - m_proccess == 60 )
+            {
+                m_batShockSE = 0;
+            }
         }
         m_count++;
         break;
@@ -7241,10 +7244,13 @@ void ccTornadeElement::_Level3()
     {
         m_delFlag = 1;
     }
-    if ( count == BLUR && checkCameraShakeRange( m_tPos ) )
+    if ( count == BLUR )
     {
-        ccMenu->menuNoiz->SetNoizBs( 20 );
-        cameraShake( 2, 2, 20, 2 );
+        if ( checkCameraShakeRange( m_tPos ) )
+        {
+            ccMenu->menuNoiz->SetNoizBs( 20 );
+            cameraShake( 2, 2, 20, 2 );
+        }
     }
 }
 
@@ -7361,10 +7367,13 @@ void ccTornadeElement::_Level4()
     {
         m_delFlag = 1;
     }
-    if ( count == BLUR && checkCameraShakeRange( m_tPos ) )
+    if ( count == BLUR )
     {
-        ccMenu->menuNoiz->SetNoizBs( 20 );
-        cameraShake( 0, 2, 20, 2 );
+        if ( checkCameraShakeRange( m_tPos ) )
+        {
+            ccMenu->menuNoiz->SetNoizBs( 20 );
+            cameraShake( 0, 2, 20, 2 );
+        }
     }
 }
 

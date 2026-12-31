@@ -674,46 +674,49 @@ ccBossKyvia02::SwitchActionPattern
 void ccBossKyvia02::SwitchActionPattern()
 {
     SwitchDeadCheck();
-    if ( SlaveCore->kAtkFlg == 2 && SlaveCore->CoreState == 0 )
+    if ( SlaveCore->kAtkFlg == 2 )
     {
-        switch ( AtkPatMode )
+        if ( SlaveCore->CoreState == 0 )
         {
-        case 1:
-            ChangeAction( 3, 0, 4 );
-            AtkPatMode++;
-            break;
-        case 2:
-            if ( DiscLV != DiscMaxLV )
+            switch ( AtkPatMode )
             {
-                ChangeAction( 6, 0, 4 );
-                ThunderType = 0;
-            }
-            else
-            {
-                ChangeAction( 4, 0, 4 );
-            }
-            AtkPatMode++;
-            break;
-        case 3:
-            if ( DiscLV != DiscMaxLV )
-            {
-                ChangeAction( 6, 0, 4 );
-                ThunderType = 1;
-                AtkPatMode = 1;
-            }
-            else
-            {
-                ChangeAction( 5, 0, 4 );
+            case 1:
+                ChangeAction( 3, 0, 4 );
                 AtkPatMode++;
+                break;
+            case 2:
+                if ( DiscLV != DiscMaxLV )
+                {
+                    ChangeAction( 6, 0, 4 );
+                    ThunderType = 0;
+                }
+                else
+                {
+                    ChangeAction( 4, 0, 4 );
+                }
+                AtkPatMode++;
+                break;
+            case 3:
+                if ( DiscLV != DiscMaxLV )
+                {
+                    ChangeAction( 6, 0, 4 );
+                    ThunderType = 1;
+                    AtkPatMode = 1;
+                }
+                else
+                {
+                    ChangeAction( 5, 0, 4 );
+                    AtkPatMode++;
+                }
+                break;
+            case 4:
+                ChangeAction( 6, 0, 4 );
+                ThunderType = 2;
+                AtkPatMode = 2;
+                break;
             }
-            break;
-        case 4:
-            ChangeAction( 6, 0, 4 );
-            ThunderType = 2;
-            AtkPatMode = 2;
-            break;
+            SlaveCore->kAtkFlg = 0;
         }
-        SlaveCore->kAtkFlg = 0;
     }
 }
 
@@ -1042,13 +1045,16 @@ void ccBossKyvia02::HandAtk()
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        if ( SlaveCore->CoreState == 0 )
         {
-            SlaveCore->SetCoreState( 8 );
-            actProccess++;
-            ccStartBossBlur( bossBlur );
-            ccSetBossBlurColor( bossBlur, DefaultARGB );
-            LockPlayer( 0 );
+            if ( SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                ccStartBossBlur( bossBlur );
+                ccSetBossBlurColor( bossBlur, DefaultARGB );
+                LockPlayer( 0 );
+            }
         }
         break;
     case 1:
@@ -1256,10 +1262,13 @@ void ccBossKyvia02::LightAtk()
         for ( i = 0; i < 3; i++ )
         {
             ch = ccGetPartyChar( i );
-            if ( ccCheckTarget( ch ) && ch->HP > 0 )
+            if ( ccCheckTarget( ch ) )
             {
-                sceVu0CopyVector( LChar[charNum], ch->pos );
-                charNum++;
+                if ( ch->HP > 0 )
+                {
+                    sceVu0CopyVector( LChar[charNum], ch->pos );
+                    charNum++;
+                }
             }
         }
         SetBPos();
@@ -1457,11 +1466,14 @@ void ccBossKyvia02::MegidFlame()
     switch ( actProccess )
     {
     case 0:
-        if ( SlaveCore->CoreState == 0 && SlaveCore->GetActNum() != 0 )
+        if ( SlaveCore->CoreState == 0 )
         {
-            SlaveCore->SetCoreState( 8 );
-            actProccess++;
-            LockPlayer( 0 );
+            if ( SlaveCore->GetActNum() != 0 )
+            {
+                SlaveCore->SetCoreState( 8 );
+                actProccess++;
+                LockPlayer( 0 );
+            }
         }
         break;
     case 1:
@@ -1756,22 +1768,25 @@ void ccBossKyvia02::ThunderboltAtk()
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccGetPartyChar( i );
-                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                if ( ccCheckTarget( ch ) )
                 {
-                    sceVu0CopyVector( boltpos, ch->pos );
-                    ccBossEffThunderboltCreate( boltpos, ThunderTime, 50, 3, &Sdat );
-                    if ( ThunderType == 0 )
+                    if ( ch->HP > 0 )
                     {
-                        MissileSmokeGenerator[17].gLife = ThunderTime;
-                        MissileSmokeGenerator[17].gRadius = 50.0f;
-                        MissileSmokeGenerator[17].pGenRate = 20.0f;
-                        Gp = new ccParticleGenerator( &MissileSmokeGenerator[17], &MissileSmokeForceField[9], 0, 0, 0 );
-                        sceVu0CopyVector( Gp->pos, boltpos );
-                        if ( Gp )
+                        sceVu0CopyVector( boltpos, ch->pos );
+                        ccBossEffThunderboltCreate( boltpos, ThunderTime, 50, 3, &Sdat );
+                        if ( ThunderType == 0 )
                         {
-                            Gp->distSW = 0;
+                            MissileSmokeGenerator[17].gLife = ThunderTime;
+                            MissileSmokeGenerator[17].gRadius = 50.0f;
+                            MissileSmokeGenerator[17].pGenRate = 20.0f;
+                            Gp = new ccParticleGenerator( &MissileSmokeGenerator[17], &MissileSmokeForceField[9], 0, 0, 0 );
+                            sceVu0CopyVector( Gp->pos, boltpos );
+                            if ( Gp )
+                            {
+                                Gp->distSW = 0;
+                            }
+                            startParticleGenerator( Gp );
                         }
-                        startParticleGenerator( Gp );
                     }
                 }
             }
@@ -1814,10 +1829,13 @@ void ccBossKyvia02::ThunderboltAtk()
             QuakeVector[2] = 40.0f;
         }
         ThunderDmg();
-        if ( actCount && actCount % 5 == 0 )
+        if ( actCount )
         {
-            ccSeOnNote( 70, ccRand() % 20 + 70 );
-            ccSeOn( 94 );
+            if ( actCount % 5 == 0 )
+            {
+                ccSeOnNote( 70, ccRand() % 20 + 70 );
+                ccSeOn( 94 );
+            }
         }
         bossCam->QuakeCam( QuakeVector );
         if ( actCount++ == ThunderTime )

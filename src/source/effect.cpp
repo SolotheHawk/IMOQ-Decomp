@@ -2018,9 +2018,12 @@ void ccEffect::Main()
         }
         if ( anm->AnimateForward() )
         {
-            if ( id == 170 && effCheckAttributeGuardEntry( targetPtr ) != -1 )
+            if ( id == 170 )
             {
-                effDelAttributeGuardEntry( targetPtr );
+                if ( effCheckAttributeGuardEntry( targetPtr ) != -1 )
+                {
+                    effDelAttributeGuardEntry( targetPtr );
+                }
             }
             endFlag = 1;
         }
