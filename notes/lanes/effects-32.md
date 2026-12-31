@@ -78,3 +78,9 @@ drad and the loaded expression in ccFallElement's ctor are the PROVISIONAL-STATE
   `locals`: initialiser, declaration order, a cast inline (tsm empty, still rotated).
 - Unread `alp`, the two timed `t`, effSummonsShockWave `p1`, effSkillTornadeObjPos `tn`: unexplained (recorded
   without storage; Vol. 1 too where it has them). MainStr's three fade constants: genuine, already explained.
+
+## particle.cpp records
+Fixed: GetParam (strFlag), ccLayer::GetActive (alp), ccParticleCtrl::GetTop (gp), ccConditionEffect::GetEffect (ep),
+both invented; ForceField::Calc's case 2 radius is `f2` and the drag test's speed `rr` (ours had them swapped).
+Open: GenerateParticle `i` (retail empty, ours a2). Tried by `locals`: header split in two statements, a GetPMax
+accessor.

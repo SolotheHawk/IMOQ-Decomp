@@ -1813,9 +1813,10 @@ ccParticle::MainStr
 */
 void ccParticle::MainStr()
 {
-    float DISP_FC = 0.0f; // recorded by the debug info; nothing reads it
-    float RANGE_T = 0.0f; // recorded by the debug info; nothing reads it
-    float NO_DISP_FC = 0.0f; // recorded by the debug info; nothing reads it
+    // Main's distance fade: the debug info records its three constants here too, and nothing reads them
+    float DISP_FC = 7000.0f;
+    float RANGE_T = 2000.0f;
+    float NO_DISP_FC = 5000.0f;
     ccEff *tex = 0;
     ccClump *clump = 0;
     ccAnm *anm = 0;
