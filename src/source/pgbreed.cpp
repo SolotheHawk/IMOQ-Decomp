@@ -363,6 +363,16 @@ static inline void FaceEachOther( ccPGuso *inu )
     sceVu0CopyVector( inu->dirc, dirc );
 }
 
+// invented name: puts the dog and the player in their places, facing each
+// other (retail has it on one line in both dogs' actions)
+static inline void TakePlaces( ccPGuso *inu )
+{
+    sceVu0CopyVector( inu->pos, inuPos[inu->discNum] );
+    sceVu0CopyVector( inu->bodyHit.pos, inu->pos );
+    SetCharPos( plw.pw, playerPos[inu->discNum] );
+    FaceEachOther( inu );
+}
+
 static void ccDestPGuso( ccEntryObj *obj );
 static void dogAction( ccChar *p );
 static void dogAction2( ccChar *p );
@@ -2547,10 +2557,7 @@ static void dogAction( ccChar *p )
             cameraSetView( inu->camView, camID );
             inu->camFlag = 1;
             inu->actNum = 4;
-            sceVu0CopyVector( inu->pos, inuPos[inu->discNum] );
-            sceVu0CopyVector( inu->bodyHit.pos, inu->pos );
-            SetCharPos( plw.pw, playerPos[inu->discNum] );
-            FaceEachOther( inu );
+            TakePlaces( inu );
         }
         else
         {
@@ -2809,10 +2816,7 @@ static void dogActionAdult( ccChar *p )
             cameraSetView( inu->camView, camID );
             inu->camFlag = 1;
             inu->actNum = 4;
-            sceVu0CopyVector( inu->pos, inuPos[inu->discNum] );
-            sceVu0CopyVector( inu->bodyHit.pos, inu->pos );
-            SetCharPos( plw.pw, playerPos[inu->discNum] );
-            FaceEachOther( inu );
+            TakePlaces( inu );
         }
         else
         {
