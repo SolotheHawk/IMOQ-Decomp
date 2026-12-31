@@ -832,16 +832,16 @@ void ccBoss04::OnThinkExecPrediction()
 {
     float t;
     int bEnd;
-    int cnt;
+    int count;
     float vp[4];
     float cp[4];
-    int count;
+    int cnt;
 
-    cnt = actCount++;
+    count = actCount++;
     switch ( actProccess )
     {
     case 0:
-        if ( cnt == 0 )
+        if ( count == 0 )
         {
             targetChar = SelectTarget( 0, 999999.0f );
             if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead != 0 )
@@ -869,7 +869,7 @@ void ccBoss04::OnThinkExecPrediction()
                 }
             }
         }
-        else if ( cnt == 30 )
+        else if ( count == 30 )
         {
             anm->SetAnm( ccsc, "ANM_ex41act1", 0 );
             actSubCount = 0;
@@ -893,8 +893,8 @@ void ccBoss04::OnThinkExecPrediction()
         }
         else
         {
-            count = actSubCount++;
-            switch ( count )
+            cnt = actSubCount++;
+            switch ( cnt )
             {
             case 0:
                 ccSeOn( 233 );

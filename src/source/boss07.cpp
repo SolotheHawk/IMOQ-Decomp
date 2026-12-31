@@ -506,7 +506,7 @@ void ccBoss07::Affect()
         ccBoss::Affect();
         break;
     }
-    affectType = this->affectType;
+    affectType = GetAffectType();
     if ( !CheckEpitaph() )
     {
         switch ( affectType )
@@ -525,14 +525,14 @@ void ccBoss07::Affect()
                 switch ( m_defMode )
                 {
                 case 0:
-                    p0 = affectParam[1];
+                    p0 = GetAffectParam( 1 );
                     if ( ccSkillCheckType( p0 ) == 0 )
                     {
                         effResistantShield( this, 0, -1 );
                     }
                     break;
                 case 1:
-                    p0 = affectParam[1];
+                    p0 = GetAffectParam( 1 );
                     if ( ccSkillCheckType( p0 ) == 1 )
                     {
                         effResistantShield( this, 1, -1 );
