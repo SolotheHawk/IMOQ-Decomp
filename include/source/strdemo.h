@@ -22,6 +22,9 @@
 #include "sdk/libvu0.h"
 #include "source/camera.h"
 #include "source/mother.h"
+#if GAME >= 2
+#include "source/sdmng.h"
+#endif
 #include <stdlib.h>
 
 class ccStream;
@@ -464,13 +467,16 @@ struct ccStrMsg
             SetSpriteColor( ml[i].kanji, idx );
         }
     }
-    // centres the lines on a point
-    void SetPos( int x, int y )
+    // centre the lines on x, and the block of lines on y
+    void SetPosX( int x )
     {
         for ( int i = 0; i < lineNum; i++ )
         {
             ml[i].xpos = x - fontDx * ml[i].mesNum / 2 / 2;
         }
+    }
+    void SetPosY( int y )
+    {
         int h = lineNum * fontDy / 2 / 2;
         for ( int i = 0; i < lineNum; i++ )
         {
@@ -643,6 +649,53 @@ public:
 
 struct ccStrMsgEasy
 {   // size 0x18
+#if GAME >= 2
+    // inline, and their names invented; two messages take turns, so that one
+    // can fade out while the next fades in
+    ccStrMsgEasy()
+    {
+        msgLayer = new ccLayer( 1000, sysLayer.view );
+        msg[0] = new ccStrMsg;
+        msg[1] = new ccStrMsg;
+        msg[0]->SetLayer( msgLayer );
+        msg[0]->SetAlpha( 0.0f );
+        msg[1]->SetLayer( msgLayer );
+        msg[1]->SetAlpha( 0.0f );
+        msgCnt = 0;
+        msgf = 0;
+        msgTbl = 0;
+        color = 2;
+    }
+    ~ccStrMsgEasy()
+    {
+        delete msg[1];
+        delete msg[0];
+        delete msgLayer;
+    }
+    void SetMes( ccEvMsgData *data )
+    {
+        msg[msgf]->SetMes( data->str, 3 );
+        msg[msgf]->SetPosX( 256 );
+        msg[msgf]->SetPosY( 175 );
+        msg[msgf]->FadeIn();
+        msg[msgf]->SetColor( color );
+    }
+    void FadeOut()
+    {
+        msg[msgf]->FadeOut();
+        msgf ^= 1;
+    }
+    void Ctrl()
+    {
+        msg[0]->Ctrl();
+        msg[1]->Ctrl();
+    }
+    void Disp()
+    {
+        msg[0]->Disp();
+        msg[1]->Disp();
+    }
+#endif
     ccStrMsg * msg[2];                           // 0x00
     ccEvMsgData *msgTbl;                         // 0x08
     ccLayer *msgLayer;                           // 0x0c

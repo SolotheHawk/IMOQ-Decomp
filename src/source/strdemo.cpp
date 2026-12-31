@@ -47,6 +47,7 @@ static void Func_str0820( ccTscb *tscb );
 static void Func_str0821( ccTscb *tscb );
 static void Func_str0880( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
+static void Func_str1040( ccTscb *tscb );
 static void Func_str1041( ccTscb *tscb );
 static void Func_str1050( ccTscb *tscb );
 static void Func_str1070( ccTscb *tscb );
@@ -91,6 +92,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str0880", Func_str0880 },
     { "str0885", Func_str0880 },
     { "str0932", Func_str0932 },
+    { "str1040", Func_str1040 },
     { "str1041", Func_str1041 },
     { "str1050", Func_str1050 },
     { "str1070", Func_str1070 },
@@ -300,6 +302,25 @@ static char str0710mes01[] = "And now, the true battle is\nabout to begin...";
 // retail addresses it outside small data, so its declared size is over 8 bytes
 // (the size is invented)
 static char str0710mes01p[16] = "\x82\xc6\x81" "c\x81" "c";
+#endif
+
+#if GAME >= 2
+// the lines of str1040, and their parody forms
+ccEvMsgData strMsg1040[4] = {
+    { 0, 0, "I must... " },
+    { 0, 0, "To go where she is..." },
+    { 0, 0, "But I must..." },
+    { 0, 0, "Emma, please give me a little more" }
+};
+ccEvMsgData strMsg1040p[4] = {
+    { 0, 0, "\x82\xa8\x82\xa9\x82\xa0\x82\xb3\x82\xf1\x81" "c\x81" "c" },
+    { 0, 0,
+      "\x82\xbb\x82\xea\x82\xc5\x82\xe0\x81" "A\x82\xda\x82\xad\x82\xcd"
+      "\x81" "A\x91\xb6\x8d\xdd\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7"
+      "\x81" "B" },
+    { 0, 0, "\x82\xa8\x82\xa9\x82\xa0\x82\xb3\x82\xf1\x81" "c\x81" "c" },
+    { 0, 0, "\x90S\x82\xa9\x82\xe7\x81H\x81\\\x81\\" }
+};
 #endif
 static float str0581Fog[2] = { 30000.0f, 50000.0f };
 
@@ -2779,7 +2800,8 @@ static void Func_str0710( ccTscb *tscb )
                 case 700:
                     msg1->SetMes( saveData->parodyFlag == 0 ? str0710mes00
                                                         : str0710mes00p );
-                    msg1->SetPos( 256, 175 );
+                    msg1->SetPosX( 256 );
+                    msg1->SetPosY( 175 );
                     msg1->FadeIn();
                     break;
                 case 709:
@@ -2788,7 +2810,8 @@ static void Func_str0710( ccTscb *tscb )
                 case 710:
                     msg2->SetMes( saveData->parodyFlag == 0 ? str0710mes01
                                                         : str0710mes01p );
-                    msg2->SetPos( 256, 175 );
+                    msg2->SetPosX( 256 );
+                    msg2->SetPosY( 175 );
                     msg2->FadeIn();
                     break;
                 case 719:
@@ -3241,6 +3264,132 @@ static void Func_str0932( ccTscb *tscb )
     ccDeleteThread( tscb );
 }
 
+
+#if GAME >= 2
+/*
+================
+Func_str1040
+================
+*/
+static void Func_str1040( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccStrMsgEasy *mes;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    mes = new ccStrMsgEasy;
+    while ( !tscb->param[1] )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 621:
+        case 1586:
+        case 2106:
+        case 2961:
+        case 3411:
+        case 4416:
+            sd->Stop();
+            break;
+        case 340:
+            sd->Start( 0, 310.0f, 2.0f, 8, 2 );
+            sd->SetAlphaFade( 96, 20 );
+            break;
+        case 1331:
+            sd->Start( 64, 1000.0f, 1.6f, 8, 2 );
+            break;
+        case 1676:
+            sd->Start( 80, 150.0f, 2.0f, 8, 2 );
+            break;
+        case 1752:
+            sd->Start( 64, 1000.0f, 1.6f, 8, 2 );
+            break;
+        case 2400:
+            sd->Start( 80, 335.0f, 2.0f, 8, 2 );
+            break;
+        case 2566:
+            sd->Start( 80, 750.0f, 2.0f, 8, 2 );
+            break;
+        case 3170:
+            sd->Start( 64, 1500.0f, 2.0f, 8, 2 );
+            break;
+        case 4146:
+            sd->Start( 80, 1500.0f, 1.0f, 8, 2 );
+            break;
+        case 4306:
+        case 4725:
+            sd->Start( 80, 1500.0f, 1.0f, 8, 2 );
+            break;
+        }
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 700:
+                mes->SetMes( saveData->parodyFlag == 0 ? &strMsg1040[0]
+                                                       : &strMsg1040p[0] );
+                break;
+            case 710:
+                mes->SetMes( saveData->parodyFlag == 0 ? &strMsg1040[1]
+                                                       : &strMsg1040p[1] );
+                break;
+            case 720:
+                mes->SetMes( saveData->parodyFlag == 0 ? &strMsg1040[2]
+                                                       : &strMsg1040p[2] );
+                break;
+            case 730:
+                mes->SetMes( saveData->parodyFlag == 0 ? &strMsg1040[3]
+                                                       : &strMsg1040p[3] );
+                break;
+            case 709:
+            case 719:
+            case 729:
+            case 739:
+                mes->FadeOut();
+                break;
+            case 809:
+                fd->Fade( 20, 0, 0x80000000 );
+                break;
+            case 800:
+                fd->Fade( 20, 0x80000000, 0 );
+                break;
+            case 819:
+                fd->Fade( 20, 0, 0x40000000 );
+                break;
+            case 801:
+                fd->Fade( 20, 0x40000000, 0 );
+                break;
+            case 829:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ectrl->Exec();
+        mes->Ctrl();
+        mes->Disp();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete mes;
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 #if GAME >= 2
 /*
 ================
