@@ -631,7 +631,8 @@ void ccEnemyG::moveEG()
 
     ldircP = (int *)&targetDirc;
     ldirc = *ldircP;
-    *ldircP = ldirc & 0xffe00000;
+    ldirc &= 0xffe00000;
+    *ldircP = ldirc;
     switch ( actNum )
     {
     case 0:

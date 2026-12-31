@@ -118,6 +118,8 @@ public:
     float baseDirc;                              // 0x278
     float baseDist;                              // 0x27c
     float bpos[4];                               // 0x280
+    // invented name: the direction it moves in (actMove records rad0 as set from an inline)
+    float GetMoveDirc() { return mdirc[2]; }
     float mdirc[4];                              // 0x290
     float maxSpd;                                // 0x2a0
     float radCnt;                                // 0x2a4

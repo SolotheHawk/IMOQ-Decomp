@@ -2160,7 +2160,7 @@ void ccEnemy::actMove( float targetMd, float paramMd, float targetDd, float para
 
     if ( paramReduce )
     {
-        rad0 = mdirc[2];
+        rad0 = GetMoveDirc();
         rad1 = rad0;
         if ( paramMd < 0.0f )
         {
