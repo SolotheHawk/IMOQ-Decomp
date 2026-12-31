@@ -39,7 +39,7 @@ if [ "$1" = -m ]; then
   make -s tools "$PCH" || exit 2
   t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
   (DISC=jp2; source "$ROOT/tools/scripts/common.sh"; xref_table > /dev/null)   # makes that disc's tables, before the workers need them
-  units=$([ $# -gt 0 ] && printf '%s\n' "$@" || awk -F'\t' '$5 == "game" { print $4 }' "$FT" | sort -u)
+  units=$([ $# -gt 0 ] && printf '%s\n' "$@" || awk -F'\t' '$5 == "game" && $4 ~ /\.[cC]/ { print $4 }' "$FT" | sort -u)
   one() { MWCIncludes=include eval "$(old_cmd "$(compile_cmd "$1" "$(obj_of "$1")")") -o $2/${1//\//_}.o" < /dev/null > "$2/${1//\//_}.log" 2>&1 || echo "$1: the older compiler refuses it"; }
   export -f one
   for u in $units; do host_of "$u"; done | sort -u | xargs -P"$HALF" -I{} bash -c 'source tools/scripts/common.sh; one {} '"$t"
