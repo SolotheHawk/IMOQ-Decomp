@@ -300,7 +300,7 @@ public:
         flag = 0;
     }
     // a fade over the layer's view
-    void Entry( int t, int c0, int c1 )
+    void Entry( unsigned int t, int c0, int c1 )
     {
         float x;
         float y;
@@ -314,7 +314,7 @@ public:
         h = layer->view->h;
         fdpn = EntryFade( t ? t : 1, c0, c1, x, y, w, h );
     }
-    void Fade( int t, int c0, int c1 )
+    void Fade( unsigned int t, int c0, int c1 )
     {
         Delete();
         Entry( t, c0, c1 );
