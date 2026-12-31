@@ -770,8 +770,9 @@ void Audio_control::SetLength( int MinMax, int Number )
     float moveY;
     float Len;
 
-    T = (float)( Number << 4 );
-    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
+    h = (float)( Number << 4 );
+    T = (float)( Numremit << 4 ) / h;
+    Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {
         Temp = scrsize.hi;
@@ -780,16 +781,15 @@ void Audio_control::SetLength( int MinMax, int Number )
     scrmask->SetSrcSize( 7, 7 );
     scrmask->SetDrawSize( scrsize.wid, Temp );
     x = Tmpsize.wid - scrsize.wid - 3.0f;
-    h = (float)( Number - Numremit );
-    moveY = ( scrsize.hi - Temp ) / h;
-    Len = scrsize.hi - Temp;
+    moveY = (float)( Number - Numremit );
+    Len = ( scrsize.hi - Temp ) / moveY;
     if ( listNO == Number - 1 )
     {
-        y = scrsize.y + Len;
+        y = scrsize.y + ( scrsize.hi - Temp );
     }
     else
     {
-        y = scrsize.y + moveY * (float)MinMax;
+        y = scrsize.y + Len * (float)MinMax;
     }
     scrmask->SetPos( x, y );
     scrmask->MakePacket( 0, 1 );

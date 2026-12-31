@@ -21617,31 +21617,6 @@ void ccMenuCtrl::BuyMenuDisp()
     }
 }
 
-// invented name: the memory card slot last saved to
-static inline int ccGetSavePort()
-{
-    return saveSys->port;
-}
-
-// invented name: the save file last saved to
-static inline int ccGetSaveFile()
-{
-    return saveSys->fileNum;
-}
-
-// invented names: the save sequencer's result, and the part of it under a mask (its number, its button and dialog
-// flags). Retail records both locals set from them as an inline function's result
-static inline int ccGetSaveResult()
-{
-    return saveSys->result;
-}
-
-static inline int ccGetResultBits( int pn, int mask )
-{
-    return pn & mask;
-}
-
-
 /*
 ================
 ccMenuCtrl::RecordMenu
@@ -21660,8 +21635,8 @@ void ccMenuCtrl::RecordMenu()
         menuStatus = 0;
         bgStatus = 1;
         ml->disp = 4;
-        ml->index = ccGetSavePort();
-        ml->page = ccGetSaveFile();
+        ml->index = saveSys->GetPort();
+        ml->page = saveSys->GetFileNum();
         ml->select = ml->index;
         ml->sx = 4;
         waitCount = 0;
@@ -21792,8 +21767,8 @@ void ccMenuCtrl::RecordMenu()
         int pn;
         int pns;
 
-        pn = ccGetSaveResult();
-        pns = ccGetResultBits( pn, 0xfff );
+        pn = saveSys->GetResult();
+        pns = pn & 0xfff;
         if ( pns == 0 )
         {
             if ( proccess != 1 )
@@ -21840,8 +21815,8 @@ void ccMenuCtrl::RecordMenu()
                 waitCount = 10;
             }
         }
-        pns = ccGetResultBits( pn, 0x3000 );
-        if ( pns )
+        pns = pn & 0x3000;
+        if ( pn & 0x3000 )
         {
             if ( menuStatus != 0 && menuStatus != 3 )
             {

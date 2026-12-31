@@ -566,8 +566,9 @@ void Web_control::SetLength()
     float moveY;
     float Len;
 
-    T = (float)( htmlnumber << 4 );
-    Temp = scrsize.hi * ( (float)( Numremit << 4 ) / T );
+    h = (float)( htmlnumber << 4 );
+    T = (float)( Numremit << 4 ) / h;
+    Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {
         Temp = scrsize.hi;
@@ -576,16 +577,15 @@ void Web_control::SetLength()
     mask->SetSrcSize( 7, 7 );
     mask->SetDrawSize( scrsize.wid, Temp );
     x = laysize.wid - scrsize.wid - 1.0f;
-    h = (float)( htmlnumber - Numremit );
-    moveY = ( scrsize.hi - Temp ) / h;
-    Len = scrsize.hi - Temp;
+    moveY = (float)( htmlnumber - Numremit );
+    Len = ( scrsize.hi - Temp ) / moveY;
     if ( listNO == htmlnumber - 1 )
     {
-        y = scrsize.y + Len;
+        y = scrsize.y + ( scrsize.hi - Temp );
     }
     else
     {
-        y = scrsize.y + moveY * (float)MinMax;
+        y = scrsize.y + Len * (float)MinMax;
     }
     mask->SetPos( x, y );
     mask->MakePacket( 0, 1 );

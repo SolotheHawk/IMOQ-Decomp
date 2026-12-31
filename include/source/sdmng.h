@@ -493,9 +493,11 @@ public:
     int result;                                  // 0x2a8
     int proccess;                                // 0x2ac
     int operate;                                 // 0x2b0
-    // invented name: retail holds proccess and result in other registers than a
-    // plain member read gives
+    // invented names
     int GetProccess() { return proccess; }
+    int GetResult() { return result; }
+    int GetPort() { return port; }
+    int GetFileNum() { return fileNum; }
     ccTscb *tscb;                                // 0x2b4
 };
 
