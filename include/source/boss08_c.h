@@ -76,6 +76,9 @@ class ccBoss08_c : public ccBoss
 public:
     // invented name: OnThinkSlaveAttack reads the mode through it
     int GetSlvAtkMode() { return m_slvAtkMode; }
+    // invented names: the four eyes and the three killer eyes
+    ccBoss08Eye *GetEyes() { return (ccBoss08Eye *)slaveCtrl[0]; }
+    ccBoss08KillerEye *GetKillerEyes() { return m_killerEyeTbl; }
     virtual void PreDrawAnm();
     virtual int IsValidArea( float *p );
     virtual ~ccBoss08_c();
