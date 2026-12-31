@@ -82,16 +82,26 @@ ccThFellow09Delete
 */
 void ccThFellow09Delete( void * )
 {
+#if GAME >= 2
+    int recall;
+#endif
     int num;
     int del;
     int pf;
 
     num = fw->SpcListNum;
     pf = fw->partyFlag;
+#if GAME >= 2
+    recall = fw->recallFlag;
+#endif
     del = 1;    // inferred from the compare: retail records del, the bytes only show it compared against pf
     delete fw;
     fw = 0;
+#if GAME >= 2
+    if ( pf != del && !recall )
+#else
     if ( pf != del )
+#endif
     {
         ccSpcManager.DelSpc( num );
     }
