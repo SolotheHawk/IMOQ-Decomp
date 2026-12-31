@@ -59,12 +59,6 @@ static int ccCheckTargetRange( ccChar *cmnd );
 static int ccCheckInAreaCmnd( ccChar *ch, int type, int dcon, float lim );
 static int Int2StrFF( char *str, int r, int k );
 
-// invented name: starts the game over thread (retail records the thread as set from an inline function)
-static inline ccTscb *ccStartGameOverThread()
-{
-    return ccStartThread( (void (*)( void * ))ccThGameOver, 33, 2048 );
-}
-
 // invented name: saves an area kind's map mode (retail reads the world manager's int as a word and stores its
 // low byte)
 static inline int ccGetMapMode( ccSaveData *save, int n )
@@ -167,7 +161,7 @@ void ccThGameCtrl( ccTscb *tsm )
             ccChangeCmndTarget( 0 );
             ccSndGameOver();
             int i;
-            ccTscb *tscbG = ccStartGameOverThread();
+            ccTscb *tscbG = ccStartThread( ccThGameOver, 33, 2048 );
             tscbG->SetParam( 0, 0 );
             game->SetStatus( 6 );
             while ( tscbG->GetParam( 0 ) <= 0 )

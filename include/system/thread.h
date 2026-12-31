@@ -92,6 +92,12 @@ void ccSleepThread( ccTscb *tscb );
 void ccThControl( void * );
 void ccWakeThread( ccTscb *tscb );
 ccTscb *ccStartThread( void (*func)(void *), int pri, int size );
+// invented overload: a thread function mostly takes its ccTscb (the debug info gives their types), the kernel's a void *. Retail
+// records the block such a call returns as set from an inline function, and a plainly typed one's (ccFileListLoad, ccThDemo) not
+inline ccTscb *ccStartThread( void (*func)( ccTscb * ), int pri, int size )
+{
+    return ccStartThread( (void (*)( void * ))func, pri, size );
+}
 void ccSleepAllThread();
 void ccInitThread();
 void ccDeleteAllThread();

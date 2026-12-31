@@ -2245,7 +2245,7 @@ ccStream::PlayScene
 */
 ccTscb *ccStream::PlayScene( unsigned int pri, void *func, unsigned int flag )
 {
-    sceneTscb = ccStartThread( (void (*)(void *))ccStream_PlaySceneThread, pri, 2048 );
+    sceneTscb = ccStartThread( ccStream_PlaySceneThread, pri, 2048 );
     sceneTscb->param[ 0 ] = 0;
     sceneTscb->param[ 1 ] = (int)this;
     sceneTscb->param[ 2 ] = (int)func;

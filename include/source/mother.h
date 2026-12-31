@@ -494,7 +494,7 @@ void ccThExecuteStream( ccTscb *tscb );
 // thread as set from an inline call in every function that starts one)
 static inline ccTscb *ccStartStreamThread( int pri, int stack )
 {
-    return ccStartThread( (void (*)( void * ))ccThExecuteStream, pri, stack );
+    return ccStartThread( ccThExecuteStream, pri, stack );
 }
 void ccSetFileListFieldDel();
 void ccSetFileListDungeonDel();

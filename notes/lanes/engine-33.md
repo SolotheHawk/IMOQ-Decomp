@@ -14,3 +14,15 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - `~ccTscb()` inline: retail's line 695 holds TerminateThread, DeleteThread, ccFree and the delete; `StepDelete()`: line 674 holds the
   count and the test. `ccSpadAlloc` in GoThread (record of `t`). Whole project and the other games unchanged.
 - Kept: `&&` conditions over two lines (ccDeleteThread, ccDeleteAllThread, ccSleepThread): wrapped or nested, the evidence doesn't say.
+
+## A thread started with a function that takes its ccTscb (thread.h, all units)
+- `inline ccTscb *ccStartThread( void (*func)( ccTscb * ), int pri, int size )`, an overload that casts and calls the real one. It clears
+  the records of `tsm0`/`tsm1` (filelib, stream), `evTscb` (mother) and `tsm` (ccLoadOverlay, with SetParam/GetParam), and refutes
+  `ccStartDemoThread` (strdemo): retail has its four statements on four lines; written out they are exact with the overload and 3 words
+  off with the explicit cast. `ccStartGameOverThread` (gamectrl) and `ccStartStreamThread` (mother.h) were the same call.
+- Against it: ccStreamLoadPlay's RequestStrPlay and RequestStrPlayGH (`pri + 2` ...) load the function's address first, in retail and
+  in Vol. 2: they keep the explicit cast. A `short pri` was tried there: worse.
+- Tried on every cast site of the project: all the others stay exact, and no local's record gets worse.
+- For the orchestrator (units not the lane's): the cast `(void (*)( void * ))` can go in acces, boss, evmng, gmcircle, menu, mpeg, pgrider,
+  sdmng, useitem, webnews, main; and `ccStartStreamThread( pri, size )` can be `ccStartThread( ccThExecuteStream, pri, size )` in audio, book,
+  evmng, menu, after which the helper in mother.h goes. All of it was compiled: exact.

@@ -730,10 +730,10 @@ static void ccFileListLoad( void *data )
     rb1->OpenBuffer( buff1, 0x8000, 4 );
     ungzip = new ccUngzip;
     ungzip->SetBuffer( rb1, rb0 );
-    tsm0 = ccStartThread( (void ( * )( void * ))FileReadTh, 14, 2048 );
+    tsm0 = ccStartThread( FileReadTh, 14, 2048 );
     tsm0->SetParam( 0, 0 );
     tsm0->SetParam( 1, 0 );
-    tsm1 = ccStartThread( (void ( * )( void * ))UngzipTh, 15, 0x10000 );
+    tsm1 = ccStartThread( UngzipTh, 15, 0x10000 );
     tsm1->SetParam( 0, 0 );
     tsm1->SetParam( 1, 0 );
 

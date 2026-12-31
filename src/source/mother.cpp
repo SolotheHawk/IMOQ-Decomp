@@ -451,9 +451,9 @@ ccThMother
 void ccThMother( void *data )
 {
     ccTscb *tsm;
+    ccTscb *evTscb;
     int fn;
     ccFont *fb;
-    ccTscb *evTscb;
 
     tsm = (ccTscb *)data;
     tsm->SetName( "MOTHER" );
@@ -472,7 +472,7 @@ void ccThMother( void *data )
     saveSys = new ccSaveSys;
     saveData = new ccSaveData;
     eventMng = new ccEvent;
-    evTscb = ccStartThread( (void (*)(void *))ccThEvent, 32, 4096 );
+    evTscb = ccStartThread( ccThEvent, 32, 4096 );
     tsm->Breath( 1 );
 restart:
     ccAllSoundOff();
@@ -573,15 +573,15 @@ int ccLoadOverlay( int num, char *fn )
     ccTscb *tsm;
     int ret;
 
-    tsm = ccStartThread( (void (*)(void *))ccThLoadOverlay, 17, 3072 );
-    tsm->param[0] = num;
-    tsm->param[1] = (int)fn;
-    tsm->param[2] = 1;
-    while ( tsm->param[2] != 0 )
+    tsm = ccStartThread( ccThLoadOverlay, 17, 3072 );
+    tsm->SetParam( 0, num );
+    tsm->SetParam( 1, (int)fn );
+    tsm->SetParam( 2, 1 );
+    while ( tsm->GetParam( 2 ) )
     {
         ccBreathThread( 1 );
     }
-    ret = tsm->param[3];
+    ret = tsm->GetParam( 3 );
     ccDeleteThread( tsm );
     return ret;
 }
@@ -597,16 +597,16 @@ static void ccThLoadOverlay( ccTscb *tsm )
     char *fn;
     int ret;
 
-    num = tsm->param[0] - 1;
-    fn = (char *)tsm->param[1];
+    num = tsm->GetParam( 0 ) - 1;
+    fn = (char *)tsm->GetParam( 1 );
     tsm->SetName( "Overlay" );
     tsm->mask |= 4;
     do
     {
         ret = mwLoadOverlay( fn, overlay_tbl[num] );
     } while ( ret == 0 );
-    tsm->param[3] = ret;
-    tsm->param[2] = 0;
+    tsm->SetParam( 3, ret );
+    tsm->SetParam( 2, 0 );
     for ( ;; )
     {
         tsm->Breath( 1 );
@@ -893,7 +893,7 @@ static void ccSetupGameCtrl()
             }
             if ( game->setupMode )
             {
-                tscb = ccStartStreamThread( 65, 4096 );
+                tscb = ccStartThread( ccThExecuteStream, 65, 4096 );
                 tscb->param[0] = 107;
                 ccBreathThread( 1 );
                 while ( strPtr == 0 )
@@ -921,7 +921,7 @@ static void ccSetupGameCtrl()
             }
             game->SetEnableReset( 1 );
             initHitCheck();
-            ccStartThread( (void (*)(void *))ccThGameCtrl, 33, 2048 );
+            ccStartThread( ccThGameCtrl, 33, 2048 );
             ccStartThread( ccThMenu, 34, 8192 );
             ccBreathThread( 1 );
             ccStartThread( ccThEntryCtrl, 64, 4096 );

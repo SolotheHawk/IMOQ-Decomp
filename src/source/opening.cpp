@@ -965,7 +965,7 @@ void ccOpening_Control::PlayOpeningStream()
     int FlashFlg;
     int fn;
 
-    tsmStrm = ccStartStreamThread( 33, 0x1000 );
+    tsmStrm = ccStartThread( ccThExecuteStream, 33, 0x1000 );
     switch ( m_NowVol )
     {
     case 1:
