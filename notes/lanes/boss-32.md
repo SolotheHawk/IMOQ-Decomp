@@ -148,3 +148,14 @@ OnThinkLaser allEnd (a0, a used local in ours too); Vol. 1's code gave no use fo
   sk; enesub six in mov2rot; fellow a; pgbreed ds, deg3, gp.
 - Quirks that stay: the five shipped-bug angles; boss03 Leaf OnThinkCountDown n; enesub kick; player cmd and
   Attack's n = ai->UseItem; player/pgrider xx and conCol.
+
+## For the orchestrator
+- include/system/libcc3d.h: `ccMaterial *GetMaterial() { return material; }` in ccMmat, used as
+  lm = lmat->GetMaterial() in enemyL animTexture, is exact and clears the lm record (tried with variants -w,
+  then reverted). Not applied: not the lane's header.
+- locals -m matches functions by symbol only: pgbreed's static dogAction is held against dog.cpp's.
+- Lead, not worked through: retail's debug listing orders locals by their declarations and blocks. Comparing
+  the name order (dwarf1 func, retail beside our object) finds 262 of the lane's matched functions declared in
+  another order or scope, though their registers agree. It found the case-block locals and an unread local's use
+  in ExecPatternIndex. locals -o only looks at parked functions.
+- census: one difference left in the lane, enemyD moveEDD ls.
