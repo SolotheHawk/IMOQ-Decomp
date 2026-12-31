@@ -449,10 +449,10 @@ int ccBoss08_c::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
-    // the debug info records these three; nothing reads them
+    // the debug info records af and an; nothing reads them
     int af = 0;
     short an = 0;
-    int slave = 0;
+    int slave;
     ccBoss08KillerEye *eye;
     int i;
 
@@ -471,7 +471,8 @@ top:
     switch ( pattern )
     {
     case 18:
-        _SetAttackSlave( _patTbl[index++] );
+        slave = _patTbl[index++];
+        _SetAttackSlave( slave );
         ChangeAction( 21, 3, 1 );
         break;
     case 16:
