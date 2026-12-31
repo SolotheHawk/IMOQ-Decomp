@@ -2266,24 +2266,6 @@ static inline void ccSetTexMod( ccParticleGenerator *gp, int tex )
     }
 }
 
-// invented: one generator of a condition effect: row idx of the generator
-// table, texture tx (-1 keeps the row's), raised h over the character it
-// follows (retail repeats the sequence for every generator, gp the
-// constructor's own local)
-#define CE_ADD_GENE( n, idx, tx, h )                                        \
-    gp = new ccParticleGenerator( &particleGeneratorTbl[idx], 0, 0, 0, 0 ); \
-    ccSetTexMod( gp, tx );                                                  \
-    ccVu0ZeroVector( pos );                                                \
-    pos[2] += h;                                                            \
-    sceVu0CopyVector( gp->offset, pos );                                    \
-    SyncChar( cp, gp );                                                     \
-    if ( !ccCheckParticleGenerator( gp ) )                                  \
-    {                                                                       \
-        gp->killFlag = 1;                                                   \
-    }                                                                       \
-    ccParticleCtrlAddGenerator( gp );                                       \
-    gene[n] = gp
-
 /*
 ================
 ccConditionEffect::ccConditionEffect
@@ -2330,14 +2312,58 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
     case 0:
         gp1 = 197;
     typeA:
-        CE_ADD_GENE( 0, gp1, tx1, head );
-        CE_ADD_GENE( 1, 198, tx2, 0.5f * head );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[gp1], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx1 );
+        ccVu0ZeroVector( pos );
+        pos[2] += head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[0] = gp;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[198], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx2 );
+        ccVu0ZeroVector( pos );
+        pos[2] += 0.5f * head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[1] = gp;
         break;
     case 1:
         tx1 = 158;
         tx2 = 143;
-        CE_ADD_GENE( 0, 198, tx1, 0.5f * head );
-        CE_ADD_GENE( 1, 198, tx2, 0.5f * head );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[198], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx1 );
+        ccVu0ZeroVector( pos );
+        pos[2] += 0.5f * head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[0] = gp;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[198], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx2 );
+        ccVu0ZeroVector( pos );
+        pos[2] += 0.5f * head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[1] = gp;
         break;
     case 22:
         gp2 = 202;
@@ -2359,12 +2385,45 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
         tx1 = 16;
         tx2 = 145;
     typeC:
-        CE_ADD_GENE( 0, 200, tx1, head );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[200], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx1 );
+        ccVu0ZeroVector( pos );
+        pos[2] += head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[0] = gp;
         for ( i = 0; i < 3; i++ )
         {
-            CE_ADD_GENE( i + 1, gp2, tx1, head );
+            gp = new ccParticleGenerator( &particleGeneratorTbl[gp2], 0, 0, 0, 0 );
+            ccSetTexMod( gp, tx1 );
+            ccVu0ZeroVector( pos );
+            pos[2] += head;
+            sceVu0CopyVector( gp->offset, pos );
+            SyncChar( cp, gp );
+            if ( !ccCheckParticleGenerator( gp ) )
+            {
+                gp->killFlag = 1;
+            }
+            ccParticleCtrlAddGenerator( gp );
+            gene[i + 1] = gp;
         }
-        CE_ADD_GENE( 4, 198, tx2, 0.5f * head );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[198], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx2 );
+        ccVu0ZeroVector( pos );
+        pos[2] += 0.5f * head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[4] = gp;
         break;
     case 13:
         gp1 = 31;
@@ -2438,8 +2497,30 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
         tx1 = 105;
         tx2 = 201;
     typeD:
-        CE_ADD_GENE( 0, gp1, tx1, 0.5f * head );
-        CE_ADD_GENE( 1, gp2, tx2, 0.5f * head );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[gp1], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx1 );
+        ccVu0ZeroVector( pos );
+        pos[2] += 0.5f * head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[0] = gp;
+        gp = new ccParticleGenerator( &particleGeneratorTbl[gp2], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx2 );
+        ccVu0ZeroVector( pos );
+        pos[2] += 0.5f * head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[1] = gp;
         break;
     case 21:
         tx1 = 118;
@@ -2447,7 +2528,18 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
     case 20:
         tx1 = 119;
     typeE:
-        CE_ADD_GENE( 4, 205, tx1, head );
+        gp = new ccParticleGenerator( &particleGeneratorTbl[205], 0, 0, 0, 0 );
+        ccSetTexMod( gp, tx1 );
+        ccVu0ZeroVector( pos );
+        pos[2] += head;
+        sceVu0CopyVector( gp->offset, pos );
+        SyncChar( cp, gp );
+        if ( !ccCheckParticleGenerator( gp ) )
+        {
+            gp->killFlag = 1;
+        }
+        ccParticleCtrlAddGenerator( gp );
+        gene[4] = gp;
         goto typeDef;
     case -1:
         for ( i = 0; i < 2; i++ )
