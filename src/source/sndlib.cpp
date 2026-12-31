@@ -3036,9 +3036,24 @@ ccPgBgmInit
 */
 void ccPgBgmInit()
 {
+#if GAME >= 2
+    if ( game->area == 1 )
+    {
+        ccEvVoiceStop();
+        ccSqFade( 0, 0, 8, 3 );
+        ccSqFade( 1, 0, 8, 3 );
+    }
+    else if ( game->area == 0 )
+    {
+        ccSqFade( 0, 0, 8, 3 );
+        ccSqFade( 1, 0, 8, 3 );
+        ccSnd->pgRaceFlag = 1;
+    }
+#else
     ccEvVoiceStop();
     ccSqFade( 0, 0, 8, 3 );
     ccSqFade( 1, 0, 8, 3 );
+#endif
 }
 
 /*
