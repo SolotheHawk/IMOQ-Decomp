@@ -4552,7 +4552,8 @@ int ccAI::CountTargetInArea( int mask, float range )
     }
     if ( mask & 0xe0 && g_entCtrl->enNum )
     {
-        for ( cmndE = g_entCtrl->enHead; cmndE; cmndE = cmndE->next )
+        cmndE = g_entCtrl->enHead;
+        for ( ; cmndE; cmndE = cmndE->next )
         {
             if ( mask & cmndE->base->type && cmndE != bodyPtr && cmndE->condition.dead < 2 )
             {
@@ -9393,7 +9394,8 @@ int ccAI::SelectAttackSkill( ccChar *tp )
                                 if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 || !param->mercy || sp->tHP >= sp->sDmg[j] ||
                                      sp->tHP >= sp->cDmg || firstTime )
                                 {
-                                for ( k = 3; k > j; k-- )
+                                k = 3;
+                                for ( ; k > j; k-- )
                                 {
                                     sp->sDmg[k] = sp->sDmg[k - 1];
                                     sp->sSP[k] = sp->sSP[k - 1];
@@ -9442,7 +9444,8 @@ int ccAI::SelectAttackSkill( ccChar *tp )
                                 if ( !param->mercy || sp->tHP >= sp->sDmg[j] ||
                                      sp->tHP >= sp->cDmg || firstTime )
                                 {
-                                for ( k = 3; k > j; k-- )
+                                k = 3;
+                                for ( ; k > j; k-- )
                                 {
                                     sp->sDmg[k] = sp->sDmg[k - 1];
                                     sp->sSP[k] = sp->sSP[k - 1];
@@ -9490,7 +9493,8 @@ items:
                             if ( ( (ccSpcParam *)bodyPtr->personality )->job == 5 || !param->mercy ||
                                  sp->tHP >= sp->sDmg[j] || sp->cDmg <= sp->tHP )
                             {
-                                for ( k = 3; k > j; k-- )
+                                k = 3;
+                                for ( ; k > j; k-- )
                                 {
                                     sp->sDmg[k] = sp->sDmg[k - 1];
                                     sp->sSP[k] = sp->sSP[k - 1];
@@ -9907,7 +9911,8 @@ ccChar *ccAI::CheckBossEntry( int n )
     int targetType;
 
     targetType = n == 0 ? 0xc0 : 0x80;
-    for ( cmndE = cmndEneRoot; cmndE; cmndE = ccNextCmnd( cmndE ) )
+    cmndE = cmndEneRoot;
+    for ( ; cmndE; cmndE = ccNextCmnd( cmndE ) )
     {
         if ( targetType & cmndE->base->type )
         {

@@ -1184,7 +1184,8 @@ char *ccBBSMsgObj::GetLineText( int line )
 
     start = m_msgList->message;
     tmp = start;
-    for ( i = 0; i != line; )
+    i = 0;
+    for ( ; i != line; )
     {
         if ( *tmp == 0 )
         {

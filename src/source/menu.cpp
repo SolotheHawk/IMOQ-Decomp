@@ -6534,7 +6534,8 @@ void ccMenuCtrl::ChatMenu3()
     }
     else
     {
-        for ( cmndc = cmndSortRoot; cmndc; cmndc = cmndc->cmndSort )
+        cmndc = cmndSortRoot;
+        for ( ; cmndc; cmndc = cmndc->cmndSort )
         {
             if ( cmndc->cmndDist <= 2200.0f )
             {
@@ -10550,7 +10551,9 @@ void ccMenuCtrl::StatusMenuDisp()
     short sklist[40];
     short *sl;
     ml = &menuList[menu];
-    for ( i = 0, y = 0; i < 3; i++ )
+    i = 0;
+    y = 0;
+    for ( ; i < 3; i++ )
     {
         cmnd = ccGetPartyChar( i );
         if ( cmnd )

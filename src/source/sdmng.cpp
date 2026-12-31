@@ -1351,7 +1351,8 @@ void ccSaveData::Init( int flag )
         sl = skillList[i];
         for ( j = 0; j < 20; j++ )
         {
-            *sl++ = -1;
+            *sl = -1;
+            sl++;
         }
     }
     partyMemberFlag = 0;
@@ -1744,7 +1745,8 @@ void ccSaveData::ConvGame()
             sl = skillList[i];
             for ( j = 0; j < 20; j++ )
             {
-                *sl++ = -1;
+                *sl = -1;
+                sl++;
             }
         }
     }
@@ -2059,7 +2061,8 @@ void ccSaveData::SetSpcItemTown()
             }
             if ( mn - 20 > 0 )
             {
-                for ( int dn = 0; mn - 20 > dn; dn++ )
+                int dn = 0;
+                for ( ; mn - 20 > dn; dn++ )
                 {
                     int vp = 9999999;
                     int vpn = -1;

@@ -1440,7 +1440,8 @@ void BOOK::GetBookItem( BOOKITEM *itemtbl, int value, int type, int sel )
 {
     int n;
 
-    for ( n = 1; itemtbl->cnt != -1; n++, itemtbl++ )
+    n = 1;
+    for ( ; itemtbl->cnt != -1; n++, itemtbl++ )
     {
         if ( value >= itemtbl->cnt )
         {
