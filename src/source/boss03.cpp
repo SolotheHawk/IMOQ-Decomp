@@ -753,96 +753,93 @@ void ccBoss03::Affect()
     p0 = GetAffectParam( 0 );
 #if GAME >= 2
     if ( affectType != 21 && ( lockPlayer || actForbid == 2 ) )
-#else
-    if ( lockPlayer )
-#endif
     {
         return;
     }
-    switch ( affectType )
+#else
+    if ( !lockPlayer )
+#endif
     {
-    case 13:
-        ChangeAction( 11, 2, 4 );
-        affectType = 0;
-#if GAME >= 2
-        if ( m_leafGrowSE != -1 )
+        switch ( affectType )
         {
-            ccSeOffLoop( 230, m_leafGrowSE );
-        }
-        break;
-    case 21:
-        HP = 4500;
-        maxHP = 4500;
-        ccSetBossPP( (ccBossParam *)personality, -1 );
-        anm->frameSpd = 256;
-        ccSetBossPPcount( (ccBossParam *)personality, 0 );
-        break;
-#else
-        HP = 4500;
-        maxHP = 4500;
-        ccSetBossPP( (ccBossParam *)personality, -1 );
-        ccSetBossPPcount( (ccBossParam *)personality, 0 );
-        if ( m_leafGrowSE != -1 )
-        {
-            ccSeOffLoop( 230, m_leafGrowSE );
-        }
-        break;
+        case 13:
+            ChangeAction( 11, 2, 4 );
+            affectType = 0;
+#if GAME < 2
+            HP = 4500;
+            maxHP = 4500;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
+            ccSetBossPPcount( (ccBossParam *)personality, 0 );
 #endif
-    case 1:
-    case 3:
-#if GAME >= 2
-        if ( checkPartyAnnihilation() || compulsionGameOver )
-        {
-            break;
-        }
-        _DispDamage( p0 );
-#else
-        ccEntryFlyFontNum( 2, p0, pos, 1.4f, 1.5f, -20 );
-#endif
-        if ( p0 >= 0 )
-        {
-            DispHitMark( affectPerson );
-            if ( cheatHP )
+            if ( m_leafGrowSE != -1 )
             {
-                hp -= p0 / 10;
-                if ( hp < mhp / 2 )
+                ccSeOffLoop( 230, m_leafGrowSE );
+            }
+            break;
+#if GAME >= 2
+        case 21:
+            HP = 4500;
+            maxHP = 4500;
+            ccSetBossPP( (ccBossParam *)personality, -1 );
+            anm->frameSpd = 256;
+            ccSetBossPPcount( (ccBossParam *)personality, 0 );
+            break;
+#endif
+        case 1:
+        case 3:
+#if GAME >= 2
+            if ( checkPartyAnnihilation() || compulsionGameOver )
+            {
+                break;
+            }
+            _DispDamage( p0 );
+#else
+            ccEntryFlyFontNum( 2, p0, pos, 1.4f, 1.5f, -20 );
+#endif
+            if ( p0 >= 0 )
+            {
+                DispHitMark( affectPerson );
+                if ( cheatHP )
                 {
-                    hp = mhp / 2;
+                    hp -= p0 / 10;
+                    if ( hp < mhp / 2 )
+                    {
+                        hp = mhp / 2;
+                    }
+                }
+                else
+                {
+                    hp -= p0;
+                }
+                if ( hp < 1 )
+                {
+                    hp = 0;
+#if GAME >= 2
+                    ccClearSpcCondition();
+#endif
+                    ClearCondition();
+                    ChangeAction( 14, 2, 4 );
+                }
+                else if ( affectType == 1 )
+                {
+                    ChangeAction( ccGetDmgActNum(), 0, 4 );
+                }
+                HP = hp;
+            }
+            if ( !CheckEpitaph() && !m_bHighDrive )
+            {
+                if ( ( hp = GetPP() ) >= GetMaxPP() >> 1 )
+                {
+                    m_breserveLaser = 1;
+                    m_bHighDrive = 1;
                 }
             }
-            else
-            {
-                hp -= p0;
-            }
-            if ( hp < 1 )
-            {
-                hp = 0;
-#if GAME >= 2
-                ccClearSpcCondition();
-#endif
-                ClearCondition();
-                ChangeAction( 14, 2, 4 );
-            }
-            else if ( affectType == 1 )
-            {
-                ChangeAction( ccGetDmgActNum(), 0, 4 );
-            }
-            HP = hp;
+            break;
+        default:
+            ccBoss::Affect();
+            break;
         }
-        if ( !CheckEpitaph() && !m_bHighDrive )
-        {
-            if ( ( hp = GetPP() ) >= GetMaxPP() >> 1 )
-            {
-                m_breserveLaser = 1;
-                m_bHighDrive = 1;
-            }
-        }
-        break;
-    default:
-        ccBoss::Affect();
-        break;
     }
-
 }
 #if GAME >= 2
 /*
