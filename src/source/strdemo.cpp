@@ -44,6 +44,7 @@ static void Func_str0780( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
 static void Func_str9204( ccTscb *tscb );
+static void Func_str9902( ccTscb *tscb );
 #endif
 static void Func_str9000( ccTscb *tscb );
 static void Func_str9001( ccTscb *tscb );
@@ -77,6 +78,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str0932", Func_str0932 },
     { "str9903", Func_str9903 },
     { "str9204", Func_str9204 },
+    { "str9902", Func_str9902 },
     { "str9205", Func_str9204 },
     { "str9206", Func_str9204 },
     { "str9203", Func_str9003 },
@@ -2823,6 +2825,67 @@ static void Func_str9204( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str9902
+================
+*/
+static void Func_str9902( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccView *view;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    int kyviaNum;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    view = ccs->defaultLayer->view;
+    view->SetFrame( 0.0f, 30.0f, 512.0f, 324.0f, 256.0f, 162.0f, 1.0f, 0.84375f );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn, fd and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    kyviaNum = ccs->ccsName[5] - '0';
+    ectrl->bsn = new BossSkillName( kyviaNum + 1 );
+    while ( !tscb->param[1] )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 13:
+            bs->Reflex( 1.001f, 0x60808080 );
+            break;
+        case 23:
+            bs->SetFadeOut( 40 );
+            bs->StartFadeOut();
+            break;
+        case 45:
+            bs->Stop();
+            break;
+        case 194:
+            bs->Reflex( 1.001f, 0x58808080 );
+            bs->SetFadeOut( 40 );
+            bs->StartFadeOut();
+            break;
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    view->SetFrame( 0.0f, 0.0f, 512.0f, 384.0f, 256.0f, 192.0f, 1.0f, 1.0f );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 #endif
 #endif
 
