@@ -10,6 +10,7 @@
 
 #include "system/syslayer.h"
 #include "system/libcc3d.h"
+#include "system/font.h"
 #include "system/libccs2.h"
 #include "system/fade.h"
 #include "system/sprite.h"
@@ -385,6 +386,10 @@ public:
 
 struct ccStrMsgLine
 {   // size 0x40
+#if GAME >= 2
+    ccStrMsgLine();
+    ~ccStrMsgLine();
+#endif
     ccKanji *kanji;                              // 0x00
     int state;                                   // 0x04
     int mesNum;                                  // 0x08
@@ -395,6 +400,11 @@ struct ccStrMsgLine
 
 struct ccStrMsg
 {   // size 0x298
+#if GAME >= 2
+    void Ctrl();
+    void SetMes( const char *mes );
+    void SetMes( const char *mes, int lnum );
+#endif
     ccStrMsgLine ml[10];                         // 0x00
     float alpha;                                 // 0x280
     float alphaAdd;                              // 0x284

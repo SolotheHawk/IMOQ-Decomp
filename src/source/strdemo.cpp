@@ -370,6 +370,171 @@ static inline void ccHitMarkStrNote( ccAnmNote *note, float *rot, ccLayer *layer
     }
 }
 
+#if GAME >= 2
+/*
+================
+ccStrMsgLine::ccStrMsgLine
+================
+*/
+ccStrMsgLine::ccStrMsgLine()
+{
+    kanji = new ccKanji( 3, 8 );
+    mes[0] = 0;
+    mesNum = 0;
+    xpos = 0;
+    ypos = 0;
+    SetSpriteColor( kanji, 7 );
+    kanji->SetAlpha( 128 );
+}
+
+/*
+================
+ccStrMsgLine::~ccStrMsgLine
+================
+*/
+ccStrMsgLine::~ccStrMsgLine()
+{
+    delete kanji;
+    kanji = 0;
+    mes[0] = 0;
+    mesNum = 0;
+}
+
+/*
+================
+ccStrMsg::Ctrl
+
+steps the alpha to its end and sets it on the lines
+================
+*/
+void ccStrMsg::Ctrl()
+{
+    int i;
+
+    if ( alphaAdd != 0.0f )
+    {
+        alpha += alphaAdd;
+        if ( alphaAdd < 0.0f )
+        {
+            if ( alpha < alphaEnd )
+            {
+                alpha = alphaEnd;
+                alphaAdd = 0.0f;
+            }
+        }
+        else if ( alpha > alphaEnd )
+        {
+            alpha = alphaEnd;
+            alphaAdd = 0.0f;
+        }
+        for ( i = 0; i < lineNum; i++ )
+        {
+            ml[i].kanji->SetAlpha( (int)( 128.0f * alpha ) );
+        }
+    }
+}
+
+/*
+================
+ccStrMsg::SetMes
+
+splits a text into the lines of the message
+================
+*/
+void ccStrMsg::SetMes( const char *mes )
+{
+    int i;
+    int mesNum;
+    int j;
+    const char *mesTop;
+
+    for ( i = 0; i < lineNum; i++ )
+    {
+        ml[i].mes[0] = 0;
+    }
+    lineNum = 0;
+    for ( i = 0; i < 10; i++ )
+    {
+        mesTop = mes;
+        mesNum = 0;
+        while ( *mes != '\n' && *mes )
+        {
+            mes++;
+            mesNum++;
+        }
+        if ( mesNum > 40 )
+        {
+            mesNum = 40;
+        }
+        for ( j = 0; j < mesNum; j++ )
+        {
+            ml[i].mes[j] = mesTop[j];
+        }
+        ml[i].mes[j] = 0;
+        ml[i].mesNum = mesNum;
+        ml[i].xpos = 0;
+        ml[i].ypos = fontDy * i;
+        if ( !*mes )
+        {
+            lineNum = i + 1;
+            return;
+        }
+        mes++;
+    }
+    lineNum = i;
+}
+
+/*
+================
+ccStrMsg::SetMes
+
+the same, up to line lnum
+================
+*/
+void ccStrMsg::SetMes( const char *mes, int lnum )
+{
+    int i;
+    int mesNum;
+    int j;
+    const char *mesTop;
+
+    for ( i = 0; i < lineNum; i++ )
+    {
+        ml[i].mes[0] = 0;
+    }
+    lineNum = 0;
+    for ( i = 0; i < 10; i++ )
+    {
+        mesTop = mes;
+        mesNum = 0;
+        while ( *mes )
+        {
+            mes++;
+            mesNum++;
+        }
+        if ( mesNum > 40 )
+        {
+            mesNum = 40;
+        }
+        for ( j = 0; j < mesNum; j++ )
+        {
+            ml[i].mes[j] = mesTop[j];
+        }
+        ml[i].mes[j] = 0;
+        ml[i].mesNum = mesNum;
+        ml[i].xpos = 0;
+        ml[i].ypos = fontDy * i;
+        if ( i >= lnum )
+        {
+            lineNum = i + 1;
+            return;
+        }
+        mes++;
+    }
+    lineNum = i;
+}
+#endif
+
 /*
 ================
 ccEventObj::SetObj
