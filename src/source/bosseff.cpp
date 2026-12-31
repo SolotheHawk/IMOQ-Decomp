@@ -2644,8 +2644,7 @@ void ccBossEffMagicalBall::DrawPlasma()
                 time[n] = 0.0f;
                 Mode[n]++;
             }
-            c = Mode[n];
-            switch ( c )
+            switch ( Mode[n] )
             {
             case 1:
                 Spline( PlPos, SBpoint3[n], SBpoint3[n], SBpoint2[n], SBpoint1[n], time[n] );
@@ -2657,9 +2656,15 @@ void ccBossEffMagicalBall::DrawPlasma()
                 Spline( PlPos, SBpoint2[n], SBpoint1[n], Dammy, Dammy, time[n] );
                 break;
             case 4:
-                if ( n != 0 && n % 3 == 0 && m_cbFunc )
+                if ( n != 0 )
                 {
-                    m_cbFunc( Pos, 0 );
+                    if ( n % 3 == 0 )
+                    {
+                        if ( m_cbFunc )
+                        {
+                            m_cbFunc( Pos, 0 );
+                        }
+                    }
                 }
                 Mode[n] = 0;
                 SBpoint1[n][3] = 1.0f;
@@ -2686,7 +2691,8 @@ void ccBossEffMagicalBall::DrawPlasma()
         time[n] += 0.2f;
     }
     Count++;
-    if ( Count % 30 == 0 )
+    c = Count % 30;
+    if ( c == 0 )
     {
         CFLG = -CFLG;
     }
@@ -4545,7 +4551,7 @@ ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare
 ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, float velocity, float genR, float outR, int num, int life, int type )
 {
     FOTON_T *foton;
-    int n;
+    int n = 0; // the debug info records it; nothing reads it
     int i;
     char cltChar[32];
     ccEff *eff;
@@ -4599,8 +4605,7 @@ ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, 
         }
         sceVu0ApplyMatrix( pos, mat, pos );
         sceVu0AddVector( foton->pos, sp, pos );
-        n = i / 2;
-        foton->interval = n * 10;
+        foton->interval = i / 2 * 10;
         foton->enabled = 0;
         sceVu0CopyVector( foton->cpos, sp );
         ff = g_energyOutForceField;

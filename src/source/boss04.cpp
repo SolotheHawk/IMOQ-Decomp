@@ -654,6 +654,20 @@ static inline void ccStartPredText( PRED_TEXT *txt, int id )
     ccEvVoiceRequest( -40, voiceTbl[id] );
 }
 
+// invented name: steps and draws the prediction text in front of the camera;
+// true at the end of its animation
+static inline int ccDrawPredText( PRED_TEXT *txt )
+{
+    int anmEnd;
+
+    cameraGetRot( txt->dirc, camID );
+    anmEnd = txt->anmText.AnimateForward();
+    ccLayer::active = txt->layer;
+    txt->anmText.Draw();
+    worldman->SetActiveLayer( 0 );
+    return anmEnd;
+}
+
 /*
 ================
 ccBoss04::OnThinkPrediction
@@ -717,11 +731,7 @@ void ccBoss04::OnThinkPrediction()
         float d[4];
         float offset[4];
 
-        cameraGetRot( m_predTxt.dirc, camID );
-        anmEnd = m_predTxt.anmText.AnimateForward();
-        ccLayer::active = m_predTxt.layer;
-        m_predTxt.anmText.Draw();
-        worldman->SetActiveLayer( 0 );
+        anmEnd = ccDrawPredText( &m_predTxt );
         if ( anmEnd )
         {
             ch = SelectTarget( 0, 999999.0f );

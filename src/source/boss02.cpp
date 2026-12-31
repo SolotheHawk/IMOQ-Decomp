@@ -2835,10 +2835,10 @@ ccBoss02Slave::ccBoss02Slave
 */
 ccBoss02Slave::ccBoss02Slave()
 {
-    ccBoss02Slave *setP;
     // the debug info records CMPSTR and n; nothing reads them
-    char *CMPSTR = 0;
     int n = 0;
+    char *CMPSTR = 0;
+    ccBoss02Slave *setP;
 
     samon = 0;
     flg = 0;

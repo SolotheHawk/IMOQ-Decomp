@@ -482,8 +482,9 @@ ccBoss07::Affect
 void ccBoss07::Affect()
 {
     short p0;
-    short hp;
-    short mhp;
+    // the debug info records hp and mhp; nothing reads them
+    short hp = 0;
+    short mhp = 0;
     short affectType;
 
     if ( lockPlayer )
@@ -520,7 +521,7 @@ void ccBoss07::Affect()
         case 3:
             if ( m_patternMode == 0 )
             {
-                if ( ( hp = GetPP() ) >= ( mhp = GetMaxPP() ) >> 1 )
+                if ( GetPP() >= GetMaxPP() >> 1 )
                 {
                     SetPatternMode( 1 );
                 }

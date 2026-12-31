@@ -1792,7 +1792,8 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
     short mhp = br->GetMaxHP();
     short p0 = br->GetAffectParam( 0 );
     short atype = br->GetAffectType();
-    short shp;
+    // the debug info records shp; nothing reads it
+    short shp = 0;
     float hitOffset[4];
     float vp[4];
     float cp[4];
@@ -1862,8 +1863,7 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
             m_brotherM->HP = hp;
             if ( m_patMode == 0 )
             {
-                shp = GetPP();
-                if ( shp >= ( GetMaxPP() >> 1 ) )
+                if ( GetPP() >= GetMaxPP() >> 1 )
                 {
                     SetPatternMode( 1 );
                 }
