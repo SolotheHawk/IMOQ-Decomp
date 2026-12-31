@@ -229,22 +229,6 @@ static inline int ccPushOK()
     return 0;
 }
 
-// invented name: the cancel or OK button, if one is repeating (OK wins)
-static inline int ccGetRepeat()
-{
-    int b = 0;
-
-    if ( ccSys->pad[0].repeat & saveData->assignPADcancel )
-    {
-        b = saveData->assignPADcancel;
-    }
-    if ( ccSys->pad[0].repeat & saveData->assignPADok )
-    {
-        b = saveData->assignPADok;
-    }
-    return b;
-}
-
 // invented name: one more area visited, up to 10000
 static inline void ccCountArea( ccSaveData *save )
 {
@@ -16586,13 +16570,6 @@ static inline void ccCountFountain( ccSaveData *save, int hard )
     }
 }
 
-// invented name: the one item the spring takes out of the pack
-static inline void ccSetDrainItem( ccMenuCtrl *mc, int ca, int id )
-{
-    mc->drainItemCnt = 1;
-    mc->drainItem[0] = ( ca << 16 ) | id;
-}
-
 /*
 ================
 ccMenuCtrl::FountainMenu3
@@ -17011,7 +16988,9 @@ void ccMenuCtrl::FountainMenu3()
                     {
                         inx = f_limitTbl[elv];
                     }
-                    ccSetDrainItem( this, ca, fet[inx] );
+                    in = fet[inx];
+                    drainItemCnt = 1;
+                    drainItem[0] = ( ca << 16 ) | in;
                     if ( inp >= 2 )
                     {
                         inp = 26;
@@ -18902,7 +18881,15 @@ void ccMenuCtrl::TradeSubMenu()
             }
         }
 
-        i = ccGetRepeat();
+        i = 0;
+        if ( ccSys->pad[0].repeat & saveData->assignPADcancel )
+        {
+            i = saveData->assignPADcancel;
+        }
+        if ( ccSys->pad[0].repeat & saveData->assignPADok )
+        {
+            i = saveData->assignPADok;
+        }
         if ( i == saveData->assignPADcancel )
         {
             int in = ( il->category << 16 ) | (unsigned short)il->id;
