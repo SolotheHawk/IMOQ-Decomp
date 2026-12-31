@@ -1752,6 +1752,13 @@ ccTransPosW2M
 */
 int ccTransPosW2M( float *m, float *w )
 {
+#if GAME >= 2
+    if ( plw.pw == 0 )
+    {
+        sceVu0CopyVector( m, w );
+        return 0;
+    }
+#endif
     return plw.pw->W2MPos( m, w );
 }
 
@@ -1762,6 +1769,13 @@ ccTransPosW2P
 */
 int ccTransPosW2P( float *p, float *w )
 {
+#if GAME >= 2
+    if ( plw.pw == 0 )
+    {
+        sceVu0CopyVector( p, w );
+        return 0;
+    }
+#endif
     return plw.pw->W2PPos( p, w );
 }
 
@@ -1772,6 +1786,13 @@ ccTransPosP2W
 */
 int ccTransPosP2W( float *w, float *p )
 {
+#if GAME >= 2
+    if ( plw.pw == 0 )
+    {
+        sceVu0CopyVector( w, p );
+        return 0;
+    }
+#endif
     return plw.pw->P2WPos( w, p );
 }
 
@@ -1782,6 +1803,13 @@ ccTransPosFW2LW
 */
 int ccTransPosFW2LW( float *lw, float *fw )
 {
+#if GAME >= 2
+    if ( plw.pw == 0 )
+    {
+        sceVu0CopyVector( lw, fw );
+        return 0;
+    }
+#endif
     plw.pw->W2PPos( lw, fw );
     return plw.pw->P2WPos( lw, lw );
 }
