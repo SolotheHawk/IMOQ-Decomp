@@ -50,7 +50,8 @@ void ccThSkill( void *data )
     while ( 1 )
     {
         tsm->Breath( 1 );
-        for ( sp = SkillEntryTop; sp; sp = np )
+        sp = SkillEntryTop;
+        for ( ; sp; sp = np )
         {
             np = sp->GetNext();
             if ( sp->Main() )
@@ -71,7 +72,8 @@ void ccThSkillDelete( void * )
     ccSkill *sp;
     ccSkill *np;
 
-    for ( sp = SkillEntryTop; sp; sp = np )
+    sp = SkillEntryTop;
+    for ( ; sp; sp = np )
     {
         np = sp->GetNext();
         delete sp;
@@ -88,7 +90,8 @@ int ccSkillCheck( ccChar *cp )
     ccSkill *sp;
     ccSkill *np;
 
-    for ( sp = SkillEntryTop; sp; sp = np )
+    sp = SkillEntryTop;
+    for ( ; sp; sp = np )
     {
         np = sp->GetNext();
         if ( sp->creator == cp && sp->ID != 0 && sp->endFlag == 0 && ( cp->base->type & 0x0700000f ) )
@@ -324,7 +327,8 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
 
     if ( type == 0 || type == 2 )
     {
-        for ( sp = SkillEntryTop; sp; sp = np )
+        sp = SkillEntryTop;
+        for ( ; sp; sp = np )
         {
             np = sp->GetNext();
             if ( sp->creator == cp && sp->ID == 1 )
@@ -450,7 +454,8 @@ int ccSkillEntryCheck( ccSkill *ptr )
 {
     ccSkill *sp;
 
-    for ( sp = SkillEntryTop; sp; sp = sp->next )
+    sp = SkillEntryTop;
+    for ( ; sp; sp = sp->next )
     {
         if ( sp == ptr )
             return 1;

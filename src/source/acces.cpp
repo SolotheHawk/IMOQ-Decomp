@@ -502,7 +502,8 @@ void Acces_control::PhantomDrawBack()
 {
     int PhantomNum;
 
-    for ( PhantomNum = 0; PhantomNum <= 8; PhantomNum++ )
+    PhantomNum = 0;
+    for ( ; PhantomNum <= 8; PhantomNum++ )
     {
         PhantomAnm[PhantomNum].Animate();
         PhantomAnm[PhantomNum].Draw();
