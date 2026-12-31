@@ -59,3 +59,12 @@ Elsewhere: any "recorded and nothing reads it" pointer beside a walking element 
 
 ## effect2: `level = m_level` in the Tree and Soil upheaval Level3/Level4
 Genuine quirk: Vol. 1's bodies gate each batch by it (`level > 0`, `>= 2`, ...); the US ones keep only the read.
+
+## effect2: remaining unread locals
+Genuine quirks: ccsc (ThunderSummons and DarkSummons ctors: the call is made, the result unread); co in
+ccThunderElement's ctor (Vol. 1 uses it); scaleEnd in SummonsSystem::Main and attr in MagicCircle's ctor (their
+comments say why); effThunderShock's clamp of type (compares kept, result unused).
+Unexplained (recorded without storage, here and in Vol. 1 where it has the function, `sister -l jp1`): allCrash
+(Convergence), elm (DarkUpheaval ctor, _Entry's sc, Goblin), deleteNum (DarkSummons), fadeEnd/scaleEnd (SoilSummons),
+v/level (WaterSummons Level4), ClutFlg (RingElement), ringTex (effThunderShock).
+drad and the loaded expression in ccFallElement's ctor are the PROVISIONAL-STATEMENT case; nothing new bears on it.
