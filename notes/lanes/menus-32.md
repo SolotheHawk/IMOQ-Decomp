@@ -186,3 +186,9 @@ One look each at the notes and `lines`; nothing found in this lane bears on them
 - `SendMessage`: the sender's id, loaded on the line of `int result = 0;`, still has no form without an unrecorded local.
 - `ccDecodeMpeg`, `mwBload`: one retail line for the store to `argp[0]`, 17 lines of 17 agreeing in `mwBload`. No ordinary form without the conversion.
 - `MakePacket`: `S` 0, `O` 0, 48 lines against 49 (one joined `if`); nothing beside the assignment differs.
+
+### Counts at the end, and what is left
+
+`locals -m`: 19 of 1022 functions differ (135 at the start); `census -o`: 0 of 691 (55); locals retail records and ours lacks: 0 (29 functions).
+Left outside the five lists: `lines` still shows `S` rows in 182 functions of these units (personal 65, menu 52, book 13). They are statements joined in ours, mostly `&&` chains that retail may have nested, or a
+call and its test on two lines. They were read only where a listed local pointed to them. `lines` gave no result for 13 functions (not looked into).
