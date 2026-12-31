@@ -45,6 +45,7 @@ static void Func_str0932( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
 static void Func_str9204( ccTscb *tscb );
 static void Func_str9902( ccTscb *tscb );
+static void Func_str3000( ccTscb *tscb );
 #endif
 static void Func_str9000( ccTscb *tscb );
 static void Func_str9001( ccTscb *tscb );
@@ -79,6 +80,10 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str9903", Func_str9903 },
     { "str9204", Func_str9204 },
     { "str9902", Func_str9902 },
+    { "str3010", Func_str3000 },
+    { "str3020", Func_str3000 },
+    { "str3030", Func_str3000 },
+    { "str3040", Func_str3000 },
     { "str9205", Func_str9204 },
     { "str9206", Func_str9204 },
     { "str9203", Func_str9003 },
@@ -2825,6 +2830,83 @@ static void Func_str9204( ccTscb *tscb )
     delete ectrl;
     ccDeleteThread( tscb );
 }
+
+#if GAME >= 2
+/*
+================
+Func_str3000
+================
+*/
+static void Func_str3000( ccTscb *tscb )
+{
+    static float hitRot3000[2][4] = {
+        { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f }
+    };
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    int hitRotCnt;
+    int bsf;
+    float bslp;
+    ccAnmNote *eventExNote;
+    unsigned int eventExNoteParam;
+    unsigned int tim;
+    int c;
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    if ( strEffLayer )
+    {
+        strEffLayer->view = ccs->defaultLayer->view;
+    }
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn; // the debug info records rn and br; nothing reads them
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    hitRotCnt = 0;
+    bsf = 0;
+    bslp = 0.0f;
+    while ( !tscb->param[1] )
+    {
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            switch ( eventExNoteParam )
+            {
+            case 600:
+            case 601:
+                ccHitMarkStrNote( eventExNote, hitRot3000[hitRotCnt++], strEffLayer );
+                break;
+            case 809:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            case 5:
+                bsf = 1;
+                break;
+            case 6:
+                bsf = 0;
+                bs->SetFadeOut( 60 );
+                bs->StartFadeOut();
+                break;
+            }
+        }
+        if ( bsf )
+        {
+            ccRotate( bslp, PI * 4.0f / 180.0f );
+            c = (int)( 16.0f * sinf( bslp ) ) + 96;
+            bs->Reflex( 1.005f, ( c << 24 ) + 0x808080 );
+        }
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 
 #if GAME >= 2
 /*

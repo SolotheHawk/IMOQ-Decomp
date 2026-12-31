@@ -16,3 +16,9 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - MATCH in port mutation with uninit rows 2,4 (config/mutation/uninit/source/strdemo.tsv): the SetFog float load order only; variants of the
   SetFog call did not reproduce it without the row.
 - New helpers in strdemo.h: ccBufferShade_sc::Start( alpha, z, rate ) (invented), SetAlphaFade( end, time ) (invented).
+
+## Demo functions
+- Pattern: the controller of str8000 etc.; write from jp3's disasm, then `uninit -g mutation -w` for the float order. MATCH: 0932, 9003, 9204,
+  9902, 3000 (and 0770, 0780).
+- Func_str9903: 26 words. Registers of the inlined ccRasterNoizeSDM_sc constructor only (retail object s0, ours s2) plus one float order.
+  Same with dead accessor lines removed, initialised declarations, StartFadeOut( 40 ) helper. uninit cannot fix (best flag 7: 24 words).
