@@ -315,14 +315,6 @@ static inline void ccCountItemIdol( ccSaveData *save )
     }
 }
 
-// invented name: the current field's list in a table of six per server
-static inline int *ccGetFieldList( int **tbl, int server )
-{
-    int attr = worldman->GetFieldAttrb();
-
-    return tbl[server * 6 + attr];
-}
-
 // invented name: stores the screen position (the arguments are computed
 // before saveData is read)
 static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
@@ -1877,7 +1869,7 @@ void ccMenuCtrl::Disp()
         ConditionIconDisp( cmndt, 39.0f, 63.0f, targetAlpha );
     if ( game->area && cmndt )
     {
-        n0 = cmndt->base->id;
+        n0 = cmndt->GetID();
         if ( ( ( cmndt->GetType() & 0x80 ) && ccGetBossParam( n0 )->Exdefense )
              || ( ( cmndt->GetType() & 0x60 )
                   && ccGetEnemyParam( n0 )->Exdefense ) )
@@ -15324,20 +15316,20 @@ int ccMenuCtrl::AreaItem( int in, int ltype )
         switch ( ltype )
         {
         case 0:
-            il = ccGetFieldList( ItemBoxList, game->server );
+            il = ItemBoxList[game->GetServer() * 6 + worldman->GetFieldAttrb()];
             break;
         case 1:
-            il = ccGetFieldList( DangerItemBoxList, game->server );
+            il = DangerItemBoxList[game->GetServer() * 6 + worldman->GetFieldAttrb()];
             break;
         case 2:
             il = SukaItemBoxList[game->server];
             break;
         case 3:
         default:
-            il = ccGetFieldList( areaItemList, game->server );
+            il = areaItemList[game->GetServer() * 6 + worldman->GetFieldAttrb()];
             break;
         case 4:
-            il = ccGetFieldList( idolItemList, game->server );
+            il = idolItemList[game->GetServer() * 6 + worldman->GetFieldAttrb()];
             break;
         case 5:
             il = idolSubItemList[game->server];
@@ -23962,9 +23954,11 @@ void ccMenuCtrl::GtNewMenuDisp()
             else
             {
                 info = worldman->GetEventAreaInfo();
-                lv = info->enemy;
-                switch ( lv )
+                switch ( info->enemy )
                 {
+                default:
+                    lv = info->enemy;
+                    break;
                 case 255:
                     lv = ( wpm->areaLevel - 1 ) * 25 + 10 + wpm->enemyOfs;
                     break;
