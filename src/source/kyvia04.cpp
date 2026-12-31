@@ -1495,8 +1495,8 @@ ccBossKyvia04::TogetherCharPos
 void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
 {
     float Offset[4];
-    float TempPos[4];
     float TogetPos[4];
+    float TempPos[4];
     float Mat[4][4];
     float rot;
     unsigned char OnFlg = 0; // the debug info records it; nothing reads it
@@ -1523,12 +1523,12 @@ void ccBossKyvia04::TogetherCharPos( float *Pos, int ExFlg )
             {
                 Offset[1] = 15.0f;
             }
-            sceVu0CopyVector( TogetPos, ch->pos );
-            Pos[2] = TogetPos[2];
+            sceVu0CopyVector( TempPos, ch->pos );
+            Pos[2] = TempPos[2];
             sceVu0RotMatrixZ( Mat, Mat, rot );
             sceVu0ApplyMatrix( Offset, Mat, Offset );
-            sceVu0AddVector( TempPos, Offset, Pos );
-            sceVu0CopyVector( ch->pos, TempPos );
+            sceVu0AddVector( TogetPos, Offset, Pos );
+            sceVu0CopyVector( ch->pos, TogetPos );
         }
     }
 }
