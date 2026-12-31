@@ -116,14 +116,14 @@ void ccEvent::Init()
     }
     for ( i = 0; i < 16; i++ )
     {
-        ccEvPos *ep = &evPos[i];
+        ccEvPos *ep = GetEvPos( i );
         ep->floor = -1;
         ep->block = -1;
         ep->posnum = -1;
     }
     for ( i = 0; i < 16; i++ )
     {
-        ccEvPoint *ep = &evPoint[i];
+        ccEvPoint *ep = GetEvPoint( i );
         ep->floor = -1;
         ep->block = -1;
         ep->evnum = -1;
@@ -276,7 +276,7 @@ short *ccEvent::SetCurrentOpen( short *tbl )
         eot = (short *)( eos + 1 );
         for ( int i = 0; i < 16; i++ )
         {
-            ccEvPoint *p = &evPoint[i];
+            ccEvPoint *p = GetEvPoint( i );
             if ( p->evnum == eos->num )
             {
                 currentOpen.scene.floor = p->floor;
@@ -327,7 +327,7 @@ int ccEvent::CheckCurrentOpen( int grp )
     if ( currentOpen.phase.phase >= 0 )
     {
         onum0++;
-        phase = eventMng->enablePhase;
+        phase = eventMng->GetEnablePhase();
         switch ( currentOpen.phase.comp )
         {
         case 0:
@@ -6113,7 +6113,7 @@ void ccEvent::MenuBan()
     ccSpcConditionEffectOFF();
     for ( i = 0; i < 5; i++ )
     {
-        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+        ccSpcChar *ch = ccGetSpcChar( i );
         if ( ch )
         {
             ccDeleteCmnd( ch );
@@ -6140,7 +6140,7 @@ void ccEvent::MenuClr()
     ccMenu->SetMapStatus( 1 );
     for ( i = 0; i < 5; i++ )
     {
-        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+        ccSpcChar *ch = ccGetSpcChar( i );
         if ( ch )
         {
             if ( ch->actNum != 14 )
@@ -6194,7 +6194,7 @@ void ccEvent::DispInfo( char *str0, char *str1, char *str2 )
     ccLayer *msgLayer;
     int i;
 
-    i = eventMng->enablePhase;
+    i = eventMng->GetEnablePhase();
     if ( i >= 4 )
     {
         i = game->status;
@@ -6284,21 +6284,21 @@ ccSpcChar *ccEvent::GetSpc( int code )
         {
             if ( ccSpcManager.registry[i].id == code )
             {
-                ch = ccSpcManager.registry[i].charPtr;
+                ch = ccGetSpcChar( i );
                 break;
             }
         }
     }
     else
     {
-        int n = -code;
-        if ( ccPartyManager.memberID[n] >= 0 )
+        int n = ccGetPartyMemberID( -code );
+        if ( n >= 0 )
         {
             for ( int i = 0; i < 5; i++ )
             {
-                if ( ccSpcManager.registry[i].id == ccPartyManager.memberID[n] )
+                if ( ccSpcManager.registry[i].id == n )
                 {
-                    ch = ccSpcManager.registry[i].charPtr;
+                    ch = ccGetSpcChar( i );
                     break;
                 }
             }
@@ -6680,7 +6680,7 @@ void ccEvent::SetEventPos( int floor, int block, int posnum, float dirc, float *
 {
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvPos *ep = &evPos[i];
+        ccEvPos *ep = GetEvPos( i );
         if ( ep->posnum < 0 )
         {
             ep->floor = floor;
@@ -6703,7 +6703,7 @@ void ccEvent::SetEventPoint( int floor, int block, int evnum )
 {
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvPoint *ep = &evPoint[i];
+        ccEvPoint *ep = GetEvPoint( i );
         if ( ep->evnum < 0 )
         {
             ep->floor = floor;
@@ -7389,8 +7389,8 @@ static void ccThEvHold( ccTscb *tscb )
     int id;
 
     tscb->SetName( "EVENT HOLD" );
-    cate = tscb->param[0];
-    id = tscb->param[1];
+    cate = tscb->GetParam( 0 );
+    id = tscb->GetParam( 1 );
     for ( ;; )
     {
         tscb->Breath( 1 );
@@ -7476,7 +7476,7 @@ void ccEnableThEvent( int lv )
     case 0:
         for ( ;; )
         {
-            int ph = eventMng->enablePhase;
+            int ph = eventMng->GetEnablePhase();
             if ( ph == 1 || ph < 0 )
             {
                 break;
@@ -7487,7 +7487,7 @@ void ccEnableThEvent( int lv )
     case 2:
         for ( ;; )
         {
-            int ph = eventMng->enablePhase;
+            int ph = eventMng->GetEnablePhase();
             if ( ph == 3 || ph < 0 )
             {
                 break;
@@ -7738,7 +7738,7 @@ void ccThEvent( ccTscb *tscb )
         {
             for ( i = 1; i < 3; i++ )
             {
-                id = ccPartyManager.memberID[i];
+                id = ccGetPartyMemberID( i );
                 if ( id > 0 )
                 {
                     saveData->AddPartyTime( id );
@@ -7969,7 +7969,7 @@ void ccEntryEventMng()
                 {
                     if ( ccSpcManager.GetID( i ) == ent->code )
                     {
-                        ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
+                        ccSpcChar *ch = ccGetSpcChar( i );
                         if ( ent->marker >= 0 )
                         {
                             switch ( game->area )
@@ -8390,7 +8390,7 @@ static void ccRegisterDifficultyEnemy()
         if ( game->field > 0 )
         {
             EVENTAREA_INFO *info;
-            lsv = game->server;
+            lsv = game->GetServer();
             ltp = 6;
             info = worldman->GetEventAreaInfo();
             lrk = info->enemy;
@@ -8419,7 +8419,7 @@ static void ccRegisterDifficultyEnemy()
         }
         else
         {
-            lsv = game->server;
+            lsv = game->GetServer();
             ltp = worldman->GetFieldAttrb();
             WORDPARAM *wp = worldman->wordparam;
             lrk = wp->enemyOfs + ( 25 * ( wp->areaLevel - 1 ) + 10 );
