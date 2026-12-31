@@ -121,3 +121,12 @@ By function:
 - `ShowMessage`, `DrawWritingMsgPage`: `rmax`, `maxline`, `sentence` hold their expressions (each on a retail line of its own); `dateY = 216` beside `dateX` (free
   line, as `DrawMessagePage` has the pair). `startLine` through a getter (register). Unexplained: `x`, `y`, `copySize`; `i`, `tx`, `ty`, `rmin`; `i`, `tx`, `vlx`, `vly`, `mx`, `y`.
 - `CheckNewMessage`, `CreateViewTbl`: a `?:` (record). `SetSaveState`: `GetIndex()` of the thread and the message (records).
+
+### menuwin, NameEntry
+
+- `DispSquareTag`: `x`, `y` with neutral values. `DispTarget`: `ssx` belongs to each branch, `x` and `y` to the second (blocks). `DispSelectCursol`: the names `spd` and `ofs`
+  were each other's (order). `ccFacePanel::Draw`: order.
+- `ccNoiz::Draw`: `col` has a variable of its own in retail (v1); ours is merged with the quotient. A second assignment of `col` anywhere, dead or not, gives it
+  (tried: `col = 80;` before the first `MakePacket`, where three retail lines are free: exact, record right). What it was isn't known: open.
+- `KanjiDraw`: `mlist` is a `?:`; `DmyMain = m_MainAct; switch ( m_MainAct )`. `CutInBlock`: the two characters are read through `cblk[point * 2]`, `torken` is set once, on the
+  retail line before the copy.

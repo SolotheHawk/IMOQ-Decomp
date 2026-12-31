@@ -1020,7 +1020,7 @@ void NameEntry_Control::KanjiDraw()
     };
 
     DmyMain = m_MainAct;
-    switch ( DmyMain )
+    switch ( m_MainAct )
     {
     case 12:
     case 14:
@@ -1137,14 +1137,7 @@ void NameEntry_Control::KanjiDraw()
 
     case 7:
         MsgFlg = EntEndFlg = NameFlg = 1;
-        if ( ReserveACT == -1 )
-        {
-            mlist = m_List;
-        }
-        else
-        {
-            mlist = m_DamyList;
-        }
+        mlist = ReserveACT == -1 ? m_List : m_DamyList;
         for ( n = 0; n < 18; n++ )
         {
             pointY = n / 3;
@@ -1823,9 +1816,8 @@ void NameEntry_Control::CutInBlock( char *cblk, int point )
         dummy[n] = 0;
         dummy[n + 1] = 0;
     }
-    torken = &cblk[point * 2];
-    cbuf[0] = torken[0];
-    cbuf[1] = torken[1];
+    cbuf[0] = cblk[point * 2];
+    cbuf[1] = cblk[point * 2 + 1];
     cbuf[2] = 0;
     strcpy( m_cbuf, cbuf );
     res = strcmp( cbuf, "\x81\x40" );
@@ -1844,7 +1836,7 @@ void NameEntry_Control::CutInBlock( char *cblk, int point )
     {
         m_SW = 0;
     }
-    torken += 2;
+    torken = cblk + point * 2 + 2;
     strcpy( bufBlock, torken );
     sprintf( cblk, "%s%s%s#W%s", dummy, set, cbuf, bufBlock );
 }

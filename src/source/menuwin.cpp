@@ -145,18 +145,18 @@ void ccMenuWindow::DispSelectCursol( float x, float y, int w, int sn, int a, int
         SetAlpha( a );
         SetType( 2 );
         SetDrawSize( 20.0f, 20.0f );
-        float spd = cursolAlpha[cursolIndex];
-        if ( spd > 96.0 )
+        float ofs = cursolAlpha[cursolIndex];
+        if ( ofs > 96.0 )
         {
-            spd /= 10.0f;
+            ofs /= 10.0f;
         }
         else
         {
-            spd /= 12.0f;
-            spd -= 4.0f;
+            ofs /= 12.0f;
+            ofs -= 4.0f;
         }
-        x += spd - 16.0f;
-        y += spd - 18.0f;
+        x += ofs - 16.0f;
+        y += ofs - 18.0f;
         for ( int i = 5; i >= 0; i-- )
         {
             if ( i )
@@ -188,15 +188,15 @@ void ccMenuWindow::DispSelectCursol( float x, float y, int w, int sn, int a, int
     if ( df & 4 )
     {
         SetAlpha( a );
-        float ofs = cursolAlpha[cursolIndex];
-        ofs /= 96.0f;
-        ofs += 1.0f;
+        float spd = cursolAlpha[cursolIndex];
+        spd /= 96.0f;
+        spd += 1.0f;
         dx = x - 10.0f;
         dy = 8.0f + y;
         SetType( 1 );
         cx = -7.0f;
         cy = -8.0f;
-        Scale( ofs, ofs );
+        Scale( spd, spd );
         MakePacket( 26, 1 );
         cx = 0.0f;
         cy = 0.0f;
@@ -538,8 +538,8 @@ ccMenuWindow::DispSquareTag
 */
 void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
 {
-    float x;                 // the debug info records x and y; nothing reads them
-    float y;
+    float x = 0.0f;          // x and y: recorded in the debug info; nothing reads them
+    float y = 0.0f;
     char uc1[32];
     char uc2[32];
     int id1;
@@ -1030,9 +1030,6 @@ ccMenuWindow::DispTarget
 */
 void ccMenuWindow::DispTarget( int sn, int df )
 {
-    float x;
-    float y;
-    float ssx;
     float mx;
 
     if ( df == 0 )
@@ -1046,7 +1043,7 @@ void ccMenuWindow::DispTarget( int sn, int df )
         {
             SetDrawSize( 16.0f, 24.0f );
             MakePacket( 3, 1 );
-            ssx = 8.0f * ( sn - 1 ) - 10.0f;
+            float ssx = 8.0f * ( sn - 1 ) - 10.0f;
             if ( ssx > 0.0f )
             {
                 SetDrawSize( ssx, 24.0f );
@@ -1066,8 +1063,8 @@ void ccMenuWindow::DispTarget( int sn, int df )
     }
     else
     {
-        x = dx;
-        y = dy;
+        float x = dx;
+        float y = dy;
         SetSource( 64, 192, 2 );
         SetSrcSize( 90, 44 );
         SetDrawSize( 90.0f, 44.0f );
@@ -1081,7 +1078,7 @@ void ccMenuWindow::DispTarget( int sn, int df )
         mx = 100.0f;
         if ( sn )
         {
-            ssx = 8.0f * ( sn - 1 ) - 4.0f;
+            float ssx = 8.0f * ( sn - 1 ) - 4.0f;
             if ( ssx > 0.0f )
             {
                 SetDrawSize( ssx, 24.0f );
@@ -1431,14 +1428,14 @@ ccFacePanel::Draw
 */
 void ccFacePanel::Draw( float x, float y, int a )
 {
-    // the health and magic bars: the values are both the maximum here
-    int msp;
-    int sp;
-    int mhp;
-    int hp;
-    float hsx;
-    int n0;
     char *name;
+    int n0;
+    float hsx;
+    // the health and magic bars: the values are both the maximum here
+    int hp;
+    int mhp;
+    int sp;
+    int msp;
 
     name = saveData->spcParam[0].base.name;
     ccKanjiStrlen( name );
