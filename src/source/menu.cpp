@@ -273,6 +273,12 @@ static inline int ccCheckProtectArea( ccSaveData *save, int n )
     return save->protectArea[n / 32] & ( 1 << ( n % 32 ) );
 }
 
+// invented name: one of the game's play-time counters
+static inline int ccGetGameCnt( ccGame *g, int n )
+{
+    return g->gameCnt[n];
+}
+
 // invented name: how far the drain skills have grown
 static inline int ccGetDrainEvolution( ccSaveData *save )
 {
@@ -16290,15 +16296,15 @@ ccMenuCtrl::TimeIdolMenu
 */
 void ccMenuCtrl::TimeIdolMenu()
 {
+    int t;
+    int th;
+    int tm;
+    int ts;
     char strT[20];
     char strTemp[33];
-    int i;
-    int r;
-    int ts;
-    int tm;
-    int th;
-    int t;
     int ro;
+    int r;
+    int i;
     char str[3][64];
     ccMsgData m;
 
@@ -16328,7 +16334,7 @@ void ccMenuCtrl::TimeIdolMenu()
         }
         break;
     case 2:
-        t = game->gameCnt[2];
+        t = ccGetGameCnt( game, 2 );
         th = t / 216000;
         if ( th > 99 )
         {
@@ -16344,7 +16350,7 @@ void ccMenuCtrl::TimeIdolMenu()
         strcat( strT, ":" );
         dec2sjis( ts, strTemp, 2, 2 );
         strcat( strT, strTemp );
-        ro = saveData->timeIdolRank;
+        ro = saveData->GetTimeIdolRank();
         if ( ro < 0 )
         {
             ro = 5;
@@ -18958,8 +18964,8 @@ void ccMenuCtrl::TradeSubMenu()
             {
                 int n;
                 int j;
-                int id;
                 int ca;
+                int id;
 
                 il = ccGetTpcItem( tsil, ts[temp[4]] ) + 1;
                 n = 0;
@@ -19602,15 +19608,6 @@ void ccMenuCtrl::TradeMenuDisp()
     int tsn;
     short ts[16];
     ccItemList *tsil;
-    int pr0;
-    int rate0;
-    int rate1;
-    int rate2;
-    int rate3;
-    int pr1;
-    int pr2;
-    int pr3;
-    int my;
 
     ml = &menuList[menu];
     font->SetType( 1 );
@@ -19876,13 +19873,12 @@ void ccMenuCtrl::TradeMenuDisp()
             menuWindow->DispSquareSB( 12, 8, temp[7], isn, 0, 0 );
         }
 
-        pr0 = 0;
+        int pr0 = 0;
         if ( tf )
         {
-            int n;
-
             il = ccGetTpcItem( tsil, ts[temp[4]] ) + 1;
-            n = 0;
+            int n = 0;
+
             for ( i = 0; i < 3; i++ )
             {
                 if ( il[i].category < 0 || il[i].id < 0 || il[i].num <= 0 )
@@ -19911,15 +19907,18 @@ void ccMenuCtrl::TradeMenuDisp()
         }
         else
         {
-            rate0 = 10;
-            rate1 = 10;
-            rate2 = 10;
-            rate3 = 10;
+            int rate0 = 10;
+            int rate1 = 10;
+            int rate2 = 10;
+            int rate3 = 10;
+
             pr0 = temp[0]
                   * ccGetItemPrice( drainItem[0] >> 16, drainItem[0] & 0xffff );
-            pr1 = 0;
-            pr2 = 0;
-            pr3 = 0;
+
+            int pr1 = 0;
+            int pr2 = 0;
+            int pr3 = 0;
+
             if ( drainItem[1] != drainItem[0] )
             {
                 pr1 = temp[1]
@@ -20112,7 +20111,9 @@ void ccMenuCtrl::TradeMenuDisp()
             itemIcon->SetSize( 14, 16 );
             x = 24.0f;
             y = 144.0f;
-            my = 0;
+
+            int my = 0;
+
             str[0] = 0;
             for ( i = 0; i < tsn; i++ )
             {
@@ -20130,8 +20131,6 @@ void ccMenuCtrl::TradeMenuDisp()
                 }
                 if ( il->category >= 0 && il->id >= 0 )
                 {
-                    int in;
-
                     ccKanjiStrcat( str, ccGetItemName( il->category, il->id ),
                                    16 );
                     if ( exceptionDisp != 1 )
@@ -20154,8 +20153,18 @@ void ccMenuCtrl::TradeMenuDisp()
                     itemIcon->MakePacket( ccGetItemIcon( il ), 1 );
                     font->SetAlpha( alpha );
                     SetFontPos( font, (int)x + 150, (int)y + my * 20 );
-                    in = ( il->category << 16 ) | (unsigned short)il->id;
-                    font->MakeNum( 0, 2, drainItem[0] == in ? il->num - temp[0] : il->num );
+
+                    int in = ( il->category << 16 ) | (unsigned short)il->id;
+
+                    if ( drainItem[0] == in )
+                    {
+                        in = il->num - temp[0];
+                    }
+                    else
+                    {
+                        in = il->num;
+                    }
+                    font->MakeNum( 0, 2, in );
                 }
                 else
                 {
@@ -20192,8 +20201,6 @@ void ccMenuCtrl::TradeMenuDisp()
                 il = &isil[is[i]];
                 if ( il->category >= 0 && il->id >= 0 )
                 {
-                    int in;
-
                     ccKanjiStrcat( str, ccGetItemName( il->category, il->id ),
                                    16 );
                     if ( exceptionDisp != 2 )
@@ -20216,7 +20223,9 @@ void ccMenuCtrl::TradeMenuDisp()
                     itemIcon->MakePacket( ccGetItemIcon( il ), 1 );
                     font->SetAlpha( alpha );
                     SetFontPos( font, (int)x + 150, (int)y + my * 20 );
-                    in = ( il->category << 16 ) | (unsigned short)il->id;
+
+                    int in = ( il->category << 16 ) | (unsigned short)il->id;
+
                     if ( drainItem[1] == in )
                     {
                         in = il->num - temp[1];
@@ -23163,8 +23172,6 @@ void ccMenuCtrl::GtRandomMenu()
     int ry;
     char str[177];
     WORDPARAM *wp;
-    EVENTAREA_INFO *info;
-    ccSpcChar *spc;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -23342,7 +23349,8 @@ void ccMenuCtrl::GtRandomMenu()
         {
             if ( waitCount == i * 30 + 5 )
             {
-                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                ccSpcChar *spc = (ccSpcChar *)ccGetPartyChar( i );
+
                 if ( spc )
                 {
                     spc->TransferOut();
@@ -23392,11 +23400,6 @@ void ccMenuCtrl::GtNewMenu()
     ccMenuList *ml;
     int i;
     char *strI;
-    char str[177];
-    WORDPARAM *wp;
-    EVENTAREA_INFO *info;
-    ccSpcChar *spc;
-    int fn;
 
     ml = &menuList[menu];
     switch ( proccess )
@@ -23447,12 +23450,12 @@ void ccMenuCtrl::GtNewMenu()
         i = ccPushButton();
         if ( i == saveData->assignPADok )
         {
-            int my;
-
             kanjiAlpha = -24;
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
-            my = 0;
+
+            int my = 0;
+
             for ( i = 0; i < 480; i++ )
             {
                 if ( ccCheckWord( saveData, i ) &&
@@ -23512,12 +23515,12 @@ void ccMenuCtrl::GtNewMenu()
         i = ccPushButton();
         if ( i == saveData->assignPADok )
         {
-            int my;
-
             kanjiAlpha = -24;
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
-            my = 0;
+
+            int my = 0;
+
             for ( i = 0; i < 480; i++ )
             {
                 if ( ccCheckWord( saveData, i ) &&
@@ -23576,12 +23579,12 @@ void ccMenuCtrl::GtNewMenu()
         i = ccPushButton();
         if ( i == saveData->assignPADok )
         {
-            int my;
-
             kanjiAlpha = -24;
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
-            my = 0;
+
+            int my = 0;
+
             for ( i = 0; i < 480; i++ )
             {
                 if ( ccCheckWord( saveData, i ) &&
@@ -23608,6 +23611,9 @@ void ccMenuCtrl::GtNewMenu()
         }
         break;
     case 7:
+        char str[177];
+        WORDPARAM *wp;
+
         strcpy( str, "#B" );
         strcat( str, ccGetServerName( game->server ) );
         strcat( str, " " );
@@ -23697,7 +23703,8 @@ void ccMenuCtrl::GtNewMenu()
         {
             if ( waitCount == i * 30 + 5 )
             {
-                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                ccSpcChar *spc = (ccSpcChar *)ccGetPartyChar( i );
+
                 if ( spc )
                 {
                     spc->TransferOut();
@@ -23707,7 +23714,9 @@ void ccMenuCtrl::GtNewMenu()
         if ( waitCount++ > 210 )
         {
             ccSpcManager.DeleteNoPartyMember();
-            fn = worldman->GetEventAreaNumber();
+
+            int fn = worldman->GetEventAreaNumber();
+
             if ( !fn || fn == 36 || fn == 37 || fn == 38 || fn == 68 ||
                  fn == 69 || fn == 70 || fn == 92 || fn == 93 || fn == 94 ||
                  fn == 95 || fn == 96 || fn == 97 || fn == 98 || fn == 99 ||
@@ -24405,7 +24414,6 @@ void ccMenuCtrl::GtListMenu()
     ccMenuList *ml;
     int i;
     short gateList[64];
-    ccSpcChar *spc;
     ml = &menuList[menu];
     ml->my = 0;
     for ( i = 0; i < 64; i++ )
@@ -24591,7 +24599,8 @@ void ccMenuCtrl::GtListMenu()
         {
             if ( waitCount == i * 30 + 5 )
             {
-                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                ccSpcChar *spc = (ccSpcChar *)ccGetPartyChar( i );
+
                 if ( spc )
                 {
                     spc->TransferOut();
@@ -24719,7 +24728,6 @@ void ccMenuCtrl::GtRecordMenu()
     int i;
     int y;
     int wi;
-    ccSpcChar *spc;
     ml = &menuList[menu];
     switch ( proccess )
     {
@@ -24908,7 +24916,8 @@ void ccMenuCtrl::GtRecordMenu()
         {
             if ( waitCount == i * 30 + 5 )
             {
-                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                ccSpcChar *spc = (ccSpcChar *)ccGetPartyChar( i );
+
                 if ( spc )
                 {
                     spc->TransferOut();
@@ -26369,7 +26378,6 @@ void ccMenuCtrl::GtNewMenuT()
     ccMenuList *ml;
     ccEvMsgData *em;
     int i;
-    ccSpcChar *spc;
 
     ml = &menuList[menu];
     if ( saveData->parodyFlag )
@@ -26746,7 +26754,8 @@ void ccMenuCtrl::GtNewMenuT()
         {
             if ( waitCount == i * 30 + 5 )
             {
-                spc = (ccSpcChar *)ccPartyManager.memberChar[i];
+                ccSpcChar *spc = (ccSpcChar *)ccGetPartyChar( i );
+
                 if ( spc )
                 {
                     spc->TransferOut();
