@@ -30,27 +30,6 @@
 
 #include <string.h>
 
-// invented name: a message's line by number, or 0 when it is empty
-static inline char *ccGetMsgLine( char *m, int n )
-{
-    char *line = ccKanjiStrSeparate( m, n );
-
-    if ( *line == '\0' )
-    {
-        line = 0;
-    }
-    return line;
-}
-
-// invented name: shows the menu for some frames
-static inline void ccMenuWait( int n )
-{
-    for ( int i = 0; i < n; i++ )
-    {
-        ccMenu->Disp();
-        ccBreathThread( 1 );
-    }
-}
 
 // invented name: opens an information window of one line (retail loads the line before the message)
 static inline void ccOpenInfoLine( char *line )
@@ -64,15 +43,6 @@ static inline void ccOpenInfoLines( char *m0, char *m1, char *m2 )
     ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
 }
 
-// invented name: shows a window of the Epitaph's lines, three to a message
-static inline void ccEpitaphOpen( char **str )
-{
-    char *m0 = ccGetMsgLine( *str, 0 );
-    char *m1 = ccGetMsgLine( *str, 1 );
-    char *m2 = ccGetMsgLine( *str, 2 );
-
-    ccMsg->ChangeInfoHidden( m0, m1, m2, 0, -1, -1 );
-}
 
 static void ccEpitaphMsg( char **estr0, int mn );
 
@@ -715,10 +685,19 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
         case 2:
         {
             ccSeOn( 97 );
-            ccMenuWait( 7 );
-            ccOpenInfoLine( showMapInfo );
-            ccMenuWait( 7 );
             int cnt = 0;
+            for ( ; cnt < 7; cnt++ )
+            {
+                ccMenu->Disp();
+                ccBreathThread( 1 );
+            }
+            ccOpenInfoLine( showMapInfo );
+            for ( cnt = 0; cnt < 7; cnt++ )
+            {
+                ccMenu->Disp();
+                ccBreathThread( 1 );
+            }
+            cnt = 0;
             while ( !worldman->ShowMap() )
             {
                 cnt++;
@@ -997,7 +976,24 @@ static void ccEpitaphMsg( char **estr0, int mn )
     }
     for ( int i = 0; i < mn; i++ )
     {
-        ccEpitaphOpen( &estr0[i] );
+        char *m[3];
+
+        m[0] = ccKanjiStrSeparate( estr0[i], 0 );
+        if ( *m[0] == '\0' )
+        {
+            m[0] = 0;
+        }
+        m[1] = ccKanjiStrSeparate( estr0[i], 1 );
+        if ( *m[1] == '\0' )
+        {
+            m[1] = 0;
+        }
+        m[2] = ccKanjiStrSeparate( estr0[i], 2 );
+        if ( *m[2] == '\0' )
+        {
+            m[2] = 0;
+        }
+        ccMsg->ChangeInfoHidden( m[0], m[1], m[2], 0, -1, -1 );
         for ( int j = 0; j < 5; j++ )
         {
             ccMenu->Disp();
