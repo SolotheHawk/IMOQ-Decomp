@@ -1037,7 +1037,7 @@ void ccBoss02::ActionDecision()
     {
         cou = 20;
     }
-    CharFlg = LockTargetFlg;
+    CharFlg = GetLockTargetFlg();
     if ( CharFlg == 2 )
     {
         targetChar = RndTarget();
@@ -1423,8 +1423,7 @@ void ccBoss02::Pattern02()
     {
         pDist = targetDist;
         PFlg = 0;
-        SwitchFlg = ccRand() % 2;
-        Rand = SwitchFlg != 0;
+        Rand = SwitchFlg = ccRand() % 2 != 0;
         cameraGetRot( tp, camID );
         dd = tp[2];
         if ( Rand == 1 )

@@ -48,6 +48,7 @@ public:
     void MagicSquare();
     void AllAttack();
     void SkillAttack();
+    int GetLockTargetFlg() { return LockTargetFlg; } // invented name
     void ActionDecision();
     void ParticularCount();
     void ResetData();
