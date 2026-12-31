@@ -1010,8 +1010,8 @@ extern ccPcmSound sysPcmSound;
 // invented names: two helpers on the engine's singletons, in the family of ccDelLight (sysdrawenv.h).
 // ccSetBGColor stores the background colour and writes it, opaque, into both frame buffers' clear colour
 // (retail inlines it at 26 GCMN sites). ccSetFog sets the fog with no near limit (retail materializes the
-// 0 and the arguments before loading cc3d). Their order matters (AGENTS.md, inline
-// context): in this order area02's and area07's constructors match; area03's wants the reverse.
+// 0 and the arguments before loading cc3d). Their order matters (docs/compiler-notes.md, "An argument
+// loaded early"): in this order area02's and area07's constructors match; area03's wants the reverse.
 inline void ccSetFog( float fogNear, float fogFar, float fogMax, unsigned int color )
 {
     cc3d->SetFog( fogNear, fogFar, 0.0f, fogMax, color );

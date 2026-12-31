@@ -38,7 +38,7 @@ EVENTAREA03::EVENTAREA03
 ================
 */
 // Matches with the fog helper defined after ccSetBGColor instead of before it (system.h): the other
-// order matches area02's and area07's constructors. See AGENTS.md, inline context.
+// order matches area02's and area07's constructors. See docs/compiler-notes.md, "An argument loaded early".
 EVENTAREA03::EVENTAREA03()
 {
     int i;

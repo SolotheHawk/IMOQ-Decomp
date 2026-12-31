@@ -146,8 +146,9 @@ tools/scripts/port mutation
 A function that stops matching is kept under `#ifdef NON_MATCHING`, with a note on what differs, and the default build leaves
 it out. Today only the C version of the assembly function stands there.
 
-**[AGENTS.md](AGENTS.md) is the full guide:** every command, the workflow, the compiler's quirks and the project's
-rulings. Read it before changing anything.
+**[AGENTS.md](AGENTS.md) is the full guide:** the commands, the workflow and the rules. Read it before changing anything.
+[docs/compiler-notes.md](docs/compiler-notes.md) says what the compiler does with a spelling, and
+[docs/rulings.md](docs/rulings.md) which exceptions count and why.
 
 ## How this is made
 

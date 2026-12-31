@@ -1,492 +1,175 @@
-| a finishing pass | `lines -m UNIT` for joined statements and missing helpers, `declorders -m UNIT`, then `census -o UNIT` for the blocks that still differ, before judging records |
-| a matched function, for the original's wording | `lines`, then `sister -m UNIT`: a change is better when it stays exact, clears a row and brings Vol. 2 (`variants -j`) no further away |
 # .hack//Infection (SLUS_202.67): matching decompilation guide
 
-Reconstruct CyberConnect2's original C++ source so the original compiler emits object code that matches the
-retail binary byte for byte, function by function. Correct structure outranks any score. Every function must also
-pass the `decomp-code-rules` reader test: a fakematch is not a match.
+Reconstruct CyberConnect2's original C++ source so that the original compiler emits object code that matches the retail binary byte for
+byte, function by function. Correct structure outranks any score, and every function must pass the reader test of `decomp-code-rules`: a
+fakematch is not a match. **The goal is the original source, not only its bytes.** A change that keeps the bytes and brings the source closer to
+the evidence (line table, local records, the other discs) is progress even when no number moves.
 
-This file takes precedence over the skills' defaults. It describes current usage only: no history or scores.
+This file takes precedence over the skills' defaults. It says how the project works today: no history, no scores. The long parts are read when needed:
+
+| file | when |
+|---|---|
+| `docs/compiler-notes.md` | a function differs: look the sign up in its first table, then read that section |
+| `docs/rulings.md` | before using, reviewing or revoking a ruling: the full conditions and evidence |
+| `tools/scripts/NAME -h` | before the first use of a script: every option, and how to read its output |
 
 ## Target
 
 | item | value |
 |---|---|
-| game | .hack//Infection Part 1, NTSC-U, `SLUS_202.67` (CyberConnect2 / Bandai, 2002) |
-| retail inputs | `iso/SLUS_202.67` (ELF; `main` section at 0x100000) and `iso/DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` |
-| overlays | Metrowerks `MWo3` files: the **whole file**, its header included, loads at 0x400800; the header is 0x40 bytes, then 0x40 zero bytes, so the first function is at 0x400880 |
+| game | .hack//Infection Part 1, NTSC-U, `SLUS_202.67` (CyberConnect2 / Bandai, August 2002) |
+| retail inputs | `iso/SLUS_202.67` (ELF; `main` at 0x100000) and `iso/DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` |
+| overlays | Metrowerks `MWo3` files: the **whole file** loads at 0x400800, header included (0x40 bytes, then 0x40 zeros), so the first function is at 0x400880 |
 | size | 5,411 functions: 4,417 game + 45 merged inline copies (the targets: 4,462, 2.78 MB), 1 original assembly, 936 SCE SDK, 12 Metrowerks library |
 | original tree | `D:\usr\RpgUS\prog\source\*.cpp` (game) and `...\prog\system\*.cpp` (engine), 198 code units |
-| reference sources | none survive: no original source, no SDK headers (`include/sdk/` is rebuilt from the debug info). The retail ELF's own symbols, debug info and relocations are the evidence; the Japanese discs are a second witness (below) |
 
-**The Japanese discs (optional, from the user's own copies): `iso/jp1/` (Vol. 1, `SLPS_251.21`, April 2002), `iso/jp2/` (Vol. 2, `SLPS_251.43`, June 2002) and
-`iso/jp3/` (Vol. 3, `SLPS_251.58`, September 2002),** each the ELF and `DATA/*.PRG`. None is stripped: symbols, relocations, debug info and line tables, as in ours
-(August 2002). `iso/jp4/` (Vol. 4, `SLPS_252.02`) is stripped. Vol. 1 and 2 are earlier states of this source, Vol. 3 a later one, and many functions are the same in all.
-Vol. 3's code looks like our compiler's. Vol. 1 and 2 were built by an older CodeWarrior. **Vol. 2 is the better witness** (the default of `sister -c` and `variants -j`;
-`WITNESS=jp1` before either asks Vol. 1): of the 127 functions of `audio`, `calc`, `camera` and `evmng`, 2.4 gives Vol. 2's code for 76 and Vol. 1's for 60 of those. What follows was found on Vol. 1: our source
-compiled by 2.4 (001213) gives its code word for word, but for how `ra` is saved (`sq` there, `sd` on the disc), in 61 of the 122
-functions of `audio`, `calc`, `camera` and `evmng`; many of the others visibly have other source there. So a spelling can be judged by two compilers: one that is exact in ours and not in Vol. 1 is wrong, if the two games' source is the same
-there. That it is the same is an assumption to check first (`sister`: the same calls, constants and line spacing); 2.4 is close to Vol. 1's build, not
-proven to be it. Neither disc is a target: nothing is counted from them.
+**The retail ELF is not stripped.** Its symbol table (mangled C++ names), DWARF 1 debug info (types, members, parameters, locals with their
+registers), line tables and relocations are the primary evidence. No original source or SDK header survives: `include/sdk/` is rebuilt
+from the debug info.
 
-The retail ELF is **not stripped**. It carries the full symbol table (Metrowerks-mangled C++ names), DWARF 1 debug
-info (every type, member, parameter and local, with locals' registers), line tables, and every relocation of
-`main` and the overlays. This is the primary evidence for names, types, signatures and local censuses.
+`crt0.s` (0x100000-0x1000c8) is `ORIGINAL-ASM` and has no rows in `config/functions.tsv`. A C++ unit's function that was written in assembly is
+listed with its evidence in `config/original-asm.tsv` (`_SetLWMatrix`), kind `asm`; the orchestrator owns that table. Kinds `sdk` and
+`msl` (Metrowerks' library) are linked from the original bytes: not decompiled, not counted.
 
-`crt0.s` (0x100000-0x1000c8) is `ORIGINAL-ASM`: it has no function rows in `config/functions.tsv`, so it counts
-neither way. Nor does a C++ unit's function that was written in assembly: `config/original-asm.tsv` lists it with its
-evidence (`_SetLWMatrix`), and `functable` gives it kind `asm`. The orchestrator owns that table.
+### The Japanese discs: a second witness
+
+Optional, from the user's own copies: `iso/jp1/` (Vol. 1, `SLPS_251.21`, April 2002), `iso/jp2/` (Vol. 2, `SLPS_251.43`, June 2002), `iso/jp3/`
+(Vol. 3, `SLPS_251.58`, September 2002), each the ELF and `DATA/*.PRG`, unstripped like ours. `iso/jp4/` is stripped.
+
+- Vol. 1 and 2 are earlier states of this source built by an older CodeWarrior; Vol. 3 is a later one, by a compiler like ours.
+- Compiler 2.4 (001213) gives Vol. 2's code for most functions, so a spelling can be judged by two compilers: one that is exact in ours and
+  not in Vol. 2 is probably wrong, **if** the two games' source is the same there. Check that first (`sister`: the same calls, constants, line spacing).
+- Vol. 2 is the default of `sister -c`, `sister -m` and `variants -j`; `WITNESS=jp1` before them asks Vol. 1. That 2.4 is their exact build isn't
+  proven, and no disc is a target: nothing is counted from them.
 
 ## The other games of the series
 
-Mutation (Vol. 2, `SLUS_205.62`), Outbreak (Vol. 3, `SLUS_205.63`) and Quarantine (Vol. 4, `SLUS_205.64`) are later states of this source. One source
-tree serves all four: Infection is the default build and stays at 100%; `make GAME=mutation` compiles the same files with `GAME` defined as the volume
-(2, 3, 4) into `build/mutation/obj`. The user's program files are in `iso/<game>/` (the ELF and `DATA/*.PRG`).
+Mutation (Vol. 2, `SLUS_205.62`), Outbreak (Vol. 3, `SLUS_205.63`) and Quarantine (Vol. 4, `SLUS_205.64`) are later states of this source. One tree
+serves all four: Infection is the default build; `make GAME=mutation` compiles the same files into `build/mutation/obj` with `GAME` defined as
+the volume. Their program files are in `iso/<game>/`.
 
-- **They are stripped:** no symbols, debug info or relocations. `tools/scripts/port -t GAME` finds the functions and names them by their likeness to
-  Infection's and the Japanese Vol. 2's and 3's, in link order: `config/<game>/functions.tsv`, generated; its last column is `same`, a likeness from 0.50, or `new`.
-  A name is a deduction: `same` ones are near certain, a low likeness is a lead. Tried on Infection with Vol. 3 as the only donor: every game function found,
-  3 of 4,462 sizes wrong, 17 names wrong, most of them functions whose parameters differ between the two games.
-- **Infection comes first** (the user, 2026-12-31): no lane or matching work on the others until its source is finished satisfactorily. Their numbers are what its source gives as it
-  stands; `progress` puts them in the README and its image.
-- **`tools/scripts/port GAME [UNIT...]`** builds and judges. A match means that every word agrees and every use of a name leads to one address
-  in the whole game; literals and switch tables are compared by content. On Infection it agrees with `fcheck` on every function. It doesn't compare data
-  objects or rebuild an image, and its last line counts the matches that use a name nothing else confirms.
-- **Compilers:** Mutation: Infection's (3.0.1, 020123), same flags. Outbreak and Quarantine: `mwcps2-3.0b38-030307` with our flags, unpatched (the tables of `mwpatch.c` are for ours only) and
-  without the precompiled engine headers (it has no `-include`). It refuses the names `$t0` and `$t1` in an asm helper `system/libcc3d.cpp` uses, so that unit isn't compiled for those two yet.
-- **Source that differs** is written `#if GAME >= 2` (the games from that volume on), as little as needed; Infection's build doesn't define
-  `GAME`, so it counts as 0. After any change to shared source, Infection's `check` must pass and no other game may lose a match.
-  Such a loss is evidence, too: Outbreak's and Quarantine's compiler is another one, so a spelling exact here that breaks a match there is probably not the original's
-  (a row-height helper in the `SetLength` functions: `h` still lacks its cause), and one that makes a function match there is confirmed (`paramCalc`, `ccEvent::CamCtrl`,
-  `ccSkillRecovery`: their locals in the original's order). To ask it: `port outbreak`, then the function's row in `build/outbreak/port.tsv`.
-- `config/uninit/` and `config/helper-regs.tsv` were made for Infection and apply to every build; whether each row also holds for Mutation is not checked.
+- **Infection comes first** (the user, 2026-12-31): no lane or matching work on the others until its source is finished satisfactorily.
+- **After any change to shared source or a header, no other game may lose a match** (`port GAME`; `lane merge` tests it). Such a loss is evidence:
+  Outbreak and Quarantine were built by another compiler, so a spelling exact here that breaks a match there is probably not the original's, and one that
+  makes a function match there is confirmed.
+- They are stripped: `port -t GAME` names their functions by likeness, into `config/<game>/functions.tsv` (generated). A name is a deduction.
+  A match means that every word agrees and every use of a name leads to one address in the whole game; data and images aren't compared.
+- Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a
+  header that lacks an `#include` fails only there. `system/libcc3d.cpp` isn't compiled for those two (an asm helper's `$t0`, `$t1`).
+- Source that differs is written `#if GAME >= 2`, as little as needed; Infection's build leaves `GAME` undefined.
+- `config/uninit/` and `config/helper-regs.tsv` were made for Infection; whether each row holds for Mutation is not checked.
 
 ## Skills
 
-The skills hold the method; this file holds the project's commands and rulings, and wins where they differ.
-
 | skill | when | here |
 |---|---|---|
-| `matcher` | reconstructing a function or unit; "Finish the source" after each match | Workflow below. Its near-duplicate pass is `clones`; library code is already named (kinds `sdk` and `msl` come from the retail symbols) |
-| `decomp-code-rules` | writing or reviewing any source; judging a byte-exact body | `rules` checks the [match] subset, `census` the locals; the reader test is a person's (or reviewer's) job |
-| `wall-identifier` | a function stalls below exact | the referent check comes first: when `diff` marks only relocated words, the wall is a wrong target, not code. Then `diff`'s last line names the class; `walls` lists every parked function by class; its "settings" check is `flags` |
-| `helper-recovery` | an argument loaded early, a stand-in helper, a value with no recorded local, a `MATCH-PENDING` body | restore the inline in its class's header, invented name marked (Toolchain, "An argument loaded early") |
-| `permute` | only a diagnosed register/schedule residue, after the source-shape checklist | `permute` row below; a candidate is re-applied to the real source and rechecked |
-| `orchestrator` | planning lanes, launching workers, merging | Lanes below; its findings file and its check of the judging files are built into `lane` |
-| `native-platform-porting`, `port-parity-verification` | porting the finished source to another platform, and proving that the port behaves like the game | not used while matching: no lane loads them, and nothing in them is a reason to change matched source |
-
-## The stall limit
-
-`diff`, `match` and `variants` enforce it; state is `build/stall.tsv`, per checkout, and `tools/build/stall list` shows
-every tracked function.
-- **A round** counts when the function's compiled code changes and, in a `match` of the whole unit, its own source did
-  too. A `variants` batch is one round, unless it improved the count.
-- **The count** is the words left unpaired when retail and compiled code are lined up by content (`fcheck`'s `K unpaired`; the
-  differing words where it prints none). One missing instruction moves every later word, so `N of M words` can stand
-  still, or grow, while the body gets better: `variants` and `flags` go by the same count. A park note keeps `N of M`.
-  A body with retail's size is held only to the best of that size: one of another size can score low by accident.
-- **Stalled:** six rounds in a row that don't lower that count (the lane's limit: `lane start --stall N`
-  sets it, default 6, and clears the slot's stall state, so each lane starts every function afresh). `diff` then shows
-  only the notice (exit 3), `match` only the best count, and `variants` refuses the function.
-- **What to do:** park it with its measured note (`walls UNIT` has today's count) and move on. A lower count reopens it.
-- **A new lead** reopens it once per function: `tools/build/stall lead SYMBOL "<the lead>"`, logged in
-  `build/stall-leads.tsv` for the lane's report. A lead comes from outside the function's own trial and error (a
-  helper seen at other sites, a type or header fact, debug info not used before); another spelling never is one. Any
-  further lead goes into the report: only the orchestrator runs `stall reopen`.
-- A function under a trial `uninit` set (`uninit -t`) is tracked apart, as `SYMBOL+uninit`: its lower count there isn't held
-  against the plain build.
-- There is no way round it: `diff -k` prints only a wall's class, and in a lane `permuter` refuses a stalled function too. `regs` refuses it as well, and a changed body seen by `regs` counts as a round.
-- **Searches are short in a lane.** A worker's prompt cache lasts 5 minutes: a longer wait makes it pay for its whole context
-  again. On a `lane-*` branch `permuter` and `uninit` therefore stop after 200 seconds. `uninit` run again goes on from where
-  it stopped; `permuter` run again takes another random start. Never end a turn to wait for a longer job, and never `sleep`
-  for one: work on another function meanwhile. A search that needs hours is `overnight`'s, run by the orchestrator.
-- **A verdict is a lead, not a fact.** "Ruled out" and "same" hold for the evidence and the source they were tested on. A note
-  says by which test. When the body, its types, a helper or a tool has changed since, or the test covered less than the note
-  claims, that is a lead (above), and the old verdict may be tried again.
-- Trials of a header's or a helper's shape go through `variants` too, on one function that needs it: a loop of
-  whole-unit `match` runs doesn't count them. Trying variants of a stalled function by any other route breaks the limit.
+| `matcher` | reconstructing a function or unit; "Finish the source" after each match | Workflow below; its near-duplicate pass is `clones` |
+| `decomp-code-rules` | writing or reviewing any source | `rules` checks the [match] subset, `census` the locals; the reader test is a person's (or reviewer's) job |
+| `wall-identifier` | a function stalls below exact | referents first: when `diff` marks only relocated words, the target is wrong, not the code. `diff`'s last line names the class |
+| `helper-recovery` | an argument loaded early, a stand-in helper, a value with no recorded local, a `MATCH-PENDING` body | restore the inline in its class's header, invented name marked |
+| `permute` | only a diagnosed register/schedule residue | a candidate is re-applied to the real source and rechecked |
+| `orchestrator` | planning lanes, launching workers, merging | Lanes below |
+| `native-platform-porting`, `port-parity-verification` | porting the finished source | not used while matching, and no reason to change matched source |
 
 ## Toolchain
 
-- **Compiler:** decomp.me's `mwcps2-3.0.1-020123` (CodeWarrior PS2 3.0.1, 2002-01-23), run with `wibo`.
-  Pinned by `tools/probe/pin_check.sh` (9 retail functions; 3.0-011126 and 2.4-001213 fail). All three builds
-  write the same `.comment` (`MW MIPS C Compiler (2.4.1.01)`): that string doesn't identify the build.
-  The build runs a patched copy, `build/mwcc/mwccps2.exe`, that `make` writes from the pinned one with
-  `tools/src/mwpatch.c` and the tables in `config/uninit/` (below: the uninitialized byte; units in
-  `config/helper-regs.tsv` use a second copy, `mwccps2-a0a1.exe`: the helpers' register record); it passes
-  `pin_check.sh build/mwcc` too. `uninit` runs the unpatched one only to list a function's constants.
-- **Flags:** `-c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc` (`-lang c` for `mwUtils_PS2.c`) plus the unit's optimization flags from `config/flags.tsv`:
-  - `source/` (game) units: `-O2,p`; every one with a loop has needed the `,p` (a `nop` at a loop-exit label that only
-    it emits). Exception: `water` (`-O3,p` or `-O4,p`: its two matched functions don't tell which). `system/` (engine)
-    units: `-O4,p` for the core library (libcc3d, syslayer, ...), `-O2,p` for the I/O-style ones (cdvd, ringbuff,
-    thread, ...). Each row records its evidence.
-  - `-inline auto` where a function exists out of line *and* inlined into its callers in the same unit (about one
-    written unit in four); add `level=N` when retail expands a chain of inlines deeper than plain `auto` does (3, 4
-    and 6 so far). `-inline level=3` alone: a unit whose only deep chain is the inline `std::vector` destructor.
-  - Rows marked `default` aren't confirmed, and a row whose only evidence is `delay 0/N` tells `-O2` from `-O4,p` and
-    nothing more: it says nothing of `,p` or `-inline`. Most units with no source yet are in that state. Settle the
-    flags with the unit's first bodies: `flags UNIT` compares the sets, `flags -w` records the choice with its
-    evidence. Run it again on a unit whose walls differ in calls or size: a wrong set looks like a wall. `-O2` and
-    `-O1` have matched the same probes so far; `-opt noschedule` is not an option.
-  - `-str readonly`: retail never reaches a string literal gp-relative (small initializer arrays and 8-byte
-    constants do sit in small data), so literals go to `.rodata`.
-  - **A string is made in the font with `ccMakeFontStr( "GP" )`** (`font.h`, invented name), in game units: its `const char *`
-    parameter makes the string load before the global font, as retail has it at every such call with a literal. A direct
-    `font->MakePacketStr( "GP", 0 )` loads the font first; it is right in the engine units (`sysdebug`, where the helper breaks three
-    functions). `(char *)"GP"` in a direct call does the same as the helper: one `menu.cpp` loop (`BuyMenuDisp`) still needs that form.
-    At another function's calls, a literal that loads too early or late points to such a helper.
-  - **A local retail records in `v0`, while the code keeps it in another register, was set straight from an inline call** (a
-    float: recorded at `sp+` the frame's size). It holds in our build too, so it proves or rejects a proposed getter even when the
-    word count doesn't move, or rises because a second one is still missing. `locals -v` lists every parked function that lacks
-    such a call. A matched function can lack one too (exact, but not as the original was written): the same local in its sister
-    functions confirms an accessor (`GetLinkRoot()`: four staff-roll functions). Nine menu functions closed on it (`ccGetCondition( cmnd )`, `GetBaseParam()`, `saveData->GetItemList( 0 )`).
-  - **Missing accessors can hide each other.** A right helper may break a function that lacks a second one: `ccSpadAlloc( sizeof( S ) )`
-    (`system.h`), which every scratchpad frame is taken with, broke `ccSkillHold` until `tType` came from `GetType()`, and
-    `ccSortCmnd` until the next entry came from a getter. So when a helper that is right elsewhere breaks a function, read its other
-    `v0` records (`locals -m`) before dropping it.
-  - **Declaration order and accessors count together.** The original declares its locals in the reverse of the debug info's listing;
-    `locals -o` shows where ours doesn't. Either one alone can show no gain, or look worse: `ccThBook` was exact with a wrong order and
-    three raw reads, 36 words off with the accessors, and exact again, every record right, with the order too (`videoCallback` and
-    `ccSelectTarget` likewise). So set the order first, then judge accessors by the records, not by the word count.
-  - **What an inline accessor changes besides:** a getter's load comes before a call in the same expression
-    (`rand() % 100 + ccGetErosion( saveData ) / 2`); a global stored inside an inline (`ccSetActiveLayer( layer )`) isn't loaded
-    again by the next read.
-  - **The order in `strcpy( buf, p->name )` shows a lost `const`:** a plain `const char *` member forms the buffer's address first, a
-    `char *` one loads the source first, and a copy helper's parameter does so for either (`ccFileList::name`). The debug info drops
-    `const`. It holds for plain member loads; an array element's order doesn't change with it.
-  - **A constant local can leave no record.** `int START = 30;` that gets no register is loaded again (`li`) at each use, and the
-    debug info has no entry for it: ours lacks it too, so `census` can't tell, and `regs` shows it with cost 0. Look for it where retail
-    loads the same constant again where a literal would be folded into the sum (`TornadoSystem`; `UpheavalSystem`'s 14).
-    `daddiu rN,zero,4` before an `addu` can be such a constant times 3.
-  - **Dead ternary copies and empty delay slots retail keeps** aren't a pass switched off. The block pass at `0x4b1600` repeats until it
-    changes nothing, and what it changed keeps the later cleanup from finishing (read and seen under gdb on a probe; why isn't
-    traced). A chain of `!=` tests that should be a `switch` did it (`ccPageHeight`: `SetScreenModeMain`, 545 words to 0).
-  - **An address built in an ordinary register, not `at`,** is a value used several times: look for a helper with a pointer parameter
-    where ours has a member function (`_setJumpData`: `OnThinkWave`).
-  - **An exact function can still be wrong where it is expanded.** `if ( f( x ) >= 0 )` and `m = f( x ); if ( m >= 0 )` were both exact
-    in `ccRegisterEnemyOne`, but only the second in its caller. When an inlined body differs, check that function's own `lines` for
-    `S` rows.
-  - **Recorded locals can be right in every register and have each other's meaning** (`SummonsSystem`'s `s` and `sp`): check each
-    local's scope and first line in `lines` against what the source uses it for.
-  - **An operation retail's code performs belongs in the source, even one that changes nothing:** `dsll32`/`dsrl32` on an
-    `unsigned int` is a 64-bit mask, `event & 0xffffffffUL` (an `unsigned int` literal folds away: `ccSysMenu::ItemsFunc`); an `andi 0xff`
-    on a byte is `check & 0xff` (`BreakMirror::Mbreak`). Write the mask plainly, with the instruction in a comment; an extra
-    parameter or a pass-through helper for it is a stand-in. This holds only where the instruction is there: a cast or a mask that merely moves
-    a load or a register stays `MATCH-PENDING`.
-  - **Zero tests differ by spelling.** On a float, `if ( x )` and `!x` compare `x` with zero (`c.eq.s x,zero`), `x != 0.0f` and
-    `x == 0.0f` zero with `x`. On an integer the code is the same but the registers can differ: `eos->code == 0 && ret == 0`, not
-    `!eos->code && !ret`, closed `ccEvent::CheckOpen`. An if/return inline and a ternary one can differ the same way.
-  - **Where local arrays go** (probes, so a lead): one of 16 bytes or more is aligned to 16 and placed first, the caller's before the
-    inlined helpers'; smaller objects come after all of them. Retail has three `char[30]` name buffers of `entctrl` after the helpers',
-    one at sp+232, not a multiple of 16. `aligned( 8 )` gives that (LOCAL-ALIGNMENT ruling).
-  - **Why a local array sits at a multiple of 8** (read at `0x434960`, `0x459000`): a local of 16 bytes or more gets 16 unless its declaration or its
-    typedef carries an `aligned` attribute; `#pragma align` moves globals only.
-  - **A local copied from a parameter is merged into it only when the copy is the function's first statement.** Recorded in `v0`, with the saved
-    registers rotated: move the copy below the first statements (`tsm = (ccTscb *)data;` in `ccThDrainEnemy`, which took five casts out).
-  - **A store or test our compiler drops can still have its code in Vol. 1:** read `sister jp1` around every guessed statement and every local
-    nothing reads (`cset = 1;`, `reserveSE1 = 1;`). A recorded local nothing seems to read may also have held a value that was folded: look for
-    free lines before its use (`n0`, `n1` of the option menus: the window's place, then the text's).
-  - **Float arguments that load in one order at every call of a function, or change at all of them at once between the discs, come from one
-    expression in a header:** default arguments (`ccScFade::EntryFlash`: the whole screen). An accident of the uninitialized byte varies from site to site.
-  - **A repeated conversion that leaves no code gives a local the newest temporary's number** (`(int)x` or an `unsigned int` parameter; seen under
-    gdb: the optimizer numbers repeated expressions last, in the order of their second use). So where a local recorded in `v0` ranks below a
-    kept expression, look for such a conversion at both of its uses (`BOOK::Disp03`, `Disp04`). An explicit one is a steering cast: `MATCH-PENDING`.
-  - **Between equal `float` or `char *` types only a written cast makes a cast node** (read at `0x4f11c7`, `0x4ef990`; other makers are for integers,
-    array decay, base classes): implicit conversions drop it. A reading, not proof (`DrawCur`, `cameraMain`, `animEnemy`).
-  - **A test retail keeps without a block:** when the next statement is on the very next line, the lost body stood on the line of the `if`.
-  - **A constant that fills a register too early or late can have gone into a loop counter as well:** `m_StratProc = n = 1;`
-    (`Data_Control::Init`; Vol. 1 agrees).
-  - **In a function with a `volatile` asm, a load is shared only along blocks that fall through** (probe): a load retail repeats
-    after a test means that another branch reaches it, or that one of the two reads is through a `const` access (`ccGetCharType( const ccChar &ch )`: `CamCtrl`).
-  - **Two causes can hide each other.** Judge an `uninit -t` set by the words unpaired, not the words differing, and with the missing
-    inline calls restored: `ccSetupGameCtrl` got worse by words differing while its set was right.
-  - **A stack slot no local explains** can be the compiler's own: a repeated expression (`n0 & 0xe0` in three conditions) it keeps.
-  - **A dead store is source when retail's code shows it:** `AddSpcItemSub` has half of a constant's load on a source line of its
-    own, before the assignment that replaces it. Without such a trace it is a stand-in.
-  - A global every retail access reaches absolutely (`lui`/`lw`), never gp-relative, is declared
-    `__attribute__( ( section( ".data" ) ) )` (`volumeNum` in `mcard.h`).
-  - `-g` doesn't change code; it gives every function its own section, as in retail.
-  - **Where an order difference comes from.** The scheduler breaks a tie between ready instructions by
-    deadline, then successors released, then critical path, and on an exact tie keeps the earlier one
-    (recovered from MW 3.0.1 b210 by github.com/Raikaru/mwccps2-debugger; our 2002 build agrees on that repo's
-    `scheduler_ready_tie` A/B, not proven further). So same operations in a different order usually come from
-    the frontend's evaluation order, not the scheduler: look at helpers, expression shape and statement order.
-    First suspects by what differs: same operations, different order: evaluation order or block construction;
-    same order, different registers: live ranges or coloring; different extensions: types, casts, parameters;
-    different block order, or a branch that lands in another block: control-flow shape; only relocation fields:
-    symbol or address identity.
-  - **Retail works a value out again where ours keeps it (or the reverse).** Found with small probes of this compiler,
-    so leads, not proof: a `volatile` asm anywhere in a function ends common subexpressions for the whole function; a
-    store that may alias ends the sharing of member loads at its place, but not of plain sums, and `ccASSERT`, assembly as a whole, ends neither (probes; `DUNGEON::MakeRoom`). The three
-    `ccASSERT( 1 )` of `WORLD::DrawMiniMap` still make its sums new; why there and not in a small probe isn't known (the block pass at `0x4c1130` keeps an unreachable block only for an asm in it); a value's register priority grows with the inline depth of its uses. Look for
-    the genuine helper that explains it (an asm helper the function should use, an accessor at each use, a plain
-    member read an existing accessor covers: `game->GetDungeon()`). An assertion or a dead read invented for this is
-    a stand-in: `MATCH-PENDING`.
-  - **Tags are cleared with the C store, vectors with the helper.** Tried at every site of the project: `*(u_long128 *)tag = 0` is
-    right for nearly every DMA or GIF tag (the helper breaks those functions), and `ccVu0ZeroVector( v )` fits every 16-byte vector.
-    So a vector cleared by hand, or member by member where retail has `sq $zero`, is the thing to change.
-  - **`*(u_long128 *)v = 0` written by hand is often a missing `ccVu0ZeroVector( v )`** (`system.h`): the bytes of the store are the
-    same, but the helper's asm is `volatile`, so retail works addresses out again after it, keeps small arrays on the stack and
-    leaves constants unfolded. Walls that closed on this alone: `ccNavi::CheckBeaconPos`, `cameraSetEyeLevel`.
-  - **A parameter of an inline helper gets a higher register priority** than the caller's own variable. Where only the saved
-    registers of parameters are rotated, look for a call that passes one of them through a helper the class would have
-    (`CopyCharPos( v, ch )`, `ccEffect::SetOffset( p )`): that alone closed `effDrain` and two others.
-  - **A typed `static const int` index isn't a literal one.** `q[QUAT_Z]` with a typed constant takes other registers than `q[2]`
-    or an enum's `q[Z]` (`ccQuaternionToMatrix`). A permuter state that puts an index into `new_var` points to it.
-  - **`a > 9` and `a >= 10` aren't the same.** The first puts its test in `at` (`slti at`), the second in an ordinary register
-    (`slti v1`), so retail shows which one the original wrote; a wrong one also moves the registers after it. `<` and `<=`
-    compile alike in a plain `if`, not in every `&&` chain (`AddSpcItemSub`): try both there.
-  - **A helper that changes its own parameter in steps is worked out again at every call.** `x *= 2; x += ox;` in an inline gives
-    the `sll` anew each time (`FIELD_MESH::SetHeight`); `x * 2` passed in, or `return n * u;`, is reused. Look here first where
-    retail repeats a small sum.
-    The parameter's type counts: with `short d`, `d -= 512; return d;` closed `evoActPon1`, where `int` left 3 words and an
-    extension; `n &= ~1; return n;` closed `ccTransCode2Name`.
-  - **A constant in an inline helper's local loads before what it is added to**, at every use: `float y = 36.0f; return y +
-    pos[i].y;`. Written out, `36.0f + pos[i].y` loads the constant first only at some of its uses, and a parameter doesn't do it.
-    The town maps' `ccIconMapY` closed on this.
-  - **What keeps a block that has no code:** a value given to a local nobody reads, a test whose two ways end in the same place
-    (`if ( mode == 2 ) break;` before a `break`), a getter called through a pointer with its result dropped. An empty statement,
-    a plain read, a self-assignment and `ccASSERT( 1 )` leave no code. In `if ( c & 1 ) { d = 1; }` with `d` unread the branch
-    goes and the `andi` stays. When the statement can't be told from the evidence (a clamp of the only local tested can:
-    `OnThinkCountDown`), it is a stand-in.
-  - **A chain of `!=`/`==` tests against scattered constants is a `switch`:** its labels are tested from the last to the first
-    (`ccCheckDustColor`).
-  - **`x = member; x = x * k;` isn't `x = member * k;`**: the first moves the converted result into a register of its own, the
-    second leaves it in `v0` (`Kyvia_HellE_Damage`). Try it where the permuter wants a dead store to the result.
-  - **A cast to the type a value already has changes evaluation order** (that operand loads first, or a stack array is read
-    through one pointer). It shows where the original had a conversion or a typed helper; by itself it is a steering cast:
-    `MATCH-PENDING` (`mwBload`, `DrawCur`).
-  - **MW assigns whole arrays:** `bodyHit.pos = hitVec;` between two `float[4]`, or `*Getpos = pos;` through a pointer to one. The code is that
-    of a structure assignment, four loads and then four stores from one base. Where retail has it, try the plain assignment of the array, or of the
-    structure that holds it (`m_eai = *eai;`), before any copy helper (`kyviaGomora::Move`, `ccBossAfterImageEx::Init`).
-  - **What a cast to the type a value already has does** (read in the compiler at `0x4ef8a0`, `0x4a0660`, and seen in its expression trees):
-    it keeps a node of its own, which adds 1 to the cost and puts its operand into a register at once, where a plain member or array waits until
-    it is used. A float operation takes its right operand first only when that costs more than the left's plus 2: an object 0, a load 1, a
-    constant 1, `+`/`-` the sum plus 1, `*`/`/` the sum plus 2, a call 10. So a global's member (1) is cheaper than one reached through `this`
-    or a pointer: count both sides before trying spellings.
-  - **A constant subtracted in a subscript is folded into the table's address,** `c[type - 134]`; retail keeping the difference as a value
-    points to an index helper (`ccEnergyClutNo( type )`: `ccEnergyGrowElement`).
-  - **A retail line that holds only the load of `this`** is what a member assigned to itself leaves (`ccBoss06`'s constructor).
-  - **A wrong inline level can leave a wall of one register or one instruction, with every call expanded as in retail:** `SetSmallMESH` was
-    exact at `level=3`, where `level=2` shared one argument with a kept expression. On a wall with inlines two deep, try the next levels up (`flags`)
-    first; what a note ruled out at the wrong level says nothing.
-  - **A load on the line of the statement before it, ahead of where its value is first used,** is what a dropped test leaves: with two conditions, an `else`, a `goto` or a
-    dropped call in its block, the test goes and the load it shares with a later use stays, without a line of its own (`ccAISystem::SendMessage`). An empty `if` with one
-    condition leaves nothing. An unrecorded local that fits such a load is the wrong answer: look for the test.
-  - **A test whose block leaves no code keeps its variable alive up to there** for the register allocator: `if ( x ) { y = 0; }`, `y` unread. Its sign is
-    `regs` asking for more neighbours on a local that has no later use (`SimplePlayStream`). It proves a test, not its wording: `MATCH-PENDING`.
-  - **An array that ends up without storage leaves no debug record,** ours included, so dead stores into one can be source, where a dead scalar would be
-    recorded. They count only with a trace: free lines in retail's table, one for each store, and a sister function with the same statements
-    (`EntryBreakObjectMain` has `SetObject`'s six, `MakeRoom` `SetRoom`'s third). Such a store of a constant can also decide, far below, whether
-    that constant is kept in a register (`MakeRoom`).
-  - **A getter that keeps its value in a local isn't one that just returns the member:** the value gets a variable numbered with the inlines' temporaries, below the
-    named locals (`ccGetCmndLink`: `ccDeleteCmnd`). Test the change of a shared getter on every user (`report -d`): there both forms are needed.
-  - **How saved registers are given out** (read from the compiler at `0x4a72e0`, `0x4aed10`, `0x4af040`, checked under gdb on two
-    functions). Graph coloring: the variables are gone through by ascending internal number, each taken out once it has fewer than
-    25 neighbours left, pass after pass; the last one taken out gets `s0`. Use counts matter only when none can be taken out. The
-    numbers: `this` and the parameters first, then repeated expressions and the inlines' temporaries, then results of inlines with
-    several returns, then named locals. A local set from an inline's result or a `?:` takes that temporary's number (the ones retail
-    records in `v0`). So on a rotation:
-    - put back accessors for raw member reads, all of them before judging: their temporaries leave first, which can move a named
-      local without changing an instruction (`GateMenu` needed three together; any two left 51 words);
-    - try an inline with a `return` per branch where ours has one `return` or a `?:` (`ccIsOn( still )`: `ccMenuCtrl::Disp`);
-    - an accessor too many does as much harm: `Disp` reads `cmndt->base->type` itself.
-    - `regs UNIT SYMBOL` replays this for a function and names the local to move, up or down, for retail's registers: start there.
-  - **What the recorded register of a local says** (1,130 of our own records agree with it): a local merged into a variable with a lower
-    number leaves an empty one, which gets `v0`. So `v0`, with the code keeping the value elsewhere, means that retail set it straight
-    from an inline's result, a `?:`, an expression the compiler keeps, or a parameter; a real register means a variable of its own,
-    which was *not*. `regs` prints a hint for each local where ours is the other way round.
-  - **A recorded local "nothing reads", and `return` with a constant in each `case`:** try `n = 40; return n;` (`ccGetArmsEffectAttribute`).
-  - **Shared `J` text at two sites, or a whole run of member stores on one retail line,** is a helper or the assignment of the whole structure (`currentOpen.phase = *eos;`).
-  - **An `S` row on the head of a `for`** (its first value on a line of its own) means that the original set the counter in a statement before the loop
-    (`eventSub`, `ccEventFlagSet`).
-  - **A recorded pointer that seems unread, beside a walking element pointer,** can be the pointer the code walks through: `elm = &elements->elm;`, then every
-    access through `elm` (`ccDarkSummonsElement::Main`). Likewise a local recorded in a register that ours leaves empty may only need an `unsigned int` parameter
-    where it is passed, and two getters where ours has one helper with two parameters (`tim`: 15 staff-roll functions).
-  - **Exact code doesn't prove which of two locals is which:** two names can be swapped in every use, and the records tell (`locals -m`, `~`).
-  - **The original's blocks show in the debug listing too:** locals of a `case` or a loop body are listed with their block. Declared there, as retail's, the use of a local
-    nothing seemed to read turned up (`target` in the bosses' `ExecPatternIndex`). `census -o` lists every matched function whose order or blocks differ.
-  - **`S` rows of a matched function name statements ours has joined** (`lines -m`). They explained most of the
-    "nothing reads it" locals that could be explained: `dd = MoveP2P( ... );` and then the test of `dd` (`ActInTown`), `n = memberID[i];` (`SetParty`), `id1++;` on a
-    line of its own (`DispSquareTag`), nested `if`s for a `&&` chain.
-  - **A test on the member, then the assignment:** `if ( m->n ) { int sc = m->n;` or `switch ( info->enemy ) { default: lv = info->enemy;` records the local in `v0`, set
-    from the kept expression; `v = m; if ( v )` gives it a register (`GtNewMenuDisp`, `ccAI::Brains`).
-  - **Locals are declared in the middle of a `switch`, under a `case` and without braces,** and a later `case` may use them (`DataDrainMenu`'s `r`). Signs: the debug info's
-    order is the order of such declarations, and retail has free lines right after the `case` label.
-  - **What a stack slot's size tells:** a spilled value handed to an inline helper's parameter gets 16 bytes, aligned to 16; an ordinary
-    spilled local, or the first element of a small array kept in registers, 4. So unused words between slots are no hidden local, and
-    each slot shows whether its value went through a helper. A frame of the wrong size: compare the slots, not the count (`Execute`).
-  - **How deep an accessor is counts.** A local set through a second inline level (`GetLayer()` reading `ccLayer::GetActive()`) ranks
-    lower for the saved registers than one set through a single level: that alone closed `MakePacketStr` (481 words to 0) once its
-    records agreed. Where the records agree and only saved registers rotate, try the accessor's own read through a second one.
-  - **A store the compiler drops can still decide a register.** `allEnd = 1;` in `case 1:` leaves no instruction, because the
-    register of the `case` test already holds 1; without it `allEnd` counts as set from the function's start on and can't share that
-    register (`ccTreeSummonsElement::Main`). So a flag that seems never to be set, with a free line in retail's table: look for its
-    ordinary first value.
-  - **A store through a union member of the other signedness makes a temporary that takes the local's number:** `ui32[3] = kick` for an
-    `unsigned int kick`, not `i32[3]` (`ccLattice::MakePacket`: 72 words to 2). `regs` shows it as a local merged with a temporary.
-  - **`do` and `for` align the heads of the loops inside them**, with a `nop` before each; an outer loop by `goto` doesn't
-    (`HeuristicType1`). Only where retail lacks the `nop`s and its line table leaves room for a label.
-  - **`addu v0; move v1,v0` for a plain sum** is a helper that adds an offset argument, 0 here (`ccStrRight( x, s, ofs )`, `book.cpp`).
-  - **An enum-typed local of an inline function isn't folded** as an `int` or a literal is (`li` stays, `addu` for `addiu`).
-  - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
-    (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
-  - **Two `&&` conditions on two retail lines are two nested `if`s,** not one wrapped condition: after the block, retail's line numbers leave room for both braces (about 55 in the engine units, all
-    exact; `cameraSoftResetParam`, `CollisionDetection` and others match in Outbreak and Quarantine since). `lines -m` shows them as an `S` row on an `if` with `&&`.
-  - **A condition with `||` over three lines, two or three apart, before a body that runs to the end of the function** is a chain of early returns: `if ( affectType != 21 ) { if ( actForbid == 2 ) { return; } if ( lockPlayer ) { return; } }`
-    (the `Affect` functions of nine bosses). `lines -m` shows it as an `S` row with two or more numbers.
-  - **A recorded `float` or `int` nothing reads, where retail has two lines for one statement of ours,** holds the value in between: `lf = ...; lfix = lf;` (`ccEnemyL::animColor`), `proccess = actProccess++; if ( proccess > 60 )` (`ccBoss03::OnThinkLeafDrop`).
-  - **`J` rows of like blocks whose calls differ in number or kind** are statements the original wrote on one line, not a helper (the thunder of `kyvia02` and `kyvia03`).
-  - **A halt whose test and store have a line each** is `if ( !x ) { ccASSERT( 0 ); }`; on one line, `ccASSERT( x )`.
-  - **A thread takes its function without a cast:** `thread.h` has an overload of `ccStartThread` for one that takes its `ccTscb`; the block it returns is then recorded as retail's (`ccStreamLoadPlay` keeps the
-    explicit cast: retail loads the function's address first there). `SetDelete( func, data )` sets the thread's two delete members.
-  - **`GetChunk( name )`, never `GetChunkAdrsF( name, 0 )`:** the same code here, but Outbreak's compiler tells them apart: without the helper, eight functions of the boss, `gm*`, merchant and Grunty units stop matching there (tested).
-  - **A gap in retail's line numbers can be statements with no code.** Recorded locals nobody seems to use, and a run of
-    unused line numbers in `lines` before the first use: constants set there and folded into later expressions
-    (`setImageTag`: `dsax = 0; rrw = 16; ...`, then `dsax + i * 16`). Try that before a helper or a neutral initializer.
-  - **A jump retail keeps, to a `break`, a loop exit or another jump, marks a discarded value.** Our build threads or inverts
-    such a branch unless its block sets a local nobody reads. Look for the ordinary statement that does: `delete p; p = 0;`
-    (`ccDamUprStr::CtrlAll`), or a call written as an expression whose value is dropped, `f() == 0 ? g() : 0;`, which `lines`
-    shows as one retail line holding both calls (`ccSeOn`). `lines` also shows whether retail has a free source line there.
-    Where nothing says what the statement was, a guessed one is a stand-in: `MATCH-PENDING`.
-  - **A constant kept in a register across a call** (`li s0,7` before `ccRand`, then the division by `s0`) can be a local of
-    an inline helper, which isn't folded as a literal is (`ccKyviaRndSkill`).
-  - **An argument loaded early marks a missing inline helper.** When an argument's load comes out too late and
-    nothing else differs, run `permute`: if its best state pre-loads that argument into a temporary the debug
-    info doesn't record, the temporary is an inline helper's parameter (MW evaluates a helper's arguments before
-    the object or global the helper then reaches). Restore the helper in its class's header, invented name
-    marked: `ccLayer::AddActive( z, ... )` (lattice SendPacket), `ccStream::GetChunk( name )` (area01),
-    `ccAnm::GetSubst( name )`, `ccDelLight`. Never keep the temporary itself. Where no helper explains it yet,
-    the order also moves with compile context (the definition parsed just before a helper): park it
-    `OPEN: ... (AGENTS.md, inline context)`.
-  - **Float constants loading in the wrong order: the uninitialized byte.** For a float constant built with
-    `lui`/`ori` + `mtc1` (`,p` units) the compiler's cost pass never writes the node's "contains a call" byte,
-    which makes code generation evaluate that operand first. In the original compiler the byte holds whatever the
-    heap held from earlier functions, so retail's float-load order records an accident of its build that no source
-    spelling decides. The patched compiler clears the byte, except in the functions `config/uninit/<unit>.tsv` lists,
-    whose constants (numbered as `uninit` numbers them) take the flags retail's bytes show. When float loads come
-    out in the wrong order and nothing else differs, run `uninit -w UNIT SYMBOL`: a set that makes the body exact
-    goes into the unit's table, and the function counts (UNINIT-TABLE ruling, Code-rules profile). Never fit source to
-    the byte, and never use a row to settle a difference with any other cause. A typed `static const float`
-    (`fPI`, `calc.h`) is a different load: use it only where `uninit` shows the order doesn't hang on the byte.
-  - **`a2` where our build uses `a0`, before a float-to-int conversion: the helpers' register record.** The
-    compiler records which integer registers its runtime helpers take arguments in, treats every call to such a
-    helper as reading all of them, and never clears the record, not even for the next file of the same run. After
-    one double-precision or 64-bit multiply/divide helper (`dpadd`, `_dpfgt`, `__muldi3`: `a0` and `a1`), every
-    later `fptosi`/`fptoui` call in the run keeps temporaries out of `a0` and `a1`. A retail function earlier in the
-    unit that calls one sets the record by itself: write or unpark that function first. Where no surviving
-    function does (`waterUVModifi` is the first of its unit), the unit was compiled with the record already set, by
-    an earlier file of the run or a function the linker dropped, which no source shows: it goes into
-    `config/helper-regs.tsv`, and the Makefile builds it with a compiler that starts that way. `helperregs UNIT`
-    shows what the record changes. Never add a function or an expression to set it.
-- **Compile units: four of them hold other `.cpp` files.** Retail's debug info has one compile unit for each group
-  (`dwarf1 units`: a `unit` row, then the functions of every file in it), and `@N` literal numbers run on through
-  the group, where a file of its own starts near `@700`:
-  - `system/system.cpp` includes, in this order before its own code, sysmem, sysdebug, syshelper, syspad, sysframe,
-    sysdl, sysblt, sysview, sysdrawenv, sysaxis, syslayer and syspcm;
-  - `system/libcc3d.cpp` includes `shadow.cpp` after its own functions; `system/libccs.cpp` includes `anmctrl.cpp`
-    before `MakeAnimeIndex`; `source/gamectrl.cpp` includes `uprollstr.cpp` after its own functions.
+- **Compiler:** decomp.me's `mwcps2-3.0.1-020123` (CodeWarrior PS2 3.0.1, 2002-01-23), run with `wibo`, pinned by `tools/probe/pin_check.sh`. The
+  `.comment` string doesn't identify the build. The build runs patched copies that `make` writes from it (`tools/src/mwpatch.c`): they
+  restore two pieces of state the original compiler had by accident, from `config/uninit/` and `config/helper-regs.tsv` (below, Rulings).
+- **Flags:** `-c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc` (`-lang c` for `mwUtils_PS2.c`) plus the unit's row of
+  `config/flags.tsv`, which records its evidence:
+  - `source/` units `-O2,p` (`water`: `-O3,p`); `system/` units `-O4,p` for the core library, `-O2,p` for the I/O-style ones;
+  - `-inline auto` where a function exists out of line *and* inlined in its unit; `level=N` where retail expands a deeper chain.
+  - A wrong set looks like a wall: `flags UNIT` compares the sets, `flags -w` writes the row.
+- **Compile-unit groups:** `system.cpp`, `libcc3d.cpp`, `libccs.cpp` (in `system/`) and `gamectrl.cpp` include other `.cpp` files, as the original did
+  (`config/groups.tsv`). An included file has no object and no flags row, but every tool takes its path. Types, statics and helpers are
+  shared in a group; a lane that owns one file of it owns them all.
+- **The engine headers are precompiled** at `-O2,p` (`include/system/engine.pch`). An inline body in one is written plainly, in its class; a
+  pragma there is wrong.
+- **Downloaded, never committed:** `compilers/`, `tools/bin/`, `tools/binutils/`, `tools/permuter/`, `tools/ghidra/`.
 
-  The build does the same: the including file has the `#include "x.cpp"` lines, and `config/groups.tsv` lists each
-  included file with the file that includes it. An included file has no object and no `config/flags.tsv` row of its own;
-  every tool still takes its path (`match system/sysblt.cpp` builds `system.o` and lists that file's functions). Inside
-  a group the compiler can expand any function defined earlier in it, and types, statics and `static inline` helpers are
-  shared: one definition for the group. A lane that owns one file of a group owns the whole group.
-- **The engine headers were precompiled**, at the game's `-O2,p`: `include/system/engine.pch` lists them, the Makefile builds `build/mwcc/engine.mch`
-  from it and puts it before every C++ unit. The compiler keeps the settings an inline body was parsed with, so retail's merged copies of their
-  functions are unscheduled in the `-O4,p` units too, and a precompiled body leaves no debug or line record: retail has neither for any of them, while
-  copies from the game's headers have both. `~ccMorpher`, scheduled, is the compiler's own destructor. So an inline body in an engine header is written plainly,
-  in its class; a pragma there is wrong. Which headers were in it, and their order, isn't recorded (`libccs2.h` changes `Decode_Layer`, so it isn't here).
-  A header `variants` changes is precompiled again for that variant; the older compiler can't read ours and takes the headers as text.
-- **What `-inline auto` expands** (read from the compiler, `0x4660c0`): a function defined earlier in the unit, with at
-  most **15 statements** (an implicit return may count; labels and empty statements don't) and at most 1 KB of locals. So
-  when retail calls a small earlier function and ours expands it, the original spelling had more statements: two
-  assignments where ours has one with a comma (`ccHeapFree::SearchFree`), and the reverse when retail expands and ours
-  calls. A function defined after its caller is never expanded: check the order of the definitions against retail's
-  addresses first (`ccView::SetFrame`). Never use `#pragma auto_inline` or `dont_inline` to settle it: `MATCH-PENDING` (one exception: PROVISIONAL-NOINLINE ruling).
-- **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
-  not counted. Metrowerks' own library (kind `msl`: `std::vector`, the `std` exception classes, and the double and 64-bit runtime helpers): the
-  same.
-- Disassembler: `tools/binutils/mips-ps2-decompals-objdump`. Downloaded toolchains live in `compilers/`,
-  `tools/bin/`, `tools/binutils/`, `tools/permuter/`, `tools/ghidra/` (Ghidra with its own JDK 25); none is ever committed.
+What the compiler does with a spelling is in `docs/compiler-notes.md`. The ones needed most:
+
+- **A local recorded in `v0`, while the code keeps it elsewhere, was set straight from an inline call,** a `?:` or a kept expression; one with
+  a real register was not. This proves or rejects an accessor even when the word count doesn't move. Restore all missing accessors before judging: they hide each other.
+- **The original declares its locals in the reverse of the debug info's listing.** Set the order and the blocks first, then judge accessors.
+- **An argument loaded early marks a missing inline helper.** Never keep the temporary the permuter makes of it.
+- **Retail's line numbers show its statements:** several lines for one of ours mean several statements, one line for several of ours mostly an inline helper.
+- **Tags are cleared with the C store** (`*(u_long128 *)tag = 0`), **vectors with `ccVu0ZeroVector( v )`.** Its asm is `volatile` and changes what is worked out again.
+- **An operation retail performs belongs in the source,** even one that changes nothing. A cast or a mask without an instruction of its own is a steering device.
 
 ## Project adapter
 
-All commands run from the repository root. Tools are C (`tools/src/`, built by `make tools` into `tools/build/`).
+Run everything from the repository root. Bash scripts are in `tools/scripts/`, the C programs behind them in `tools/build/` (from `tools/src/`,
+built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `xcheck`, `vptr` and `stall` are called there. UNIT is a path like
+`source/area01.cpp`, SYMBOL a mangled name. Prefer these to a script of your own.
+
+**Judging**
 
 | verb | command |
 |---|---|
-| `build` | `make -j12` (every unit in `src/`, plus the tools); `tools/probe/pin_check.sh` confirms the compiler build |
-| `match <unit>` | `tools/scripts/match [-n] source/area01.cpp [-v] [-s SYMBOL]` (lists each function that differs and counts the rest; `-n`: the parked bodies too, built into `build/parked/`, never into the default objects, with a parked function that matches listed, ready to unpark; a body still holding `// TODO` is left out of that build (`tools/scripts/written`), so its callers call it as they will once it is written; `-s`: one function; `-v`: every function, with word tables; `make EXTRA=...` adds trial flags, and a change of them rebuilds every object; `census:` lines follow when a function's locals differ from retail's) |
-| `diff <function>` | `tools/scripts/diff [-n] [-r \| -p] [-a \| -c N] source/area01.cpp SYMBOL` (retail left, compiled right; `*` marks each word fcheck rejects, with its reason; only differing words with 3 rows of context unless `-a`; `-n` as for `match`. When the sizes differ the two sides are lined up by content first (`tools/src/align.c`): `<` only in retail, `>` only compiled, `~` a branch that lands elsewhere; `-p` compares row by row anyway. **`-r` ignores register names**: what is left is structure. Look at it first on any wall of more than a few words: hundreds of differing words are often one or two misplaced loads and the renaming that follows; the last line names the wall's class in `wall-identifier`'s routing order: call set, control flow, size/frame, register/schedule) |
-| `variants <unit> <function>` | `tools/scripts/variants source/area01.cpp SYMBOL [SPEC]` (several spellings of a function at once, up to 24: compiled side by side from scratch copies, `src/` never touched, words listed fewest first, with the unit's other functions a variant breaks or makes match; the whole batch is one stall round. A matched function works too, `<<<< all` and `<<<< above` included: is a plainer spelling enough? `variants -d UNIT SYMBOL` tries the orders of a parked function's local declarations, every run of them, inner blocks' too: the debug info's, both reversed, the source's with only its non-arrays reversed (the order that closed most BOOK pages), each run by itself, each local first and last. On a matched function it tries only the original's order and shows how many locals are still `out of order`. `variants -w NAME [-d] UNIT SYMBOL [SPEC]` writes that one variant into `src/`, unless it breaks a match: use it instead of editing the winner in by hand. SPEC, or standard input, is `@@ NAME` lines, each followed by its replacements: a line `OLD ==> NEW` for part of a line, or `<<<<` old text `====` new text `>>>>` for whole lines; `<<<< above` text `>>>>` puts a helper before the function; `<<<< include/source/x.h` tries a header change, several headers in one variant too. **Instead of a script that builds the SPEC:** a first section `@@ *` holds replacements every variant starts from; a line `...` alone in the old text stands for the lines up to the text after it, and in the new text puts them back (a long block needs only its first and last lines); `<<<< all` replaces every occurrence in the function; a text found several times is refused with its line numbers. A variant written with `-w` writes the headers it changes too: in a lane, only ones the lane owns. Use it instead of a script of your own, and write the SPEC by hand in the command: never generate it with Python. An old text that isn't in the parked block is looked for in the rest of the unit, so a helper defined elsewhere can be varied too) |
-| `sister` | `tools/scripts/sister [-d] jp1\|jp2\|jp3 SYMBOL` (a function on the American disc beside the Japanese one, with both source lines; `-d`: only what differs; `-l jp1 SYMBOL`: the Japanese one's locals and lines; `-s jp1 [SYMBOL...]`: a row each, sizes and words that differ). `sister -c [-a] UNIT SYMBOL`: our source, a parked body too, compiled by the older compiler, beside Vol. 2's code (left; `WITNESS=jp1`: Vol. 1's). `sister -m [UNIT...]`: the matched functions whose source lines are spaced alike on Vol. 2 but whose code ours, by the older compiler, isn't: words, kind (`calls` first), unit, symbol (`build/lane-witness.txt` in a lane). `calls` and `size` rows are the leads: an extra or missing call names a helper or a spelling, but a call whose parameters differ (`Select( int, int )`) is only an older version; `order` and `registers` rows are mostly the compiler's, above all in functions with a `config/uninit/` row or `ccVu0ZeroVector`. `variants -j` adds the words that differ from it to every variant. For a function that uses `ccVu0ZeroVector` or `ccVu0ClearVector` that count is too high (their asm doesn't end sharing there): compare with a C store in their place. A unit with assembly the older compiler refuses (`syslayer`, `libcc3d`) can't be tried. `DISC=jp1` (or `jp2`, `jp3`) before `disasm` reads that disc |
-| `port` | `tools/scripts/port GAME [UNIT...]` (another game of the series built from our source: what matches, and what a unit still lacks; `-s SYMBOL GAME`: one function; `-t GAME`: its function table again; see The other games of the series) |
-| `probe [-b] [-l] [-j] <unit> <file> [SPEC]` | `tools/scripts/probe source/boss.cpp t.cpp - <<'V'` (what the compiler does with a small test file of your own, compiled as that unit is, and with each variant of it: SPEC as for `variants`, `-` for standard input. Variants with the same code are only named; `-b`: branches, jumps and calls only; `-l`: the file's line beside each instruction and the locals as recorded; `-j`: by the older compiler. For a question about the compiler, instead of a loop of your own over `wibo` and `objdump`; keep the file outside `src/`) |
-| `locals <unit> <function>` | `tools/scripts/locals source/menu.cpp SYMBOL` (each local's register or stack slot, retail beside compiled, `*` where they differ: on a register wall, look here before the word table. It names the locals that swapped). `locals -v [UNIT...]`: every parked function with a local retail records in `v0` and ours elsewhere, so set from an inline call the source lacks; `lane start` writes it to `build/lane-locals.txt`. `locals -m [UNIT...]`: the matched functions whose records differ: `+` a local retail set straight from an inline call (or a `?:`, a kept expression, a parameter) and ours didn't, `-` the reverse, `~` a local, or an array, in another register or slot: mostly two whose names are swapped. They are exact, but an accessor short or over; the same local in a parked sister function points to the accessor it needs (`build/lane-records.txt`). `locals -o [UNIT...]`: the parked functions that declare their locals in another order than retail's, with the order to use (`build/lane-order.txt`) |
-| `regs <unit> <function>` | `tools/scripts/regs source/audio.cpp SYMBOL [NAME=REG...]` (**why the registers differ**: the compiler's own order of giving them out, read from its interference graph while it compiles, beside retail's; the hints above; and which local, with another number, cost or neighbour count, would put every recorded local where retail has it. `NAME=REG` adds a register the debug info doesn't give: a parameter's (`this=s0`), or the real one of a local recorded in `v0`, read in the disassembly; `#N=REG` for an unnamed variable; `-a`: the unnamed ones too, with the line that sets each; `-n LOCAL`: the variables alive beside one, for "one neighbour more"; `-m`: with the helpers' register record set, for a unit whose `config/helper-regs.tsv` row is still missing. An answer is a lead: the replay changes one thing and leaves the rest as it is, and a change of source moves more). `regs -v [UNIT...]`: every parked function with a hint or an answer, without the tables; `lane start` writes it to `build/lane-regs.txt` |
-| `lines <unit> [<function>]` | `tools/scripts/lines source/menu.cpp SYMBOL` (**the original's statements**: retail's debug info records the source line of each instruction, and so do our objects. One row per line of the original that holds code, in source order, beside our lines whose code lines up with it. `J`: one retail line holds several of our statements, so an inline helper is called there (its code is filed under the calling line) or an `if` is written on one line. `S`: several retail lines share one of ours, so our statement was two or more (`r = f(); r /= 100.0f; r -= 0.5f;` for one expression: split it as retail did); when ours is a call of an invented helper, that code was never a helper's. `O`: another order. `-`: a statement one side lacks. The line numbers themselves differ and say nothing. `-a`: every instruction with both line numbers. `lines -s [UNIT...]`: every written parked function by its leads, strongest first; `lane start` writes it for the lane into `build/lane-lines.txt`. `lines -m [UNIT...]`: the matched functions, by word, in about a second for the whole project (`build/lane-statements.txt` in a lane): `S`, one line of ours over several of retail's; `J`, a retail line over four or more of ours (`lines -J N -m`: `N`), so mostly an inline helper called there; the same `J` at several sites names one helper. Without a function: the unit's functions in source order with their first and last line, which shows where a gap has room for helpers) |
-| `declorders [UNIT...]` | `tools/scripts/declorders [-w]` (`variants -d` over every parked register/schedule function, unattended; `-w` keeps the best order in `src/` and climbs from there; results in `build/declorders.tsv`. The orchestrator runs it, on a branch in a free slot, after a wave). `declorders -m [UNIT...]`: puts the locals of the matched functions `census -o` lists in the original's order, in `src/`, wherever the unit stays exact. What it leaves, in `build/declorders-m.tsv`: `code`, the original's order changes the code, so something else in the body isn't the original's; `blocks`, a local stands in another block; `by hand`, a comment on several locals |
-| `disasm` | `tools/scripts/disasm [-c] SYMBOL [OVERLAY | UNIT]` (UNIT for a static function whose name two units share; `-c`: compact, half the size, for reading; each relocated word annotated `<- TYPE symbol`, overlays included; ends with every `@N` literal the function reaches decoded: strings, float constants, switch tables with cases as `func+0xOFF`; `tools/build/lit iso/SLUS_202.67 build/xref.tsv OVERLAY ADDR...` decodes any retail address) |
-| `decompile` | `tools/scripts/decompile SYMBOL...` (Ghidra 12.2 + ghidra-emotionengine-reloaded's R5900, `main` and every overlay, overlays labelled from `config/functions.tsv` and the ELF's symbols; a first draft only, see Repository hygiene; the first use of each image imports and analyzes it into `build/ghidra/`, several minutes; it prints a saved draft from `build/drafts/` when one exists, `-f` runs Ghidra anyway). `decompile -u [UNIT...]` drafts every function not yet matched into `build/drafts/<unit>/<symbol>.c`, unattended |
-| debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it, with that unit's own declaration where it differs) |
-| `dump` | `tools/build/dump iso/SLUS_202.67 NAME [OVERLAY]` (a retail global, file static or static local as a C initializer, read through its recorded type: members named, enums by name, strings and pointer targets resolved); `dump iso/SLUS_202.67 -a ADDR TYPE [COUNT] [OVERLAY]` (the same for any address; TYPE is a recorded type or `char`, `s8`, `u8`, `short`, `u16`, `int`, `u32`, `hex`, `long`, `u64`, `float`, `double`, `str`, `ptr`). Never write a script that unpacks the images |
-| `helpers WORD...` | `tools/scripts/helpers clut anm` (the inline helpers `src/` and `include/` already have whose name, signature or body holds every word: search here before inventing one; `helpers -d`: helpers with the same body in several files, to move into the header their type lives in) |
-| `xref` | `tools/scripts/xref SYMBOL [UNIT]` (every retail function that refers to a function, global or vtable, by its relocations; the whole table is `build/xref.tsv`: overlay, address, type, symbol) |
-| `put <unit>` | `tools/scripts/put source/area01.cpp [FILE]` (writes parked functions into a unit: `@@ SYMBOL [NOTE]` lines, each followed by the whole function; no body: only the park note changes; FILE, or standard input. Nothing is written unless every section names a parked function) |
-| `flags <unit>` | `tools/scripts/flags source/area01.cpp [FLAGS...]` (the unit under each set of optimization flags this project uses: functions matched, functions lost, words unpaired; writes nothing). `flags -w UNIT "FLAGS" "EVIDENCE"` writes that unit's row of `config/flags.tsv` and no other: never edit the table with `sed` |
-| `class` | the class's header in `include/`; vtable: the `__vt__<n><Class>` symbol's `R_MIPS_32` relocations, in slot order |
-| start a unit | `tools/scripts/scaffold source/area01.cpp` (every function parked, with banner, declaration and original locals; a name the debug info lists twice in one scope (an inner block's, flattened) and a reference local are left as comments; a type from a header the unit lacks gets that header's `#include`; the parked build compiles) |
-| `unpark <unit> SYMBOL...` | `tools/scripts/unpark source/area01.cpp SYMBOL...` (moves matched functions out of `NON_MATCHING`, dropping park notes and register notes); `unpark -a [UNIT...]`: every parked function that now matches, except blocks marked `MATCH-PENDING`; each is confirmed in the default build and left parked if it matches only beside other parked bodies. Either form names the ones that hold a local retail lacks: those stay `MATCH-PENDING`, park them again |
-| `park <unit> SYMBOL NOTE` | `tools/scripts/park source/area01.cpp SYMBOL "OPEN: N of M words, register/schedule: ..."` (the reverse of `unpark`: puts a function a header or helper change broke back into its `NON_MATCHING` block; `N of M`, those letters, becomes today's count) |
-| `census [UNIT \| OBJ...]` | `tools/scripts/census` (`census -o [UNIT...]`: the matched functions that declare the same locals in another order or block than the original, with the order to use; its registers can agree all the same. `census -p [UNIT...]`: the parked bodies: one listed there has another body than retail's; fix its variables first, a register search can't help it. Then: each compiled function's locals, every scope, against retail's debug info: `not in retail` is an invented local and makes the function MATCH-PENDING in `report` and `check`; `retail only` is a local the source lacks or names differently: advisory, fix it); `dwarf1` reads our objects too |
-| `check` | `tools/scripts/check` (every merge check in one short summary: headers, vtable pointers, rule findings, census, parked-but-exact functions, parked bodies that don't compile, park notes missing or stale, the helper-regs table and the rows it lacks, `uninit` rows of functions that don't match, data, gate, both numbers, targets no unit writes, `xcheck`; needs a committed tree) |
-| `walls` | `tools/scripts/walls [UNIT...]` (every parked function: words differing, `diff`'s class or `unwritten (empty body)`, the reason on its `#ifdef` line, and whether that note is missing or quotes a stale word count; grouped by class, into `build/walls.tsv`: for planning wall lanes; `-w` writes today's count into each stale note, or over the letters `N of M`: never count by hand, but read the note's reason again) |
-| `clones [-m MIN%] [UNIT...]` | `tools/scripts/clones source/effect2.cpp` (each unmatched function whose code nearly repeats another function's, by shared runs of opcodes, matched relatives first: port that body; `open` relatives: write one, then port it. A lead, never evidence. For planning lanes and at the start of a new unit) |
-| `globals` | `tools/build/globals iso/SLUS_202.67 config/functions.tsv` (every global: the unit that defines it, inferred from the data layout, its declaration, address, evidence); `tools/scripts/declare-globals` puts the missing externs in those units' headers |
-| `gate` | `tools/scripts/gate` (clean rebuild, every compiled function checked, image hashed; needs a committed tree) |
-| `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
-| `report` | `tools/scripts/report [-d]` (`-d`: also the functions gained and lost since the last run, for a header change's effect on every unit; both progress numbers; its byte count equals the gate's bytes from source, and a difference between them is a tool bug) |
-| `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress image, from `tools/src/progressmap.c`: a map for each of the four games, every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s and `port`'s; it also rewrites the README's figure blocks (`<!-- figures:begin NAME -->`) from `report`, `walls` and the data check; it states that the images are identical only for a commit the gate passed, and runs the gate itself when that commit isn't the current one; run it after `check` passes on `main`) |
-| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state; their relatives by `clones` in `build/lane-clones.txt`; what differs in the matched ones in `build/lane-records.txt`, `lane-statements.txt`, `lane-blocks.txt` and `lane-missing.txt`, and against Vol. 2 in `lane-witness.txt`; a unit of a compile-unit group brings the whole group; the findings file, `notes/lanes/NAME.md`); `lane merge SLOT [--tools-reviewed] [--accept SYMBOL...]` (rebase onto `main`, else merge it, `config/flags.tsv` and `config/helper-regs.tsv` row by row (`tools/scripts/merge-rows`); refuse a change to another unit's row of `config/flags.tsv`, list the other files changed outside the lane's units; stop if the lane changed a file it is judged by (`tools/`, `Makefile`, `config/` but for `flags.tsv` and `uninit/`) until `--tools-reviewed` says that change was reviewed by itself; move the findings file to `build/findings/`; build the tools afresh, `make`, `walls -w` (stale word counts, in a commit of its own), `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`, and so does a match lost in Mutation, Outbreak or Quarantine; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
-| `rules [<files>]` | `tools/build/rules FILE...` (R1, R2, R4, R17, R18 as [match] findings, the rest as advisories; under R17 also what no body needs: a `#pragma` that steers the compiler, `if ( 0 )`, `( 0, x )`, `(void)x;`, an empty block that isn't a loop's or followed by `else`; R13 is not checked here: `vptr` checks where each vtable pointer sits, not which virtuals the vtable lists) |
-| headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail; `check` fails unless every one agrees. It makes its retail tables, `build/headergen/`, the first time) |
-| `xcheck` | `tools/build/xcheck [-v] iso/SLUS_202.67 OBJ...` (an independent judge: shares no code with `fcheck`, reads the ELFs itself and decides from raw bytes; every compiled function must agree with retail, and `check` fails if its count differs from the byte-matched count; `UNVERIFIED` is a form it doesn't model, never a match) |
-| `vptr` | `tools/build/vptr [-v] iso/SLUS_202.67 HEADER...` (each class's vtable pointer against the offset retail's constructors and destructors store the vtable at; run over `include/` and `src/` by `check`, which fails on a misplaced one) |
-| `uninit` | `tools/scripts/uninit [-w] [-j N] UNIT SYMBOL [SET]` (`-l`: list the float constants): lists the constants from the unpatched compiler under `gdb`, then tries sets of them through the patched one, to show whether a body's float-load order is only the uninitialized byte. `-w` writes a set that matches into the unit's table, `config/uninit/<unit>.tsv` (one row: symbol, set), which the patched compiler applies in every build; `-t UNIT SYMBOL SET` writes a trial set though the body doesn't match yet, so that `diff`, `lines` and `variants` show what else is wrong (`-t UNIT SYMBOL -` takes it out: do that before parking, `check` fails on one left behind); `-j N` caps the parallel compiles (default: half the CPUs); `-T SECONDS` stops the search, which the same command then continues (200 on a `lane-*` branch, else no limit) |
-| `helperregs [-s \| UNIT... \| -d UNIT SYMBOL]` | `tools/scripts/helperregs` (no argument: checks every row of `config/helper-regs.tsv`, as `check` does: `ok`, `open` or `STALE`; `-s`: every unit built with and without the helpers' register record, listing each function it makes exact, brings closer or breaks; `-d`: that function's `diff` with the record set, `diff`'s options after it) |
-| `permute` | `tools/scripts/permute source/enemyT.cpp action__8ccEnemyTFv` prepares `build/permute/SYMBOL/` (base.c, compile.sh, target.o, objdump.sh, settings.toml); search with `tools/scripts/permuter build/permute/SYMBOL -j8 --better-only` (runs the git-ignored clone in `tools/permuter` with a `toml` stand-in: no module to install; 200 seconds at most on a `lane-*` branch). The C++ body is permuted as C: C++-only tokens (`A::b`, `new A`, `delete`, constructor return type, a reference parameter `T &x` as `permuter_ref(x)`: a few random passes then fail on its type and are skipped; a local with constructor arguments, `T x( 64 );`, as `T permuter_obj_x;`; `sizeof( T )` before an operator) go in as aliases that compile.sh defines back, members and called functions are declared to the parser only. pycparser reprints expressions with extra parentheses, which MWCC can compile differently (enemyI's base: 32 words, source: 35): re-apply every candidate to the real source and check it with `match -n`. A score of 0 is a candidate, not a match. `tools/scripts/overnight [HOURS]` (`-p`: prepare only) runs the search unattended, without AI, over every parked register/schedule wall: results in `build/permute/overnight.tsv`; a rerun resumes, skipping walls already searched unless their word count changed or the search failed (`-f`: start fresh), and it cleans up at its end or on Ctrl-C: folders of closed functions and of searches that found nothing, scratch files, and full sources below the three best outputs go; every diff of an open function stays (`overnight -c`: clean up only, e.g. after applying a review's matches); `overnight -r` reviews the results still parked, plainest first: spelling-only changes (apply to the real source and check), macro or helper leads (restore the real one, invented name marked), then outputs resting on permuter devices (`new_var` temporaries, `(0, x)`, masks, `if (1)`: R17, never source) |
+| `build` | `make -j12` (`make EXTRA=...`: trial flags, rebuilds everything) |
+| `match` | `match [-n] [-v] [-s SYMBOL] UNIT`: compile one unit and compare it. `-n`: with the parked bodies, built apart from the default objects |
+| `diff` | `diff [-n] [-r \| -p] [-a \| -c N] UNIT SYMBOL`: retail left, ours right. `-r` ignores register names, so what is left is structure: look at it first |
+| `report` | `report [-d]`: both progress numbers; `-d`: what changed since the last run, for a header change |
+| `rules` | `tools/build/rules FILE...`: [match] findings and advisories |
+| `census` | `census [-p \| -o] [UNIT...]`: locals against retail's debug info. An invented one makes the function `MATCH-PENDING`; `-o`: order and blocks |
+| headers | `headertest` (they compile; sizes, layouts, mangled names), `tools/build/vptr HEADER...` (vtable pointers): after every header change |
+| `gate` | `gate`: clean rebuild, images hashed. Needs a committed tree |
+| `check` | `check`: all of the above and `xcheck` (a second judge that shares no code with `fcheck`) in one summary. Needs a committed tree |
 
-`config/functions.tsv` is the function table (overlay, address, size, unit, kind, name, symbol), generated by
-`tools/build/dwarf1 units iso/SLUS_202.67 > build/units.tsv`, then `tools/build/functable iso/SLUS_202.67 build/units.tsv
-config/original-asm.tsv`; regenerate, don't edit.
+**Evidence**
+
+| verb | command |
+|---|---|
+| `disasm` | `disasm [-c] SYMBOL [OVERLAY \| UNIT]`: retail's code with referents and literals (`-c`: compact) |
+| debug info | `tools/build/dwarf1 func\|type\|var iso/SLUS_202.67 NAME`: signature and locals; a layout (`--all`: every unit's); a global's type, address and units |
+| data | `tools/build/dump iso/SLUS_202.67 NAME` (or `-a ADDR TYPE [COUNT]`): a global as a C initializer; `tools/build/lit` for an `@N` literal |
+| `xref` | `xref SYMBOL [UNIT]`: every retail function that refers to it |
+| `lines` | `lines UNIT [SYMBOL]`: the original's statements beside ours. `J` several of ours on one retail line, `S` one of ours over several, `O` order, `-` one side only. `-m`: matched functions, `-s`: parked ones |
+| `nestifs` | `nestifs [-w \| -c] [UNIT...]`: conditions of matched functions that were two nested `if`s |
+| `locals` | `locals UNIT SYMBOL`: each local's register or slot, retail beside ours. `-m`, `-v`: functions with an accessor too few or too many; `-o`: declaration order |
+| `regs` | `regs UNIT SYMBOL [NAME=REG...]`: why the registers differ, and which local has to move |
+| `sister` | `sister [-d] jp1\|jp2\|jp3 SYMBOL`: the same function on a Japanese disc. `-c UNIT SYMBOL`: our source by the older compiler; `-m`: matched functions it disagrees with |
+| `port` | `port GAME [UNIT...]`, `port -s SYMBOL GAME`: another game built from our source |
+| `clones` | `clones [-m MIN%] [UNIT...]`: unmatched functions that nearly repeat another one |
+| `helpers` | `helpers WORD...`: the inline helpers that exist (search before inventing one); `-d`: the same body in several files |
+| `decompile` | `decompile SYMBOL...`, `decompile -u`: Ghidra's draft, never source (Repository hygiene) |
+| class | the class's header in `include/`; its vtable: the `R_MIPS_32` relocations of `__vt__<n><Class>`, in slot order |
+
+**Changing source**
+
+| verb | command |
+|---|---|
+| `variants` | `variants [-j] [-w NAME] UNIT SYMBOL [SPEC]`: up to 24 spellings side by side, `src/` untouched but for `-w`. SPEC is written by hand in the command: `@@ NAME` lines, each followed by `OLD ==> NEW` or a `<<<<`/`====`/`>>>>` block (all forms: `tools/src/variants.c`). `-d`: the orders of its declarations; `-j`: Vol. 2's verdict too |
+| `probe` | `probe [-b] [-l] [-j] UNIT FILE [SPEC]`: what the compiler does with a small test file, kept outside `src/` |
+| `flags` | `flags UNIT [FLAGS...]`; `flags -w UNIT "FLAGS" "EVIDENCE"` |
+| `uninit` | `uninit [-l \| -w \| -t] UNIT SYMBOL [SET]`: is the float-load order only the uninitialized byte? `-w` writes the row, `-t` a trial one (take it out before parking) |
+| `helperregs` | `helperregs [-s \| UNIT... \| -d UNIT SYMBOL]`: what the helpers' register record changes |
+| `permute` | `permute UNIT SYMBOL`, then `permuter build/permute/SYMBOL -j8 --better-only`. Score 0 is a candidate, not a match. `overnight`: every register wall, unattended |
+| `declorders` | `declorders -m [UNIT...]`: the original's declaration order in matched functions, wherever they stay exact |
+| units | `scaffold UNIT` starts one; `put`, `park`, `unpark [-a]` move bodies and notes in and out of `NON_MATCHING`; `walls [-w]` lists the parked ones |
+
+**Running the project:** `lane start|merge|push` (Lanes), `progress` (the README's image and figures, after `check` passes on `main`), `declare-globals`
+(missing externs). `config/functions.tsv` is generated: `tools/build/dwarf1 units iso/SLUS_202.67 > build/units.tsv`, then `tools/build/functable
+iso/SLUS_202.67 build/units.tsv config/original-asm.tsv`.
 
 ### What fcheck checks
 
-Per function: every unrelocated word equals retail; every relocated word has a retail relocation of the same type
-in the same place, equal bits outside the field, and the same referent: a named target by name and addend, an
-anonymous `@N` literal (string, float constant) by its bytes. A function's static local (`mag01$752`) is compared, in code and in the data check, by name up to its `$N` counter: MW numbers it by what the unit compiled before it, which no source spells. Sizes must agree. Inside an anonymous referent, a word the object relocates (a switch table's case addresses) is
-compared by where it points. A word relocated against a linker-defined symbol (`__static_init`, or an absolute
-such as `_stack_size`, which retail's table lists as undefined with its value set), which retail resolved without
-leaving a relocation, is rebuilt from that symbol's retail value. A `HI16`/`LO16` pair against a VU1 microprogram label (`mc_DrawTri`, `mc0_CheckBoundingBox`, `mc02_Start01`: undefined with value 0 in retail's table too) takes its addend from retail's pair: the offset into the microprogram is a VU address the VU loader fixes up, which no source spells (`xcheck` applies the same rule). A merged inline copy (unit `?`) is judged where retail kept it, in the group whose functions
-it stands behind; one in another unit's object that differs is `SKIP`ped, since the linker dropped it (`xcheck` asks for one object that agrees). A function the object defines and the table
-doesn't list is `SKIP`ped: a weak inline copy retail's linker dropped (`__dt__9ccGimmickFv`, a destructor no
-vtable names). `fcheck -v` prints the word table.
+Every unrelocated word equals retail's; every relocated word has a relocation of the same type in the same place, equal bits outside the field and the
+same referent (a named target by name and addend, an anonymous `@N` literal by its bytes, a function's static by name up to its `$N`). Sizes agree.
+
+- A word against a linker-defined symbol is rebuilt from that symbol's retail value; a VU1 microprogram label takes its addend from retail's pair.
+- A merged inline copy (unit `?`) is judged where retail kept it. A copy retail's linker dropped is `SKIP`ped.
 
 ## The byte gate
 
-**Ruling: code + data.** The gate hashes the loaded images (the ELF's `main` segment and each whole `.PRG`)
-against `config/gate.sha1`. Each image is rebuilt from the compiled objects (fcheck applies their relocations with
-retail addresses), falling back to retail bytes where no source exists yet. Every function compiled by the default
-build must match, so unfinished work stays parked. Debug sections are evidence, not gated: layout changes are
-free (they would matter only in a unit that embeds `__LINE__`; none written so far does).
+**Ruling: code + data.** The gate rebuilds the loaded images (the ELF's `main` segment and each whole `.PRG`) from the compiled objects and hashes them
+against `config/gate.sha1`, with retail bytes where no source exists. Every function in the default build must match, so unfinished work
+stays parked. Debug sections are evidence, not gated: layout changes are free.
 
-Blind spots:
-- the image is rebuilt by fcheck, not by the original linker: link order and section placement aren't proven
-  until a real link exists;
-- data is not yet placed into the image. `fcheck -d` (run by the gate) checks every named data object the
-  build defines against retail's object of the same name: its bytes, and each pointer in it by target or, for a
-  literal, by content (an uninitialized object: its size, and that retail's is zero). A global defined by two units fails it. Where the data sits is not proven yet.
+Blind spots: `fcheck` rebuilds the image, not the original linker, so link order and section placement aren't proven; data is compared object by
+object (`fcheck -d`: bytes, pointers, globals defined twice), not placed.
 
 `banked` means the gate printed `GATE OK`. Report only from that line.
 
@@ -494,189 +177,134 @@ Blind spots:
 
 The catalogue is `decomp-code-rules` (`references/rules.md`). Two laws always apply:
 
-1. **The bytes win.** A change made for style must not change what the compiler emits. When a style rule and the
-   bytes disagree, keep the bytes and write `// RULE-EXCEPTION: <rule>, <reason the bytes give>` at the code; the
-   function counts. A plain spelling the bytes need (`Ax = Ax - Ax2` where `-=` reloads) is no exception: a
-   comment saying why is enough.
-2. **Identical bytes alone are not a match.** A function counts only when it also passes every [match] rule: R1
-   (one type, one declaration), R2 (one `extern` per global, in its header), R4 (no fixed-offset casts), R13 (real
-   vtables), R17 (no fake code: probes, dummy locals, `volatile` carriers, dead stores, steering casts or blocks),
-   R18 (assembly, as ruled below). `rules` checks what a parser can; `census` catches invented locals; the rest is
-   the reader test at review. A byte-exact body that fails one stays parked with `MATCH-PENDING: <rule, reason>`
-   on its `#ifdef` line: kept, listed by `walls`, not counted. Naming (R7) is not required for a match.
+1. **The bytes win.** When a style rule and the bytes disagree, keep the bytes and write `// RULE-EXCEPTION: <rule>, <reason the bytes give>` at the
+   code; the function counts. A plain spelling the bytes need is no exception: a comment saying why is enough.
+2. **Identical bytes alone are not a match.** A function counts only when it also passes every [match] rule: R1 (one type, one declaration), R2
+   (one `extern` per global, in its header), R4 (no fixed-offset casts), R13 (real vtables), R17 (no fake code: probes, dummy locals, `volatile`
+   carriers, dead stores, steering casts or blocks), R18 (assembly, as ruled). A byte-exact body that fails one stays parked with
+   `MATCH-PENDING: <rule, reason>`: kept, listed, not counted. Naming (R7) is not required.
 
-Progress is two numbers, from `report` (or `check`): **matched under the rules** (the headline) and **bytes
-matched**. Scores are per function: `fcheck`'s differing-word count, shown by `diff` and `walls`. No per-function
-history is kept; a lost match is recovered from git.
+Progress is two numbers, from `report`: **matched under the rules** (the headline) and **bytes matched**.
 
-## Code-rules profile
+### Code-rules profile
 
 | item | this project |
 |---|---|
 | dialect (R22) | Metrowerks C++ (2002): no `nullptr`, `auto`, `enum class`; `long` is **8 bytes** (EE), `u_long128` 16; enums 4; `bool` 1 |
-| naming (R7, R8) | original names from symbols and debug info, verbatim (`ccMenuWindow`, `WORLD_MAN`, `m_` and bare members as recorded); invented names only where nothing is recorded, marked as invented |
-| layout (R23, R32, R33) | **Ruling: id Tech 4 C++** (`style-defaults.md` Table 2): Allman braces, 4-space indent, spaces inside non-empty parentheses (`Foo( a, b )`, `Foo()`, `if ( x )`), the pointer on the name (`ccChar *ch`), the multi-line `/* ==== Name ==== */` function banner `scaffold` writes, 79-column soft limit. C functions with no parameters are `( void )` (R25) |
+| naming (R7, R8) | original names from symbols and debug info, verbatim; invented ones only where nothing is recorded, marked as invented. `pad`/`pad0` members the debug info names are original |
+| layout (R23, R32, R33) | **Ruling: id Tech 4 C++:** Allman braces, 4-space indent, spaces inside non-empty parentheses (`Foo( a, b )`, `Foo()`), the pointer on the name (`ccChar *ch`), the `/* ==== Name ==== */` banner `scaffold` writes, 79-column soft limit and none over 120. C functions without parameters are `( void )` |
 | placeholders (R7) | `FUN_`, `DAT_`, `sub_`, `unk_`, `local_`, `param_`, `field_0x`, `var\d+`, `iVar\d+`, `uStack` |
-| name evidence | `.symtab`, DWARF 1, vtable relocations, strings |
-| line information | in retail, not gated |
-| parking | `#ifdef NON_MATCHING` around the whole function; exempt from R37; `scaffold` writes it. A written body says why it is parked, on its line: `#ifdef NON_MATCHING // ADDR SYMBOL OPEN: N of M words, <class>: <what differs>`, measured, no history; a byte-exact body that isn't a match yet (stand-in helpers, a local census retail lacks) says `MATCH-PENDING: <rule, reason>`. An empty scaffold body needs no note. `walls` and `check` list notes that are missing or quote a word count that is no longer true: update them when you touch the unit |
-| rule changes | R17: a member the retail debug info itself names `pad`/`pad0` is original (its comment says so) |
-| UNINIT-TABLE ruling | A function whose only difference from retail is the float-load order the uninitialized byte decides counts once its `uninit` set is a row of its unit's table, `config/uninit/<unit>.tsv` (Toolchain). The row restores a value retail's build had by accident; the source stays ordinary. A row is evidence, like a park note: only the set `uninit` found for a body whose source is otherwise right. A lane writes its own unit's rows (`uninit -w`); the orchestrator reviews them at merge like any source. `report` prints how many matches rest on the tables. A function that matches with the byte cleared needs no row |
-| HELPER-REGS ruling | A function whose only difference from retail is the helpers' register record (Toolchain) counts once its unit is in `config/helper-regs.tsv`, with a row naming the function. A unit goes in only when setting the record makes a function exact or removes most of its difference, breaks none, and no retail function earlier in the unit sets it. The source stays ordinary. The orchestrator owns the table; a lane reports a unit that needs it. `report` prints how many matches rest on it |
-| UNIT-DECLARATION ruling | The user's exception to R2: a `.cpp` may declare a global itself, instead of including the header that declares it, only where retail's debug info records another declaration of it for that unit than the header's (`dwarf1 var` prints each unit's own where it differs) and the bytes need it. It is written as that unit recorded it, with `// RULE-EXCEPTION: R2, UNIT-DECLARATION: <global>.` and the evidence at most four lines above. `rules` lists these as advisories, and any other `extern` in a `.cpp` stays an R2 [match] finding; whether the evidence is real is checked at review. Now: `hdSynPortVol` in `NameEntry.cpp` |
-| PROVISIONAL-VOLATILE ruling | **Provisional, may be revoked; must be reviewed again.** A local `volatile short` counts only where it holds a 16-bit angle between a float conversion and its use, in a function of a `.cpp`, with `// RULE-EXCEPTION: R17, PROVISIONAL-VOLATILE: <functions>` within ten lines above it (one marker for each such local, naming every function whose match rests on it, callers of an inline helper included). Now: `RAD2DEG`, `DEG2RAD`, `ccAnmCtrlRot_SetCtrl`, `CLOUD::SetPos`, `CLOUD::Move`. Evidence: retail stores the short to its own stack slot and reloads it at once (`sh`/`lh`), in four units; its debug info puts the two recorded ones on the stack. The word has a reason: with a plain short this compiler drops the wrap to 16 bits that the angle sums rely on (probe). Vol. 2's code agrees by the older compiler: exact for `RAD2DEG`, `DEG2RAD` and `CLOUD::SetPos`, one word off for `CLOUD::Move` (the compiler's own), and 4 to 30 words worse with a plain short. It isn't proven: a pointer to the local, copied in an inline helper, is exact too, and MW leaves `volatile` out of the debug info; `volatile` is the one plain form that fits all five. A new function needs the orchestrator's review before it joins the list; `volatile` anywhere else stays an R17 [match] finding. **Review:** the user wants this looked at again later, against the project's goal (the original source, not only its bytes) and the other rules, R17 first: do it at the latest before the project is called complete, and as soon as another cause of the round trip turns up (then the source changes and the ruling ends). `rules` lists the functions as advisories and `report` counts them. To revoke: set `PROVISIONAL_VOLATILE` to 0 in `tools/src/rules.c`; they become `MATCH-PENDING`, with source and bytes unchanged |
-| PROVISIONAL-STATEMENT ruling | **Provisional, may be revoked; to be revisited for the original source.** The user's exception to R17 (2026-12-30): a function counts although one statement in it is a guess, when retail proves that a statement stood there (a branch or jump kept for an empty block, a source line without code, a recorded local nothing reads, a local the registers show in use after its last visible use) but not which one. Conditions: everything else is byte-exact and passes the rules; the statement is an ordinary one that fits its place, the plainest of the exact forms, never an invented no-op helper, extra parameter or cast; `// RULE-EXCEPTION: R17, PROVISIONAL-STATEMENT: <function>` with the evidence sits right above it, saying that the wording isn't known. Now: `Acces_control::MainAcces_control`, `Audio_control::MainAudio_control`, `Audio_control::SimplePlayStream`, `ccBoss03::_GetLeafIndex`, the `ccBoss06` constructor, the `ccFallElement` constructor, `eventSub`, `ccEventFlagSet`, `ccSaveSys::NextProccess`, `WORLD::SetCenter`, `WORLD::DrawMiniMap` (three statements, all needed: the user's decision, 2026-12-30). For the last one the proof is that repeated sums are worked out again. `ccASSERT( 1 )` stands for what caused it, but was not the original: Vol. 1's code rules an assertion out there. `BOOK::Disp04` too (the body of its SP test, on the line of the `if`; the same day). `ccLattice::MakePacket` (2026-12-31): the depth limit assigned to `ptr` inside a test that is always false; Vol. 1's compiler needs that form too, and no other local, constant or helper gives it. `ccAISystem::SendMessage` (2026-12-31): a test of the sender whose block left no code; the load it left behind has no line of its own, and Vol. 1 lacks it and four source lines there. Read on Vol. 2 (June 2002): it has the statement of `eventSub` and `ccEventFlagSet` too, and lacks `SendMessage`'s test, as Vol. 1 does, while Vol. 3 has it; `DrawMiniMap`'s repeated sums are on all of Vol. 1, 2 and ours, and an inline helper for them gives 45 words or more. Two former cases show how such a statement is found: `cset = 1;` in `ccSelectTarget` and `reserveSE1 = 1;` in `ccBossEffRockTower::Draw` still have their code in Vol. 1. The list is in `tools/src/rules.c`: a marker for any other function is a [match] finding, and only the user adds one. A cast or a value that merely moves a load or a register is not such a statement. **Review:** each new lead about statements without code is tried on these, and the list is gone through again before the project is called complete; when the original statement turns up, the marker and the list entry go. `rules` lists them as advisories and `report` counts them. To revoke: set `PROVISIONAL_STATEMENT` to 0 in `tools/src/rules.c`, and park them again |
-| PROVISIONAL-NOINLINE ruling | **Provisional, may be revoked; to be revisited for the original source.** The user's exception to R17 (2026-12-30): `#pragma dont_inline on ... reset` counts around `ccDLSortNode::StoreDLNode`, and nothing else, marked `// RULE-EXCEPTION: R17, PROVISIONAL-NOINLINE: <function>`. Evidence: the compiler expands the function's recursion, here and in `AddAll`, unless inlining is off for it; its limits (15 statements, 1 KB of locals, no class by value) don't apply; no disc expands it. It was not `auto_inline off`: that would expand `AddPacketBack`, whose body is in the engine headers. Not known: how far the pragma reached. To revoke: `PROVISIONAL_NOINLINE` in `tools/src/rules.c`, and park it again |
-| PROVISIONAL-GOTO ruling | **Provisional, may be revoked; to be revisited for the original source.** The user's exception (2026-12-30): `Func_str9000` counts with a `goto` back into a shared block in the `BossSkillName` constructor, marked `// RULE-EXCEPTION: R17, PROVISIONAL-GOTO: <function>`. Evidence: retail has the block once, with two later tests that jump back to it; about 30 forms without a label leave 4 to 14 words. It is the weakest of these cases: another form may exist. To revoke: `PROVISIONAL_GOTO`, and park it again |
-| PROVISIONAL-CAST ruling | **Provisional, may be revoked; to be revisited for the original source.** The user's exception to R17 (2026-12-30): a cast to the type a value already has counts in `cameraMain` (`cameraPosCalc` with it), `ccEnemy::animEnemy`, `SaveData_control::DrawCur`, `BOOK::Disp03`, `BOOK::Disp04` and `WORLD::MakeHill`, marked `// RULE-EXCEPTION: R17, PROVISIONAL-CAST: <function>`. Evidence: retail's order or registers show the node only a conversion makes; for the first three a written cast is the only maker found, for the two pages an implicit conversion to `unsigned int` does it as well; in `MakeHill` the cast took the place of a guessed statement, an invented helper and an unrecorded array, and brings our code from 89 to 18 words from Vol. 1's. `mwBload` and `ccDecodeMpeg` joined on 2026-12-31: two files, one C and one C++, store through the address they then pass, which only a pointer conversion gives. Both are exact on Vol. 2 with the cast, by the older compiler, and 2 words off without it. Only the user adds one. To revoke: `PROVISIONAL_CAST` in `tools/src/rules.c`, and park them again |
-| LOCAL-ALIGNMENT ruling | The user's ruling (2026-12-30): an `aligned` attribute below 16 on a local array counts where the discs' frames show that alignment and the compiler gives it no other way, marked `// RULE-EXCEPTION: R17, LOCAL-ALIGNMENT: <evidence>` at most six lines above. Now: the name buffers of `ccEntryCtrl::initEntryCCS` and `ccThDrainEnemy`. Whether the original wrote it on each name or in a typedef isn't known. `rules` rejects an unmarked one; a new one needs the orchestrator's review |
-| R18 ruling | **The user's R18 as written (`decomp-code-rules`): assembly is not source, with two exceptions.** (1) *Original helpers*: an inline-asm helper the evidence shows the original had is allowed inside otherwise-C functions; those functions are listed and counted. Nothing limits it to an instruction class (the VU0 set, `sq $zero`, `ccASSERT`'s nop are all such helpers); what counts is the evidence. Here a helper counts when: it is a macro in a module header under `include/`, one per operation (look for an existing one first), operands passed through constraints; a `// RULE-EXCEPTION: R18, ...` comment block sits right above the `#define`, giving the retail evidence (the instruction, how many sites and functions carry it, the probe showing no C spelling reproduces it, why a `volatile` is there if it is) and the invented name marked. `rules` checks the location, the marker and that the template holds real instructions, and lists users as R18 advisories; whether the evidence is real is the reviewer's call at merge. (2) *Original assembly*: a function the evidence shows was written in assembly (`functable` gives an assembly unit's functions, and the ones `config/original-asm.tsv` lists, kind `asm`; `crt0.s` has none) is `ORIGINAL-ASM`: listed, counted neither way. **Never:** assembly in a function body or a `.cpp`, or assembly used to steer registers, order or branches or to get past a wall (no retail evidence of the helper): park the function. If a C spelling of a helper turns up, the macro changes and every user follows. *VU0 macro-mode functions* (`_SetLWMatrix`, `_ccCheckBoundingBoxEx`, and any like them: `vmula`/`vmadd`, `vcallmsr`, `ctc2`/`cfc2`, `bc2t` polling inside an otherwise-C function): MWCC has no C spelling for these instructions, so the original necessarily had inline assembly there, and exception (1) applies. Each helper is one operation the reader can name (load a matrix into VF registers, multiply by it, start a microprogram, wait for VU0), shared with every function that does the same; a macro that holds a whole function body, or one that exists only to fix a register or an order, is assembly in disguise: park the function |
+| parking | `#ifdef NON_MATCHING // ADDR SYMBOL OPEN: N of M words, <class>: <what differs>` around the whole function: measured, no history. An empty scaffold body needs no note |
 
-## Headers (`include/`)
+### Rulings
 
-Bootstrapped by `tools/src/headergen.c` and verified by `tools/scripts/headertest`; **maintained by hand from
-here** (regenerating would overwrite hand work). One header per module, `include/<dir>/<unit>.h`, plus
-`include/sdk/sce.h` (SCE declarations reconstructed from the debug info: no SDK headers are available).
+The full text, evidence and how to revoke each: `docs/rulings.md`. **Only the user relaxes a [match] rule or adds a function to a provisional
+ruling;** such a function carries the ruling's name in a `// RULE-EXCEPTION:` marker, and `report` counts them.
 
-What the debug info can't tell, and how it was resolved:
-- **class vs struct, access:** not recorded. Plain data is `struct`, the rest `class`, all public.
-- **Parameters:** types come from the mangled names (the debug info drops `const` and unused parameters); names
-  from the debug info. An unnamed parameter is one the debug info didn't record. C functions (`mwUtils_PS2.c`)
-  have no mangled names: their parameter types are the debug info's, so a lost `const` there can't be seen.
-- **vptr position:** MW puts the vptr where the first virtual is declared among the data members. A class that
-  introduces virtuals declares them where retail's constructor stores the vtable address; `vptr` checks every
-  such class against retail's stores. A 4-byte gap in the offsets is a hint only (it can be alignment padding),
-  and an alignment attribute that keeps members in place with the virtuals elsewhere is wrong.
-- **VU types:** a `float[4]`/`int[4]`/`float[4][4]` member whose retail offset needs 16-byte alignment is
-  `sceVu0FVECTOR`/`IVECTOR`/`FMATRIX`. One at a 16-aligned offset by luck stays `float[4]`: change it only with
-  evidence (sibling members, `lqc2`/`sqc2` VU0 quad loads on it in the code).
-- **Unknown ranges** keep `unk_<offset>` placeholders (R27). **Unit-private types** (one name, several layouts:
-  `S`, `packet_*`) are defined in their own unit, as R1 allows; `build/headergen/report.txt` lists them.
+| ruling | what counts |
+|---|---|
+| R18 ruling | assembly is not source, except (1) an original asm helper: a macro in a header, one operation each, its retail evidence in a `RULE-EXCEPTION: R18` comment above it; (2) a function that was assembly in the original, counted neither way. Never assembly in a `.cpp`, or to steer code |
+| UNINIT-TABLE ruling | a function that differs only in the float-load order the compiler's uninitialized byte decides, once `uninit -w` has written its set |
+| HELPER-REGS ruling | a function that differs only by the runtime helpers' register record, once its unit has a row in `config/helper-regs.tsv` (the orchestrator's) |
+| UNIT-DECLARATION ruling | a `.cpp` that declares a global itself, where the debug info records another declaration for that unit and the bytes need it |
+| LOCAL-ALIGNMENT ruling | an `aligned` attribute below 16 on a local array whose frame slot shows it |
+| PROVISIONAL-VOLATILE ruling | five functions with a `volatile short` for a 16-bit angle |
+| PROVISIONAL-STATEMENT ruling | fourteen functions with one guessed statement, where retail proves that one stood there but not which |
+| PROVISIONAL-CAST ruling | seven functions with a cast to the type a value already has |
+| PROVISIONAL-NOINLINE ruling | `ccDLSortNode::StoreDLNode`'s `#pragma dont_inline` |
+| PROVISIONAL-GOTO ruling | `Func_str9000`'s `goto` in the `BossSkillName` constructor |
+
+The provisional ones are to be replaced by the original source: try each new lead on them.
+
+## Headers and data
+
+One header per module, `include/<dir>/<unit>.h`, maintained by hand (`headergen` made the first version; running it again would overwrite them), plus `include/sdk/sce.h`.
+
+- **What the debug info can't tell:** class or struct (plain data is `struct`, the rest `class`, all public); `const` and unused parameters (the
+  mangled names have them; a C function's are lost); the vtable pointer's place (declare the first virtual where retail's constructor stores the
+  vtable, which `vptr` checks).
+- **VU types:** a `float[4]` whose offset needs 16-byte alignment is `sceVu0FVECTOR`; one aligned by luck stays `float[4]` without other evidence.
+- **Unknown ranges** keep `unk_<offset>` (R27). **Unit-private types** (one name, several layouts: `S`, `packet_*`) are defined in their unit (R1).
+- **Inline members:** a constructor, destructor or small virtual that retail keeps as a merged copy is written in its class. What the
+  compiler makes itself (a nested type's, a derived class's empty virtual destructor) isn't declared. One helper has one definition, in its type's header.
+- **After a header change:** `make`, `report -d`, `headertest`, and `port` for the other games.
+- **Data:** a global gets its definition in the unit that owns it (`globals` infers it from the layout), with retail's name and type.
+  Compiler-made data (string pools, `@N`, switch tables, `__sinit_`) has no name in source.
 
 ## Workflow
 
 1. Pick a unit; `scaffold` it if it has no source yet.
-2. For each function, in binary order: read `disasm`, `lines` (once a body compiles: how many statements the original has
-   and which code belongs to each), `dwarf1 func` (locals, their registers: the local census
-   is **complete**: MW records every local of every scope, inner blocks flattened into one list (two `int i`
-   from two loops show twice); a function retail lists with no locals had none, so a local the source adds is
-   invented, even inside a `case` or loop block (`census` checks it). MW records **no** entry for an inlined
-   helper's locals and parameters, a local never used, or a small
-   array or struct it promotes to registers (two members loaded on one retail line can be such a struct copied whole): so a value retail computes with no local to hold it usually lives in an inline
-   helper, and a local retail does record was used. When that use left no trace in the bytes, declare it with a
-   neutral initializer (`int cnt = 0;`, or the cast of the parameter it names) and a comment saying the debug info
-   records it and nothing reads it; a specific guessed value (`n = maxX - 1`) is invention: MATCH-PENDING; the listing runs from
-   the last declared to the first, so declare them in its reverse; a local recorded in `v0` while the code keeps it in a
-   saved register was set from an inline function's result), callers and callees through the relocations.
-3. Write the body inside its `NON_MATCHING` block; iterate with `match -n UNIT` and `diff -n` (`put`
-   writes several bodies at once).
-4. When `match -n` lists it as `MATCH`: move the function out of the `#ifdef` (`unpark`), drop the scaffold's register
-   notes on the locals (`// v0`, `// sp+80`: working evidence, not source), commit, run `rules`, then finish the
-   source (`matcher`, "Finish the source").
-5. When it stops improving: `diff -n -r` for its structure, then classify it from `diff`'s last line (`wall-identifier`) and fix the earliest class that
-   differs: call set, then control flow, then size/frame, then register/schedule. Look for a missing helper
-   (`helper-recovery`; `helpers` finds the ones that exist) before anything else; `permute` only a register/schedule residue.
-6. Stop when the remaining difference is bounded by evidence: leave the body parked with its measured note
-   (Code-rules profile, "parking"). A wall is a written body whose last difference no source spelling has
-   explained yet; an empty body is unwritten work, not a wall.
-7. A header change (a member retyped, a missing declaration) goes in the module's header; check with
-   `headertest`, and run `build` (the change reaches every unit that includes it: inline context moves). Shared
-   headers belong to the orchestrator during parallel lanes (Lanes). Most globals are already declared (in the defining
-   module's header, placed by `declare-globals`); `build/globals-left.txt` lists the ones that aren't, and why.
+2. For each function, in binary order, read `disasm`, its relatives (`clones`), `dwarf1 func`, and its callers and callees. **The local census is
+   complete:** MW records every local of every scope, so one the source adds is invented. It records none for an inlined helper's locals and
+   parameters, a local never used, or a small array kept in registers: a value with no local usually lives in an inline helper. When a recorded
+   local's use left no trace, give it a neutral initializer and the comment `// the debug info records it; nothing reads it`; a specific guessed
+   value is invention.
+3. Write the body inside its `NON_MATCHING` block; iterate with `match -n` and `diff -n`.
+4. On `MATCH`: `unpark`, drop the scaffold's register notes, commit, `rules`, then finish the source (`matcher`).
+5. When it stops improving, fix the earliest class that differs: call set, control flow, size/frame, then register/schedule. Look for a
+   missing helper before anything else; `permute` only the last class.
+6. Stop when the rest is bounded by evidence: park it with its measured note. A wall is a written body whose last difference no source spelling has
+   explained yet; an empty body is unwritten work.
 
 ### Which tool, when
 
-The step on the left has a tool: use it rather than reading by hand or writing a script.
-
 | at this point | run |
 |---|---|
-| starting a unit | `clones UNIT` (a lane has it in `build/lane-clones.txt`): port a matched relative before writing from nothing; `census -p UNIT` if it already has parked bodies |
-| first bodies compile | `flags UNIT`, then `flags -w` |
-| a long function | its draft in `build/drafts/`; `disasm -c` for reading |
-| what a table, string or constant holds | `dump`; `lit` for an anonymous `@N` |
-| what an argument or a return value means | `xref SYMBOL`, then read a matched caller |
-| before writing any inline helper | `helpers WORD...`; `lines` says whether the original called one there (one retail line, not several) |
-| a body differs | `diff -n -r` (structure) first, then `lines` (are these the original's statements?), then `locals` (which locals swapped; one in `v0` in retail only: a missing inline call, look there first), the word table last |
-| two or more spellings to try | one `variants` batch, never edit-and-`match` in a loop, nor a script that writes the SPEC |
+| starting a unit | `clones UNIT`; `census -p UNIT` if it has parked bodies; `flags UNIT` once the first bodies compile |
+| before writing any inline helper | `helpers WORD...`; `lines` says whether the original called one there |
+| a body differs | `diff -n -r`, then `lines`, then `locals`; the word table last. Then the sign in `docs/compiler-notes.md` |
+| any open function, before trying spellings | `sister jp2`, `jp1` and `jp3`: is it the same there, or an earlier wording? |
+| two or more spellings to try | one `variants` batch (`-j`), never edit-and-`match` in a loop |
 | what the compiler does with a construct | `probe` |
-| any open function, before trying spellings | `sister jp2`, `sister jp1` and `sister jp3`: is it the same there, or an earlier wording? Then `variants -j`: the right spelling fits both compilers |
-| only registers differ | `regs` first: which local has to move, and what the records rule out; then `lines` until no `S`, `O` or `-` row is left unexplained, `census -p`, `locals`, `variants -d`, then `permute` once the source-shape checklist is done |
+| only registers differ | `locals -o`, `regs`, `lines` until no row is unexplained, `variants -d`, then `permute` |
 | only float constants load in another order | `uninit UNIT SYMBOL` |
 | `a2` where ours has `a0`, near a float-to-int conversion | `helperregs UNIT` |
-| a body whose locals are declared in another order | `locals -o UNIT` (`build/lane-order.txt`), before any other register work |
-| an accessor is suspected, or a finishing pass | `locals -m UNIT` (`build/lane-records.txt`): the matched sisters that lack it too; the right one clears its records there and keeps every match |
-| a park note to write or change | `put UNIT` with an `@@ SYMBOL NOTE` line and no body, never `sed` |
-| before parking | every row above that fits the difference has been run; the note says what differs |
+| a park note | `put UNIT` with an `@@ SYMBOL NOTE` line and no body, never `sed` |
 | the unit is done | `unpark -a UNIT`, `rules`, `walls -w UNIT` |
+| a matched function, for the original's wording | `declorders -m`, `lines -m`, `nestifs`, `locals -m`, `sister -m`, `census -o`: a change is better when it stays exact, clears a row and brings Vol. 2 (`variants -j`) no further away |
 
-## Data
+### The stall limit
 
-A defined global gets its real definition in the unit that owns it (`globals` infers the unit from the data
-layout), with retail's name and type; `fcheck -d` checks its bytes. Compiler-generated data (string pools,
-`@N` float constants, switch tables, `__sinit_` records) is the compiler's: no source names it. A `__sinit_` function
-comes out once the unit's globals and its includes are right (`namemsg.h` for the desktop messages' tables).
+`diff`, `match`, `variants` and `regs` enforce it; `tools/build/stall list` shows the state (`build/stall.tsv`, per checkout).
 
-## Inline members the headers only declare
-
-A constructor, destructor or small virtual that retail keeps as a merged copy (kind `inline`, unit `?`, or a unit that is
-a header) is written in its class, not declared and left: a nested type's constructor and destructor are the compiler's
-own (declare neither), an empty virtual destructor of a derived class likewise, a body goes in the class. In an engine
-header plainly too: those are precompiled (Toolchain, "The engine headers were precompiled"). `check` lists the targets no unit writes.
+- **A round** is one change of the function's compiled code, or one `variants` batch. **The count** is the words left unpaired when both sides are
+  lined up by content, so it can fall while `N of M words` stands still.
+- **Six rounds in a row without a lower count** (`lane start --stall N`) stall the function: the tools then show only its best count. Park it with its
+  note and move on; a lower count reopens it.
+- **A new lead** reopens it once: `tools/build/stall lead SYMBOL "<the lead>"`. It comes from outside the function's own trial and error (a helper seen
+  elsewhere, a type fact, unused debug info); another spelling never is one. More leads go into the report: only the orchestrator runs `stall reopen`.
+- **There is no way round it.** Trying variants of a stalled function by any other route breaks the limit; header and helper trials go through `variants` too.
+- **A verdict is a lead, not a fact.** "Ruled out" holds for the source and the test it was made with, which the note names; when either has
+  changed, it may be tried again.
+- **Searches are short in a lane:** `permuter` and `uninit` stop after 200 seconds on a `lane-*` branch, because a worker's prompt cache lasts 5 minutes. Never
+  end a turn or `sleep` to wait for a long job: work on another function.
 
 ## Lanes
 
-Lanes run in git worktrees at `Decomp-slots/slot{1,2,3}`, next to the main checkout, parked at `main` between lanes.
-Lanes run on Sonnet, or on Opus where the user asks for it (Haiku lanes are suspended by the user's ruling).
-One lane owns its units: each one's source, its own module header and its `config/uninit/` table, and its row of `config/flags.tsv`
-(through `flags -w`). A module header that units outside the lane include is shared: the prompt says whether the lane owns it
-(then no match may drop) or the orchestrator does. Every other header stays with the orchestrator: the worker reports a
-change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
-(branch, drafts, function list, relatives) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
-slot parked, branch deleted).
+Lanes run in git worktrees, `Decomp-slots/slot{1,2,3}` next to the main checkout, parked at `main` between lanes; on Sonnet, or on Opus where the user
+asks for it (no Haiku). **A lane starts only on the user's go-ahead.** `lane start` makes the branch, the function list and the leads (`build/lane-*.txt`);
+`lane merge` rebases, reruns every check, refuses a lost match (here or in another game) and fast-forwards `main`.
 
-**Findings file.** `lane start` makes `notes/lanes/NAME.md` in the slot. The worker writes each conclusion there before it starts
-the next function, and commits it with the work: the function, the conclusion, its evidence and the commit, what was ruled out
-and by which test, what was not checked. A replacement worker reads it first. After the merge the orchestrator moves what stays
-useful into park notes and this file; `main` keeps no lane log.
-
-**Passes.** The orchestrator skill's passes apply to every lane.
-1. **Plain matching:** a unit with no source, or a unit's unwritten stubs. Every function gets written; work each one
-   until it matches or the remaining difference is bounded by evidence (Workflow, step 6).
-2. **Helper recovery** (`helper-recovery`): after the plain pass merges, and on the user's go-ahead like any lane start, the
-   same worker is resumed on the open functions and the `MATCH-PENDING` ones. A cause shared by several walls (one missing helper) is worth a lane of its own.
-3. **Structural pass**, if still stuck: types and ownership, function boundaries, control structure. Not permutation.
-4. **Finishing pass** (`matcher`, "Finish the source") on the lane's matched functions, in its own commit.
-
-Stop when the worker reports no open structural lead. Parked functions (walls, `MATCH-PENDING`, unwritten stubs) get
-lanes for passes 2 to 4. A lane may run `permute` on a diagnosed register/schedule residue; `overnight` covers the
-rest without AI. A worker prompt holds the slot and branch, "read `AGENTS.md` first", the skill to start with, the
-goal and the lane's function list, what the other lanes and the orchestrator own, and the working rules; the checks
-run once, at merge. A worker that runs something in the background waits for its completion notice, never with
-`tail --pid=$(pgrep -f ...)`: the pattern finds the waiting shell itself. The lane's report is the two numbers, one line per open function, and what was not checked. A cause that can
-occur elsewhere is searched for in the whole project after the merge, and its hits become a lane.
+- **Ownership:** a lane owns its units' source, module headers, `config/uninit/` tables and rows of `config/flags.tsv` (through `flags -w`). A header that other
+  units include belongs to the orchestrator unless the prompt gives it to the lane; so do `tools/`, `config/` and the Makefile. The worker reports a change it needs there.
+- **Findings file:** `notes/lanes/NAME.md`, made by `lane start`. Each conclusion goes in before the next function starts, committed with the
+  work: the function, the evidence, what was ruled out and by which test, what was not checked. A replacement worker reads it first. After the
+  merge the orchestrator moves what stays useful into park notes, `docs/compiler-notes.md` or this file; `main` keeps no lane log.
+- **Passes** are the orchestrator skill's: plain matching, helper recovery, structural, finishing (in its own commit). Stop when no structural lead is open.
+- **The prompt** holds the slot and branch, "read `AGENTS.md` first", the skill, the goal and function list, what others own, the findings file and the working
+  rules. **The report** is the two numbers, one line per open function, and what was not checked.
+- A cause that can occur elsewhere is searched for in the whole project after the merge.
 
 ## Repository hygiene
 
-- `iso/`, `compilers/`, `tools/bin/`, `tools/binutils/`, `tools/ghidra/`, `tools/permuter/`, `build/`, `tools/build/`:
-  never committed.
-- Worker worktrees symlink `iso`, `compilers`, `tools/bin`, `tools/binutils`, `tools/permuter` and `tools/ghidra` to the
-  main checkout. Stage files by
-  name (`git add src/... include/...`), never `git add -A tools` or `git add .`: a committed symlink, once merged,
-  replaces the main checkout's real directory and deletes the downloaded toolchain.
+- Never committed: `iso/`, `build/`, `tools/build/` and the downloaded toolchains. Worktrees hold symlinks to them, so stage files **by name**, never
+  `git add .` or `-A tools`: a merged symlink deletes the real directory. The repository is public: no local paths or user names.
 - Commit messages name the change: `match: ccLayer::Del`, `tools: ...`, `include: ...`.
-- Source comments explain the code: markers, codegen constraints, `RULE-EXCEPTION`s, banners, why a block exists,
-  the original's quirks. No history, scores, dates or campaign notes (a park note's measured word count is
-  evidence, kept current).
-- Generated output goes in `build/` (ignored); tool inputs in `config/`.
-- A new tool is written in C (`tools/src/`), or in bash where it only joins existing ones. No Python.
+- Source comments explain the code: markers, codegen constraints, banners, why a block exists, the original's quirks. No history, scores or dates.
+- Generated output goes in `build/`, tool inputs in `config/`. A new tool is written in C, or in bash where it only joins existing ones; no Python. Its header
+  comment is its manual (`-h`): keep it current instead of describing the tool here.
 - A check that tested nothing has failed: read its count, not only its verdict.
-- Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's
-  checks (`pin_check.sh`, `headertest`, the gate). Claim a match only from `match`'s result and `check`'s
-  `GATE OK`.
-- Running the game in an emulator is allowed when the static evidence (disassembly, debug info, relocations)
-  can't settle a question, such as what a value holds at run time. It is a last resort, not a routine step.
-- A decompiler (Ghidra or similar) is allowed for a first draft when it saves effort over reading the
-  disassembly by hand. Its output is a draft: names, types and locals still come from the debug info, and none
-  of its placeholders (`iVar1`, `local_10`) or casts survive into the source.
-- Pushing to `origin` (GitHub): only `main`, with `lane push`, whenever `main` reaches a state `check` passes:
-  after each lane merge or batch of orchestrator commits. Lane branches stay local. Anything else is the user's call.
+- Matching work runs no test suites: comparing with retail is the verification. Tooling changes run that tool's checks (`pin_check.sh`, `headertest`, the gate).
+- A decompiler gives a first draft only: names, types and locals come from the debug info, and none of its placeholders or casts survive.
+- An emulator is a last resort, for what the static evidence can't settle.
+- Only `main` is pushed, with `lane push`, whenever `check` passes on it. Anything else is the user's call.
