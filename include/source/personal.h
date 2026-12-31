@@ -23,6 +23,9 @@ class ccAI
 public:
     // invented name: both levelOld stores in spc.cpp go through it
     void SetLevelOld( short l ) { levelOld = l; }
+#if GAME >= 2
+    void receiveDamage( int dmg );
+#endif
     int IsHPUnderRate( ccChar *cp, float rate );
     void ChatMessageLevelDown();
     int CureOtherSPC( int sid );

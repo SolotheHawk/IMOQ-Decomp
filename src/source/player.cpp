@@ -214,7 +214,11 @@ ccPlayer::ccPlayer( int listNum )
         if ( game->areaPrev == 0 )
         {
             info = worldman->GetEventAreaInfo();
+#if GAME >= 2
+            if ( ccCheckGtHack() && gateHackingOutID != -1 )
+#else
             if ( ccCheckGtHack() && gateHackingOutID != -1 && volumeNum < 4 )
+#endif
             {
                 ghoFlag = 1;
                 SetActNum( 24 );
@@ -1253,19 +1257,30 @@ void ccPlayer::AnimCtrl()
         int waitTime;
         int startTime;
         int endTime;
+#if GAME >= 2
+        int anmTime;    // invented name: when the motion starts
+#endif
         float t = 0.0f;
 
         if ( worldman->warpFlag )
         {
             waitTime = 0;
             startTime = 20;
+#if GAME >= 2
+            endTime = 50;
+            anmTime = 60;
+#else
             endTime = 40;
+#endif
         }
         else
         {
             waitTime = 30;
             startTime = 50;
             endTime = 70;
+#if GAME >= 2
+            anmTime = endTime;
+#endif
         }
         if ( actCnt == waitTime )
         {
@@ -1278,7 +1293,11 @@ void ccPlayer::AnimCtrl()
                 effTransfer( this );
             }
         }
+#if GAME >= 2
+        else if ( actCnt > anmTime )
+#else
         else if ( actCnt > endTime )
+#endif
         {
             anmFlag = 1;
             if ( ghostFlag )
@@ -1435,6 +1454,9 @@ static void Influence( ccChar *p )
         {
             hp = 0;
         }
+#if GAME >= 2
+        plw.pw->ai->receiveDamage( p0 );
+#endif
         if ( hp <= 0 || pw->affectType == 1 )
         {
             if ( ccSkillCheck( pw ) == 1 )
