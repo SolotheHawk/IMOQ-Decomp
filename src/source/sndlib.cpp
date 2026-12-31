@@ -2317,6 +2317,23 @@ void wavPlay()
         vBank.ofs = vdata->ofs;
         vBank.siz = vdata->siz;
         vBank.mode = bgmParam[ccSnd->wavCode][0];
+#if GAME >= 2
+        // retail's two arms are the same
+        if ( ccSnd->outputMode )
+        {
+            if ( ccSnd->wavCode == 7 )
+            {
+                vBank.mode |= 0x10;
+            }
+        }
+        else
+        {
+            if ( ccSnd->wavCode == 7 )
+            {
+                vBank.mode |= 0x10;
+            }
+        }
+#endif
         volume = bgmParam[ccSnd->wavCode][1];
         volL = volume >> 16;
         volR = volume & 0x7fff;
@@ -2325,7 +2342,18 @@ void wavPlay()
         vBank.vol = ( volL << 16 ) + volR;
         strcpy( vBank.fName, "cdrom0:\\VOICE\\" );
         strcat( vBank.fName, "BGM.BIN" );
+#if GAME >= 2
+        if ( ccSnd->wavCode != 7 )
+        {
+            sewordCmd( 0x80f0, (int)&vBank );
+        }
+        else
+        {
+            sewordCmd( 0x80e0, (int)&vBank );
+        }
+#else
         sewordCmd( 0x80f0, (int)&vBank );
+#endif
         break;
 
     case 288:
