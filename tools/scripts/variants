@@ -113,6 +113,7 @@ echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)$j"
 read -r best name _ < "$W/+all"
 if [ -n "$write" ]; then
   if [ "$best" -ge 99998 ] || grep -q '  breaks ' "$W/+all"; then echo "variants: $write not written"; exit 1; fi
+  if [ "$best" -gt 0 ] && grep -qxF "$s" "$W/+match"; then echo "variants: $write not written: $s matches as it stands"; exit 1; fi
   cat "$W/+write" > "src/$u"; echo "written: $write into src/$u"
   if [ -d "$W/$write/include" ]; then
     (cd "$W/$write" && find include -type f) | while read -r h; do cat "$W/$write/$h" > "$h"; echo "written: $h, which $(grep -rlF "\"${h#include/}\"" src include | grep -c .) files include: make, then report"; done
