@@ -845,11 +845,25 @@ void ccFellow::Action()
             {
             case 0:
                 SetActNum( 1 );
-                IdleChat();
+                if ( ai && game->area && game->inBattle != 1 && GetGhostFlag() == 0 )
+                {
+                    ccAISysMsgDeleteDelay( 0x10015, CheckSysMsgID(),
+                                           CheckSysMsgID() );
+                    ccAISysMsgSendP( 0x10015, -1, CheckSysMsgID(),
+                                     CheckSysMsgID(), 0,
+                                     ( rand() >> 3 ) % 3 * 11, -1, this );
+                }
                 break;
             case 2:
                 SetActNum( 3 );
-                IdleChat();
+                if ( ai && game->area && game->inBattle != 1 && GetGhostFlag() == 0 )
+                {
+                    ccAISysMsgDeleteDelay( 0x10015, CheckSysMsgID(),
+                                           CheckSysMsgID() );
+                    ccAISysMsgSendP( 0x10015, -1, CheckSysMsgID(),
+                                     CheckSysMsgID(), 0,
+                                     ( rand() >> 3 ) % 3 * 11, -1, this );
+                }
                 break;
             }
         }
@@ -867,14 +881,36 @@ void ccFellow::Action()
         case 19:
         case 20:
         case 21:
-            SettleMotion();
+            if ( moveFlag )
+            {
+                SetActNum( 5 );
+            }
+            if ( stopFlag )
+            {
+                SetActNum( 0 );
+            }
             armsEffectSW = 0;
-            EndSkillMotion();
+            restraintSW = 0;
+            trajectorySW = 0;
+            pauseSW = 0;
+            atkDellay = 70 + ( ( rand() >> 3 ) & 0x1f );
+            atkAnmCnt = 0;
             break;
         case 15:
         case 16:
-            SettleMotion();
-            EndSkillMotion();
+            if ( moveFlag )
+            {
+                SetActNum( 5 );
+            }
+            if ( stopFlag )
+            {
+                SetActNum( 0 );
+            }
+            restraintSW = 0;
+            trajectorySW = 0;
+            pauseSW = 0;
+            atkDellay = 70 + ( ( rand() >> 3 ) & 0x1f );
+            atkAnmCnt = 0;
             break;
         case 1:
             SetActNum( 2 );

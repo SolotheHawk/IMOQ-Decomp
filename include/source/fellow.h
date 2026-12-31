@@ -58,33 +58,6 @@ public:
             }
         }
     }
-    void IdleChat()
-    {
-        if ( ai && game->area && game->inBattle != 1 && GetGhostFlag() == 0 )
-        {
-            ccAISysMsgDeleteDelay( 0x10015, CheckSysMsgID(), CheckSysMsgID() );
-            ccAISysMsgSendP( 0x10015, -1, CheckSysMsgID(), CheckSysMsgID(), 0, ( rand() >> 3 ) % 3 * 11, -1, this );
-        }
-    }
-    void SettleMotion()
-    {
-        if ( moveFlag )
-        {
-            SetActNum( 5 );
-        }
-        if ( stopFlag )
-        {
-            SetActNum( 0 );
-        }
-    }
-    void EndSkillMotion()
-    {
-        restraintSW = 0;
-        trajectorySW = 0;
-        pauseSW = 0;
-        atkDellay = 70 + ( ( rand() >> 3 ) & 0x1f );
-        atkAnmCnt = 0;
-    }
 
     unsigned char followSW : 1;                  // 0x200
     unsigned char targetFlag : 1;                // 0x200

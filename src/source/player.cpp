@@ -977,16 +977,32 @@ void ccPlayer::AnimCtrl()
         case 19:
         case 20:
         case 21:
-            SettleMotion();
+            if ( moveFlag )
+            {
+                SetActNum( 5 );
+            }
+            if ( stopFlag )
+            {
+                SetActNum( 0 );
+            }
             armsEffectSW = 0;
-            EndSkillMotion();
+            restraintSW = 0;
+            trajectorySW = 0;
             break;
         case 15:
         case 16:
         case 17:
         case 18:
-            SettleMotion();
-            EndSkillMotion();
+            if ( moveFlag )
+            {
+                SetActNum( 5 );
+            }
+            if ( stopFlag )
+            {
+                SetActNum( 0 );
+            }
+            restraintSW = 0;
+            trajectorySW = 0;
             break;
         case 24:
             SetActNum( 23 );
