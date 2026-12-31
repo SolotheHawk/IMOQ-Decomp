@@ -84,3 +84,8 @@ Fixed: GetParam (strFlag), ccLayer::GetActive (alp), ccParticleCtrl::GetTop (gp)
 both invented; ForceField::Calc's case 2 radius is `f2` and the drag test's speed `rr` (ours had them swapped).
 Open: GenerateParticle `i` (retail empty, ours a2). Tried by `locals`: header split in two statements, a GetPMax
 accessor.
+
+## particle.cpp unread
+MainStr DISP_FC/RANGE_T/NO_DISP_FC: given Main's values (sister declares the same three, with the same eight-line
+opening before `ccEff *tex`; effect.cpp's MainStr is written the same way). Unexplained: ccThParticle `num`, the
+condition effect's tx3, tx4, ffp0-ffp3.
