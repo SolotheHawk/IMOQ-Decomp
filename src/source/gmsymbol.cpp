@@ -411,6 +411,17 @@ unsigned char ccGimSymbol::main()
     return ret;
 }
 
+// invented name: places the symbol's light at its effect, flickering (symMain
+// and objMain have it on one retail line)
+inline void ccGimSymbol::symAddLight()
+{
+    lgt->intensity = 1.0f + ccRandF( 0.2f );
+    ccTransPosFW2LW( effPos, effPos );
+    lgt->SetTransMatrix( effPos );
+    ccAddLight( lgt );
+    lgtFlag = 1;
+}
+
 /*
 ================
 ccGimSymbol::symMain
@@ -430,11 +441,7 @@ unsigned char ccGimSymbol::symMain()
     }
     if ( actNum != 2 )
     {
-        lgt->intensity = 1.0f + ccRandF( 0.2f );
-        ccTransPosFW2LW( effPos, effPos );
-        lgt->SetTransMatrix( effPos );
-        ccAddLight( lgt );
-        lgtFlag = 1;
+        symAddLight();
     }
     switch ( actNum )
     {
@@ -505,11 +512,7 @@ unsigned char ccGimSymbol::objMain()
     float expSpd[4];
     float lmat[4][4];
 
-    lgt->intensity = 1.0f + ccRandF( 0.2f );
-    ccTransPosFW2LW( effPos, effPos );
-    lgt->SetTransMatrix( effPos );
-    ccAddLight( lgt );
-    lgtFlag = 1;
+    symAddLight();
     switch ( actNum )
     {
     case 0:

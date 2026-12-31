@@ -45,6 +45,9 @@ public:
     void setFire( int ftype, int fnum );
     unsigned char objMain();
     void symDelLight();
+    // invented name: places the symbol's light at its effect, flickering (symMain
+    // and objMain have it on one retail line)
+    void symAddLight();
     void advanceFire();
     // invented name: asks for the symbol's skill on tp (retail loads tp, then skillID, then this, as for a
     // member helper's argument before its object)
