@@ -337,85 +337,92 @@ void ccBoss08_b::Affect()
     short mhp;
     short p0;
 
-    if ( ( actNum == 22 && ( affectType == 7 || affectType == 9 ) )
-         || ( actForbid != 2 && !lockPlayer ) )
+    if ( actNum != 22 || ( affectType != 7 && affectType != 9 ) )
     {
-        hp = HP;
-        mhp = GetMaxHP();
-        p0 = GetAffectParam( 0 );
-        switch ( affectType )
+        if ( actForbid == 2 )
         {
-        case 1:
-        case 3:
-            _DispDamage( p0 );
-            if ( m_bBarriar )
+            return;
+        }
+        if ( lockPlayer )
+        {
+            return;
+        }
+    }
+    hp = HP;
+    mhp = GetMaxHP();
+    p0 = GetAffectParam( 0 );
+    switch ( affectType )
+    {
+    case 1:
+    case 3:
+        _DispDamage( p0 );
+        if ( m_bBarriar )
+        {
+            m_lifeCounter--;
+            if ( m_lifeCounter <= 0 )
             {
-                m_lifeCounter--;
-                if ( m_lifeCounter <= 0 )
-                {
-                    ChangeAction( 14, 2, 4 );
-                }
-                else
-                {
-                    m_anmBarrier->SetAnm( ccsc, (char *)boss08DmgBarriar, 0 );
-                    m_flashBarrierFlag = 1;
-                    ccSeOn3D( 99, pos );
-                }
+                ChangeAction( 14, 2, 4 );
             }
-            else if ( p0 >= 0 )
+            else
             {
-                DispHitMark( affectPerson );
-                hp -= p0;
-                if ( hp > 0 )
+                m_anmBarrier->SetAnm( ccsc, (char *)boss08DmgBarriar, 0 );
+                m_flashBarrierFlag = 1;
+                ccSeOn3D( 99, pos );
+            }
+        }
+        else if ( p0 >= 0 )
+        {
+            DispHitMark( affectPerson );
+            hp -= p0;
+            if ( hp > 0 )
+            {
+                if ( m_patMode == 0 )
                 {
-                    if ( m_patMode == 0 )
+                    if ( hp <= mhp / 2 )
                     {
-                        if ( hp <= mhp / 2 )
-                        {
-                            SetPatternMode( 1 );
-                        }
-                    }
-                    if ( hp <= mhp / 5 )
-                    {
-                        m_reserveSetupBarrier = 1;
-                        m_lifeCounter = 50;
+                        SetPatternMode( 1 );
                     }
                 }
-                HP = hp;
-            }
-            break;
-        case 7:
-        case 9:
-            _DispRecover( p0 );
-            hp += p0;
-            if ( hp > mhp )
-            {
-                hp = mhp;
+                if ( hp <= mhp / 5 )
+                {
+                    m_reserveSetupBarrier = 1;
+                    m_lifeCounter = 50;
+                }
             }
             HP = hp;
-            break;
-        case 13:
-            ChangeAction( 11, 2, 4 );
-            affectType = 0;
-            HP = mhp / 10;
-            maxHP = mhp / 10;
-            ccSetBossPP( (ccBossParam *)personality, -1 );
-            ( (ccBossParam *)personality )->PPcount = 0;
-            break;
-        case 5:
-            stop = 1;
-            break;
-        case 6:
-            stop = 0;
-            break;
-        case 2:
-        case 4:
-        case 8:
-        case 10:
-        case 20:
-        case 0:
-            break;
         }
+        break;
+    case 7:
+    case 9:
+        _DispRecover( p0 );
+        hp += p0;
+        if ( hp > mhp )
+        {
+            hp = mhp;
+        }
+        HP = hp;
+        break;
+    case 13:
+        ChangeAction( 11, 2, 4 );
+        affectType = 0;
+        HP = mhp / 10;
+        maxHP = mhp / 10;
+        ccSetBossPP( (ccBossParam *)personality, -1 );
+        ( (ccBossParam *)personality )->PPcount = 0;
+        break;
+    case 5:
+        stop = 1;
+        break;
+    case 6:
+        stop = 0;
+        break;
+    case 2:
+    case 4:
+    case 8:
+    case 10:
+    case 20:
+    case 0:
+        break;
     }
 }
 
