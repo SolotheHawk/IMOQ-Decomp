@@ -1,0 +1,51 @@
+# lane effects-32: findings
+
+One entry per conclusion: function, conclusion, evidence and commit, ruled out by which test, not checked.
+
+## strdemo: `tim` (15 Func_str*, Func_str9001sub)
+Fixed. Retail records tim in a saved register, ours left it empty. Cause: ccScFade_sc::Fade/Entry took `int t` and the
+frames left came from a two-argument helper (ccFramesLeft), whose result the compiler merges tim into. With
+`unsigned int t` and two getters (ccGetFrameEnd, ccGetFrameNow, invented, static inline in strdemo.cpp) every record
+agrees and every function is exact. Ruled out by build + `locals`: plain difference (loads in the wrong order), one
+getter only (registers swapped), written-out fade, `int tim`, declaration first/in a block (tim stays empty).
+Elsewhere: ccStream has no frameNow/frameEnd accessor; libccs2.h (not mine) is where GetFrameEnd/GetFrameNow belong.
+
+## strdemo: SetObj `l_tbl`
+Fixed: set from the new accessor ccEventObj::Tbl() (invented), also used at `evobj->Tbl()->type`; record clears.
+
+## strdemo: unread rn/fd/bs/br/sd reads
+Genuine: every stage thread fetches the controller's effects, used or not; Vol. 1 records the same ones empty
+(`sister -l jp1`) and in Func_str9001 uses them where the body now sits in Func_str9001sub. Left.
+
+## strdemo: `opa` (ccObjPartCreate0580::Ctrl, ccEffPart0580::Create)
+Unexplained: retail records it at sp+frame (no storage) in both Vol. 1 and ours; `lines` shows no free line. Left.
+
+## strdemo: Ctrl `num` record (open)
+Retail's line 3191 holds birthCnt1/birthCnt2/rnum/num, and num is recorded empty. A helper returning
+`(birthCnt1 >> 12) + rnum` clears the record and is exact, but it exists only for the record: not applied. Tried by
+build + `locals`: a helper with rnum inside (not exact), a >>12 helper, swapped operands, `num +=` (record unchanged).
+
+## bosseff: records (manager, splines, MagicalBall, HellSpecialExpress, StarDustFlash)
+Fixed, every one exact and every record agreeing (`locals -m`): tbl via ccBossEffManager::GetEffTbl, mode via
+ccBossEffCinemaFade::GetMode, T2 via a square (ccSq), trans via ccAnmGetTp, abgr/scale via ccGetBossBlurColor/Scale,
+StarDustFlash's v via GetEScale. StarDustFlash also had a second v (case 3: the rise of a star, two statements on two
+retail lines; Vol. 1 has its own v there). Helper names invented. Not found: the form of the m_cp rise above it
+(two retail lines; `v = ...; m_cp[2] += v;` with either v is 2 words off).
+
+## bosseff: locals left as they are
+- LightningMissile::Draw `Spoint`, Phantom::Draw `vR` (retail only; recorded without storage): unexplained.
+  `float x = 0.0f;` emits code (both DIFF); a dead copy of another value is exact but nothing says which.
+- BrightMagicSquare ctor `n` (record v0, ours v1; retail has `n = i / 2; interval = n * 10;` on one line): open. A
+  halving inline clears the record and is exact, but nothing but the record suggests it; not applied. Ruled out by
+  `locals`: `interval = ( n = i / 2 ) * 10`.
+
+## bosseff: Thunderbolt ctor `PlaStr`
+Fixed: `PlaStr = "particle"; Effccsc = ccStream::GetCCSAdrs( PlaStr );` Evidence: effect2's
+ccThunderBoltElement ctor is the same code and does exactly that; retail has free lines between `CmpStr = ...` and the
+load; record and bytes unchanged.
+
+## bosseff: declared-and-unused strings and counters
+ClutFlg (SamonRing), ANMSTR, CMPSTR (Blaze, Meteorite), CmpStr (MagicalBall::InitData), Meteorite Draw's
+Spoint/Tpoint/killgp*, Meteo2::Move `v`, Transform `index`, Thunder3 `tbl`, BrightMagicSquare `height`: recorded
+without storage here and in Vol. 1 where it has the function (`sister -l jp1`). Unexplained, left.
+RockTower `cnt`: retail keeps `m_actCount++`'s old value in a register that nothing reads: genuine.

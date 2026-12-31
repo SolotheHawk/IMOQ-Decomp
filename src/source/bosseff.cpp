@@ -1867,7 +1867,7 @@ ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, sh
 {
     ccClutChunk *old;
     ccClutChunk *tempChunk;
-    char *PlaStr = 0; // the debug info records it; nothing reads it
+    char *PlaStr;
     char *CmpStr;
     char *CLUT;
     char *CLUTSTR;
@@ -1924,7 +1924,8 @@ ccBossEffThunderbolt::ccBossEffThunderbolt( float *vec, int SetTime, int Ran, sh
         break;
     }
     CmpStr = "CMP_x012";
-    Effccsc = ccStream::GetCCSAdrs( "particle" );
+    PlaStr = "particle";
+    Effccsc = ccStream::GetCCSAdrs( PlaStr );
     EffCmp = new ccClump( Effccsc, CmpStr );
     EffCmp->Duplicate( 0x2000 );
     tempChunk = (ccClutChunk *)Effccsc->GetChunk( CLUTSTR );
