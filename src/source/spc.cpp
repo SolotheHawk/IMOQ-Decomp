@@ -1648,6 +1648,19 @@ void ccGetStartPositions( int f1, int f2, int f3 )
     }
 }
 
+// invented name: gives the character its AI
+inline void ccSpcChar::SetAI( ccAI *a )
+{
+    ai = a;
+    ai->bodyPtr = this;
+    ai->SetLevelOld( base->level );
+    ai->ChangeMode( 1, 1 );
+    if ( CheckBootStatus() & 4 )
+    {
+        ai->ManualMode();
+    }
+}
+
 /*
 ================
 ccSPC::Reboot
@@ -1684,14 +1697,7 @@ void ccSPC::Reboot()
             sp = ccSpcStart[( spcID & 0xffff )]( i, 0 );
             registry[i].charPtr = sp;
             ap = new ccAI( ( spcID & 0xffff ) );
-            sp->ai = ap;
-            sp->ai->bodyPtr = sp;
-            sp->ai->SetLevelOld( sp->base->level );
-            sp->ai->ChangeMode( 1, 1 );
-            if ( sp->CheckBootStatus() & 4 )
-            {
-                sp->ai->ManualMode();
-            }
+            sp->SetAI( ap );
         }
     }
     SetParty();
@@ -1957,14 +1963,7 @@ ccChar *inviteSpc( int spcID )
         if ( ( spcID & 0xffff ) )
         {
             ap = new ccAI( ( spcID & 0xffff ) );
-            sw->ai = ap;
-            sw->ai->bodyPtr = sw;
-            sw->ai->SetLevelOld( sw->base->level );
-            sw->ai->ChangeMode( 1, 1 );
-            if ( sw->CheckBootStatus() & 4 )
-            {
-                sw->ai->ManualMode();
-            }
+            sw->SetAI( ap );
             ap->inviteFlag = 1;
             ap->actType = 95;
             ap->arrivalChatCnt = -1;

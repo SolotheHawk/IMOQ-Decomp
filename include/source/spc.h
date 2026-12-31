@@ -36,6 +36,9 @@ public:
     int CheckBootStatus();
     int HitCheck( float *movePos );
     void SetActNumOld( int n );
+    // invented name: gives the character its AI (Reboot and inviteSpc have it
+    // on one retail line)
+    void SetAI( ccAI *a );
     void StartArmsEffect( int sid );
     void ManualModeAI( int ev );
     void EquipWeapon();
