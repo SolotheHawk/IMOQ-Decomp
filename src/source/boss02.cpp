@@ -464,6 +464,9 @@ void ccBoss02::Action()
         {
         case 0:
             LockPlayer( 0 );
+#if GAME >= 2
+            ccMenu->SetForbid( 1 );
+#endif
             slv = (ccBoss02Slave *)slaveCtrl[0];
             slv->EnemyAttackStream( MonsterID );
             actProccess = 1;
@@ -526,6 +529,12 @@ void ccBoss02::Action()
                     MonsterID = 0;
                 }
                 ChangeAction( 0, 1, 4 );
+#if GAME >= 2
+                if ( _g_bossEffManager )
+                {
+                    _g_bossEffManager->OffCinemaMode();
+                }
+#endif
             }
             break;
         }
