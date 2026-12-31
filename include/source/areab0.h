@@ -38,6 +38,9 @@ public:
 #endif
     int stageSW;                                 // 0x2b0
     int layerSw;                                 // 0x2b4
+#if GAME >= 2
+    int unk_2bc;    // the later games allocate 4 bytes more (WORLD_MAN::GO)
+#endif
 };
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)

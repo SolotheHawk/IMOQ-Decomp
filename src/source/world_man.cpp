@@ -61,7 +61,10 @@ public:
 class ROOTTOWN06 : public ROOTTOWN
 {
 public:
+    ROOTTOWN06();
     ~ROOTTOWN06();
+
+    unsigned char unk_1b4[196];    // 0x1b4: retail allocates 0x278 bytes
 };
 #endif
 
@@ -1887,6 +1890,10 @@ void WORLD_MAN::GO( int f )
     effLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
     refLayer = new ccLayer( 30, sysLayer.view );
     refLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
+#if GAME >= 2
+    cloudLayer = new ccLayer( 5, sysLayer.view );
+    cloudLayer->SetViewFrame( 0.0f, 0.0f, 512.0f, 384.0f );
+#endif
     if ( shadow )
     {
         delete shadow;
@@ -1900,10 +1907,12 @@ void WORLD_MAN::GO( int f )
     centerPos[0] = 0.0f;
     centerPos[1] = 0.0f;
     hackFlag = 2;
+#if GAME < 2
     if ( saveData->crisis )
     {
         hackFlag = 3;
     }
+#endif
     flag = f;
     switch ( f )
     {
@@ -1939,6 +1948,11 @@ void WORLD_MAN::GO( int f )
             case 4:
                 roottown = new ROOTTOWN05;
                 break;
+#if GAME >= 2
+            case 5:
+                roottown = new ROOTTOWN06;
+                break;
+#endif
             }
         }
         GateNum = 0;
@@ -2003,6 +2017,13 @@ void WORLD_MAN::GO( int f )
             {
                 world = new WORLD;
                 world->SetHackFlag( hackFlag );
+#if GAME >= 2
+                if ( saveData->CheckEventFlag( 314, 62 ) )
+                {
+                    world->SetHackFlag( 2 );
+                    worldman->hackFlag = 2;
+                }
+#endif
                 world->Init();
                 world->Generate();
             }
@@ -2025,11 +2046,19 @@ void WORLD_MAN::GO( int f )
                 world = new WORLD;
                 world->SetHackFlag( info->flag );
                 worldman->hackFlag = info->flag;
+#if GAME >= 2
+                if ( saveData->CheckEventFlag( 314, 62 ) )
+                {
+                    world->SetHackFlag( 2 );
+                    worldman->hackFlag = 2;
+                }
+#else
                 if ( saveData->crisis )
                 {
                     world->SetHackFlag( 3 );
                     worldman->hackFlag = 3;
                 }
+#endif
                 world->Init();
                 world->Generate();
             }
@@ -2086,6 +2115,11 @@ void WORLD_MAN::GO( int f )
                 case 43:
                     eventmap = new EVENTAREA03;
                     break;
+#if GAME >= 2
+                case 126:
+                    eventmap = new EVENTAREA08;
+                    break;
+#endif
                 default:
                     ccASSERT( 0 );
                     break;
@@ -2105,10 +2139,17 @@ void WORLD_MAN::GO( int f )
             if ( info != 0 )
             {
                 worldman->hackFlag = info->flag;
+#if GAME >= 2
+                if ( saveData->CheckEventFlag( 314, 62 ) )
+                {
+                    worldman->hackFlag = 2;
+                }
+#else
                 if ( saveData->crisis )
                 {
                     worldman->hackFlag = 3;
                 }
+#endif
             }
         }
         if ( !dungeon[game->dungeon] )

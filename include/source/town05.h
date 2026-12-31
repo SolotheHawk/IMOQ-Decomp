@@ -46,6 +46,9 @@ public:
     ccEff * LensFlare[6];                        // 0x23c
     ccStream *effccs;                            // 0x254
     ccClump * bg2[5];                            // 0x258
+#if GAME >= 2
+    int unk_4d8[2];    // the later games allocate 8 bytes more (WORLD_MAN::GO)
+#endif
 };
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
