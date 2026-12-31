@@ -470,6 +470,9 @@ public:
     void Init( ccMmatChunk *chunk );
     void Copy( ccMmat const &orig );
 
+    // invented name: the material (retail's record of lm in ccEnemyL::animTexture)
+    ccMaterial *GetMaterial() { return material; }
+
     ccMaterial *material;                        // 0x00
     unsigned int vertexNum;                      // 0x04
     unsigned short dupFlag;                      // 0x08
