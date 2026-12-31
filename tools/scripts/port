@@ -29,6 +29,7 @@ if [ -n "$table" ]; then
     [ -d "iso/$d" ] || { echo "port: the tables were made with the Japanese Vol. 2 and 3 too (iso/jp2, iso/jp3): without them many names would be lost"; exit 2; }
     donors+=("$(DISC=$d; source tools/scripts/common.sh; echo "$ELF:$PRGS:$FT:$(xref_table)")")
   done
+  set -o pipefail   # a table the tool didn't finish never replaces the old one
   mkdir -p "config/$g"; tools/build/port table "$elf" "iso/$g/DATA" "${donors[@]}" | awk -F'\t' -v OFS='\t' 'FILENAME != "-" { if (!/^#/) sym[$1 $2] = $3; next }
     ($1 $2) in sym && $8 == "new" { $7 = sym[$1 $2]; $6 = $7; sub(/__[0-9QF].*/, "", $6) } 1' "config/$g/names.tsv" - > "$T.tmp" && mv "$T.tmp" "$T"
   exit

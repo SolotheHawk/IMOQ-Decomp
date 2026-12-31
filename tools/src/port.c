@@ -15,7 +15,7 @@
  *
  * table. A function ends at the `jr ra` no branch of its own passes, or where the next called address starts. The linker
  * kept the order of the units, so the game's functions, by address, are lined up with those of a game that has symbols,
- * overlay by overlay (the alignment with the highest total likeness). The best donor gives each function its name, unit
+ * overlay by overlay (the alignment with the highest total likeness), then once more with their calls compared. The best donor gives each function its name, unit
  * and kind. Last column: `same` (every word but the relocated fields), a likeness from 0.50 to 0.99, or `new`.
  *
  * check. Without relocations in the game, a relocated word shows only the final address. So every use of a name must
@@ -152,7 +152,8 @@ static void LoadRels( Game *g, const char *path )
         int o;
         if ( Split( l, c, 5 ) < 4 || ( o = Overlay( c[0] ) ) < 0 ) continue;
         if ( g->nrel == max ) g->rel = realloc( g->rel, ( max = max * 2 + 65536 ) * sizeof( Rel ) );
-        g->rel[g->nrel].o = o; g->rel[g->nrel].addr = strtoul( c[1], NULL, 16 ); g->rel[g->nrel].sym = NULL;
+        c[3][strcspn( c[3], "+\r\n" )] = 0;
+        g->rel[g->nrel].o = o; g->rel[g->nrel].addr = strtoul( c[1], NULL, 16 ); g->rel[g->nrel].sym = strstr( c[2], "_26" ) ? strdup( c[3] ) : "";
         g->rel[g->nrel++].type = strstr( c[2], "_26" ) ? R_MIPS_26 : strstr( c[2], "_32" ) ? R_MIPS_32 : R_MIPS_LO16;
     }
     fclose( f );
@@ -172,7 +173,22 @@ static uint32_t BranchTo( uint32_t w, uint32_t pc )
     return pc + 4 + (int32_t)( (int16_t)w ) * 4;
 }
 
-static uint8_t *g_called[NOV];      /* one byte per word: a jal in the code goes there */
+static uint8_t *g_called[NOV];      /* one byte per word: a jal in the code goes there, or a j that leaves its function (a last call) */
+
+/* a j ahead over code that nothing ends stays in its function (sceVu0RotMatrixX) */
+static int JumpsInside( const Img *m, uint32_t from, uint32_t to )
+{
+    uint32_t a;
+    int code = 0;
+    if ( to <= from || to - from > 0x1000 ) return 0;
+    for ( a = from + 8; a < to; a += 4 )
+    {
+        uint32_t w = rd32( m->b + ( a - m->base ) );
+        if ( w == 0x03e00008 || w >> 26 == 2 ) return 0;
+        code |= w != 0;
+    }
+    return code;
+}
 
 static void MarkCalls( Game *g, int o, uint32_t from, uint32_t to, uint32_t *mainEnd )
 {
@@ -181,7 +197,8 @@ static void MarkCalls( Game *g, int o, uint32_t from, uint32_t to, uint32_t *mai
     {
         uint32_t w = rd32( g->img[o].b + ( a - g->img[o].base ) ), t = ( w & 0x3ffffff ) << 2;
         int k = t < g->img[1].base ? 0 : o;
-        if ( w >> 26 != 3 || t < g->img[k].base || t - g->img[k].base >= g->img[k].len ) continue;
+        if ( ( w >> 26 != 3 && w >> 26 != 2 ) || t < g->img[k].base || t - g->img[k].base >= g->img[k].len ) continue;
+        if ( w >> 26 == 2 && k == o && JumpsInside( &g->img[o], a, t ) ) continue;
         g_called[k][( t - g->img[k].base ) / 4] = 1;
         if ( !k && t > *mainEnd ) *mainEnd = t;
     }
@@ -303,8 +320,42 @@ static int SameCode( const Game *d, const Fn *x, const Game *g, const Fn *y )
     return 1;
 }
 
-/* line up a donor's functions with the game's: from[j] is the donor's function for the game's j, or -1 */
-static void LineUp( const Game *d, const Game *g, int *from, float *like )
+static int CmpAddr( const void *a, const void *b ) { return CmpFn( *(Fn *const *)a, *(Fn *const *)b ); }
+
+/* the game's function that starts at an address overlay o calls, or -1 */
+static int Called( const Game *g, int o, uint32_t addr )
+{
+    static const Game *of;
+    static Fn **v;
+    Fn key, *k = &key, **hit;
+    int i;
+    if ( of != g ) { of = g; v = realloc( v, ( g->nfn + 1 ) * sizeof( Fn * ) ); for ( i = 0; i < g->nfn; i++ ) v[i] = &g->fn[i]; qsort( v, g->nfn, sizeof( Fn * ), CmpAddr ); }
+    key.o = addr < g->img[1].base ? 0 : o; key.addr = addr;
+    hit = bsearch( &k, v, g->nfn, sizeof( Fn * ), CmpAddr );
+    return hit ? (int)( *hit - g->fn ) : -1;
+}
+
+/* the calls of two functions with the same code that an earlier line-up says lead to different functions: small ones that wrap one
+   call (operator new[] and delete[], the math library's) have nothing else to tell them apart */
+static int OtherCalls( const Game *d, const Fn *x, const Game *g, const Fn *y, const int *from )
+{
+    Rel key;
+    int lo = 0, hi = d->nrel, n = 0;
+    key.o = x->o; key.addr = x->addr;
+    while ( lo < hi ) { int mid = ( lo + hi ) / 2; if ( CmpRel( &d->rel[mid], &key ) < 0 ) lo = mid + 1; else hi = mid; }
+    for ( ; lo < d->nrel && d->rel[lo].o == x->o && d->rel[lo].addr < x->addr + x->size; lo++ )
+    {
+        int j;
+        if ( d->rel[lo].type != R_MIPS_26 ) continue;
+        j = Called( g, y->o, ( rd32( At( g, y->o, y->addr + d->rel[lo].addr - x->addr, 4 ) ) & 0x3ffffff ) << 2 );
+        if ( j >= 0 && from[j] >= 0 && strcmp( d->fn[from[j]].sym, d->rel[lo].sym ) ) n++;
+    }
+    return n;
+}
+
+/* line up a donor's functions with the game's: from[j] is the donor's function for the game's j, or -1. `before`: an earlier
+   line-up, by which the calls are compared too: a call that leads elsewhere costs a little, enough to choose between equals */
+static void LineUp( const Game *d, const Game *g, int *from, float *like, const int *before )
 {
     int o, i, j;
     for ( j = 0; j < g->nfn; j++ ) { from[j] = -1; like[j] = 0; }
@@ -323,6 +374,7 @@ static void LineUp( const Game *d, const Game *g, int *from, float *like )
                 const Fn *x = &d->fn[a0 + i], *y = &g->fn[b0 + j];
                 float s = SameCode( d, x, g, y ) ? 1.0f : Likeness( x, y ) * 0.99f, v = 0, w;
                 l[(size_t)i * bn + j] = s;
+                if ( before && s == 1.0f && OtherCalls( d, x, g, y, before ) ) s = 0.98f;
                 w = y->size >= 256 ? 8 : 1 + y->size * ( 7.0f / 256 );
                 if ( s >= 0.5f ) v = w * s * s + BEST( i + 1, j + 1 );
                 if ( BEST( i + 1, j ) > v ) v = BEST( i + 1, j );
@@ -342,7 +394,7 @@ static void LineUp( const Game *d, const Game *g, int *from, float *like )
 static int Table( int argc, char **argv )
 {
     static Game g, d[4];
-    static int from[4][MAXFN];
+    static int from[4][MAXFN], first[MAXFN];
     static float like[4][MAXFN];
     int nd = argc - 2, k, j, i, same = 0, near = 0, fresh = 0, differ = 0;
     if ( nd < 1 || nd > 4 ) die( "usage", "port table ELF PRGDIR ELF:PRGDIR:FUNCTIONS:XREF..." );
@@ -355,7 +407,8 @@ static int Table( int argc, char **argv )
         for ( i = 0; i < 4; i++ ) { p[i] = s; s = strchr( s, ':' ); if ( i < 3 && !s ) die( "a donor has four parts", argv[2 + k] ); if ( s && i < 3 ) *s++ = 0; }
         LoadImages( &d[k], p[0], p[1] ); LoadTable( &d[k], p[2] ); LoadRels( &d[k], p[3] );
         for ( i = 0; i < d[k].nfn; i++ ) Bins( &d[k], &d[k].fn[i] );
-        LineUp( &d[k], &g, from[k], like[k] );
+        LineUp( &d[k], &g, first, like[k], NULL );
+        LineUp( &d[k], &g, from[k], like[k], first );
     }
     printf( "#overlay\taddr\tsize\tunit\tkind\tname\tsymbol\tlikeness\n" );
     for ( j = 0; j < g.nfn; j++ )
