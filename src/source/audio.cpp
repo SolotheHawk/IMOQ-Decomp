@@ -584,7 +584,7 @@ void Audio_control::SimplePlayStream( int num )
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
-    tsmStrm = ccStartStreamThread( 33, 0x1000 );
+    tsmStrm = ccStartThread( ccThExecuteStream, 33, 0x1000 );
     tsmStrm->SetParam( 0, num );
     while ( ( ccs = ccGetStreamAdrs() ) == 0 )
     {

@@ -330,21 +330,21 @@ void ccGimEtc::initFountain( ccEntry *ent )
     if ( wp->areaLevel < 4 )
     {
         spiritType = 0;
-        lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall1", 0 ) );
+        lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( "CMP_trall1" ) );
         clump = lclump;
         lanm = anm = new ccAnm;
         lanm->ApplyClump( lclump, lccsc );
-        lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( "ANM_xgwater1a", 0 ), 0 );
+        lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( "ANM_xgwater1a" ), 0 );
         lanm->SetBlendType( 4 );
     }
     else
     {
         spiritType = 1;
-        lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall2", 0 ) );
+        lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( "CMP_trall2" ) );
         clump = lclump;
         lanm = anm = new ccAnm;
         lanm->ApplyClump( lclump, lccsc );
-        lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( "ANM_xgwater2a", 0 ), 0 );
+        lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( "ANM_xgwater2a" ), 0 );
         lanm->SetBlendType( 4 );
     }
     for ( i = 0; i < 2; i++ )

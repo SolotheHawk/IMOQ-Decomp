@@ -75,7 +75,7 @@ void BreakMirror::SetStream( ccStream *Setccs, int ID )
         {
             n = 0;
         }
-        Mirclump[i] = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( CluName[n], 0 ) );
+        Mirclump[i] = new ccClump( (ccClumpChunk *)ccsc->GetChunk( CluName[n] ) );
         n++;
     }
 }

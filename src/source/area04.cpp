@@ -134,7 +134,7 @@ EVENTAREA04::EVENTAREA04()
     bg[4]->SetFogSw( 1 );
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_6a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se2_6a" ), 0 );
     lgtAnm->GetSubst( eventarea04Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
@@ -164,7 +164,7 @@ EVENTAREA04::EVENTAREA04()
     }
     if ( game->areaPrev == 2 )
     {
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_dummy2", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_dummy2" );
         dmy->pos[0] = -8000.0f;
         dmy->pos[1] = 5800.0f;
         dmy->pos[2] = 920.0f;
@@ -172,7 +172,7 @@ EVENTAREA04::EVENTAREA04()
     }
     else
     {
-        dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_dummy1", 0 );
+        dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_dummy1" );
         dmy->pos[0] = 4600.0f;
         dmy->pos[1] = -4700.0f;
         dmy->pos[2] = 910.0f;

@@ -591,7 +591,7 @@ unsigned char ccMagicCircle::main()
                 ccCountCircle( saveData );
                 if ( g_entCtrl->mcNum == 1 )
                 {
-                    ccStartThread( (void (*)( void * ))ccThDfComp, 33, 4096 );
+                    ccStartThread( ccThDfComp, 33, 4096 );
                     switch ( game->area )
                     {
                     case 1:

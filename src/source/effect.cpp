@@ -244,8 +244,7 @@ void ccThEffect( void *data )
     elmMngr = ccEffectElementManager::m_instance;
     effc = new ccEffectCtrl( 0 );
     tsm->SetName( "EFFECT" );
-    tsm->func = ccThEffectDelete;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccThEffectDelete, 0 );
     for ( ;; )
     {
         tsm->Breath( 1 );
@@ -322,7 +321,7 @@ ccEffectCtrl::ccEffectCtrl( int sw )
             if ( et[i].type != 6 )
             {
                 ccs = ccStream::GetCCSAdrs( et[i].ccs );
-                adrs[i] = ccs->GetChunkAdrsF( et[i].anm, 0 );
+                adrs[i] = ccs->GetChunk( et[i].anm );
             }
         }
         eff = effStrWork;
@@ -333,10 +332,10 @@ ccEffectCtrl::ccEffectCtrl( int sw )
             eff[i].layer = 0;
         }
         ccs = ccStream::GetCCSAdrs( et[0].ccs );
-        hitMarkStrClut = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x007c1", 0 );
+        hitMarkStrClut = (ccClutChunk *)ccs->GetChunk( "CLT_x007c1" );
         ccs = ccStream::GetCCSAdrs( et[1].ccs );
-        hitRingStrClut1 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x037", 0 );
-        hitRingStrClut2 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x037c1", 0 );
+        hitRingStrClut1 = (ccClutChunk *)ccs->GetChunk( "CLT_x037" );
+        hitRingStrClut2 = (ccClutChunk *)ccs->GetChunk( "CLT_x037c1" );
         eff2 = 0;
     }
     else
@@ -356,18 +355,18 @@ ccEffectCtrl::ccEffectCtrl( int sw )
             if ( et[i].type != 6 )
             {
                 ccs = ccStream::GetCCSAdrs( et[i].ccs );
-                adrs[i] = ccs->GetChunkAdrsF( et[i].anm, 0 );
+                adrs[i] = ccs->GetChunk( et[i].anm );
             }
         }
         if ( game->area != 0 )
         {
             ccs = ccStream::GetCCSAdrs( et[25].ccs );
-            WoodClt1 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x036", 0 );
-            WoodClt2 = (ccClutChunk *)ccs->GetChunkAdrsF( "CLT_x036c1", 0 );
+            WoodClt1 = (ccClutChunk *)ccs->GetChunk( "CLT_x036" );
+            WoodClt2 = (ccClutChunk *)ccs->GetChunk( "CLT_x036c1" );
             ccs = ccStream::GetCCSAdrs( "x703" );
             effTCDrillCcs = ccs;
-            effTCDrillNut = (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_x703nut0", 0 );
-            effTCDrillAct = (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_x703atc0", 0 );
+            effTCDrillNut = (ccAnmChunk *)ccs->GetChunk( "ANM_x703nut0" );
+            effTCDrillAct = (ccAnmChunk *)ccs->GetChunk( "ANM_x703atc0" );
         }
         eff = effWork;
         for ( i = 0; i < 500; i++ )

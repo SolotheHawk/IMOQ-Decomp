@@ -129,9 +129,9 @@ ccDog::ccDog( ccEntry *ent )
     bodyHit.HitEnable();
     anmTbl = inuAnmTbl;
     ccsc = ent->ccsc;
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
     anm = new ccAnm;
-    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
     anm->SetNoteProcess( inuCheckNote );
     actNum = actNumOld = 3;
     actChange = -1;
@@ -162,7 +162,7 @@ unsigned char ccDog::main()
         switch ( actProcess )
         {
         case 0:
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[2], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[2] ), 0 );
             actProcess++;
             break;
         }
@@ -172,7 +172,7 @@ unsigned char ccDog::main()
         switch ( actProcess )
         {
         case 0:
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[1], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[1] ), 0 );
             actProcess++;
             break;
         }
@@ -182,7 +182,7 @@ unsigned char ccDog::main()
         switch ( actProcess )
         {
         case 0:
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
             actProcess++;
             break;
         }
@@ -192,7 +192,7 @@ unsigned char ccDog::main()
         switch ( actProcess )
         {
         case 0:
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[3], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[3] ), 0 );
             actProcess++;
             break;
         }
@@ -202,7 +202,7 @@ unsigned char ccDog::main()
         switch ( actProcess )
         {
         case 0:
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[1], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[1] ), 0 );
             actProcess++;
             actCnt = 0;
             break;

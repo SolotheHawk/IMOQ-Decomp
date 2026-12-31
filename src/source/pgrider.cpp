@@ -166,7 +166,7 @@ void ccPuccigusoStart( int num )
         pcgsFileList.category = 11;
         pcgsFileList.name = puccigusoCharTbl[num];
         ccLoadFLAddOne( &pcgsFileList );
-        fTscb = ccStartThread( (void (*)( void * ))ccThPucciguso, 49, 2048 );
+        fTscb = ccStartThread( ccThPucciguso, 49, 2048 );
         fTscb->param[0] = num;
         scFadeDef->ContinueFade( fd, 15, 0 );
         while ( scFadeDef->CheckFade( fd ) )

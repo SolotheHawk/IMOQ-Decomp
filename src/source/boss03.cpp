@@ -50,8 +50,7 @@ void ccThBoss03( ccTscb *tscb )
 
     tscb->SetName( "BOSS03" );
     bs = new ccBoss03;
-    tscb->func = ccThBoss03Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThBoss03Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {
@@ -2216,7 +2215,7 @@ void ccBoss03::OnThinkLaser()
     case 1:
         if ( actCount++ == 0 )
         {
-            ach = (ccAnmChunk *)ccsc->GetChunkAdrsF( actAnmTbl[actNum], 0 );
+            ach = (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[actNum] );
             anm->SetAnm( ach, 0 );
             anm->Animate();
             SetupLeafObjPtr();
@@ -2432,14 +2431,14 @@ ccBoss03Leaf::ccBoss03Leaf()
     bodyHit.type = base->type;
     bodyHit.SetHitSW( bodyHitSW );
     ccsc = ccStream::GetCCSAdrs( "x31" );
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_ex31leaf", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_ex31leaf" ) );
     anm = new ccAnm;
     anm->ApplyClump( clump, ccsc );
     ChangeAction( 0, 3, 4 );
     m_effExp = 0;
     m_cmpShock = 0;
-    m_effExp = new ccEffObj( (ccEffChunk *)ccscEff->GetChunkAdrsF( "EFF_ex31exp2", 0 ) );
-    m_cmpShock = new ccClump( (ccClumpChunk *)ccscEff->GetChunkAdrsF( "CMP_ex31les2", 0 ) );
+    m_effExp = new ccEffObj( (ccEffChunk *)ccscEff->GetChunk( "EFF_ex31exp2" ) );
+    m_cmpShock = new ccClump( (ccClumpChunk *)ccscEff->GetChunk( "CMP_ex31les2" ) );
     m_bAnmEnd = 0;
     m_actCnt = 0;
     m_bPrepareExplode = 0;
@@ -3003,7 +3002,7 @@ void ccBoss03Leaf::PrepareExplode()
     m_bPrepareExplode = 1;
     ccDeleteCmnd( this );
     m_fShockScale = 1.0f;
-    m_effExp->Init( (ccEffChunk *)ccscEff->GetChunkAdrsF( "EFF_ex31exp2", 0 ) );
+    m_effExp->Init( (ccEffChunk *)ccscEff->GetChunk( "EFF_ex31exp2" ) );
     m_exp.Init();
     if ( m_leafMarker.m_bInitAtOnce )
     {
@@ -3108,7 +3107,7 @@ void ccBoss03Leaf::ChangeAction( short act, short forbid, int af )
     ccBoss::ChangeAction( act, forbid, af );
     if ( af != 0 && actNum == 21 )
     {
-        anm->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_ex31exp1", 0 ), 0 );
+        anm->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_ex31exp1" ), 0 );
     }
     anmStatus = 0;
 }
@@ -3150,8 +3149,8 @@ ccBoss03LeafExplode::ccBoss03LeafExplode()
     ccStream *ccs;
 
     ccs = ccStream::GetCCSAdrs( "xeffect" );
-    m_eff = new ccEffObj( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_ex31exp2", 0 ) );
-    m_exp = new ccObj( (ccObjChunk *)ccs->GetChunkAdrsF( "OBJ_ex31exp1", 0 ) );
+    m_eff = new ccEffObj( (ccEffChunk *)ccs->GetChunk( "EFF_ex31exp2" ) );
+    m_exp = new ccObj( (ccObjChunk *)ccs->GetChunk( "OBJ_ex31exp1" ) );
 }
 
 /*
@@ -3262,7 +3261,7 @@ ccBoss03LaserShock::ccBoss03LaserShock()
     obj = 0;
     eff = 0;
     transparency = 1.0f;
-    eff = new ccEffObj( (ccEffChunk *)m_ccs->GetChunkAdrsF( "EFF_ex31les2", 0 ) );
+    eff = new ccEffObj( (ccEffChunk *)m_ccs->GetChunk( "EFF_ex31les2" ) );
 }
 
 /*

@@ -4176,7 +4176,7 @@ void ccThBook( void *data )
     ccSetBGColor( ccSys, 0 );
     ccBreathThread( 2 );
     fd->DeleteFade( fn );
-    tsmStrm = ccStartStreamThread( 65, 2048 );
+    tsmStrm = ccStartThread( ccThExecuteStream, 65, 2048 );
     tsmStrm->param[0] = streamNum;
     ccBreathThread( 2 );
     while ( !( ccs = ccGetStreamAdrs() ) )

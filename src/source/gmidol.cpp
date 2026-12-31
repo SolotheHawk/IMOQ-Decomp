@@ -130,11 +130,11 @@ ccGimIdol::ccGimIdol( ccEntry *ent )
     }
     lccsc = ent->ccsc;
     ccsc = lccsc;
-    lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( "CMP_trall" ) );
     clump = lclump;
     lanm = anm = new ccAnm;
     lanm->ApplyClump( lclump, lccsc );
-    lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( idolAnimTbl[idolId][actNum], 0 ), 0 );
+    lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( idolAnimTbl[idolId][actNum] ), 0 );
     boxRadiate = entryBoxRadiate( this );
     destFunc = ccDestGimIdol;
 }

@@ -95,17 +95,17 @@ ccChgate::ccChgate( ccEntry *ent )
     seCnt = 0;
     anm1end = 0;
     ccsc = ent->ccsc;
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtwav0", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_xmgtwav0" ) );
     anm = new ccAnm;
     anm->SetLightEnv( HT_ENV_GLOBAL );
     anm->ApplyClump( clump, ccsc );
-    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir1", 0 ), 0 );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xmgtcir1" ), 0 );
     anm->SetFogSw( 0 );
-    clump1 = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_xmgtcir0", 0 ) );
+    clump1 = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_xmgtcir0" ) );
     anm1 = new ccAnm;
     anm1->SetLightEnv( HT_ENV_GLOBAL );
     anm1->ApplyClump( clump1, ccsc );
-    anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir2", 0 ), 0 );
+    anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xmgtcir2" ), 0 );
     anm1->SetFogSw( 0 );
     sceVu0CopyVector( gatePos, pos );
     sceVu0CopyVector( gateDirc, dirc );
@@ -155,7 +155,7 @@ void ccChgate::gateAnm()
     case 0:
         break;
     case 1:
-        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir2", 0 ), 0 );
+        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xmgtcir2" ), 0 );
         gateSw++;
         seCnt = 0;
         break;
@@ -171,13 +171,13 @@ void ccChgate::gateAnm()
         }
         break;
     case 3:
-        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir3", 0 ), 0 );
+        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xmgtcir3" ), 0 );
         gateSw++;
         break;
     case 4:
         break;
     case 5:
-        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xmgtcir4", 0 ), 0 );
+        anm1->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xmgtcir4" ), 0 );
         gateSw++;
         ccSeOn3D( 72, pos );
         break;

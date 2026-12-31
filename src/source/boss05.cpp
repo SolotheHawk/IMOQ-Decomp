@@ -210,8 +210,7 @@ void ccThBoss05( ccTscb *tscb )
 
     tscb->SetName( "BOSS05" );
     bs = new ccBoss05;
-    tscb->func = ccThBoss05Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThBoss05Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {
@@ -251,7 +250,7 @@ ccBoss05::ccBoss05()
     bodyHit.type = base->type;
     bodyHit.SetHitSW( bodyHitSW );
     ccsc = ccStream::GetCCSAdrs( "x51" );
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
     clumpx = 0;
     clumpw = 0;
     anm = new ccAnm;
@@ -2055,7 +2054,7 @@ void ccBoss05Brother::Init( ccBoss05 *_master, float *offset, int id )
     anm = new ccAnm;
     ChangeAction( 0, 0, 4 );
     anmw = new ccAnm;
-    anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+    anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
     m_effDead = 0;
     m_parent = _master;
     m_fRad = 0;
@@ -2261,7 +2260,7 @@ void ccBoss05Brother::OnThinkEpitaphWave()
         m_fRadius = 20.0f;
         m_fRad = 0.0f;
         sceVu0CopyVector( m_prevPosB, m_posB );
-        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
         EraseCmndTarget();
         OffBodyHit();
         actProccess++;
@@ -2304,7 +2303,7 @@ void ccBoss05Brother::OnThinkEpitaphWave()
         {
             actProccess++;
             actCount = 0;
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_ex5xact", 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_ex5xact" ), 0 );
         }
         sceVu0RotMatrixZ( mat, mat, rad );
         sceVu0ApplyMatrix( m_posB, mat, m_prevPosB );
@@ -2331,7 +2330,7 @@ void ccBoss05Brother::OnThinkEpitaphWave()
         }
         if ( anmStatus && aws )
         {
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( actAnmTbl[12], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[12] ), 0 );
             actProccess++;
             actCount = 0;
         }
@@ -2532,7 +2531,7 @@ void ccBoss05Brother::OnThinkWave()
         m_fRadius = 20.0f;
         m_fRad = 0.0f;
         sceVu0CopyVector( m_prevPosB, m_posB );
-        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
         EraseCmndTarget();
         OffBodyHit();
         actProccess++;
@@ -2581,11 +2580,11 @@ void ccBoss05Brother::OnThinkWave()
             actCount = 0;
             if ( !CheckSlaveID() )
             {
-                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_ex51act2", 0 ), 0 );
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_ex51act2" ), 0 );
             }
             else
             {
-                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_ex52act2", 0 ), 0 );
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_ex52act2" ), 0 );
             }
         }
         sceVu0RotMatrixZ( mat, mat, rad );
@@ -2613,7 +2612,7 @@ void ccBoss05Brother::OnThinkWave()
         }
         if ( anmStatus && aws )
         {
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( actAnmTbl[0], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( actAnmTbl[0] ), 0 );
             actProccess++;
             actCount = 0;
         }
@@ -2683,7 +2682,7 @@ void ccBoss05Brother::Order( int on )
         break;
     case 4:
         m_bWaveEnd = 0;
-        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+        anmw->SetAnm( (ccAnmChunk *)ccscEff->GetChunk( "ANM_xx11wave" ), 0 );
         ChangeAction( 4, 3, 4 );
         break;
     case 3:

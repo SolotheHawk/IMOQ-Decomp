@@ -426,7 +426,7 @@ int Acces_control::ChangeWall()
         {
             pushflg = 0;
             pushcnt = 0;
-            tscb = ccStartThread( (void (*)(void *))ccThWallLoad, 2, 0x800 );
+            tscb = ccStartThread( ccThWallLoad, 2, 0x800 );
             tscb->param[0] = 0;
             tscb->SetParam( 1, (int)NewWall->Wall );
             wallProccess++;

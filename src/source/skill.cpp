@@ -41,8 +41,7 @@ void ccThSkill( void *data )
 
     tsm = (ccTscb *)data;
     tsm->SetName( "SKILL" );
-    tsm->func = ccThSkillDelete;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccThSkillDelete, 0 );
     SkillEntryTop = 0;
     SkillEntryTail = 0;
     SkillEntryNum = 0;
@@ -402,7 +401,7 @@ ccSkill *_ccSkillRequest( ccChar *cp, ccChar *tp, int id, int type )
             sp->nCcs = ccStream::GetCCSAdrs( ccGetSkillParam( id )->filename );
             strcpy( name, "ANM_" );
             strcat( name, ccGetSkillParam( id )->filename );
-            sp->nTrack->SetAnm( (ccAnmChunk *)sp->nCcs->GetChunkAdrsF( name, 0 ), 0 );
+            sp->nTrack->SetAnm( (ccAnmChunk *)sp->nCcs->GetChunk( name ), 0 );
             sp->nTrack->SetNoteProcess( ccSkillCheckNote );
         }
         if ( id != 1 && !( sp->skillType & 0x70000 ) && ( type == 0 || type == 2 ) && ( cp->base->type & 0x5 ) &&

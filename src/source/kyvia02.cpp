@@ -57,8 +57,7 @@ void ccThKyvia02( ccTscb *tscb )
 
     tscb->SetName( "Kyvia02" );
     bs = new ccBossKyvia02( 2 );
-    tscb->func = ccThKyvia02Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThKyvia02Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {
@@ -115,7 +114,7 @@ ccBossKyvia02::ccBossKyvia02( int kLv )
     anm = new ccAnm;
     anm->SetAnm( ccsc, "ANM_ex02nut0", 0 );
     ChangeAction( 0, 0, 4 );
-    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
     sceVu0CopyVector( dummypos, dmy->pos );
     sceVu0CopyVector( pos, dummypos );
     DiscAnm = ( (EVENTAREAB8 *)worldman->eventmap )->discAnm;

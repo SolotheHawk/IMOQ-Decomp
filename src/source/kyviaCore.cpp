@@ -404,7 +404,7 @@ void kyviaCore::Action()
         switch ( actProccess )
         {
         case 0:
-            anmw->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_xx11wave", 0 ), 0 );
+            anmw->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_xx11wave" ), 0 );
             actProccess++;
             break;
         case 1:
@@ -887,7 +887,7 @@ void kyviaCore::KyviaExModeOn()
     ccVu0ClearVector( dummypos );
     OffSetPos[1] = -700.0f;
     OffSetPos[2] = 900.0f;
-    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
     sceVu0AddVector( dummypos, dummypos, OffSetPos );
     sceVu0CopyVector( pos, dummypos );
     ccVu0ClearVector( dirc );

@@ -810,7 +810,7 @@ ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*f
             obj = (ccObj *)EffAnm2->GetSubst( nameTbl[i] );
             strcpy( buff, cltTbl[i] );
             strcat( buff, "c1" );
-            clut = (ccClutChunk *)Effccsc->GetChunkAdrsF( buff, 0 );
+            clut = (ccClutChunk *)Effccsc->GetChunk( buff );
             obj->Duplicate( 0x2000 );
             if ( obj->model )
             {
@@ -2924,8 +2924,8 @@ void HellSpecialExpress::Init( float *pos, HeDataSet *dataSet )
     ccsc = ccStream::GetCCSAdrs( "xeffect" );
     BungAnm = new ccAnm;
     BungAnm->SetAnm( ccsc, "ANM_ex31lhit", 0 );
-    NewClt = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_exx004c1", 0 );
-    OldClt = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_exx004", 0 );
+    NewClt = (ccClutChunk *)ccsc->GetChunk( "CLT_exx004c1" );
+    OldClt = (ccClutChunk *)ccsc->GetChunk( "CLT_exx004" );
     BungAnm->ChangeClut( NewClt, OldClt );
     sceVu0CopyVector( BungPos, Spoint4 );
     BungScale[2] = 8.0f;
@@ -4577,7 +4577,7 @@ ccBossEffBrightMagicSquare::ccBossEffBrightMagicSquare( float *sp, float *dirc, 
         sprintf( cltChar, "CLT_x000" );
     }
     ccscPtcl = ccStream::GetCCSAdrs( "particle" );
-    cltFoton = (ccClutChunk *)ccscPtcl->GetChunkAdrsF( cltChar, 0 );
+    cltFoton = (ccClutChunk *)ccscPtcl->GetChunk( cltChar );
     for ( i = 0; i < num; i++ )
     {
         eff = new ccEff( ccscPtcl, "EFF_x000", 1 );
@@ -4770,7 +4770,7 @@ ccBossEffRockTower::ccBossEffRockTower( float *pos, int num )
 
     ccscPtcl = ccStream::GetCCSAdrs( "particle" );
     sprintf( cmpName, "CMP_x101%c", typeName[1] );
-    cmpChunk = (ccClumpChunk *)ccscPtcl->GetChunkAdrsF( cmpName, 0 );
+    cmpChunk = (ccClumpChunk *)ccscPtcl->GetChunk( cmpName );
     tbl = new TOWER_T[num];
     m_towerTbl = tbl;
     for ( i = 0; i < num; i++ )
@@ -6722,9 +6722,9 @@ ccBossEffEnergyGrow2::ccBossEffEnergyGrow2( float *pos )
     m_actProccess = 0;
     m_actCount = 0;
     ccsc = ccStream::GetCCSAdrs( "particle" );
-    clutR = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c1", 0 );
-    clutW = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c7", 0 );
-    cltOld = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000", 0 );
+    clutR = (ccClutChunk *)ccsc->GetChunk( "CLT_x000c1" );
+    clutW = (ccClutChunk *)ccsc->GetChunk( "CLT_x000c7" );
+    cltOld = (ccClutChunk *)ccsc->GetChunk( "CLT_x000" );
     m_effPhoton = new ccEff( ccsc, "EFF_x000", 1 );
     m_effPhoton->ChangeClut( clutR, cltOld );
     m_effPhoton->SetFogSw( 0 );
@@ -7838,7 +7838,7 @@ ccBossEffPhantom::ccBossEffPhantom( float *pos, float dirc )
     ccscPtcl = ccStream::GetCCSAdrs( "particle" );
     m_scale = 1000.0f;
     m_corona = new ccEff( ccscPtcl, "EFF_x000", 1 );
-    m_corona->tex.clutChunk = (ccClutChunk *)ccscPtcl->GetChunkAdrsF( "CLT_x000c7", 0 );
+    m_corona->tex.clutChunk = (ccClutChunk *)ccscPtcl->GetChunk( "CLT_x000c7" );
     if ( cmn_bossCam )
     {
         sceVu0CopyVector( m_camPos, cp );
@@ -8393,7 +8393,7 @@ inline ccBossEffWaveShock::ccBossEffWaveShock( float *vp, float s )
     ccVu0ClearVector( dirc );
     scale = s;
     anm = new ccAnm;
-    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( "ANM_ex31lhit", 0 ), 0 );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( "ANM_ex31lhit" ), 0 );
     m_bEnabled = 1;
     ccBossEffEruptionCreate( pos, 158, 0.0f, 0.0f );
 }
@@ -8673,8 +8673,8 @@ inline ccBossEffFinalPhotonFlash::ccBossEffFinalPhotonFlash( float *pos )
 
     ccsc = ccStream::GetCCSAdrs( "particle" );
     m_scale = 1000.0f;
-    m_corona = new ccEff( (ccEffChunk *)ccsc->GetChunkAdrsF( "EFF_x000", 0 ), 1 );
-    m_corona->tex.clutChunk = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c5", 0 );
+    m_corona = new ccEff( (ccEffChunk *)ccsc->GetChunk( "EFF_x000" ), 1 );
+    m_corona->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( "CLT_x000c5" );
     sceVu0CopyVector( m_pos, pos );
     m_actProccess = 0;
     m_actCount = 0;
@@ -8918,8 +8918,8 @@ inline ccBossEffFlush::ccBossEffFlush( float ss, float es, float *pos )
     ccStream *ccsc;
 
     ccsc = ccStream::GetCCSAdrs( "particle" );
-    m_corona = new ccEff( (ccEffChunk *)ccsc->GetChunkAdrsF( "EFF_x000", 0 ), 1 );
-    m_corona->tex.clutChunk = (ccClutChunk *)ccsc->GetChunkAdrsF( "CLT_x000c5", 0 );
+    m_corona = new ccEff( (ccEffChunk *)ccsc->GetChunk( "EFF_x000" ), 1 );
+    m_corona->tex.clutChunk = (ccClutChunk *)ccsc->GetChunk( "CLT_x000c5" );
     sceVu0CopyVector( m_pos, pos );
     m_ss = ss;
     m_es = es;

@@ -329,7 +329,7 @@ ccMerchan::ccMerchan( ccEntry *ent )
     bodyHit.height = 120.0f;
     bodyHit.type = 2;
     ccsc = ent->ccsc;
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
     switch ( npcNum )
     {
     case 29:
@@ -379,7 +379,7 @@ ccMerchan::ccMerchan( ccEntry *ent )
         break;
     }
     anm = new ccAnm;
-    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
     anmOld = 0;
     actNum = 0;
     actProcess = 0;
@@ -448,7 +448,7 @@ void ccMerchan::breederAct()
         {
             if ( anmOld != 0 )
             {
-                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
             }
             anmOld = 0;
             actProcess++;
@@ -459,7 +459,7 @@ void ccMerchan::breederAct()
         {
             if ( anmOld != 2 )
             {
-                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[2], 0 ), 0 );
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[2] ), 0 );
             }
             anmOld = 2;
             actProcess++;
@@ -476,7 +476,7 @@ void ccMerchan::breederAct()
         {
             if ( anmOld != 0 )
             {
-                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+                anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
             }
             anmOld = 0;
             actProcess++;
@@ -503,14 +503,14 @@ int ccMerchan::sysopeAct()
         if ( actProcess == 0 )
         {
             transrate = 1.0f;
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
             actProcess++;
         }
         break;
     case -3:
         if ( actProcess == 0 )
         {
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[2], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[2] ), 0 );
             actProcess++;
         }
         ccSetDirc( &dirc[2], plDirc, 64 );
@@ -562,7 +562,7 @@ int ccMerchan::sysopeAct()
         switch ( actProcess )
         {
         case 0:
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[0] ), 0 );
             actProcess++;
             transrate = 0.0f;
             break;
@@ -587,7 +587,7 @@ int ccMerchan::sysopeAct()
         {
         case 0:
             transrate = 1.0f;
-            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[2], 0 ), 0 );
+            anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[2] ), 0 );
             anm->frameSpd = 384;
             ccSeOn( 217 );
             attr = 4;

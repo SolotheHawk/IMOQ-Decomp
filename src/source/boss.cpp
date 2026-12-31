@@ -98,7 +98,7 @@ ccTscb *ccBossEntryStart( int bn )
     ccTscb *tscb;
 
     ccStartThread( ccThBossEffect, 66, 2048 );
-    tscb = ccStartThread( (void (*)( void * ))bossFunc[bn], 66, 4096 );
+    tscb = ccStartThread( bossFunc[bn], 66, 4096 );
     tscb->param[0] = 0;
     return tscb;
 }

@@ -185,8 +185,7 @@ void ccThBoss08c_Main( ccTscb *tscb )
     ccBoss08_c *bs_c;
 
     bs_c = new ccBoss08_c;
-    tscb->func = ccThBoss08cDelete;
-    tscb->tmng = bs_c;
+    tscb->SetDelete( ccThBoss08cDelete, bs_c );
     tscb->param[1] = (int)bs_c;
     do
     {
@@ -254,7 +253,7 @@ ccBoss08_c::ccBoss08_c()
     ccsc = ccStream::GetCCSAdrs( "x81" );
     anm = new ccAnm;
     anm->SetAnm( ccsc, actAnmTbl[0], 0 );
-    dmyEye = (ccDummyPosChunk *)ccsc->GetChunkAdrsF( "DMY_dummy1", 0 );
+    dmyEye = (ccDummyPosChunk *)ccsc->GetChunk( "DMY_dummy1" );
     anmw = new ccAnm;
     anmw->SetAnm( ccscEff, "ANM_xx11wave", 0 );
     ccEntryCmnd( this );

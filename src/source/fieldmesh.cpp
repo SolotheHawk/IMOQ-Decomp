@@ -57,7 +57,7 @@ FIELD_MESH::SetClump
 */
 void FIELD_MESH::SetClump( ccStream *ccs, char *name )
 {
-    model = new ccModel( (ccModelChunk *)ccs->GetChunkAdrsF( name, 0 ) );
+    model = new ccModel( (ccModelChunk *)ccs->GetChunk( name ) );
     model->Duplicate( 39 );
 }
 

@@ -248,7 +248,7 @@ static void initAll( char *bsfilename )
     }
     voBuf = (VoBuf *)ccMemalign( 128, sizeof( VoBuf ) );
     voBufCreate( voBuf, 2 );
-    ( wakeTesb = ccStartThread( (void (*)( void * ))WakeThread, 3, 2048 ) )
+    ( wakeTesb = ccStartThread( WakeThread, 3, 2048 ) )
         ->SetName( "MPEG WAKE" );
     defMainStack = (char *)ccMalloc( 0x4000 );
     th_param.entry = (void *)defMain;

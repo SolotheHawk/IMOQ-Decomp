@@ -130,7 +130,7 @@ EVENTAREA05::EVENTAREA05()
     }
     lgtAnm = new ccAnm;
     lgtAnm->SetLightEnv( HT_ENV_GLOBAL );
-    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_6a", 0 ), 0 );
+    lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se2_6a" ), 0 );
     lgtAnm->GetSubst( eventarea05Light[0].lightName );
     if ( lgtAnm->anmIndex )
     {
@@ -158,7 +158,7 @@ EVENTAREA05::EVENTAREA05()
             break;
         }
     }
-    dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_dummy3", 0 );
+    dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_dummy3" );
     dmy->pos[1] = 9000.0f;
     dmy->pos[2] = 800.0f;
     dmy->pos[3] = dmy->rot[2];

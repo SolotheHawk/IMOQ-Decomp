@@ -101,7 +101,7 @@ void ccFellow::Initialize( char * *mtbl )
     bodyHit.mask2 = 0x40000001;
     bodyHit.HitDisable();
     ccsc = ccSpcManager.registry[SpcListNum].body;
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
     anm = new ccAnm;
     anm->ApplyClump( clump, ccsc );
     if ( worldman->GetFieldType() == 4 && game->dungeon == 0 )
@@ -175,7 +175,7 @@ void ccFellow::Initialize( char * *mtbl )
         break;
     }
     motionTbl = mtbl;
-    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( motionTbl[actNum], 0 ), 0 );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( motionTbl[actNum] ), 0 );
     anm->SetNoteProcess( ccFellowCheckNote );
     objHandL = (ccObj *)clump->GetObjAdrsF( "OBJ_t0 l hand", 0, 0 );
     if ( ( (ccSpcParam *)personality )->job == 4 )
@@ -1091,7 +1091,7 @@ void ccFellow::Action()
     }
     if ( actNumOld != actNum )
     {
-        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( motionTbl[actNum], 0 ), 0 );
+        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( motionTbl[actNum] ), 0 );
     }
     if ( actNum == 5 )
     {

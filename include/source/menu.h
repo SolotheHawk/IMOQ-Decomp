@@ -266,6 +266,8 @@ public:
     int drainAlpha;                              // 0x50
     ccChar *cursolTarget;                        // 0x54
     ccLayer *menuLayer;                          // 0x58
+    // invented name: the debug info records ccDfComp::Init's m_layer as set from an inline function
+    ccLayer *GetLayer() { return menuLayer; }
     ccMenuWindow *menuWindow;                    // 0x5c
     ccMenuWindow *menuWindowPr;                  // 0x60
     ccSprite *menuWindowA;                       // 0x64

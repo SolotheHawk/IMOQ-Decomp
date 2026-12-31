@@ -7646,8 +7646,8 @@ ccThunderBoltElement::ccThunderBoltElement( float *vec, int SetTime, float Ran, 
     EffCmp = new ccClump( Effccsc, CmpStr );
     EffCmp->SetFogSw( 0 );
     EffCmp->Duplicate( 0x2000 );
-    tempChunk = (ccClutChunk *)Effccsc->GetChunkAdrsF( CLUTSTR, 0 );
-    old = (ccClutChunk *)Effccsc->GetChunkAdrsF( CLUT, 0 );
+    tempChunk = (ccClutChunk *)Effccsc->GetChunk( CLUTSTR );
+    old = (ccClutChunk *)Effccsc->GetChunk( CLUT );
     EffCmp->ChangeClut( tempChunk, old );
     SetBreakPoint();
     UnitPoint();

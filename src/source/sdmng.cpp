@@ -334,7 +334,7 @@ ccSaveSys::StartReq
 */
 void ccSaveSys::StartReq( int op )
 {
-    tscb = ccStartThread( (void (*)( void * ))ccThSaveSys, 20, 4096 );
+    tscb = ccStartThread( ccThSaveSys, 20, 4096 );
     result = SAVERES_BUSY;
     proccess = SAVESYS_IDLE;
     operate = op;

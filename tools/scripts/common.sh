@@ -105,7 +105,7 @@ compiled_text() { # [-p] OBJ SYMBOL
 WITNESS=${WITNESS:-$([ -d "$ROOT/iso/jp2" ] && echo jp2 || echo jp1)}
 OLDCC=compilers/mwcps2-2.4-001213/mwccps2.exe
 # (it can't read our compiler's precompiled header: the unit's own includes give it the same text)
-old_cmd() { sed -E "s,[^ ]*/mwccps2[^ ]*\.exe,$OLDCC,; s, -include [^ ]*engine\.mch,," <<< "$1"; }
+old_cmd() { sed -E "s,[^ ]*/mwccps2[^ ]*\.exe,$OLDCC,; s, -include [^ ]*\.mch,," <<< "$1"; }
 # the witness's code beside an object's: `align`'s rows (-c N), or the words that differ alone; nothing if it lacks the function
 witness_align() { # [-c N] OBJ SYMBOL
   local n= w row; [ "$1" = -c ] && { n=$2; shift 2; }

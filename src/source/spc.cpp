@@ -1763,8 +1763,7 @@ void ccThSpc( void *data )
 
     tsm = (ccTscb *)data;
     tsm->SetName( "SPC" );
-    tsm->func = ccThSpcDelete;
-    tsm->tmng = 0;
+    tsm->SetDelete( ccThSpcDelete, 0 );
     spcMotherFlag = 0;
     ccSpcConditionEffectON();
     ccSpcSetOperation();

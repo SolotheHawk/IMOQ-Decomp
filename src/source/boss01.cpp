@@ -122,8 +122,7 @@ void ccThBoss01( ccTscb *tscb )
 
     tscb->SetName( "BOSS01" );
     bs = new ccBoss01;
-    tscb->func = ccThBoss01Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThBoss01Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {
@@ -161,7 +160,7 @@ ccBoss01::ccBoss01()
     bodyHit.type = base->type;
     bodyHit.SetHitSW( bodyHitSW );
     ccsc = ccStream::GetCCSAdrs( "x11" );
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
     m_clumpx = 0;
     m_clumpw = 0;
     anm = new ccAnm;
@@ -411,8 +410,8 @@ void ccBoss01::DrawCross()
         if ( actProccess == 0 )
         {
             actProccess++;
-            m_dmyW0 = (ccDummyPosChunk *)ccsc->GetChunkAdrsF( "DMY_xdummy_w01", 0 );
-            m_dmyW1 = (ccDummyPosChunk *)ccsc->GetChunkAdrsF( "DMY_xdummy_w02", 0 );
+            m_dmyW0 = (ccDummyPosChunk *)ccsc->GetChunk( "DMY_xdummy_w01" );
+            m_dmyW1 = (ccDummyPosChunk *)ccsc->GetChunk( "DMY_xdummy_w02" );
             m_objDmyParent = (ccObj *)clump->GetObjAdrsF( "OBJ_ex11swd", 0, 0 );
         }
         sceVu0ApplyMatrix( posW01, m_objDmyParent->lwMatrix, m_dmyW0->pos );

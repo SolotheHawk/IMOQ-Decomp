@@ -108,8 +108,7 @@ void ccThBoss08b_Main( ccTscb *tscb )
     ccBoss08_b *bs_b;
 
     bs_b = new ccBoss08_b;
-    tscb->func = ccThBoss08bDelete;
-    tscb->tmng = bs_b;
+    tscb->SetDelete( ccThBoss08bDelete, bs_b );
     tscb->param[1] = (int)bs_b;
     do
     {
@@ -146,7 +145,7 @@ ccBoss08_b::ccBoss08_b()
     bodyHit.type = base->type;
     bodyHit.SetHitSW( bodyHitSW );
     ccsc = ccStream::GetCCSAdrs( "x81" );
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall2", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall2" ) );
     anm = new ccAnm;
     anm->ApplyClump( clump, ccsc );
     anmw = new ccAnm;
@@ -154,7 +153,7 @@ ccBoss08_b::ccBoss08_b()
     m_anmRootL = new ccAnm;
     m_anmRootL->SetAnm( ccsc, "ANM_ex8natc4", 0 );
     m_cmpBarrier = new ccObj;
-    m_cmpBarrier->Init( (ccObjChunk *)ccsc->GetChunkAdrsF( "OBJ_ex8bria", 0 ), 0, 0 );
+    m_cmpBarrier->Init( (ccObjChunk *)ccsc->GetChunk( "OBJ_ex8bria" ), 0, 0 );
     m_anmBarrier = new ccAnm;
     m_anmBarrier->SetAnm( ccsc, (char *)boss08DmgBarriar, 0 );
     ChangeAction( 0, 0, 4 );

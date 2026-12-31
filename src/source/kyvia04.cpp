@@ -72,8 +72,7 @@ void ccThKyvia04( ccTscb *tscb )
 
     tscb->SetName( "Kyvia04" );
     bs = new ccBossKyvia04( 4 );
-    tscb->func = ccThKyvia04Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThKyvia04Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {
@@ -131,7 +130,7 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     anm = new ccAnm;
     anm->SetAnm( ccsc, "ANM_ex04nut0", 0 );
     ChangeAction( 0, 0, 4 );
-    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
     sceVu0CopyVector( dummypos, dmy->pos );
     ccVu0ClearVector( pos );
     DiscAnm = ( (EVENTAREAB8 *)worldman->eventmap )->discAnm;
@@ -1240,7 +1239,7 @@ int ccBossKyvia04::KyviaScene()
         ccVu0ClearVector( cPos );
         OffSetPos[1] = -700.0f;
         OffSetPos[2] = 1100.0f;
-        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
         sceVu0AddVector( dummypos, dummypos, OffSetPos );
         dummypos[3] = 1.0f;
         sceVu0CopyVector( cView, dummypos );
@@ -1284,7 +1283,7 @@ int ccBossKyvia04::KyviaScene()
         ccVu0ClearVector( cPos );
         OffSetPos[1] = -700.0f;
         OffSetPos[2] = 1100.0f;
-        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
         sceVu0AddVector( dummypos, dummypos, OffSetPos );
         dummypos[3] = 1.0f;
         gp = new ccParticleGenerator( &KyviaGenerator[27], &KyviaGeneratorForceField[7], &KyviaGeneratorForceField[25], 0, 0 );
@@ -3085,7 +3084,7 @@ void ccBossKyvia04::Skill_Atk()
         ccVu0ClearVector( dummypos );
         OffSetPos[1] = -900.0f;
         OffSetPos[2] = 1500.0f;
-        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_marker01", 0 );
+        dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_marker01" );
         sceVu0AddVector( dummypos, dummypos, OffSetPos );
         dummypos[3] = 1.0f;
         gp = new ccParticleGenerator( &MissileSmokeGenerator[29], &MissileSmokeForceField[10], &MissileSmokeForceField[21], 0, 0 );

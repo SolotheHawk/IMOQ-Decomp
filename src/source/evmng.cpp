@@ -7607,7 +7607,7 @@ void ccEventStream( int num, int mf )
 
     bgcol = ccSys->bgColor;
     ccSetBGColor( ccSys, 0 );
-    tsmStrm = ccStartStreamThread( 33, 4096 );
+    tsmStrm = ccStartThread( ccThExecuteStream, 33, 4096 );
     tsmStrm->param[0] = num;
     while ( !( ccs = ccGetStreamAdrs() ) )
     {

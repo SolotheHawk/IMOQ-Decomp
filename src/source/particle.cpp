@@ -67,16 +67,14 @@ void ccThParticle( void *data )
     {
         particleSystemStr = pcp;
         tsm->SetName( "PARTICLE(STR)" );
-        tsm->func = ccThParticleStrDelete;
-        tsm->tmng = 0;
+        tsm->SetDelete( ccThParticleStrDelete, 0 );
         particleThreadStrFlag = 1;
     }
     else
     {
         particleSystem = pcp;
         tsm->SetName( "PARTICLE" );
-        tsm->func = ccThParticleDelete;
-        tsm->tmng = 0;
+        tsm->SetDelete( ccThParticleDelete, 0 );
     }
     for ( ;; )
     {
@@ -2028,7 +2026,7 @@ void ccParticleCtrl::InitParticleCtrl( int sw )
     for ( i = 0; i < 245; i++ )
     {
         ccs = ccStream::GetCCSAdrs( particleCcsAnmTbl[i].ccs );
-        particleCcsAdrs[i] = ccs->GetChunkAdrsF( particleCcsAnmTbl[i].anm, 0 );
+        particleCcsAdrs[i] = ccs->GetChunk( particleCcsAnmTbl[i].anm );
     }
     gTop = 0;
     gTail = 0;

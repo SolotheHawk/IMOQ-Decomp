@@ -217,7 +217,8 @@ every tracked function.
     symbol or address identity.
   - **Retail works a value out again where ours keeps it (or the reverse).** Found with small probes of this compiler,
     so leads, not proof: a `volatile` asm anywhere in a function ends common subexpressions for the whole function; a
-    `ccASSERT` ends them at its place (the block pass at `0x4c1130` keeps an unreachable block only for an asm in it, and what such a block rejoins loses every shared expression: `ccASSERT( 1 )`, a trial for `MakeHill`'s kind of wall); a value's register priority grows with the inline depth of its uses. Look for
+    store that may alias ends the sharing of member loads at its place, but not of plain sums, and `ccASSERT`, assembly as a whole, ends neither (probes; `DUNGEON::MakeRoom`). The three
+    `ccASSERT( 1 )` of `WORLD::DrawMiniMap` still make its sums new; why there and not in a small probe isn't known (the block pass at `0x4c1130` keeps an unreachable block only for an asm in it); a value's register priority grows with the inline depth of its uses. Look for
     the genuine helper that explains it (an asm helper the function should use, an accessor at each use, a plain
     member read an existing accessor covers: `game->GetDungeon()`). An assertion or a dead read invented for this is
     a stand-in: `MATCH-PENDING`.
@@ -237,7 +238,7 @@ every tracked function.
     compile alike in a plain `if`, not in every `&&` chain (`AddSpcItemSub`): try both there.
   - **A helper that changes its own parameter in steps is worked out again at every call.** `x *= 2; x += ox;` in an inline gives
     the `sll` anew each time (`FIELD_MESH::SetHeight`); `x * 2` passed in, or `return n * u;`, is reused. Look here first where
-    retail repeats a small sum. An always-true `ccASSERT` on a parameter does it as well (`world.cpp`): `MATCH-PENDING`.
+    retail repeats a small sum.
     The parameter's type counts: with `short d`, `d -= 512; return d;` closed `evoActPon1`, where `int` left 3 words and an
     extension; `n &= ~1; return n;` closed `ccTransCode2Name`.
   - **A constant in an inline helper's local loads before what it is added to**, at every use: `float y = 36.0f; return y +
@@ -245,7 +246,7 @@ every tracked function.
     The town maps' `ccIconMapY` closed on this.
   - **What keeps a block that has no code:** a value given to a local nobody reads, a test whose two ways end in the same place
     (`if ( mode == 2 ) break;` before a `break`), a getter called through a pointer with its result dropped. An empty statement,
-    a plain read, a self-assignment and `ccASSERT( 1 )` leave no code (the last still ends the sharing of repeated sums). In `if ( c & 1 ) { d = 1; }` with `d` unread the branch
+    a plain read, a self-assignment and `ccASSERT( 1 )` leave no code. In `if ( c & 1 ) { d = 1; }` with `d` unread the branch
     goes and the `andi` stays. When the statement can't be told from the evidence (a clamp of the only local tested can:
     `OnThinkCountDown`), it is a stand-in.
   - **A chain of `!=`/`==` tests against scattered constants is a `switch`:** its labels are tested from the last to the first
@@ -330,6 +331,12 @@ every tracked function.
   - **An enum-typed local of an inline function isn't folded** as an `int` or a literal is (`li` stays, `addu` for `addiu`).
   - **`x = f(); x %= n;` isn't `x = f() % n;`**: the two take different registers. A recorded local nobody uses
     (`int m`, `int ret`) is often the constant or call result the code repeats: give it that value first.
+  - **Two `&&` conditions on two retail lines are two nested `if`s,** not one wrapped condition: after the block, retail's line numbers leave room for both braces (about 55 in the engine units, all
+    exact; `cameraSoftResetParam`, `CollisionDetection` and others match in Outbreak and Quarantine since). `lines -m` shows them as an `S` row on an `if` with `&&`.
+  - **A halt whose test and store have a line each** is `if ( !x ) { ccASSERT( 0 ); }`; on one line, `ccASSERT( x )`.
+  - **A thread takes its function without a cast:** `thread.h` has an overload of `ccStartThread` for one that takes its `ccTscb`; the block it returns is then recorded as retail's (`ccStreamLoadPlay` keeps the
+    explicit cast: retail loads the function's address first there). `SetDelete( func, data )` sets the thread's two delete members.
+  - **`GetChunk( name )`, never `GetChunkAdrsF( name, 0 )`:** the same code here, but Outbreak's compiler tells them apart, and 12 functions match there only with the helper.
   - **A gap in retail's line numbers can be statements with no code.** Recorded locals nobody seems to use, and a run of
     unused line numbers in `lines` before the first use: constants set there and folded into later expressions
     (`setImageTag`: `dsax = 0; rrw = 16; ...`, then `dsax + i * 16`). Try that before a helper or a neutral initializer.

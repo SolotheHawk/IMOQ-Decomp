@@ -101,11 +101,11 @@ ccGimFood::ccGimFood( ccEntry *ent )
     bodyHit.SetHitSW( 1 );
     lccsc = ent->ccsc;
     ccsc = lccsc;
-    lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    lclump = new ccClump( (ccClumpChunk *)lccsc->GetChunk( "CMP_trall" ) );
     clump = lclump;
     lanm = anm = new ccAnm;
     lanm->ApplyClump( lclump, lccsc );
-    lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunkAdrsF( foodAnimTbl[foodId][0], 0 ), 0 );
+    lanm->SetAnm( (ccAnmChunk *)lccsc->GetChunk( foodAnimTbl[foodId][0] ), 0 );
     destFunc = ccDestGimFood;
 }
 

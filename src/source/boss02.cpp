@@ -199,8 +199,7 @@ void ccThBoss02( ccTscb *tscb )
 
     tscb->SetName( "BOSS02" );
     bs = new ccBoss02;
-    tscb->func = ccThBoss02Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThBoss02Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {
@@ -328,7 +327,7 @@ ccBoss02::ccBoss02()
         slv->MyNo = i;
         slv++;
     }
-    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunkAdrsF( "DMY_center01", 0 );
+    dmy = (ccDummyPosChunk *)worldman->eventmap->ccs->GetChunk( "DMY_center01" );
     sceVu0CopyVector( vecCenter, dmy->pos );
     ccTransPosW2P( vecCenterP, vecCenter );
     bparam = ccGetBossParam( this );

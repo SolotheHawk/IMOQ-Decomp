@@ -59,8 +59,7 @@ void ccThDesktop( void *data )
     tsm->SetName( "DESKTOP" );
     ccsc = ccStream::GetCCSAdrs( "xddesk01" );
     desk = new Desktop_control;
-    tsm->func = ccThDesktopDelete;
-    tsm->tmng = desk;
+    tsm->SetDelete( ccThDesktopDelete, desk );
     desk->SetStream( ccsc );
     desk->SetWall();
     ccBreathThread( 1 );

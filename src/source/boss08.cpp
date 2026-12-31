@@ -250,8 +250,7 @@ void ccThBoss08( ccTscb *tscb )
 
     tscb->SetName( "Boss08" );
     bs = new ccBoss08;
-    tscb->func = ccThBoss08Delete;
-    tscb->tmng = bs;
+    tscb->SetDelete( ccThBoss08Delete, bs );
     tscb->param[1] = (int)bs;
     do
     {

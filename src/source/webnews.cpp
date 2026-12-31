@@ -703,7 +703,7 @@ int Web_control::setPage()
     case 0:
         WebMask = new ccMask( 1, 0 );
         WebScrmask = new ccMask( 1, 0 );
-        tscb = ccStartThread( (void (*)(void *))LoadHtml, 2, 0x800 );
+        tscb = ccStartThread( LoadHtml, 2, 0x800 );
         tscb->SetParam( 0, 0 );
         tscb->SetParam( 1, (int)Html->html );
         WebScrmask->SetLayer( Layer );

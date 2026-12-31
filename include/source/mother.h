@@ -490,12 +490,6 @@ void ccThMother( void *data );
 void ccSetFileListTown();
 void ccSetFileListGcmn();
 void ccThExecuteStream( ccTscb *tscb );
-// invented name: starts the thread that plays a stream; its parameter 0 is the stream's number (retail records the
-// thread as set from an inline call in every function that starts one)
-static inline ccTscb *ccStartStreamThread( int pri, int stack )
-{
-    return ccStartThread( ccThExecuteStream, pri, stack );
-}
 void ccSetFileListFieldDel();
 void ccSetFileListDungeonDel();
 void ccSetFileListCmn();

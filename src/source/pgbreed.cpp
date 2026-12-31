@@ -676,15 +676,15 @@ ccPGuso::ccPGuso( ccEntry *ent )
         anmTbl = GetAdultAnmTbl( inuID - 145 );
     }
     ccsc = ent->ccsc;
-    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clump = new ccClump( (ccClumpChunk *)ccsc->GetChunk( "CMP_trall" ) );
     ccscB = ccStream::GetCCSAdrs( "cdogbodb" );
-    clumpB = new ccClump( (ccClumpChunk *)ccscB->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clumpB = new ccClump( (ccClumpChunk *)ccscB->GetChunk( "CMP_trall" ) );
     anmNum = 0;
     anm = new ccAnm;
     anmB = new ccAnm;
-    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[anmNum], 0 ), 0 );
+    anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[anmNum] ), 0 );
     anm->SetNoteProcess( inuCheckNote );
-    anmB->SetAnm( (ccAnmChunk *)ccscB->GetChunkAdrsF( pgAnmTblB[anmNum], 0 ), 0 );
+    anmB->SetAnm( (ccAnmChunk *)ccscB->GetChunk( pgAnmTblB[anmNum] ), 0 );
     anmB->SetNoteProcess( inuCheckNote );
     actChange = -1;
     actProcess = 0;
@@ -2288,10 +2288,10 @@ void ccPGuso::adultSetup()
     }
     ccsname = ccsTblPG[localID];
     ccscC = ccStream::GetCCSAdrs( ccsname );
-    clumpC = new ccClump( (ccClumpChunk *)ccscC->GetChunkAdrsF( "CMP_trall", 0 ) );
+    clumpC = new ccClump( (ccClumpChunk *)ccscC->GetChunk( "CMP_trall" ) );
     anmC = new ccAnm;
     anmTbl = pgAnmPtrAdult[localID];
-    anmC->SetAnm( (ccAnmChunk *)ccscC->GetChunkAdrsF( anmTbl[0], 0 ), 0 );
+    anmC->SetAnm( (ccAnmChunk *)ccscC->GetChunk( anmTbl[0] ), 0 );
     anmC->SetNoteProcess( inuCheckNote );
     delFlag = 1;
     *gSaveParam = grow;
@@ -2310,18 +2310,18 @@ void ccPGuso::changeAnmPG( int anmNo, int level )
     case 0:
     case 1:
         anmTbl = pgAnmPtr[level];
-        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunkAdrsF( anmTbl[anmNo], 0 ), 0 );
+        anm->SetAnm( (ccAnmChunk *)ccsc->GetChunk( anmTbl[anmNo] ), 0 );
         break;
 
     case 2:
     case 3:
         anmTbl = pgAnmPtr[level];
-        anmB->SetAnm( (ccAnmChunk *)ccscB->GetChunkAdrsF( anmTbl[anmNo], 0 ), 0 );
+        anmB->SetAnm( (ccAnmChunk *)ccscB->GetChunk( anmTbl[anmNo] ), 0 );
         break;
 
     case 4:
         anmTbl = pgAnmPtrAdult[localID];
-        anmC->SetAnm( (ccAnmChunk *)ccscC->GetChunkAdrsF( anmTbl[anmNo], 0 ), 0 );
+        anmC->SetAnm( (ccAnmChunk *)ccscC->GetChunk( anmTbl[anmNo] ), 0 );
         break;
     }
     anmNum = anmNo;

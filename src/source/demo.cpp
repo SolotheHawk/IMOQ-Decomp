@@ -107,8 +107,7 @@ void ccThDemo( void *data )
         ccSetMainVol( saveData->mainVol );
         ccSqPlay( 0 );
     }
-    tsm->func = ccThDemoDelete;
-    tsm->tmng = open;
+    tsm->SetDelete( ccThDemoDelete, open );
     do
     {
         while ( !flg )

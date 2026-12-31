@@ -885,7 +885,7 @@ void ccUseItemRequest( ccChar *cp, ccChar *tp, int itemID, int pn )
         case 279:
         case 280:
         {
-            ccTscb *booktsm = ccStartThread( (void (*)( void * ))ccThBook, 35, 4096 );
+            ccTscb *booktsm = ccStartThread( ccThBook, 35, 4096 );
 
             booktsm->SetParam( 0, id - 273 );
             booktsm->SetParam( 1, 1 );

@@ -192,7 +192,7 @@ EVENTAREAB0::EVENTAREAB0()
         }
         ccs2 = ccStream::GetCCSAdrs( "se4_8" );
         lastStage = new ccAnm;
-        lastStage->SetAnm( (ccAnmChunk *)ccs2->GetChunkAdrsF( "ANM_se4_8bac1a", 0 ), 0 );
+        lastStage->SetAnm( (ccAnmChunk *)ccs2->GetChunk( "ANM_se4_8bac1a" ), 0 );
         break;
     }
     r = 30;
@@ -224,52 +224,52 @@ EVENTAREAB0::EVENTAREAB0()
     switch ( game->field )
     {
     case 1:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se1_5bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_5bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_5clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se1_5clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se1_5bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_5bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_5clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se1_5clo2" ) );
         break;
     case 2:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_3bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se2_3bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se2_3clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se2_3clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se2_3bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se2_3bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se2_3clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se2_3clo2" ) );
         break;
     case 3:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se2_4bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se2_4bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se2_4clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se2_4clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se2_4bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se2_4bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se2_4clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se2_4clo2" ) );
         break;
     case 4:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se3_2bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se3_2bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se3_2clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se3_2clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se3_2bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se3_2bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se3_2clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se3_2clo2" ) );
         break;
     case 5:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se3_4bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se3_4bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se3_4clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se3_4clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se3_4bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se3_4bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se3_4clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se3_4clo2" ) );
         break;
     case 6:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se4_3bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_3bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_3clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_3clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se4_3bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_3bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_3clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_3clo2" ) );
         break;
     case 7:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se4_5bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_5bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_5clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_5clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se4_5bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_5bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_5clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_5clo2" ) );
         break;
     case 8:
-        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunkAdrsF( "ANM_se4_7bac1a", 0 ), 0 );
-        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_7bac1", 0 ) );
-        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_7clo1", 0 ) );
-        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunkAdrsF( "CMP_se4_7clo2", 0 ) );
+        lgtAnm->SetAnm( (ccAnmChunk *)ccs->GetChunk( "ANM_se4_7bac1a" ), 0 );
+        bg[0] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_7bac1" ) );
+        bg[1] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_7clo1" ) );
+        bg[2] = new ccClump( (ccClumpChunk *)ccs->GetChunk( "CMP_se4_7clo2" ) );
         break;
     }
     bg[0]->SetFogSw( 0 );
@@ -299,10 +299,10 @@ EVENTAREAB0::EVENTAREAB0()
             break;
         }
     }
-    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_bg", 0 );
-    objTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_obj", 0 );
-    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunkAdrsF( "BLT_floor", 0 );
-    dmy = (ccDummyPosRotChunk *)ccs->GetChunkAdrsF( "DMY_center01", 0 );
+    bgTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_bg" );
+    objTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_obj" );
+    floorTexGrp = (ccBltGrpChunk *)ccs->GetChunk( "BLT_floor" );
+    dmy = (ccDummyPosRotChunk *)ccs->GetChunk( "DMY_center01" );
     dmy->pos[3] = dmy->rot[2];
     worldman->SetStartPos( dmy->pos );
     char *dmyname[18] =
