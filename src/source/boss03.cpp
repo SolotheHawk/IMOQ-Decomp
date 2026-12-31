@@ -2224,11 +2224,14 @@ void ccBoss03::OnThinkDestroyLeaf()
 
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
-    if ( anm->frameNow == 0 && actCount++ == 0 )
+    if ( anm->frameNow == 0 )
     {
-        for ( i = 0; i < 12; i++ )
+        if ( actCount++ == 0 )
         {
-            _EntryLeaf( 28 );
+            for ( i = 0; i < 12; i++ )
+            {
+                _EntryLeaf( 28 );
+            }
         }
     }
 }

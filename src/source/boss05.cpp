@@ -350,9 +350,12 @@ void ccBoss05::CalcRealEx( int flag )
             }
         }
     }
-    if ( flag == 0 && game->area != 0 )
+    if ( flag == 0 )
     {
-        DispConditionEffect();
+        if ( game->area != 0 )
+        {
+            DispConditionEffect();
+        }
     }
 }
 

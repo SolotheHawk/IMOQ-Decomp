@@ -1023,9 +1023,12 @@ int ccBossKyvia03::KyviaMagicDamage( float * )
     for ( i = 0; i < 3; i++ )
     {
         ch = ccGetPartyChar( i );
-        if ( ccCheckTarget( ch ) && ch->HP > 0 )
+        if ( ccCheckTarget( ch ) )
         {
-            ccBossSkillDamage( CORE_THIS, ch, 38 );
+            if ( ch->HP > 0 )
+            {
+                ccBossSkillDamage( CORE_THIS, ch, 38 );
+            }
         }
     }
     return 1;
@@ -1225,9 +1228,12 @@ void ccBossKyvia03::HandAtk()
             for ( i = 0; i < 3; i++ )
             {
                 ch = ccGetPartyChar( i );
-                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                if ( ccCheckTarget( ch ) )
                 {
-                    ccBossSkillDamage( CORE_THIS, ch, 36 );
+                    if ( ch->HP > 0 )
+                    {
+                        ccBossSkillDamage( CORE_THIS, ch, 36 );
+                    }
                 }
             }
             ccSeOn3DNote( 56, DiscPos, 72 );
@@ -1481,11 +1487,14 @@ void ccBossKyvia03::LightAtk()
                     Bgp2[i]->ParticleKill();
                 }
                 ch = ccGetPartyChar( i );
-                if ( ccCheckTarget( ch ) && ch->HP > 0 )
+                if ( ccCheckTarget( ch ) )
                 {
-                    this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
-                    sceVu0CopyVector( this->gp->pos, LBpos[i] );
-                    startParticleGenerator( this->gp );
+                    if ( ch->HP > 0 )
+                    {
+                        this->gp = new ccParticleGenerator( &KyviaGenerator[3], &KyviaGeneratorForceField[12], &KyviaGeneratorForceField[4], 0, 0 );
+                        sceVu0CopyVector( this->gp->pos, LBpos[i] );
+                        startParticleGenerator( this->gp );
+                    }
                 }
         }
         actProccess++;
@@ -1498,9 +1507,12 @@ void ccBossKyvia03::LightAtk()
         for ( i = 0; i < 3; i++ )
         {
             ch = ccGetPartyChar( i );
-            if ( ccCheckTarget( ch ) && ch->HP > 0 )
+            if ( ccCheckTarget( ch ) )
             {
-                ccBossSkillDamage( CORE_THIS, ch, 37 );
+                if ( ch->HP > 0 )
+                {
+                    ccBossSkillDamage( CORE_THIS, ch, 37 );
+                }
             }
         }
         actProccess++;

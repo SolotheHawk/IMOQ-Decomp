@@ -1103,9 +1103,12 @@ void ccParticleGenerator::Main()
             break;
         }
     }
-    if ( param->gLife != -1 && gAge >= 0 )
+    if ( param->gLife != -1 )
     {
-        gAge++;
+        if ( gAge >= 0 )
+        {
+            gAge++;
+        }
     }
 }
 
@@ -2103,21 +2106,24 @@ void ccParticleCtrl::FreeParticleCtrl()
     p2 = pWork;
     for ( i = 0; i < pMax; i++, p2++ )
     {
-        if ( pWork[i].texID != -1 && p2->pChar )
+        if ( pWork[i].texID != -1 )
         {
-            switch ( p2->style )
+            if ( p2->pChar )
             {
-            case 0:
-                delete p2->pChar;
-                break;
-            case 1:
-                delete (ccClump *)p2->pChar;
-                break;
-            case 2:
-                delete (ccAnm *)p2->pChar;
-                break;
+                switch ( p2->style )
+                {
+                case 0:
+                    delete p2->pChar;
+                    break;
+                case 1:
+                    delete (ccClump *)p2->pChar;
+                    break;
+                case 2:
+                    delete (ccAnm *)p2->pChar;
+                    break;
+                }
+                p2->pChar = 0;
             }
-            p2->pChar = 0;
         }
     }
 }
