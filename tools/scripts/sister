@@ -38,7 +38,7 @@ if [ "$1" = -m ]; then
   shift; WITNESS=jp2; [ -d iso/jp2 ] || { echo "sister: no iso/jp2"; exit 2; }
   make -s tools "$PCH" || exit 2
   t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-  (DISC=jp2; source "$ROOT/tools/scripts/common.sh")   # makes that disc's function table
+  (DISC=jp2; source "$ROOT/tools/scripts/common.sh"; xref_table > /dev/null)   # makes that disc's tables, before the workers need them
   units=$([ $# -gt 0 ] && printf '%s\n' "$@" || (cd src && ls source/*.c* system/*.c*))
   one() { MWCIncludes=include eval "$(old_cmd "$(compile_cmd "$1" "$(obj_of "$1")")") -o $2/${1//\//_}.o" < /dev/null > "$2/${1//\//_}.log" 2>&1 || echo "$1: the older compiler refuses it"; }
   export -f one
@@ -47,7 +47,8 @@ if [ "$1" = -m ]; then
     FNR == NR { at[$7] = $1 ":" $2; next } $5 == "game" && ($4 in want) && ($7 in at) { print $4 "|" $7 "|" $1 ":" $2 "|" at[$7] }' build/jp2/functions.tsv "$FT" > "$t/rows"
   [ -s "$t/rows" ] || { echo "sister: no function of these units on jp2"; exit 2; }
   WITNESS=jp2 xargs -a "$t/rows" -d '\n' -n20 -P"$HALF" tools/scripts/sister -m1 "$t" > "$t/out"
-  grep -v '^tested' "$t/out" | sed -E 's/^( *[0-9]+  )calls/0\1calls/; t; s/^/1/' | sort -k1.1,1.1 -k1.2,1n | cut -c2-
+  grep -v '^tested' "$t/out" | awk '{ print ($2 == "calls" ? 0 : 1) "\t" $0 }' | sort -t$'\t' -k1,1n -k2,2n | cut -f2-
+| sed -E 's/^( *[0-9]+  )calls/0\1calls/; t; s/^/1/' | sort -k1.1,1.1 -k1.2,1n | cut -c2-
   n=$(grep -c '^tested' "$t/out"); [ "$n" -gt 0 ] || { echo "sister: nothing tested"; exit 2; }
   echo "sister: $(grep -vc '^tested' "$t/out") of $n functions with Vol. 2's line spacing differ from its code"
   exit
