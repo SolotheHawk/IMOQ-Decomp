@@ -8,3 +8,16 @@ The added test is `recallFlag` (bit 4 of the byte at 0xe1 in Vol. 3's layout, th
 Outbreak and Quarantine with this spelling. Mutation left: its scheduler hoists the `lbu` of 0xe1 above the `lw` of 0xe0
 (register `a0` instead of `v1`). Tried (variants): read before `pf` / before `num`, declaration positions, initializer, `bool`
 and `unsigned char` local, inline getters for the flag (and for partyFlag) in spc.h. None closes it; `recall` is an invented name.
+
+## world_man: event areas 71 and 47 have their own records (Mutation)
+`SearchEventAreaInfo` and `ccGetEventAreaInfo` return `eventAreaInfo2` (area 71 with `CheckEventFlag( 217, 62 )`) or
+`eventAreaInfo3` (area 47 from volume 3 on), the names of Vol. 3's debug info; `eventAreaInfo` has 127 entries (not
+defined by our source, so its values are not compared). Both records' values are Mutation's image and `port` reads them SAME.
+Also closed: GetWordParamFromEvCode, IsProtectArea, ShowMap, SetActiveLayer (case 7: cloudLayer), CheckLensFlare
+(`saveData->crisis == 1`), Enter (ChangeArea 1,12 from event 108), GetDungeonNum.
+
+## Needed from the orchestrator
+- `config/mutation/names.tsv`: `main 001b7230 SetLightDirection__9WORLD_MANFPf` (36 bytes, world_man.cpp; the source holds
+  it, invented name; compiled object is word for word the image's function). Its one caller is at gcmn 0x5f5fb8.
+- DeleteEvent deletes an event map Vol. 3 does not have (area 126, Mutation): class `EVENTAREA08` (invented name) is
+  declared in world_man.cpp. Its unit (gcmn 0x416f00 constructor, 0x416fc0 destructor, 0x417030) is in no source file of ours.

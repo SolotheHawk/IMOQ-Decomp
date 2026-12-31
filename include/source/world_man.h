@@ -37,6 +37,9 @@ public:
     WORLD_MAN();
     int GetWordParamPart( int id );
     int GetDungeonType();
+#if GAME >= 2
+    int GetDungeonNum();
+#endif
     // invented name: the dungeon table's address (ccGameOverNoise::NOISE
     // forms it, then indexes it)
     DUNGEON **GetDungeonTbl() { return dungeon; }
@@ -61,6 +64,9 @@ public:
     WORDPARAM *GetWordParamPtr( int id );
     void SetCenter( float x, float y );
     void SetLightDirection( ccDistantLight *light );
+#if GAME >= 2
+    void SetLightDirection( float *dirc );
+#endif
     void SetTransMode( int m );
     void SetPrevRoom( float *pos );
     void SetActiveLayer( int layer );

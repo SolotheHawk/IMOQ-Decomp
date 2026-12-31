@@ -341,6 +341,42 @@ void WORLD_MAN::Quit()
     }
 }
 
+#if GAME >= 2
+/*
+================
+WORLD_MAN::GetDungeonNum
+================
+*/
+int WORLD_MAN::GetDungeonNum()
+{
+    switch ( eventAreaNumber )
+    {
+    case 28:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 78:
+    case 79:
+    case 80:
+    case 81:
+    case 82:
+    case 109:
+    case 110:
+    case 111:
+    case 112:
+    case 113:
+        return 0;
+    }
+    return 1;
+}
+#endif
+
 /*
 ================
 WORLD_MAN::Init
@@ -2612,6 +2648,20 @@ void WORLD_MAN::SetLightDirection( ccDistantLight *light )
     mainLight = light;
     light->GetDirc( lightDirc );
 }
+
+#if GAME >= 2
+/*
+================
+WORLD_MAN::SetLightDirection
+
+The same from a direction, without a light (invented name: no disc names it).
+================
+*/
+void WORLD_MAN::SetLightDirection( float *dirc )
+{
+    sceVu0CopyVector( lightDirc, dirc );
+}
+#endif
 
 /*
 ================
