@@ -114,14 +114,14 @@ merge)
   # what the lane changed outside its own units: their source, header and float table, and their rows of flags.tsv
   if [ -s "$S/build/lane-functions.tsv" ]; then
     units=$(for u in $(cut -f1 "$S/build/lane-functions.tsv" | sort -u); do group_of "$u"; done | sort -u)
-    own=$(for u in $units; do echo "src/$u"; echo "include/${u%.*}.h"; echo "config/uninit/${u%.*}.tsv"; done)
+    own=$(for u in $units; do echo "src/$u"; echo "include/${u%.*}.h"; echo "config/uninit/${u%.*}.tsv"; echo "config/mutation/uninit/${u%.*}.tsv"; done)
     fl=$(git diff main "$br" -- config/flags.tsv | sed -nE 's/^[-+]([a-z]+\/[^\t]*)\t.*/\1/p' | sort -u | grep -vxF "$units")
     [ -z "$fl" ] || die "the lane changed other units' rows of config/flags.tsv: $(echo $fl)"
     ot=$(git diff --name-only main "$br" | grep -vxF "$own" | grep -vxE 'config/flags.tsv|notes/lanes/.*')
     [ -z "$ot" ] || { echo "== outside the lane's units (review these)"; echo "$ot"; }
   fi
   # the files that judge the lane: a change to one is reviewed by itself before any result counts
-  jd=$(git diff --name-only main "$br" -- tools Makefile config ':!config/flags.tsv' ':!config/uninit')
+  jd=$(git diff --name-only main "$br" -- tools Makefile config ':!config/flags.tsv' ':!config/uninit' ':!config/mutation/uninit')
   if [ -n "$jd" ]; then
     echo "== the lane changed files it is judged by"; echo "$jd"
     [ -n "$reviewed" ] || die "review them (git diff main $br -- tools Makefile config), then rerun with --tools-reviewed"

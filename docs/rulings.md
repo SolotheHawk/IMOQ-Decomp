@@ -15,12 +15,20 @@ ordinary. A row is evidence, like a park note: only the set `uninit` found for a
 own unit's rows (`uninit -w`); the orchestrator reviews them at merge like any source. `report` prints how many matches rest on the tables.
 A function that matches with the byte cleared needs no row
 
+**The other games** (the user, 2026-12-31): the ruling covers them on the same terms. A game's own rows are in `config/<game>/uninit/`, written
+by `uninit -g GAME -w`. Infection's rows hold there too, as the compiler ran over nearly the same units; an own row replaces Infection's, and
+`-` clears it where Infection's is wrong for that game. An own row is kept only when the function matches with it and not without it. Only
+Mutation has a table: Outbreak and Quarantine were built by a later compiler that `mwpatch` can't patch, so nothing rests on the ruling there
+
 ## HELPER-REGS ruling
 
 A function whose only difference from retail is the helpers' register record (Toolchain) counts once its unit is in
 `config/helper-regs.tsv`, with a row naming the function. A unit goes in only when setting the record makes a function exact or removes
 most of its difference, breaks none, and no retail function earlier in the unit sets it. The source stays ordinary. The orchestrator owns
 the table; a lane reports a unit that needs it. `report` prints how many matches rest on it
+
+**The other games** (the user, 2026-12-31): the ruling covers them on the same terms, with Infection's units and those of
+`config/<game>/helper-regs.tsv`, which `helperregs -g GAME` checks. Only Mutation has a table, for the reason above
 
 ## UNIT-DECLARATION ruling
 

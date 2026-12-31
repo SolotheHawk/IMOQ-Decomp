@@ -4,6 +4,8 @@
  *   port table ELF PRGDIR DONOR...            find and name the game's functions; DONOR is ELF:PRGDIR:FUNCTIONS.TSV:XREF.TSV
  *   port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ...
  *                                             compare compiled functions with the game's (-m: write the address of every name)
+ *   port check -w SYMBOL ELF PRGDIR TABLE OBJ  one function word by word, in fcheck -v's format (`uninit -g`): the verdict covers
+ *                                             its code and literals, not whether its names lead where other functions' do
  *
  * table. A function ends at the `jr ra` no branch of its own passes, or where the next called address starts. The linker
  * kept the order of the units, so the game's functions, by address, are lined up with those of a game that has symbols,
@@ -621,15 +623,43 @@ static void Settle( const Game *g )
     free( v );
 }
 
+/* one compiled function's words beside the game's; `*` marks one that differs outside its relocated field */
+static void Words( const Game *g, const Cand *c )
+{
+    const Obj *ob = c->ob;
+    const uint8_t *p = ob->b + ob->sh[c->s->st_shndx].sh_offset + c->s->st_value, *q = At( g, c->to->o, c->to->addr, c->to->size );
+    uint32_t i, n = c->to->size > c->s->st_size ? c->to->size : c->s->st_size, bad = 0;
+    int pass;
+    if ( !q ) die( "outside the image", c->to->sym );
+    for ( pass = 0; pass < 2; pass++ )
+    {
+        if ( pass ) printf( "%s %s %u of %u\n", c->bad ? "DIFF" : "MATCH", c->to->sym, bad, n / 4 );
+        for ( i = 0; i < n; i += 4 )
+        {
+            int inG = i < c->to->size, inO = i < c->s->st_size, k = 0, differs = 1;
+            if ( inG && inO )
+            {
+                Elf32_Rel *r = RelAt( ob, c->s->st_shndx, c->s->st_value + i, &k );
+                differs = ( ( rd32( p + i ) ^ rd32( q + i ) ) & ~( r ? FieldMask( ELF32_R_TYPE( r->r_info ) ) : 0 ) ) != 0;
+            }
+            if ( !pass ) { bad += differs; continue; }
+            printf( "%6x %c ", i, differs ? '*' : ' ' );
+            if ( inG ) printf( "%08x | ", rd32( q + i ) ); else printf( "%8s | ", "" );
+            if ( inO ) printf( "%08x\n", rd32( p + i ) ); else printf( "\n" );
+        }
+    }
+}
+
 static int Check( int argc, char **argv )
 {
     static Game g;
     int verbose = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
-    const char *only = NULL, *mapTo = NULL;
+    const char *only = NULL, *mapTo = NULL, *words = NULL;
     for ( ; a < argc && argv[a][0] == '-'; a++ )
     {
         if ( !strcmp( argv[a], "-v" ) ) verbose = 1;
         else if ( !strcmp( argv[a], "-s" ) && a + 1 < argc ) only = argv[++a];
+        else if ( !strcmp( argv[a], "-w" ) && a + 1 < argc ) words = argv[++a];
         else if ( !strcmp( argv[a], "-m" ) && a + 1 < argc ) mapTo = argv[++a];
         else die( "unknown option", argv[a] );
     }
@@ -649,13 +679,18 @@ static int Check( int argc, char **argv )
                 Fn *x = &g.fn[k];
                 /* the unit's own function; a merged copy or a header's is any unit's, a group's file its host's */
                 if ( strcmp( x->sym, ob->str + s->st_name ) ) continue;
-                if ( ELF32_ST_BIND( s->st_info ) == STB_LOCAL && !UnitIs( ob, x->unit ) && x->unit[0] != '?' ) continue;
+                if ( ELF32_ST_BIND( s->st_info ) == STB_LOCAL && !words && !UnitIs( ob, x->unit ) && x->unit[0] != '?' ) continue;
                 if ( g_ncand == MAXFN * 4 ) die( "too many functions", ob->path );
                 g_cand[g_ncand].ob = ob; g_cand[g_ncand].s = s; g_cand[g_ncand++].to = x;
             }
         }
     }
-    for ( i = 0; i < g_ncand; i++ ) CompareCode( &g, i );
+    for ( i = 0; i < g_ncand; i++ ) if ( !words || !strcmp( words, g_cand[i].to->sym ) )
+    {
+        CompareCode( &g, i );
+        if ( words ) { Words( &g, &g_cand[i] ); return 0; }
+    }
+    if ( words ) die( "not in the object, or not in the table", words );
     Settle( &g );
     for ( i = 0; i < g_ncand; i++ )
     {

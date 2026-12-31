@@ -8,6 +8,8 @@
 #                          (config/GAME/names.tsv: our names for functions that no disc with symbols has)
 # The game's program files are in iso/GAME (SLUS_*, DATA/*.PRG). They carry no symbols, debug info or relocations, so the
 # functions are found and named by their likeness to Infection's and to the Japanese Vol. 2's and 3's (iso/jp2, iso/jp3), which have them.
+# Mutation, which Infection's compiler built, has tables of its own beside Infection's (config/GAME/uninit/, config/GAME/helper-regs.tsv: `uninit -g`,
+# `helperregs -g`). The last lines say how many matches have a row in one, and name the game's own rows whose function doesn't match
 # build/GAME/port.tsv: every compiled function; build/GAME/names.tsv: the address of every name the matches use
 source "$(dirname "$0")/common.sh"
 usage="usage: port [-s SYMBOL | -d SYMBOL] GAME [UNIT...] | port -t GAME"
@@ -59,3 +61,13 @@ if [ $# = 0 ]; then
   awk -F'\t' 'FNR == NR { if ($1 == "MATCH") ok[$4 $3] = 1; next } ($5 == "game" || $5 == "inline") && !(($2 $1) in ok) { n[$4]++; b[$4] += $3 } END { for (u in n) printf "%5d %7d  %s\n", n[u], b[u], u }' "$out" "$T" | sort -k2,2nr | head -15
 fi
 grep '^port:' "$out" | sed 's/^port: //'
+if [ -d "config/$g/uninit" ]; then
+  awk -F'\t' -v g="$g" '
+    FILENAME == ARGV[ARGC-1] { if ($1 != "MATCH") next; u = $2; sub(/\.[A-Za-z]+$/, "", u); ok[$6] = 1; if ((u, $6) in own) { if (own[u, $6] != "-") n++ } else if ((u, $6) in inf) n++; if ((u, $6) in reg) h++; next }
+    /^#/ || NF < 2 { next }
+    FILENAME ~ /helper-regs/ { u = $1; sub(/\.[A-Za-z]+$/, "", u); reg[u, $2] = 1; if (FILENAME ~ g) mine[$2] = FILENAME; next }
+    { u = FILENAME; sub(/.*uninit\//, "", u); sub(/\.tsv$/, "", u); if (FILENAME ~ g) { own[u, $1] = $2; mine[$1] = FILENAME } else inf[u, $1] = 1 }
+    END { printf "%d of the matches have a row in the float tables, %d in the table of helper registers\n", n, h
+      for (s in mine) if (!(s in ok)) print "  STALE row, the function does not match: " s "  " mine[s] }' \
+    $(find config/uninit "config/$g/uninit" -name '*.tsv') config/helper-regs.tsv $(ls "config/$g/helper-regs.tsv" 2>/dev/null) "$out"
+fi

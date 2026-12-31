@@ -1,4 +1,4 @@
-/* mwpatch [-m MASK] IN.exe OUT.exe TABLE.tsv...
+/* mwpatch [-m MASK] IN.exe OUT.exe TABLE.tsv... [-- TABLE.tsv...]
  *
  * Writes a copy of mwccps2.exe (CodeWarrior PS2 3.0.1-020123) whose uninitialized "contains a call" byte is set
  * from a table instead of left to the heap.
@@ -15,7 +15,8 @@
  * (0x57b6bc), its mangled name the cached link name at object+0x30 (a hash node; text at +0xa).
  *
  * TABLE: one file per unit (config/uninit/<unit>.tsv), one line per function, `SYMBOL<TAB>N,N,...`; `#` starts
- * a comment. A symbol listed twice is an error.
+ * a comment, `-` for N,N,... flags none. A symbol listed twice is an error, except that a row of a table before `--` replaces
+ * one after it: another game's own rows (config/<game>/uninit/) come first, then Infection's.
  *
  * -m MASK: the starting value of the compiler's record of the integer registers its runtime helpers take
  * arguments in (0x53ca50, one bit per register: 0x10 is a0, 0x30 a0 and a1). Every call to such a helper adds
@@ -148,9 +149,14 @@ int main( int argc, char **argv )
     /* the section's contents: LAST, COUNT, cave, then the table, its names and flag arrays */
     uint8_t sect[0x10000] = { 0 };
     memcpy( sect + 0x10, cave, sizeof cave );
-    uint32_t entry = 0x100, heap = 0x1000, entries = 0;
+    uint32_t entry = 0x100, heap = 0x1000, entries = 0, own = 0;
     for ( int t = 3; t < argc; t++ )
     {
+        if ( !strcmp( argv[t], "--" ) )
+        {
+            own = entry;        /* the rows up to here replace later ones */
+            continue;
+        }
         char *line = (char *)slurp( argv[t], &tlen );
         while ( *line )
         {
@@ -164,9 +170,18 @@ int main( int argc, char **argv )
             if ( !( set = strchr( sym, '\t' ) ) || strchr( set + 1, '\t' ) )
                 die( "bad table line (SYMBOL<TAB>SET): ", sym );
             *set++ = 0;
+            int replaced = 0;
             for ( uint32_t e = 0x100; e < entry; e += 12 )
                 if ( !strcmp( (char *)sect + rd32( sect + e ) - SECT_VA, sym ) )
-                    die( "listed twice: ", sym );
+                {
+                    if ( e >= own )
+                        die( "listed twice: ", sym );
+                    replaced = 1;
+                }
+            if ( replaced )
+                continue;
+            if ( !strcmp( set, "-" ) )
+                set = "";
 
             uint8_t flags[256] = { 0 };
             uint32_t count = 0;

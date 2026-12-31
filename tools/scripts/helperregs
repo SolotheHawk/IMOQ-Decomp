@@ -9,9 +9,37 @@
 #   -s         every unit: what setting the record gains and loses, to find units the table lacks
 #   UNIT...    the same for these units
 #   -d UNIT SYMBOL [DIFF OPTIONS]   that function's diff with the record set (parked bodies in; no round is recorded)
+#   -g GAME    another game that Infection's compiler built (mutation): config/helper-regs.tsv holds for it too, and
+#              config/GAME/helper-regs.tsv adds units. The whole game is built with the record set nowhere, in the
+#              table's units and everywhere: its rows are judged as above (0 and 1 for a match and a difference instead of
+#              words), then the units the tables lack, and any function the tables' units lose
 # Output, tab-separated: unit, symbol, words without, words with, verdict.
 source "$(dirname "$0")/common.sh"
 T=config/helper-regs.tsv
+if [ "$1" = -g ]; then
+  g=$2; T=config/$g/helper-regs.tsv; elf=$(ls "iso/$g"/SLUS_* 2>/dev/null | head -1)
+  [ "$g" = mutation ] && [ -n "$elf" ] || { echo "usage: helperregs -g mutation (iso/mutation needed; the later games' compiler has no patched copy)"; exit 2; }
+  make -s tools || exit 2
+  all=$(cd src && find source system -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | tr '\n' ' ')
+  build() { # NAME [MAKE VARIABLE]
+    local o=build/$g/helper-$1; shift; mkdir -p "$o"
+    make -k -s GAME="$g" OUT="$o" -j"$(( (HALF + 1) / 2 ))" "$@" > "$o/log" 2>&1
+    tools/build/port check -v "$elf" "iso/$g/DATA" "config/$g/functions.tsv" $(find "$o/obj" -name '*.o' | sort) |
+      awk -F'\t' -v OFS='\t' '$1 == "MATCH" || $1 == "DIFF" { print $2, $6, ($1 == "DIFF") + 0 }' | sort -u > "$o/verdicts.tsv"
+  }
+  build off HELPER_UNITS= & build tables & build on "HELPER_UNITS=$all" & wait
+  o=build/$g; [ -s "$o/helper-off/verdicts.tsv" ] && [ -s "$o/helper-on/verdicts.tsv" ] && [ -s "$o/helper-tables/verdicts.tsv" ] || { echo "helperregs: a build gave nothing ($o/helper-*/log)"; exit 1; }
+  awk -F'\t' -v OFS='\t' '
+    FILENAME == ARGV[1] { if (!/^#/ && NF > 1) row[$1 OFS $2] = 1; next }
+    FILENAME == ARGV[2] { off[$1 OFS $2] = $3; next }
+    FILENAME == ARGV[3] { tab[$1 OFS $2] = $3; next }
+    { k = $1 OFS $2 }
+    k in row { seen[k] = 1; v = off[k] && !tab[k] ? "ok" : "STALE"; if (v != "ok") bad = 1; print k, off[k], tab[k], v; next }
+    !off[k] && tab[k] { print k, 0, 1, "STALE: the record breaks it"; bad = 1; next }
+    tab[k] && !$3 { print k, 1, 0, "exact, not in the table" }
+    END { for (k in row) if (!(k in seen)) { print k, "-", "-", "STALE: not compiled"; bad = 1 } exit bad }' "$T" "$o"/helper-{off,tables,on}/verdicts.tsv
+  exit
+fi
 make -s tools build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 2
 mode=scan; show=
 if [ "$1" = -d ]; then

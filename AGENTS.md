@@ -64,8 +64,9 @@ the volume. Their program files are in `iso/<game>/`.
 - Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a
   header that lacks an `#include` fails only there. `system/libcc3d.cpp` isn't compiled for those two (an asm helper's `$t0`, `$t1`).
 - Source that differs is written `#if GAME >= 2`, as little as needed; Infection's build leaves `GAME` undefined.
-- `config/uninit/` and `config/helper-regs.tsv` were made for Infection. Mutation needs rows of its own for at least nine functions (the known signs: a float constant
-  or `$a2` for `$a0`), and there is no table for them yet.
+- The UNINIT-TABLE and HELPER-REGS rulings cover the other games too. Mutation is built with Infection's tables and its own, `config/mutation/uninit/` (a row replaces
+  Infection's for that function) and `config/mutation/helper-regs.tsv`: `uninit -g mutation`, `helperregs -g mutation`. Sign for the first: `port -d` shows
+  the same words in another order. Run one such search at a time: a row written rebuilds the headers the others read. The later two games' compiler has no patched copy.
 
 ## Skills
 
@@ -152,8 +153,8 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `variants` | `variants [-j] [-w NAME] UNIT SYMBOL [SPEC]`: up to 24 spellings side by side, `src/` untouched but for `-w`. SPEC is written by hand in the command: `@@ NAME` lines, each followed by `OLD ==> NEW` or a `<<<<`/`====`/`>>>>` block (all forms: `tools/src/variants.c`). `-d`: the orders of its declarations; `-j`: Vol. 2's verdict too |
 | `probe` | `probe [-b] [-l] [-j] UNIT FILE [SPEC]`: what the compiler does with a small test file, kept outside `src/` |
 | `flags` | `flags UNIT [FLAGS...]`; `flags -w UNIT "FLAGS" "EVIDENCE"` |
-| `uninit` | `uninit [-l \| -w \| -t] UNIT SYMBOL [SET]`: is the float-load order only the uninitialized byte? `-w` writes the row, `-t` a trial one (take it out before parking) |
-| `helperregs` | `helperregs [-s \| UNIT... \| -d UNIT SYMBOL]`: what the helpers' register record changes |
+| `uninit` | `uninit [-g GAME] [-l \| -w \| -t] UNIT SYMBOL [SET]`: is the float-load order only the uninitialized byte? `-w` writes the row, `-t` a trial one (take it out before parking) |
+| `helperregs` | `helperregs [-s \| UNIT... \| -d UNIT SYMBOL \| -g GAME]`: what the helpers' register record changes |
 | `permute` | `permute UNIT SYMBOL`, then `permuter build/permute/SYMBOL -j8 --better-only`. Score 0 is a candidate, not a match. `overnight`: every register wall, unattended |
 | `declorders` | `declorders -m [UNIT...]`: the original's declaration order in matched functions, wherever they stay exact |
 | units | `scaffold UNIT` starts one; `put`, `park`, `unpark [-a]` move bodies and notes in and out of `NON_MATCHING`; `walls [-w]` lists the parked ones |

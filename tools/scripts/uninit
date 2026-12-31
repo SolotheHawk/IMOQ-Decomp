@@ -18,6 +18,9 @@
 #   uninit -t UNIT SYMBOL SET  write SET into the unit's table as a trial, match or not (- : take the row out again), so that
 #                              diff, variants and lines show what is left under it. `check` fails while a function that
 #                              doesn't match has a row
+#   -g GAME ...                the same against another game of the series that Infection's compiler built (mutation): its table is
+#                              config/GAME/uninit/<unit>.tsv, whose rows replace Infection's; a row `-` flags none, where Infection's
+#                              row is wrong for the game. A match is final when `port GAME` counts it
 # Options: -w writes a set that matches into the unit's table, config/uninit/<unit>.tsv (the patched compiler's
 # input, tools/src/mwpatch.c), replacing the function's row; -j N runs N compiles at once (default: half the CPUs).
 # The search compiles a slim copy of the unit where it can: the other functions' bodies blanked (all, or only the long
@@ -81,9 +84,9 @@ def in_gdb():
     Function('*%#x' % FUNC_NAME, type=gdb.BP_HARDWARE_BREAKPOINT, internal=True)
 
 
-def write_row(unit, sym, flagged):
+def write_row(unit, sym, flagged, game=None):
     """put SYMBOL's set into the unit's table, replacing an earlier row"""
-    path = 'config/uninit/' + os.path.splitext(unit)[0] + '.tsv'
+    path = tables(game) + os.path.splitext(unit)[0] + '.tsv'
     os.makedirs(os.path.dirname(path), exist_ok=True)
     head = ['# %s: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)\n' % unit,
             '# symbol\tconstants, numbered as `uninit` numbers them\n']
@@ -98,6 +101,17 @@ def write_row(unit, sym, flagged):
     with open(path, 'w') as f:
         f.writelines([l for l in keep if l.startswith('#')] + rows)
     print('  written: %s' % path)
+
+
+def tables(game):
+    return 'config/%suninit/' % (game + '/' if game else '')
+
+
+def infection_row(unit, sym):
+    """the function's set in Infection's table; None without a row"""
+    path = tables(None) + os.path.splitext(unit)[0] + '.tsv'
+    rows = [l.rstrip('\n').split('\t') for l in open(path)] if os.path.exists(path) else []
+    return next((r[1] for r in rows if r[0] == sym), None)
 
 
 def slim(text, keep, longer):
@@ -123,7 +137,7 @@ def slim(text, keep, longer):
 def main(argv):
     listing = write = trial = False
     jobs = max(1, (os.cpu_count() or 4) // 2)
-    seconds = None
+    seconds = game = None
     while argv and argv[0].startswith('-') and len(argv[0]) > 1:
         opt = argv.pop(0)
         if opt == '-l':
@@ -136,6 +150,8 @@ def main(argv):
             jobs = int(argv.pop(0))
         elif opt == '-T' and argv:
             seconds = int(argv.pop(0))
+        elif opt == '-g' and argv:
+            game = argv.pop(0)
         elif opt == '-h':      # the comment above is the manual, as for the bash scripts
             for line in open(__file__).read().split('\n')[1:]:
                 if not line.startswith('#'):
@@ -144,20 +160,23 @@ def main(argv):
         else:
             sys.exit('uninit: unknown option ' + opt)
     if len(argv) not in (2, 3):
-        sys.exit('usage: uninit [-l] [-w] [-t] [-j N] [-T SECONDS] UNIT SYMBOL [SET]')
+        sys.exit('usage: uninit [-g GAME] [-l] [-w] [-t] [-j N] [-T SECONDS] UNIT SYMBOL [SET]')
     unit, sym = argv[0], argv[1]
     script = os.path.abspath(__file__)
     os.chdir(os.path.dirname(script) + '/../..')
+    if game and game != 'mutation':
+        sys.exit('uninit: %s was built by another compiler, which has no patched copy' % game)
     if trial:
         if len(argv) != 3:
             sys.exit('usage: uninit -t UNIT SYMBOL SET (- : no row)')
-        write_row(unit, sym, '' if argv[2] == '-' else argv[2])
+        write_row(unit, sym, '' if argv[2] == '-' else argv[2], game)
         return 0
     if seconds is None:
         branch = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True).stdout
         seconds = 200 if branch.startswith('lane-') else 0
     deadline = time.monotonic() + seconds if seconds else None
-    work = 'build/uninit/' + sym
+    out = 'build/' + (game + '/' if game else '')
+    work = out + 'uninit/' + sym
     os.makedirs(work, exist_ok=True)
 
     # the unit's own compile command, parked bodies in, writing to the work directory
@@ -165,9 +184,12 @@ def main(argv):
     rows = [l.split() for l in open('config/groups.tsv') if not l.startswith('#')]
     host = dict(rows).get(unit, unit)
     group = [host] + [m for m, h in rows if h == host]
-    target = 'build/parked/' + os.path.splitext(host)[0] + '.o'
+    target = out + 'parked/' + os.path.splitext(host)[0] + '.o'
     subprocess.run(['make', '-s'] + ['build/parked/src/' + g for g in group], check=True)
-    dry = subprocess.run(['make', '-n', '-W', 'src/' + unit, target], capture_output=True, text=True, check=True)
+    if game:
+        subprocess.run(['make', '-s', 'tools', 'GAME=' + game, out + 'engine.mch'], check=True)
+        program = ['iso/%s/%s' % (game, f) for f in os.listdir('iso/' + game) if f.startswith('SLUS_')][0]
+    dry = subprocess.run(['make', '-n', '-W', 'src/' + unit] + (['GAME=' + game] if game else []) + [target], capture_output=True, text=True, check=True)
     command = [l for l in dry.stdout.splitlines() if l.startswith('tools/bin/wibo ') and l.endswith(' -o ' + target)][0].split()
     # the unpatched compiler: the patched one (tools/src/mwpatch.c) sets the byte itself
     helper_regs = '0x30' if command[1].endswith('-a0a1.exe') else ''
@@ -232,6 +254,13 @@ def main(argv):
 
     def fcheck(*opts):
         obj = files()[0]
+        if game:
+            p = subprocess.run(['tools/build/port', 'check', '-w', sym, program, 'iso/%s/DATA' % game,
+                                'config/%s/functions.tsv' % game, obj], capture_output=True, text=True)
+            if p.returncode:
+                sys.exit(p.stderr)
+            lines = p.stdout.splitlines()
+            return lines if '-v' in opts else lines[:1]
         p = subprocess.run(['tools/build/fcheck', *opts, '-u', unit, '-s', sym, obj], capture_output=True, text=True)
         return p.stdout.splitlines()
 
@@ -296,10 +325,15 @@ def main(argv):
         result = fcheck()[0]
         print('  flagged %s: %s' % (flagged, result))
         if result.startswith('MATCH') and write:
-            if flagged == '-':
-                print('  no constant flagged: the patched build matches without a row')
+            if game and infection_row(unit, sym) == flagged:
+                print('  no row needed: Infection\'s is the same')
+            elif flagged == '-':
+                if game and infection_row(unit, sym):
+                    write_row(unit, sym, '-', game)
+                else:
+                    print('  no constant flagged: the patched build matches without a row')
             else:
-                write_row(unit, sym, flagged)
+                write_row(unit, sym, flagged, game)
         return 0 if result.startswith('MATCH') else 1
 
     if len(argv) == 3:

@@ -20,15 +20,19 @@ LATER    := $(filter 3 4,$(VOLUME))
 CC_DIR   := compilers/$(if $(LATER),mwcps2-3.0b38-030307,mwcps2-3.0.1-020123)
 WIBO     := tools/bin/wibo
 # the compiler with its uninitialized float-constant byte set from config/uninit/<unit>.tsv (tools/src/mwpatch.c)
-MWCC_EXE := $(if $(LATER),$(CC_DIR)/mwccps2.exe,build/mwcc/mwccps2.exe)
+MWCC_EXE := $(if $(LATER),$(CC_DIR)/mwccps2.exe,$(OUT)/mwcc/mwccps2.exe)
 # the same compiler with a0 and a1 already recorded as its runtime helpers' argument registers, for the units
-# config/helper-regs.tsv lists (tools/src/mwpatch.c, -m)
-HELPER_EXE   := $(if $(LATER),$(MWCC_EXE),build/mwcc/mwccps2-a0a1.exe)
+# config/helper-regs.tsv lists (tools/src/mwpatch.c, -m); config/<game>/helper-regs.tsv adds units for another game
+HELPER_EXE   := $(if $(LATER),$(MWCC_EXE),$(OUT)/mwcc/mwccps2-a0a1.exe)
 # (a file compiled inside another one counts for the file that includes it)
-HELPER_UNITS := $(shell awk -F'\t' 'FNR == NR { h[$$1] = $$2; next } NF > 1 && $$1 ~ /\// { print ($$1 in h) ? h[$$1] : $$1 }' config/groups.tsv config/helper-regs.tsv | sort -u)
+HELPER_TABLES := config/helper-regs.tsv $(if $(GAME),$(wildcard config/$(GAME)/helper-regs.tsv))
+HELPER_UNITS := $(shell awk -F'\t' 'FNR == NR { h[$$1] = $$2; next } NF > 1 && $$1 ~ /\// { print ($$1 in h) ? h[$$1] : $$1 }' config/groups.tsv $(HELPER_TABLES) | sort -u)
 mwcc_for = $(WIBO) $(if $(filter $(1),$(HELPER_UNITS)),$(HELPER_EXE),$(MWCC_EXE))
-CC_DEPS  := $(MWCC_EXE) $(HELPER_EXE) config/helper-regs.tsv
+CC_DEPS  := $(MWCC_EXE) $(HELPER_EXE) $(HELPER_TABLES)
 UNINIT   := $(shell find config/uninit -name '*.tsv' 2>/dev/null | sort)
+# another game's own rows, config/<game>/uninit/<unit>.tsv: each replaces Infection's row for the same function
+UNINIT_OWN := $(if $(GAME),$(shell find config/$(GAME)/uninit -name '*.tsv' 2>/dev/null | sort))
+UNINIT_ARGS = $(if $(UNINIT_OWN),$(UNINIT_OWN) --) $(UNINIT)
 # EXTRA (extra compiler flags for a trial build) is part of every object's inputs: a change rebuilds them, so an
 # object built with other flags is never reused
 EXTRA_STAMP := $(OUT)/extra-flags
@@ -69,13 +73,13 @@ tools: $(TOOLS)
 # the engine headers as text
 ifeq ($(LATER),)
 # the table directories too: a table added or removed changes them
-$(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(shell find config/uninit -type d 2>/dev/null) tools/build/mwpatch
+$(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(UNINIT_OWN) $(shell find config/uninit $(if $(GAME),config/$(GAME)/uninit) -type d 2>/dev/null) tools/build/mwpatch
 	@mkdir -p $(dir $@)
 	cp $(CC_DIR)/LMGR326B.dll $(dir $@)
-	tools/build/mwpatch $< $@ $(UNINIT)
+	tools/build/mwpatch $< $@ $(UNINIT_ARGS)
 
 $(HELPER_EXE): $(MWCC_EXE)
-	tools/build/mwpatch -m 0x30 $(CC_DIR)/mwccps2.exe $@ $(UNINIT)
+	tools/build/mwpatch -m 0x30 $(CC_DIR)/mwccps2.exe $@ $(UNINIT_ARGS)
 endif
 
 HEADERS := $(shell find include -name '*.h' 2>/dev/null)
