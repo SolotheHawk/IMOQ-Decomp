@@ -518,9 +518,8 @@ int ccBoss08_b::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
-    // the debug info records an; nothing reads it
-    short an = 0;
     int af;
+    short an = 0; // the debug info records it; nothing reads it
 
     index = _index;
     pattern = _patTbl[index++];

@@ -431,9 +431,6 @@ ccBoss01::ExecPatternIndex
 */
 int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
 {
-    int id;
-    ccChar *target;
-    int stopTime;
     int index;
     int action;
 
@@ -448,6 +445,9 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
     switch ( action )
     {
     case 2:
+    {
+        int stopTime;
+
         stopTime = patTbl[index++];
         m_stopTime = stopTime;
         m_stopCounter = 0;
@@ -465,6 +465,7 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
             ChangeAction( 12, 3, 4 );
         }
         break;
+    }
     case 1:
         if ( !CheckEpitaph() )
         {
@@ -487,6 +488,10 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
     case 9:
     case 11:
     case 10:
+    {
+        ccChar *target;
+        int id;
+
         if ( action == 9 || action == 10 )
         {
             targetChar = SelectTarget( patTbl[index++], 999999.0f );
@@ -516,6 +521,7 @@ int ccBoss01::ExecPatternIndex( int *patTbl, int _index )
         ccItemSkillRequest( this, target, id, 0 );
         ExecPattern( 2, -2, 0, 0 );
         break;
+    }
     default:
         index = ccBoss::ExecPatternIndex( patTbl, _index );
         break;

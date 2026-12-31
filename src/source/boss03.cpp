@@ -842,9 +842,6 @@ static const float BOSS03_ANY_DIST = 999999.0f;
 
 int ccBoss03::ExecPatternIndex( int *tbl, int _index )
 {
-    int id;
-    // the debug info records it; nothing reads it
-    ccChar *target = 0;
     int index;
     int action;
 
@@ -876,6 +873,11 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
     case 9:
     case 11:
     case 10:
+    {
+        // the debug info records it; nothing reads it
+        ccChar *target = 0;
+        int id;
+
         if ( action == 9 || action == 10 )
         {
             targetChar = SelectTarget( patTbl[index++], BOSS03_ANY_DIST );
@@ -906,6 +908,7 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
         ccItemSkillCompel( this, targetChar, id, 1 );
         ExecPattern( 2, -2, 0, 0 );
         break;
+    }
     default:
         index = ccBoss::ExecPatternIndex( tbl, _index );
         break;

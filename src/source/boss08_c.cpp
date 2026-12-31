@@ -453,8 +453,8 @@ int ccBoss08_c::ExecPatternIndex( int *_patTbl, int _index )
     int af = 0;
     short an = 0;
     int slave = 0;
-    int i;
     ccBoss08KillerEye *eye;
+    int i;
 
     index = _index;
 top:
@@ -2361,11 +2361,10 @@ ccBoss08KillerEye::ExecPatternIndex
 */
 int ccBoss08KillerEye::ExecPatternIndex( int *_patTbl, int _index )
 {
-    // the debug info records an and nothing reads it
-    short an = 0;
+    int index;
     int pattern;
     int af;
-    int index;
+    short an = 0; // the debug info records it; nothing reads it
 
     index = _index;
     pattern = _patTbl[index++];
