@@ -14,3 +14,25 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - ccBossCam::SetTransfer Len/HiLen (retail sp+80, ours $f2): open; no getter or helper evidenced.
 - ccBoss03::SetupLaserShock li (retail v1, ours merged with the ternary's temporary): `unsigned`, `bool`, `short`, `% 2`, `!= 0` and assigning the index through li don't fix it.
 - ccParticleCtrl::GenerateParticle i (retail v0, loop counter a2): open.
+
+## Statements (lane-statements)
+
+- Nested `if`s for `&&` on two retail lines where the block's line numbers leave room; chained assignments, `for`
+  heads and `if ( a = f() )` forms split where retail has two lines; `d = fabs(...)` before its test (5
+  OnThinkEscape). Every change keeps `match`.
+- `ccBoss02::_ThinkAct` removed: retail files 12 lines under each of the two calls, so Think holds the code twice.
+- particle: `CE_ADD_GENE` expanded at its 10 sites (the constructor has `S` 0). effect.cpp's `FRAGMENT_PLACE` stays:
+  written out, the four Fragment functions differ by 6 words (saved registers).
+- Invented helpers where one retail line holds a block: `ccLeafMark::Pause/Resume`, `ccBoss03Leaf::StartCountDown`,
+  `ccBoss03::OnLeafExplode`, `ccDrawPredText`, `ccEnemySnake::insertCell` (declared in enesub.h), `setVertColor`
+  (was `setColorPart`; retail has the two colour stores on their own lines), `ccInitAfterImageMngr` (boss.cpp),
+  `kyviaGomora::Appear`. The names are guesses; the boundaries rest on the line tables.
+
+## Declaration order (lane-blocks)
+
+- `census -o` over the lane: 58 to 14 functions. `declorders -m` alone moved none (40 are block moves).
+- Left: OnMagicAtk (boss01) and OnIceBreak (boss04) list the loop's locals before `allDead`, which the loop body
+  needs declared; boss08_b Sybly/BodyPress/_DrawElement/RootDrain, boss08_c TeraLaser/SlaveAttack (`types i id`
+  with `i` used after the block), Upheaval `_Level4` (`level` is set before the switch whose locals precede it),
+  effect's Main (one `ep`): not solved. CalcCamera, moveEnemy, ccThEffect: the original's order changes the code.
+  Thunder3's constructor: `clt` before `cltstr` costs the initialised declaration (36 words).
