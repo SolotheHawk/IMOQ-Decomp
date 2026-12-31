@@ -1,9 +1,11 @@
-# .hack//Infection Decompilation
+# .hack// IMOQ Decompilation
 
-A matching decompilation of **.hack//Infection Part 1** (PlayStation 2, NTSC-U, `SLUS_202.67`, CyberConnect2 /
+A matching decompilation of the original .hack// series for the PlayStation 2, starting with its first game.
+
+The finished part is a matching decompilation of **.hack//Infection Part 1** (PlayStation 2, NTSC-U, `SLUS_202.67`, CyberConnect2 /
 Bandai, 2002): C++ source that the original compiler turns back into the retail game's code, byte for byte.
 
-**Every function of the game's own code is matched.** The work goes on, to bring the source closer to what the original
+**Every function of Infection's own code is matched.** The work goes on, to bring the source closer to what the original
 team wrote (see [What is left](#what-is-left)).
 
 This repository holds no game data. To build or check anything you need your own copy of the game.
@@ -24,6 +26,23 @@ identical to retail's. So are all 2,322 data objects defined so far.
   count.
 - **What the build makes:** compiled objects, which the project's own tools place into copies of the retail images and
   compare. It doesn't link a game you can run, so link order and where the data sits aren't proven.
+
+## The rest of the series
+
+The later games grew out of the same source, so all four share one source tree, and `GAME` picks the one to build.
+
+| game | state |
+|---|---|
+| **Infection** (Vol. 1) | all code matched |
+| **Mutation** (Vol. 2) | just started: 3,493 of 4,617 functions (50% of the code bytes) match from Infection's source as it stands |
+| **Outbreak** (Vol. 3), **Quarantine** (Vol. 4) | not started; the compiler that built them is identified |
+
+These discs carry no symbols, so their functions are found and named by comparison with Infection and the Japanese Vol. 3. With
+Mutation's program files in `iso/mutation/`:
+
+```bash
+tools/scripts/port mutation
+```
 
 ## What counts as matched
 

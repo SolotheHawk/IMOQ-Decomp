@@ -4,9 +4,16 @@
 #   make tools          build the C tools only
 #   make build/obj/source/area01.o
 #   make build/parked/source/area01.o   the same with its parked (NON_MATCHING) bodies
+#   make GAME=mutation  the same source built for another game of the series, into build/mutation/obj (tools/scripts/port)
 #
 # Units mirror the original tree: src/source/*.cpp, src/system/*.cpp.
 # Unfinished functions live under #ifdef NON_MATCHING and are not built by default.
+
+# the game: none is Infection, whose objects go to build/obj; another's go to build/<game>/obj, with GAME defined as its
+# volume. Source that differs says `#if GAME >= 2`; without the define GAME counts as 0, which is Infection
+VOLUME   := $(or $(if $(GAME),$(patsubst %:$(GAME),%,$(filter %:$(GAME),2:mutation 3:outbreak 4:quarantine))),)
+$(if $(GAME),$(if $(VOLUME),,$(error GAME is mutation, outbreak or quarantine)))
+OUT      := build$(if $(GAME),/$(GAME))
 
 CC_DIR   := compilers/mwcps2-3.0.1-020123
 WIBO     := tools/bin/wibo
@@ -22,13 +29,13 @@ CC_DEPS  := $(MWCC_EXE) $(HELPER_EXE) config/helper-regs.tsv
 UNINIT   := $(shell find config/uninit -name '*.tsv' 2>/dev/null | sort)
 # EXTRA (extra compiler flags for a trial build) is part of every object's inputs: a change rebuilds them, so an
 # object built with other flags is never reused
-EXTRA_STAMP := build/extra-flags
-$(shell mkdir -p build; printf '%s\n' '$(EXTRA)' | cmp -s - $(EXTRA_STAMP) || printf '%s\n' '$(EXTRA)' > $(EXTRA_STAMP))
-CFLAGS   := -c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc -Iinclude
+EXTRA_STAMP := $(OUT)/extra-flags
+$(shell mkdir -p $(OUT); printf '%s\n' '$(EXTRA)' | cmp -s - $(EXTRA_STAMP) || printf '%s\n' '$(EXTRA)' > $(EXTRA_STAMP))
+CFLAGS   := -c -g -lang c++ -Cpp_exceptions off -RTTI off -str readonly -gccinc -Iinclude$(if $(VOLUME), -DGAME=$(VOLUME))
 # the engine headers, precompiled at the game's -O2,p and put before every C++ unit: the compiler keeps the settings an
 # inline body was parsed with, so retail's merged copies of these headers' functions are unscheduled in the -O4,p units too
 # and have no debug or line records (include/system/engine.pch). -include looks for it from the include directory
-PCH      := build/mwcc/engine.mch
+PCH      := $(if $(GAME),$(OUT)/engine.mch,build/mwcc/engine.mch)
 # per-unit optimization flags: config/flags.tsv (unit, flags, evidence); -O2 if the unit isn't listed
 unitflags = $(or $(shell awk -F'\t' -v u='$(1)' '$$1==u{print $$2; exit}' config/flags.tsv),-O2)
 export MWCIncludes := include
@@ -39,7 +46,7 @@ HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 # files compiled inside another one (config/groups.tsv) have no object: one left by an earlier build is removed, as the
 # checks read every object under build/obj
 MEMBERS  := $(shell awk -F'\t' 'NF == 2 && $$1 ~ /\// { print $$1 }' config/groups.tsv)
-STALE    := $(wildcard $(foreach m,$(basename $(MEMBERS)),build/obj/$(m).o build/parked/$(m).o))
+STALE    := $(wildcard $(foreach m,$(basename $(MEMBERS)),$(OUT)/obj/$(m).o $(OUT)/parked/$(m).o))
 # so is the parked object of a unit that parks nothing any more: it would show functions as open that match
 STALE    += $(shell { grep -rl '^.ifdef NON_MATCHING' src | sed 's/^src/parks &/'; find build/parked -name '*.o' 2>/dev/null; } | \
               awk 'FNR == NR { if (NF == 2 && $$1 ~ "/") host[$$1] = $$2; next } \
@@ -49,7 +56,7 @@ $(if $(strip $(STALE)),$(shell rm -f $(STALE)))
 SRCS     := $(filter-out $(addprefix src/,$(MEMBERS)),$(shell find src -name '*.cpp' 2>/dev/null))
 # a unit the original tree names with an upper-case extension (source/sndSYS.CPP) keeps it
 SRCS     += $(shell find src -name '*.CPP' -o -name '*.c' 2>/dev/null)
-OBJS     := $(patsubst src/%,build/obj/%.o,$(basename $(SRCS)))
+OBJS     := $(patsubst src/%,$(OUT)/obj/%.o,$(basename $(SRCS)))
 TOOLS    := $(patsubst tools/src/%.c,tools/build/%,$(wildcard tools/src/*.c))
 
 .PHONY: all tools clean
@@ -75,7 +82,7 @@ $(PCH): include/system/engine.pch $(HEADERS) $(MWCC_EXE)
 # behind (`match -n`)
 # $(1) directory, $(2) its source tree, $(3) extension, $(4) language, $(5) extra define
 define unit_rule
-build/$(1)/%.o: $(2)/%.$(3) $$(PCH) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
+$(OUT)/$(1)/%.o: $(2)/%.$(3) $$(PCH) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
 	@mkdir -p $$(dir $$@)
 	@rm -f $$@
 	$$(call mwcc_for,$$*.$(3)) $$(subst -lang c++,-lang $(4),$$(CFLAGS))$(if $(filter c++,$(4)), -include ../$(PCH)) $$(call unitflags,$$*.$(3))$(5) $$(EXTRA) $$< -o $$@
@@ -87,8 +94,8 @@ $(foreach e,cpp CPP c,$(eval $(call unit_rule,parked,build/parked/src,$(e),$(cal
 
 # a file that includes others is rebuilt when they change
 define group_dep
-build/obj/$(basename $(2)).o: src/$(1)
-build/parked/$(basename $(2)).o: build/parked/src/$(1)
+$(OUT)/obj/$(basename $(2)).o: src/$(1)
+$(OUT)/parked/$(basename $(2)).o: build/parked/src/$(1)
 endef
 $(foreach m,$(MEMBERS),$(eval $(call group_dep,$(m),$(shell awk -F'\t' -v m=$(m) '$$1 == m { print $$2 }' config/groups.tsv))))
 
