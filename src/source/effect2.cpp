@@ -2635,7 +2635,7 @@ void ccTreeUpheavalMngrElement::_Level3()
     int count;
     int s;
 
-    level = m_level; // the debug info records it; nothing reads it
+    level = m_level; // left over: Vol. 1 gates each batch of the steps by it
     count = m_count++;
     if ( count == 35 || count == 37 || count == 39 || count == 41 )
     {
@@ -2721,7 +2721,7 @@ void ccTreeUpheavalMngrElement::_Level4()
     roots->SetMatrix_PosRotZYXScale( pos, dirc, scale );
     roots->SetLocalTp( t );
     roots->Draw();
-    level = m_level; // the debug info records it; nothing reads it
+    level = m_level; // left over: Vol. 1 gates each batch of the steps by it
     switch ( m_proccess )
     {
     case 0:
@@ -2972,7 +2972,7 @@ void ccSoilUpheavalMngrElement::_Level3()
     int count;
     int s;
 
-    level = m_level; // the debug info records it; nothing reads it
+    level = m_level; // left over: Vol. 1 gates each batch of the steps by it
     count = m_count++;
     if ( count == 35 || count == 37 || count == 39 || count == 41 )
     {
@@ -3036,7 +3036,7 @@ void ccSoilUpheavalMngrElement::_Level4()
     int count;
     int s;
 
-    level = m_level; // the debug info records it; nothing reads it
+    level = m_level; // left over: Vol. 1 gates each batch of the steps by it
     count = m_count++;
     if ( count == 35 || count == 37 || count == 39 || count == 41 )
     {

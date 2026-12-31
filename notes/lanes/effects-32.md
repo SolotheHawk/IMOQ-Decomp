@@ -49,3 +49,13 @@ ClutFlg (SamonRing), ANMSTR, CMPSTR (Blaze, Meteorite), CmpStr (MagicalBall::Ini
 Spoint/Tpoint/killgp*, Meteo2::Move `v`, Transform `index`, Thunder3 `tbl`, BrightMagicSquare `height`: recorded
 without storage here and in Vol. 1 where it has the function (`sister -l jp1`). Unexplained, left.
 RockTower `cnt`: retail keeps `m_actCount++`'s old value in a register that nothing reads: genuine.
+
+## effect2: records
+All cleared, every function exact: ccSkill::GetCreator/GetTarget (skill.h; Tornade Level3 reads the members), existing
+ccChar::GetType/GetAffectPerson, ccAnimateObject::GetTransparency/GetSpeed (invented), ccSkillAttr (invented), and
+DarkSummons Main case 3: `elm = &elements->elm;` then the bat is reached through elm (the top `elm` is this pointer,
+not an unread local; this makes retail's elm s1 and elements empty).
+Elsewhere: any "recorded and nothing reads it" pointer beside a walking element pointer may be the same thing.
+
+## effect2: `level = m_level` in the Tree and Soil upheaval Level3/Level4
+Genuine quirk: Vol. 1's bodies gate each batch by it (`level > 0`, `>= 2`, ...); the US ones keep only the read.
