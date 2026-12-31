@@ -89,6 +89,10 @@ public:
     // invented names: what the playing animation has for a chunk id, and its chunk type (0 without one)
     void *GetAnmSubst( unsigned int id ) { return anmIndex ? anmIndex[id].subst : 0; }
     unsigned short GetAnmTag( unsigned int id ) { return anmIndex ? anmIndex[id].ccstag : 0; }
+    // invented names: the frame the scene is at, and its last one (retail's records show the difference of the two
+    // results in the staff-roll demo)
+    unsigned int GetFrameNow() { return frameNow; }
+    unsigned int GetFrameEnd() { return frameEnd; }
     void DelMaterialChunk( ccMaterialChunk *chunk );
     void Decode_Anime();
     void DelSceneObject();
@@ -306,10 +310,13 @@ public:
         }
         return _AnimateForward( frameSpd );
     }
-    // invented name: sets the function that processes the animation's notes (retail inlines it)
-    // invented name: the transparency alone, without the dirty marks SetTransparency leaves (retail loads the
+    // invented names: the transparency alone, without the dirty marks SetTransparency leaves (retail loads the
     // object before the value in FOBJECT::Draw, 4TOBJ::Draw and ccBoss03Leaf::PreDrawAnm)
     void SetLocalTp( float t ) { localtp = t; }
+    float GetLocalTp() { return localtp; }
+    // invented name: the frame the animation is at (retail's record of nowFrame in the Kyvia discs)
+    unsigned int GetFrameNow() { return frameNow; }
+    // invented name: sets the function that processes the animation's notes (retail inlines it)
     void SetNoteProcess( void (*func)(ccAnmNote *) ) { funcNoteProcess = func; }
     void SetAnmCtrlWork( ccAnmCtrlWork *wp, int time );
     void *GetSubstAdrsF( char const *name, bool  );

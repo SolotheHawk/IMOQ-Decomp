@@ -303,18 +303,6 @@ static inline float ccRandMax( float max )
     return max * rand() / 2147483648.0f;
 }
 
-// invented names: the stream's last frame and the one it is on (retail's
-// records show tim as the difference of two inline results)
-static inline unsigned int ccGetFrameEnd( ccStream *ccs )
-{
-    return ccs->frameEnd;
-}
-
-static inline unsigned int ccGetFrameNow( ccStream *ccs )
-{
-    return ccs->frameNow;
-}
-
 // invented name: switches the fog of the stream's objects named in a list
 // that ends with an empty name
 static inline void ccSetStreamFogSw( ccStream *ccs, char **names, int sw )
@@ -570,7 +558,7 @@ static void Func_str8000( ccTscb *tscb )
                 bs->Reflex( 1.125f, 0x48808080 );
                 break;
             case 999:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             }
@@ -646,7 +634,7 @@ static void Func_str8800( ccTscb *tscb )
                 }
                 break;
             case 999:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             }
@@ -705,7 +693,7 @@ static void Func_str9001sub( unsigned int eventExNoteParam, ccStrEffectCtrl *ect
         }
         break;
     case 999:
-        tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+        tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
         ectrl->fd->Fade( tim, 0xffffff, 0x80ffffff );
         break;
     }
@@ -822,7 +810,7 @@ static void Func_str9000( ccTscb *tscb )
                 fd->Fade( 12, 0x80ffffff, 0xffffff );
                 break;
             case 999:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             }
@@ -968,7 +956,7 @@ static void Func_str0001( ccTscb *tscb )
                 rn->Stop();
                 break;
             case 999:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             }
@@ -1016,7 +1004,7 @@ static void Func_str0150( ccTscb *tscb )
                 ccTransferStrNote( eventExNote, 0, strEffLayer );
                 break;
             case 899:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }
@@ -1069,7 +1057,7 @@ static void Func_str0300( ccTscb *tscb )
                 bs->Reflex( 1.015f, 0x40808080 );
                 break;
             case 999:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             default:
@@ -1161,7 +1149,7 @@ static void Func_str0240( ccTscb *tscb )
                 ccHitMarkStrNote( eventExNote, hitRot0240[hitRotCnt++], strEffLayer );
                 break;
             case 899:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }
@@ -1232,7 +1220,7 @@ static void Func_str0250( ccTscb *tscb )
                 fd->Fade( 10, 0x80ffffff, 0xffffff );
                 break;
             case 989:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             case 601:
@@ -1325,7 +1313,7 @@ static void Func_str0570( ccTscb *tscb )
                 bs->SetFadeOut( 32 );
                 break;
             case 999:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0xffffff, 0x80ffffff );
                 break;
             case 500:
@@ -1951,7 +1939,7 @@ static void Func_str0301( ccTscb *tscb )
                 ccHitMarkStrNote( eventExNote, hitRot0301[0], strEffLayer );
                 break;
             case 899:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }
@@ -1995,7 +1983,7 @@ static void Func_str0350( ccTscb *tscb )
             switch ( eventExNoteParam )
             {
             case 899:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }
@@ -2052,7 +2040,7 @@ static void Func_str0305( ccTscb *tscb )
                 ccTransferStrNote( eventExNote, 0, strEffLayer );
                 break;
             case 899:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }
@@ -2280,7 +2268,7 @@ static void Func_str0130( ccTscb *tscb )
             switch ( eventExNoteParam )
             {
             case 899:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }
@@ -2347,7 +2335,7 @@ static void Func_str0610( ccTscb *tscb )
                 fd->Fade( 20, 0x80000000, 0 );
                 break;
             case 889:
-                tim = ccGetFrameEnd( ccs ) - ccGetFrameNow( ccs );
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
                 fd->Fade( tim, 0, 0x80000000 );
                 break;
             }

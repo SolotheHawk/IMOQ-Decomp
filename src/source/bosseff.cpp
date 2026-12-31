@@ -82,25 +82,6 @@ static inline void ccAnmSetAnm( ccAnm *anm, ccStream *ccsc, char *name, unsigned
 
 /*
 ================
-ccAnmSetTp
-
-Invented name: the local-transparency store retail inlines for an animation.
-================
-*/
-static inline void ccAnmSetTp( ccAnm *anm, float tp )
-{
-    anm->localtp = tp;
-}
-
-// invented name: the local transparency of an animation, read through an inline
-// (retail's record of trans)
-static inline float ccAnmGetTp( ccAnm *anm )
-{
-    return anm->localtp;
-}
-
-/*
-================
 ccCalcLaserVelocity
 
 Invented name: the velocity of a speed v along the line from sp to ep, in the camera frame (retail inlines it in
@@ -1430,7 +1411,7 @@ void ccBossEffBlazeMissile::Draw()
         ccTransPosW2P( TPosP, Vec4 );
         Rot[0] = ccGetDirc( PosP, TPosP );
         EffAnm->Animate();
-        ccAnmSetTp( EffAnm, 0.5f );
+        EffAnm->SetLocalTp( 0.5f );
         EffAnm->SetMatrix_PosRotXYZScale( Pos, Rot, Tscale );
         EffAnm->Draw();
     }
@@ -1738,7 +1719,7 @@ void ccBossEffMeteoriteMissile::Draw()
         {
             Spline( NowPos[no], Start[no], Pos2[no], Pos3[no], End[no], Time[no] );
             sceVu0AddVector( NowPos[no], Pos, NowPos[no] );
-            ccAnmSetTp( &EffAnm[no], 0.5f );
+            EffAnm[no].SetLocalTp( 0.5f );
             EffAnm[no].SetMatrix_PosRotXYZScale( NowPos[no], tempRot, Tscale );
             EffAnm[no].Draw();
         }
@@ -2476,7 +2457,7 @@ void ccBossEffMagicalBall::Draw()
             if ( EffAnm )
             {
                 EffAnm->SetMatrix_PosRotXYZScale( Pos, Rot, Scale );
-                ccAnmSetTp( EffAnm, Transparency );
+                EffAnm->SetLocalTp( Transparency );
             }
             if ( ScalePoint == 0.0f )
             {
@@ -2557,13 +2538,13 @@ void ccBossEffMagicalBall::Draw()
             }
             if ( Delay > 20 )
             {
-                trans = ccAnmGetTp( EffAnm );
+                trans = EffAnm->GetLocalTp();
                 trans -= 0.05f;
                 if ( trans < 0.0f )
                 {
                     trans = 0.0f;
                 }
-                ccAnmSetTp( EffAnm, trans );
+                EffAnm->SetLocalTp( trans );
                 if ( blur )
                 {
                     DePoint = BlurDelay - Delay;

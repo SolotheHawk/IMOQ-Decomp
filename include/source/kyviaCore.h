@@ -11,15 +11,11 @@
 #include "source/boss.h"
 #include "source/particle.h"
 #include "sdk/sce.h"
-#include "system/libccs2.h"
 
 class ccClump;
 class ccAnm;
 class ccParticleGenerator;
 class ccBossCam;
-
-// invented name: the frame the animation is at (retail's record of nowFrame in kyvia01-03's CheckDiscMove)
-static inline unsigned int ccKyviaAnmFrame( ccAnm *anm ) { return anm->frameNow; }
 
 class kyviaCore : public ccBoss
 {   // size 0x295a0
