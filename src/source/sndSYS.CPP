@@ -414,22 +414,22 @@ ccSound::sdCommand
 */
 void ccSound::sdCommand()
 {
-    unsigned short mvolR;
-    unsigned short mvolL;
-    int num;
-    int i;
-    sceSdEffectAttr r_attr;
     int command;
+    sceSdEffectAttr r_attr;
+    int i;
+    int num;
+    unsigned short mvolL;
+    unsigned short mvolR;
 
-    for ( i = 0; i < 8; i++ )
+    for ( num = 0; num < 8; num++ )
     {
-        command = sdRemote[i];
+        command = sdRemote[num];
         switch ( command )
         {
         case 1:
-            sceSdRemote( 1, 0x8010, 0x981, sdData[i] );
-            sceSdRemote( 1, 0x8010, 0xa81, sdData[i] );
-            if ( sdData[i] == 0 )
+            sceSdRemote( 1, 0x8010, 0x981, sdData[num] );
+            sceSdRemote( 1, 0x8010, 0xa81, sdData[num] );
+            if ( sdData[num] == 0 )
             {
                 mvolL = sceSdRemote( 1, 0x8020, 0x1181 );
                 if ( mvolL != 0 )
@@ -444,11 +444,11 @@ void ccSound::sdCommand()
             }
             break;
         case 2:
-            sceSdRemote( 1, 0x8010, 0xf80, sdData[i] );
-            sceSdRemote( 1, 0x8010, 0x1080, sdData[i] );
+            sceSdRemote( 1, 0x8010, 0xf80, sdData[num] );
+            sceSdRemote( 1, 0x8010, 0x1080, sdData[num] );
             break;
         case 3:
-            ccSndCmd( 0x100, sdData[i] );
+            ccSndCmd( 0x100, sdData[num] );
             break;
         case 4:
             r_attr.depth_L = 0;
@@ -457,10 +457,10 @@ void ccSound::sdCommand()
             r_attr.mode = 256;
             sceSdRemote( 1, 0x8130, 0, &r_attr );
             sceSdRemote( 1, 0x8130, 1, &r_attr );
-            for ( num = 0; num < 2; num++ )
+            for ( i = 0; i < 2; i++ )
             {
-                sceSdRemote( 1, 0x8010, num | 0xb80, 0 );
-                sceSdRemote( 1, 0x8010, num | 0xc80, 0 );
+                sceSdRemote( 1, 0x8010, i | 0xb80, 0 );
+                sceSdRemote( 1, 0x8010, i | 0xc80, 0 );
             }
             sceSdRemote( 1, 0x8070, 2, 0 );
             sceSdRemote( 1, 0x8070, 3, 0 );
@@ -472,17 +472,17 @@ void ccSound::sdCommand()
             r_attr.mode = 261;
             sceSdRemote( 1, 0x8130, 0, &r_attr );
             sceSdRemote( 1, 0x8130, 1, &r_attr );
-            for ( num = 0; num < 2; num++ )
+            for ( i = 0; i < 2; i++ )
             {
-                sceSdRemote( 1, 0x8010, num | 0xb80, 16383 );
-                sceSdRemote( 1, 0x8010, num | 0xc80, 16383 );
+                sceSdRemote( 1, 0x8010, i | 0xb80, 16383 );
+                sceSdRemote( 1, 0x8010, i | 0xc80, 16383 );
             }
             sceSdRemote( 1, 0x8070, 2, 1 );
             sceSdRemote( 1, 0x8070, 3, 1 );
             break;
         }
-        sdRemote[i] = 0;
-        sdData[i] = 0;
+        sdRemote[num] = 0;
+        sdData[num] = 0;
     }
 }
 

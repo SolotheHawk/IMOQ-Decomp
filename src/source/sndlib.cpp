@@ -749,7 +749,7 @@ static int calcPan( float *pos )
     short deg2;
     float x;
     float y;
-    float z;
+    float z = 0.0f;             // recorded in the debug info; nothing reads it
     unsigned short cdeg;
     float degCam;
     short degCam2;
@@ -812,14 +812,14 @@ ccSeOnPCStep
 */
 void ccSeOnPCStep( ccChar *pc )
 {
+    int code;
+    int area = 0;               // area and type: recorded in the debug info; nothing reads them
+    int type = 0;
+    int name;
+    char note;
     float pos[4];
     ccCharBaseParam *bp;
-    int name;
-    int type;
-    int area;
     int hitAttr;
-    int code;
-    char note;
 
     hitAttr = pc->hitAttribute;
     sceVu0CopyVector( pos, pc->pos );
@@ -1049,11 +1049,44 @@ ccSeSetParamPC
 void ccSeSetParamPC( unsigned int param, ccChar *ch, int ccstype )
 {
     ccCharBaseParam *bp;
+    float pos[4];
+    int hitAttr;
+    int code;
+    char note;
 
     bp = ch->GetBaseParam();    // the debug info records it; nothing reads it
     if ( param == 0 )
     {
-        ccSeStepPC( ch, ccstype );
+        hitAttr = ch->hitAttribute;
+        sceVu0CopyVector( pos, ch->pos );
+        code = seHitAttr( hitAttr );
+        if ( code == 202 )
+        {
+            note = 67;
+            ccSeOn3DNote( code, pos, note );
+        }
+        else
+        {
+            switch ( ccstype )
+            {
+            case 0:
+                note = 60;
+                break;
+
+            case 1:
+                note = 65;
+                break;
+
+            case 2:
+                note = 58;
+                break;
+
+            default:
+                note = 61;
+                break;
+            }
+            ccSeOn3DNote( code, pos, note );
+        }
     }
 }
 
@@ -1090,6 +1123,34 @@ void ccSeSetParamEnemy( unsigned int param, ccChar *ch, int category )
 
 /*
 ================
+ccSeStepInu
+================
+*/
+// invented name: the dog's step, by the ground it stands on (one retail line of ccSeSetParamInu)
+static inline void ccSeStepInu( ccChar *ch )
+{
+    float pos[4];
+    int hitAttr;
+    int code;
+    char note;
+
+    hitAttr = ch->hitAttribute;
+    sceVu0CopyVector( pos, ch->pos );
+    code = seHitAttr( hitAttr );
+    if ( code == 202 )
+    {
+        note = 67;
+        ccSeOn3DNote( code, pos, note );
+    }
+    else
+    {
+        note = 60;
+        ccSeOn3DNote( code, pos, note );
+    }
+}
+
+/*
+================
 ccSeSetParamInu
 ================
 */
@@ -1106,7 +1167,7 @@ void ccSeSetParamInu( unsigned int param, ccChar *ch )
     {
         if ( param < 2 )
         {
-            ccSeStepPC( ch, 0 );
+            ccSeStepInu( ch );
             return;
         }
         if ( setbl->note )
@@ -1559,11 +1620,11 @@ void bgmChurch()
     float dist;
     unsigned short vol;
     float per;
-    float xpos;
+    float xpos = 0.0f;          // recorded in the debug info; nothing reads it
     int block;
     int volume;
 
-    block = game->block;
+    block = game->GetBlock();
     if ( ccSnd->free[0] == 0 )
     {
         ccSqPlayVol( 0, 0 );
@@ -1603,7 +1664,7 @@ void bgmChurch()
             per = 0.0f;
         }
         per = per / 35.0f;
-        vol = (unsigned int)( 2.56f * per );
+        vol = 2.56f * per;
         volume = vol * ccSnd->bgmVol >> 8;
         if ( hdSynPortVol[1] != volume )
         {
@@ -2009,7 +2070,14 @@ void skillVoicePlay()
     {
         vdata = voiceDataE[sel.charType];
     }
-    skillType = ( ccGetSkillParam( sel.skillID )->type & 1 ) ? false : true;
+    if ( ccGetSkillParam( sel.skillID )->type & 1 )
+    {
+        skillType = 0;
+    }
+    else
+    {
+        skillType = 1;
+    }
     switch ( sel.charType )
     {
     case 0:

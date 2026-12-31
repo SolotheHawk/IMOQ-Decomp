@@ -145,3 +145,13 @@ By function:
 - `CheckEventEntry`, `ClearEventEntry`: `game->GetField()` (record) and three nested tests (a retail line each). `SetTimeIdolRank`: `GetTimeIdolRank()` (record of `i`).
 - `SetSpcItemTown`: `il0 = itemList[i]` (own register: not through the accessor), `spc = GetSpcParam( i )` (record); the locals are declared with their values where they are first used;
   the item's price is `vpr`, `pr` the money (order and blocks: `vpr` is declared before either `pr`).
+
+### sndlib, sndSYS
+
+- `ccSeSetParamPC`: its body is its own code (its four locals and one retail line per statement), not a call of `ccSeStepPC`, which is gone. `ccSeSetParamInu` has the
+  step on one retail line: a small inline helper without the switch (`ccSeStepInu`, invented). It is not `ccSeSetParamPC( 0, ch, 0 )` expanded: that has too many statements
+  (tried: 29 words unpaired).
+- `ccSeOnPCStep`, `ccSeSetParamPC`: `hitAttr` needs a getter for `ccChar::hitAttribute` (tried in common.h, `GetHitAttribute()`: both records right, unit exact).
+  common.h isn't the lane's: open, for the orchestrator.
+- `bgmChurch`: `game->GetBlock()`; `vol` without the cast (record). `skillVoicePlay`: `if`/`else` for `skillType` (record). `ccSound::sdCommand`: `i` and `num` were each other's.
+- Unexplained: `type`, `area`, `xpos`, `calcPan`'s `z`.
