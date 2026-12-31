@@ -790,7 +790,6 @@ inline void ccMenuList::Init( ccMenuElement *e )
     x = *data++;
     y = *data++;
 }
-/*
 
 /*
 ================
