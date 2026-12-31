@@ -165,36 +165,6 @@ inline int ccBoss03::_EntryLeaf( int on )
     return id;
 }
 
-/*
-================
-ccBoss03::_EntryLeaves
-================
-*/
-// invented name: orders twelve leaves that have not dropped yet
-inline void ccBoss03::_EntryLeaves( int on )
-{
-    ccBoss03Leaf *slv;
-    int i;
-    int n;
-
-    for ( n = 0; n < 12; n++ )
-    {
-        slv = GetLeaves();
-        for ( i = 0; i < slaveNum[0]; i++ )
-        {
-            if ( !slv->m_bDrop )
-            {
-                slv->m_actCnt = 0;
-                slv->OffExit();
-                slv->Order( on );
-                slv->CheckSlaveID();
-                break;
-            }
-            slv++;
-        }
-    }
-}
-
 // invented name: pauses a particle generator
 static inline void ccPauseParticle( ccParticleGenerator *g )
 {
@@ -1294,7 +1264,7 @@ void ccBoss03::OnExitLeaf()
     int i;
     ccBoss03Leaf *leaf;
 
-    leaf = GetLeaves();
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
     act = CheckActNum();
     if ( act == 27 || act == 28 )
     {
@@ -1308,7 +1278,7 @@ void ccBoss03::OnExitLeaf()
         }
         leaf++;
     }
-    leaf = GetLeaves();
+    leaf = (ccBoss03Leaf *)slaveCtrl[0];
     for ( i = 0; i < 12; i++ )
     {
         leaf->m_bDrop = 0;
@@ -2183,12 +2153,16 @@ ccBoss03::OnThinkDestroyLeaf
 */
 void ccBoss03::OnThinkDestroyLeaf()
 {
-    int i = 0; // the debug info records it; nothing reads it
+    int i;
+
     moveSpd = 0;
     ccVu0ClearVector( moveVector );
     if ( anm->frameNow == 0 && actCount++ == 0 )
     {
-        _EntryLeaves( 28 );
+        for ( i = 0; i < 12; i++ )
+        {
+            _EntryLeaf( 28 );
+        }
     }
 }
 

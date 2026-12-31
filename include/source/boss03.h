@@ -208,8 +208,6 @@ public:
     void _ClearLeafHold();
     // invented name: orders the first leaf that has not dropped yet, returns its slave id
     int _EntryLeaf( int on );
-    // invented name: orders twelve leaves that have not dropped yet
-    void _EntryLeaves( int on );
     // invented name: orders every leaf that has dropped and is still in play
     void _OrderDroppedLeaves( int on );
     // invented name: the twelve leaves
