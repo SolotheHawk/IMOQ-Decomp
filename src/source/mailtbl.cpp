@@ -10,7 +10,11 @@
 
 // __sinit_mailtbl.cpp: the static initializer the compiler makes
 
+#if GAME >= 2
+ccReMailData ReMail[364] =
+#else
 ccReMailData ReMail[294] =
+#endif
 {
     // 0
     {
@@ -524,6 +528,16 @@ ccReMailData ReMail[294] =
         4,
         ""
     },
+#if GAME >= 2
+    // 64
+    {
+        0,
+        "Swim?",
+        "#0",
+        3,
+        ""
+    },
+#else
     // 64
     {
         0,
@@ -532,6 +546,7 @@ ccReMailData ReMail[294] =
         3,
         ""
     },
+#endif
     // 65
     {
         0,
@@ -2364,6 +2379,568 @@ ccReMailData ReMail[294] =
         3,
         ""
     },
+#if GAME >= 2
+    // 294
+    {
+        0,
+        "I want to know",
+        "#0",
+        4,
+        ""
+    },
+    // 295
+    {
+        0,
+        "Not really interested",
+        "#0",
+        5,
+        ""
+    },
+    // 296
+    {
+        0,
+        "Why?",
+        "#0",
+        5,
+        ""
+    },
+    // 297
+    {
+        0,
+        "Unbelievable!",
+        "#0",
+        5,
+        ""
+    },
+    // 298
+    {
+        0,
+        "Umm...",
+        "#0",
+        5,
+        ""
+    },
+    // 299
+    {
+        0,
+        "So?",
+        "#0",
+        4,
+        ""
+    },
+    // 300
+    {
+        0,
+        "That's great!",
+        "#0",
+        4,
+        ""
+    },
+    // 301
+    {
+        0,
+        "May be...",
+        "#0",
+        6,
+        ""
+    },
+    // 302
+    {
+        0,
+        "The World",
+        "#0",
+        5,
+        ""
+    },
+    // 303
+    {
+        0,
+        "Sorry",
+        "#0",
+        5,
+        ""
+    },
+    // 304
+    {
+        0,
+        "Because...",
+        "#0",
+        5,
+        ""
+    },
+    // 305
+    {
+        0,
+        "Whatever",
+        "#0",
+        4,
+        ""
+    },
+    // 306
+    {
+        0,
+        "Actually",
+        "#0",
+        4,
+        ""
+    },
+    // 307
+    {
+        0,
+        "Um...",
+        "#0",
+        4,
+        ""
+    },
+    // 308
+    {
+        0,
+        "Girl",
+        "#0",
+        3,
+        ""
+    },
+    // 309
+    {
+        0,
+        "Umm...",
+        "#0",
+        4,
+        ""
+    },
+    // 310
+    {
+        0,
+        "I give up!",
+        "#0",
+        5,
+        ""
+    },
+    // 311
+    {
+        0,
+        "She awakened!",
+        "#0",
+        3,
+        ""
+    },
+    // 312
+    {
+        0,
+        "Thanks",
+        "#0",
+        6,
+        ""
+    },
+    // 313
+    {
+        0,
+        "How?!",
+        "#0",
+        5,
+        ""
+    },
+    // 314
+    {
+        0,
+        "Don't worry",
+        "#0",
+        4,
+        ""
+    },
+    // 315
+    {
+        0,
+        "Sorry",
+        "#0",
+        3,
+        ""
+    },
+    // 316
+    {
+        0,
+        "Crimson Knights",
+        "#0",
+        3,
+        ""
+    },
+    // 317
+    {
+        0,
+        "OK",
+        "#0",
+        5,
+        ""
+    },
+    // 318
+    {
+        0,
+        "Pain",
+        "#0",
+        3,
+        ""
+    },
+    // 319
+    {
+        0,
+        "For you",
+        "#0",
+        4,
+        ""
+    },
+    // 320
+    {
+        0,
+        "You shouldn't",
+        "#0",
+        8,
+        ""
+    },
+    // 321
+    {
+        0,
+        "If you think so",
+        "#0",
+        4,
+        ""
+    },
+    // 322
+    {
+        0,
+        "Important Thing",
+        "#0",
+        6,
+        ""
+    },
+    // 323
+    {
+        0,
+        "And then...",
+        "#0",
+        5,
+        ""
+    },
+    // 324
+    {
+        0,
+        "No",
+        "#0",
+        4,
+        ""
+    },
+    // 325
+    {
+        0,
+        "Huh?",
+        "#0",
+        3,
+        ""
+    },
+    // 326
+    {
+        0,
+        "Why?",
+        "#0",
+        4,
+        ""
+    },
+    // 327
+    {
+        0,
+        "You knew?",
+        "#0",
+        3,
+        ""
+    },
+    // 328
+    {
+        0,
+        "Aura",
+        "#0",
+        3,
+        ""
+    },
+    // 329
+    {
+        0,
+        "Not",
+        "#0",
+        3,
+        ""
+    },
+    // 330
+    {
+        0,
+        "What?",
+        "#0",
+        4,
+        ""
+    },
+    // 331
+    {
+        0,
+        "Idiot",
+        "#0",
+        3,
+        ""
+    },
+    // 332
+    {
+        0,
+        "Sorry...",
+        "#0",
+        4,
+        ""
+    },
+    // 333
+    {
+        0,
+        "Sure",
+        "#0",
+        4,
+        ""
+    },
+    // 334
+    {
+        0,
+        "So",
+        "#0",
+        3,
+        ""
+    },
+    // 335
+    {
+        0,
+        "Don't worry about it.",
+        "#0",
+        3,
+        ""
+    },
+    // 336
+    {
+        0,
+        "Is that...",
+        "#0",
+        4,
+        ""
+    },
+    // 337
+    {
+        0,
+        "Fate",
+        "#0",
+        3,
+        ""
+    },
+    // 338
+    {
+        0,
+        "Then...",
+        "#0",
+        3,
+        ""
+    },
+    // 339
+    {
+        0,
+        "Hey!",
+        "#0",
+        2,
+        ""
+    },
+    // 340
+    {
+        0,
+        "You two",
+        "#0",
+        3,
+        ""
+    },
+    // 341
+    {
+        0,
+        "Me",
+        "#0",
+        4,
+        ""
+    },
+    // 342
+    {
+        0,
+        "You",
+        "#0",
+        6,
+        ""
+    },
+    // 343
+    {
+        0,
+        "Past Life",
+        "#0",
+        6,
+        ""
+    },
+    // 344
+    {
+        0,
+        "Don't Apologize",
+        "#0",
+        5,
+        ""
+    },
+    // 345
+    {
+        0,
+        "Umm...",
+        "#0",
+        4,
+        ""
+    },
+    // 346
+    {
+        0,
+        "Mia",
+        "#0",
+        4,
+        ""
+    },
+    // 347
+    {
+        0,
+        "You don't have any?",
+        "#0",
+        3,
+        ""
+    },
+    // 348
+    {
+        0,
+        "You",
+        "#0",
+        3,
+        ""
+    },
+    // 349
+    {
+        0,
+        "Man",
+        "#0",
+        3,
+        ""
+    },
+    // 350
+    {
+        0,
+        "Real World",
+        "#0",
+        7,
+        ""
+    },
+    // 351
+    {
+        0,
+        "No Reason",
+        "#0",
+        7,
+        ""
+    },
+    // 352
+    {
+        0,
+        "You've Changed",
+        "#0",
+        8,
+        ""
+    },
+    // 353
+    {
+        0,
+        "Long Ways",
+        "#0",
+        4,
+        ""
+    },
+    // 354
+    {
+        0,
+        "Don't try too hard",
+        "#0",
+        4,
+        ""
+    },
+    // 355
+    {
+        0,
+        "Too late",
+        "#0",
+        4,
+        ""
+    },
+    // 356
+    {
+        0,
+        "I guess",
+        "#0",
+        5,
+        ""
+    },
+    // 357
+    {
+        0,
+        "I am not!",
+        "#0",
+        4,
+        ""
+    },
+    // 358
+    {
+        0,
+        "Really?",
+        "#0",
+        3,
+        ""
+    },
+    // 359
+    {
+        0,
+        "Sorry",
+        "#0",
+        4,
+        ""
+    },
+    // 360
+    {
+        0,
+        "Go on!",
+        "#0",
+        5,
+        ""
+    },
+    // 361
+    {
+        0,
+        "Umm...",
+        "#0",
+        3,
+        ""
+    },
+    // 362
+    {
+        0,
+        "It'll pass",
+        "#0",
+        4,
+        ""
+    },
+    // 363
+    {
+        0,
+        "Hey",
+        "#0",
+        4,
+        ""
+    },
+#endif
 };
 
 ccMailData MailTbl[] =
@@ -2388,6 +2965,18 @@ ccMailData MailTbl[] =
         97,
         "",
     },
+#if GAME >= 2
+    {
+        2,
+        0,
+        0,
+        "Ple:*(",
+        "Au]$",
+        19,
+        8,
+        "",
+    },
+#else
     {
         2,
         0,
@@ -2398,6 +2987,7 @@ ccMailData MailTbl[] =
         8,
         "",
     },
+#endif
     {
         3,
         0,
@@ -3490,6 +4080,18 @@ ccMailData MailTbl[] =
         12,
         "",
     },
+#if GAME >= 2
+    {
+        107,
+        0,
+        0,
+        "Yojimbo 2",
+        "Sanjuro",
+        4,
+        4,
+        "",
+    },
+#else
     {
         107,
         0,
@@ -3500,6 +4102,7 @@ ccMailData MailTbl[] =
         4,
         "",
     },
+#endif
     {
         108,
         1,
@@ -3740,6 +4343,20 @@ ccMailData MailTbl[] =
         7,
         "",
     },
+#if GAME >= 2
+    {
+        130,
+        1,
+        0,
+        "Chocolate",
+        "Mistral",
+        16,
+        7,
+        "",
+        ReMail[72],
+        ReMail[73],
+    },
+#else
     {
         130,
         1,
@@ -3752,6 +4369,7 @@ ccMailData MailTbl[] =
         ReMail[72],
         ReMail[73],
     },
+#endif
     {
         131,
         1,
@@ -4878,6 +5496,20 @@ ccMailData MailTbl[] =
         10,
         "",
     },
+#if GAME >= 2
+    {
+        232,
+        1,
+        0,
+        "High School",
+        "Rachel",
+        12,
+        9,
+        "",
+        ReMail[190],
+        ReMail[191],
+    },
+#else
     {
         232,
         1,
@@ -4890,6 +5522,7 @@ ccMailData MailTbl[] =
         ReMail[190],
         ReMail[191],
     },
+#endif
     {
         233,
         1,
@@ -5066,6 +5699,64 @@ ccMailData MailTbl[] =
         23,
         "",
     },
+#if GAME >= 2
+    {
+        249,
+        0,
+        0,
+        "Corrupt Player",
+        "Piros",
+        8,
+        22,
+        "",
+    },
+    {
+        250,
+        1,
+        0,
+        "A thought",
+        "BlackRose",
+        15,
+        7,
+        "",
+        ReMail[208],
+        ReMail[209],
+    },
+    {
+        251,
+        1,
+        0,
+        "Newbies",
+        "BlackRose",
+        15,
+        8,
+        "",
+        ReMail[210],
+        ReMail[211],
+    },
+    {
+        252,
+        1,
+        0,
+        "RE: But",
+        "BlackRose",
+        15,
+        9,
+        "",
+        ReMail[212],
+        ReMail[213],
+    },
+    {
+        253,
+        0,
+        0,
+        "RE: The Incident",
+        "BlackRose",
+        15,
+        13,
+        "",
+    },
+#else
     {
         249,
         1,
@@ -5122,6 +5813,7 @@ ccMailData MailTbl[] =
         22,
         "",
     },
+#endif
     {
         254,
         1,
@@ -5706,6 +6398,20 @@ ccMailData MailTbl[] =
         ReMail[276],
         ReMail[277],
     },
+#if GAME >= 2
+    {
+        306,
+        1,
+        0,
+        "RE:B-day Money",
+        "Rachel",
+        12,
+        9,
+        "",
+        ReMail[278],
+        ReMail[279],
+    },
+#else
     {
         306,
         1,
@@ -5718,6 +6424,7 @@ ccMailData MailTbl[] =
         ReMail[278],
         ReMail[279],
     },
+#endif
     {
         307,
         1,
@@ -5892,6 +6599,598 @@ ccMailData MailTbl[] =
         10,
         "",
     },
+#if GAME >= 2
+    {
+        323,
+        0,
+        0,
+        "Version Update",
+        "CC Corporation",
+        23,
+        15,
+        "",
+    },
+    {
+        324,
+        0,
+        0,
+        "From the Grunty Ranch",
+        "CC Corporation",
+        23,
+        10,
+        "",
+    },
+    {
+        325,
+        0,
+        0,
+        "Please Help",
+        "Terajima Ryoko",
+        14,
+        9,
+        "",
+    },
+    {
+        326,
+        0,
+        0,
+        "I'm off",
+        "BlackRose",
+        15,
+        8,
+        "",
+    },
+    {
+        327,
+        0,
+        0,
+        "Rebirth",
+        "Aura",
+        20,
+        17,
+        "",
+    },
+    {
+        328,
+        0,
+        0,
+        "Item Completion",
+        "CC Corporation",
+        23,
+        13,
+        "",
+    },
+    {
+        329,
+        0,
+        0,
+        "Bearer of the Bracelet",
+        "Helba",
+        17,
+        27,
+        "",
+    },
+    {
+        330,
+        1,
+        0,
+        "About the Past",
+        "Helba",
+        17,
+        8,
+        "",
+        ReMail[294],
+        ReMail[295],
+    },
+    {
+        331,
+        1,
+        0,
+        "RE: I want to know",
+        "Helba",
+        17,
+        11,
+        "",
+        ReMail[296],
+        ReMail[297],
+    },
+    {
+        332,
+        1,
+        0,
+        "RE: Why?",
+        "Helba",
+        17,
+        12,
+        "",
+        ReMail[298],
+        ReMail[299],
+    },
+    {
+        333,
+        1,
+        0,
+        "RE: So?",
+        "Helba",
+        17,
+        11,
+        "",
+        ReMail[300],
+        ReMail[301],
+    },
+    {
+        334,
+        1,
+        0,
+        "RE: May be...",
+        "Helba",
+        17,
+        16,
+        "",
+        ReMail[302],
+        ReMail[303],
+    },
+    {
+        335,
+        0,
+        0,
+        "RE: The World",
+        "Helba",
+        17,
+        19,
+        "",
+    },
+    {
+        336,
+        1,
+        0,
+        "Why?",
+        "Tsukasa",
+        27,
+        5,
+        "",
+        ReMail[304],
+        ReMail[305],
+    },
+    {
+        337,
+        1,
+        0,
+        "RE: Because...",
+        "Tsukasa",
+        27,
+        13,
+        "",
+        ReMail[306],
+        ReMail[307],
+    },
+    {
+        338,
+        1,
+        0,
+        "RE: Um...",
+        "Tsukasa",
+        27,
+        13,
+        "",
+        ReMail[308],
+        ReMail[309],
+    },
+    {
+        339,
+        1,
+        0,
+        "RE: Girl",
+        "Tsukasa",
+        27,
+        14,
+        "",
+        ReMail[310],
+        ReMail[311],
+    },
+    {
+        340,
+        1,
+        0,
+        "RE: She awakened!",
+        "Tsukasa",
+        27,
+        9,
+        "",
+        ReMail[312],
+        ReMail[313],
+    },
+    {
+        341,
+        0,
+        0,
+        "RE: Thanks",
+        "Tsukasa",
+        27,
+        15,
+        "",
+    },
+    {
+        342,
+        1,
+        0,
+        "Please Tell Me",
+        "Subaru",
+        28,
+        9,
+        "",
+        ReMail[314],
+        ReMail[315],
+    },
+    {
+        343,
+        1,
+        0,
+        "RE: Don't worry",
+        "Subaru",
+        28,
+        12,
+        "",
+        ReMail[316],
+        ReMail[317],
+    },
+    {
+        344,
+        1,
+        0,
+        "RE: Crimson Knights",
+        "Subaru",
+        28,
+        11,
+        "",
+        ReMail[318],
+        ReMail[319],
+    },
+    {
+        345,
+        1,
+        0,
+        "RE: For you",
+        "Subaru",
+        28,
+        13,
+        "",
+        ReMail[320],
+        ReMail[321],
+    },
+    {
+        346,
+        1,
+        0,
+        "RE: You shouldn't",
+        "Subaru",
+        28,
+        17,
+        "",
+        ReMail[322],
+        ReMail[323],
+    },
+    {
+        347,
+        0,
+        0,
+        "RE: Important Thing",
+        "Subaru",
+        28,
+        21,
+        "",
+    },
+    {
+        348,
+        1,
+        0,
+        "Friends",
+        "Sora",
+        29,
+        6,
+        "",
+        ReMail[324],
+        ReMail[325],
+    },
+    {
+        349,
+        1,
+        0,
+        "RE: Huh?",
+        "Sora",
+        29,
+        8,
+        "",
+        ReMail[326],
+        ReMail[327],
+    },
+    {
+        350,
+        1,
+        0,
+        "You knew?",
+        "Sora",
+        29,
+        12,
+        "",
+        ReMail[328],
+        ReMail[329],
+    },
+    {
+        351,
+        1,
+        0,
+        "RE: Aura",
+        "Sora",
+        29,
+        9,
+        "",
+        ReMail[330],
+        ReMail[331],
+    },
+    {
+        352,
+        1,
+        0,
+        "RE: Idiot",
+        "Sora",
+        29,
+        11,
+        "",
+        ReMail[332],
+        ReMail[333],
+    },
+    {
+        353,
+        0,
+        0,
+        "RE: Sorry...",
+        "Sora",
+        29,
+        15,
+        "",
+    },
+    {
+        354,
+        1,
+        0,
+        "Past",
+        "Mia",
+        1,
+        6,
+        "",
+        ReMail[334],
+        ReMail[335],
+    },
+    {
+        355,
+        1,
+        0,
+        "RE: So",
+        "Mia",
+        1,
+        11,
+        "",
+        ReMail[336],
+        ReMail[337],
+    },
+    {
+        356,
+        1,
+        0,
+        "RE: Fate",
+        "Mia",
+        1,
+        9,
+        "",
+        ReMail[338],
+        ReMail[339],
+    },
+    {
+        357,
+        1,
+        0,
+        "RE: Then...",
+        "Mia",
+        1,
+        12,
+        "",
+        ReMail[340],
+        ReMail[341],
+    },
+    {
+        358,
+        1,
+        0,
+        "RE: You two",
+        "Mia",
+        1,
+        10,
+        "",
+        ReMail[342],
+        ReMail[343],
+    },
+    {
+        359,
+        0,
+        0,
+        "RE: You",
+        "Mia",
+        1,
+        19,
+        "",
+    },
+    {
+        360,
+        1,
+        0,
+        "I'm sorry",
+        "Elk",
+        10,
+        5,
+        "",
+        ReMail[344],
+        ReMail[345],
+    },
+    {
+        361,
+        1,
+        0,
+        "RE: Don't Apologize",
+        "Elk",
+        10,
+        10,
+        "",
+        ReMail[346],
+        ReMail[347],
+    },
+    {
+        362,
+        1,
+        0,
+        "RE: Mia",
+        "Elk",
+        10,
+        7,
+        "",
+        ReMail[348],
+        ReMail[349],
+    },
+    {
+        363,
+        1,
+        0,
+        "RE: You",
+        "Elk",
+        10,
+        18,
+        "",
+        ReMail[350],
+        ReMail[351],
+    },
+    {
+        364,
+        1,
+        0,
+        "RE: No Reason",
+        "Elk",
+        10,
+        10,
+        "",
+        ReMail[352],
+        ReMail[353],
+    },
+    {
+        365,
+        0,
+        0,
+        "RE: You've Changed",
+        "Elk",
+        10,
+        13,
+        "",
+    },
+    {
+        366,
+        1,
+        0,
+        "Hey",
+        "Yasuhiko",
+        2,
+        5,
+        "",
+        ReMail[354],
+        ReMail[355],
+    },
+    {
+        367,
+        1,
+        0,
+        "RE: Don't try too hard",
+        "Yasuhiko",
+        2,
+        11,
+        "",
+        ReMail[356],
+        ReMail[357],
+    },
+    {
+        368,
+        1,
+        0,
+        "RE: I am not!",
+        "Yasuhiko",
+        2,
+        10,
+        "",
+        ReMail[358],
+        ReMail[359],
+    },
+    {
+        369,
+        1,
+        0,
+        "RE: Really?",
+        "Yasuhiko",
+        2,
+        12,
+        "",
+        ReMail[360],
+        ReMail[361],
+    },
+    {
+        370,
+        1,
+        0,
+        "RE: Um...",
+        "Yasuhiko",
+        2,
+        15,
+        "",
+        ReMail[362],
+        ReMail[363],
+    },
+    {
+        371,
+        0,
+        0,
+        "RE: It'll pass",
+        "Yasuhiko",
+        2,
+        18,
+        "",
+    },
+    {
+        372,
+        0,
+        0,
+        "Version Update",
+        "CC Corporation",
+        23,
+        20,
+        "",
+    },
+    {
+        373,
+        0,
+        0,
+        "Apology",
+        "CC Corporation",
+        23,
+        12,
+        "",
+    },
+    {
+        374,
+        0,
+        0,
+        "Version Update",
+        "CC Corporation",
+        23,
+        16,
+        "",
+    },
+#else
     {
         323,
         0,
@@ -5922,4 +7221,5 @@ ccMailData MailTbl[] =
         17,
         "",
     },
+#endif
 };
