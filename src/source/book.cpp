@@ -4008,7 +4008,8 @@ void BOOK::Disp08()
             msg[i + 10]->SetKt( 0 );
             y += 20;
         }
-        checkValue[0] = num = ccGetInuTotal();
+        num = ccGetInuTotal();
+        checkValue[0] = num;
         BookHelp82.str[1] = bookBackMsg;
         BookHelp82.str[2] = 0;
         BookHelp82.str[3] = 0;

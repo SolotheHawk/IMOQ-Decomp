@@ -1794,7 +1794,8 @@ iopGetArea
 static void iopGetArea( int *pd0, int *d0, int *pd1, int *d1, AudioDec *ad, int pos )
 {
     int len;
-    len = ( pos + ad->iopBuffSize - ad->iopLastPos - 1024 ) % ad->iopBuffSize / 1024 * 1024;
+    len = ( pos + ad->iopBuffSize - ad->iopLastPos - 1024 ) % ad->iopBuffSize;
+    len = len / 1024 * 1024;
     if ( ad->iopBuffSize - ad->iopLastPos >= len )
     {
         *pd0 = ad->iopBuff + ad->iopLastPos;
