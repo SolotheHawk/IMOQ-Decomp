@@ -707,19 +707,39 @@ void ccBoss04::OnThinkPrediction()
                 changeCamera( 3 );
                 cameraSetPos( cp, camID );
                 cameraSetView( vp, camID );
+#if GAME >= 2
+                int skillID;
+
+                m_predId = ccSys->count & 3;
+                switch ( m_predId )
+                {
+                case 0:
+                    skillID = 64;
+                    break;
+                case 1:
+                    skillID = 65;
+                    break;
+                case 2:
+                    skillID = 67;
+                    break;
+                case 3:
+                    skillID = 66;
+                    break;
+                }
+                if ( _g_bossEffManager )
+                {
+                    _g_bossEffManager->OnCinemaMode( skillID );
+                }
+#endif
             }
         }
         else if ( cnt >= 45 )
         {
-#if GAME >= 2
-            if ( _g_bossEffManager )
-            {
-                _g_bossEffManager->OnCinemaMode( 2 );
-            }
-#endif
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             m_stageEffId = BeginStageEffect( 0x64000000, 15, 15, 30000 );
+#if GAME < 2
             m_predId = ccSys->count & 3;
+#endif
             actCount = 0;
             actProccess++;
         }
