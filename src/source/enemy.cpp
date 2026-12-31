@@ -1365,12 +1365,12 @@ ccEnemy::entryDrainEnemy
 void ccEnemy::entryDrainEnemy()
 {
     ccChar *ch;
-    short dc;
-    ccCondition *lc;
-    int lid;
+    // the debug info records it; nothing reads it
+    ccEntry *ent = 0;
     ccEntryParam ep;
-    // recorded in the debug info; nothing in the bytes uses it
-    ccEntry *ent;
+    int lid;
+    ccCondition *lc;
+    short dc;
 
     lid = ccGetDrainId( eneId );
     ccEntryParamCopy( &ep, &entParam );
