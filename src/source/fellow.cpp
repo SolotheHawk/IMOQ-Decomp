@@ -1309,7 +1309,7 @@ int ccFellow::Attack( ccChar *tp, int  )
     int result;
     int itemUse;
     int a = 0; // the debug info records it; nothing reads it
-    int n = 0; // the debug info records it; nothing reads it
+    int n;
 
     result = 1;
     itemUse = 0;
@@ -1389,7 +1389,8 @@ int ccFellow::Attack( ccChar *tp, int  )
         {
             return 0;
         }
-        if ( ai->UseItem( result, tp ) == 1 && ai->firstTime )
+        n = ai->UseItem( result, tp );
+        if ( n == 1 && ai->firstTime )
         {
             ai->firstTime = 0;
         }
