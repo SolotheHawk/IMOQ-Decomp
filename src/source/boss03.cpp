@@ -3147,6 +3147,9 @@ void ccBoss03Leaf::Order( int n )
         }
         _GetObjPos( m_objLeaf, lpos );
         m_charge = new ccParticleGenerator( &g_energyChargeGenerator[1], &ff[0], &ff[3], 0, 0 );
+#if GAME >= 2
+        m_charge->SetDistSW( 0 );
+#endif
         sceVu0CopyVector( m_charge->pos, lpos );
         startParticleGenerator( m_charge );
         break;
