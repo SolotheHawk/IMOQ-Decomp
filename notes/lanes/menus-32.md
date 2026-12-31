@@ -191,4 +191,4 @@ One look each at the notes and `lines`; nothing found in this lane bears on them
 
 `locals -m`: 19 of 1022 functions differ (135 at the start); `census -o`: 0 of 691 (55); locals retail records and ours lacks: 0 (29 functions).
 Left outside the five lists: `lines` still shows `S` rows in 182 functions of these units (personal 65, menu 52, book 13). They are statements joined in ours, mostly `&&` chains that retail may have nested, or a
-call and its test on two lines. They were read only where a listed local pointed to them. `lines` gave no result for 13 functions (not looked into).
+call and its test on two lines. They were read only where a listed local pointed to them. `lines` has no table for the 13 `__sinit_` functions.
