@@ -30,3 +30,8 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   places (ruled out by variants: one i or two, h declared first/at top/in a for, h as a parameter, an accessor); (b) in Disp the game reads
   the kanji into v0 for the position and again into a0 for Disp, and forms mes before loading 1.0 (ruled out: line method, pointer forms,
   str parameter, a local). Without the DispAt helper the size is 16 bytes over.
+- OPEN Func_str1040: 326 of 2091 words, size equal; only callee-saved registers differ (the game: mes s2, the view in the message layer's
+  constructor s3, ectrl s6, the shade's tw s7; ours each pair swapped) and SetPos's h/i and Disp as in str0710. SetPos is two methods
+  (SetPosX, SetPosY): the game reads msg[msgf] again between the loops. ccStrMsgEasy's constructor, destructor, SetMes, FadeOut, Ctrl, Disp
+  are inline (names invented); strMsg1040 and strMsg1040p hold four lines each. Ruled out by variants: declaration orders and initialised
+  declarations, a layer local, Init/Reset helpers, msgCnt = msgf = 0, a default case.
