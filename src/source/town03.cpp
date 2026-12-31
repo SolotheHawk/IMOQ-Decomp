@@ -462,14 +462,8 @@ ROOTTOWN03::ROOTTOWN03()
     waterAnm[1]->Animate();
     waterAnm[2]->SetMatrix_PosRotZYX( pos, rot );
     waterAnm[2]->Animate();
-    desc.flag = 80;
-    desc.psm = 0;
-    desc.tw = 7;
-    desc.th = 7;
-    desc.aref = 0x70;
-    desc.mipmap = 0;
-    desc.pos[0].x = 0x380;
-    desc.pos[0].y = 0;
+    desc.Init( 80, 0, 7, 7, 0x70, 0 );
+    desc.pos[0].Set( 0x380, 0 );
     texChunk = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
     obj = (ccObj *)waterAnm[0]->GetSubstAdrsF( "OBJ_sr3wat00", 0 );
     texc = texChunk;

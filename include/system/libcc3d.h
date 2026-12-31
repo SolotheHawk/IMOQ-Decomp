@@ -674,6 +674,8 @@ public:
 
 struct ccBuffPos
 {   // size 0x4
+    void Set( int _x, int _y ) { x = _x; y = _y; }   // invented name
+
     short x;                                     // 0x00
     short y;                                     // 0x02
 };
@@ -1380,6 +1382,17 @@ struct BuffTransShdPacket
 
 struct ccTexChunkDesc
 {   // size 0x18
+    // invented name: retail has the six stores on one line, in this order, at each of its six sites
+    void Init( int _flag, int _psm, int _tw, int _th, int _aref, int _mipmap )
+    {
+        flag = _flag;
+        psm = _psm;
+        tw = _tw;
+        th = _th;
+        aref = _aref;
+        mipmap = _mipmap;
+    }
+
     unsigned short flag;                         // 0x00
     unsigned char psm;                           // 0x02
     unsigned char tw;                            // 0x03

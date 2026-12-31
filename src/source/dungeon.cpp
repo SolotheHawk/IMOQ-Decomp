@@ -1049,14 +1049,8 @@ DUNGEON::DUNGEON( int c )
             }
         }
     }
-    desc.flag = 80;
-    desc.psm = 0;
-    desc.tw = 7;
-    desc.th = 7;
-    desc.aref = 112;
-    desc.mipmap = 0;
-    desc.pos[0].x = 896;
-    desc.pos[0].y = 0;
+    desc.Init( 80, 0, 7, 7, 112, 0 );
+    desc.pos[0].Set( 896, 0 );
     texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
     texChunk = texc;
     for ( i = 0; i < 4; i++ )

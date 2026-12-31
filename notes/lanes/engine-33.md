@@ -66,3 +66,24 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - message Disp: `line` counts the shown lines, `iy` is the other branch's. fractal: the ends' tangents use `localVal[i + 1] - localVal[i]`; FIREFLY2::Draw's `x`, `y` are squares.
 - dfcomplete Main: `xs = 0.0f; xo = xs;` has the right record but moves away from Vol. 2 (0 to 3 words, as every form that keeps `xs` in a
   variable of its own does): Vol. 2 records it as retail does, so what stood there isn't found; left.
+
+## uprollstr.cpp
+- `ccDamUprStr::GetEntry( ccList2 * )` clears both records of `damupr`; `ccGetSpc/Enemy/BossParam` those of `bprm`, `eprm`, `sprm`. CtrlAll's 53 words on
+  one line are `ccCalcTagPos( vec, ivec, FZeroVector )`, a function of the group. Ctrl: `yd = now->addly; if ( yd != 0 )`.
+- Lines 459 and 460 are a wrapped condition: `f = ...` first is 69 words off, `tpc = ...` 4.
+
+## A texture's description (libcc3d.h, invented names)
+- `ccTexChunkDesc::Init( flag, psm, tw, th, aref, mipmap )` and `ccBuffPos::Set( x, y )`: retail has the six stores on one line, in that
+  order (not the members'), and the two on the next, at all six sites (town01-03, dungeon, world twice). Vol. 2's distance is unchanged.
+
+## world.cpp
+- DrawObject: `k = WrapCell( i ); l = WrapCell( j );` (two lines of 12 words; Vol. 2 the same code). SetMagicCircle: `k`, `l` are the random
+  offsets and `w = i + k; h = j + l;` the place used twice, which clears three records. GetHeight: `x`, `y` copies of the parameters.
+- `size = fieldrand( 10 ); MakeHill( size + 20 )`, `cnt++;` before its test, DrawRain's angle in three statements: retail's lines.
+- Nothing left of their use: `idx` (SetSpecialObj), `cnt` (Generate, SetLake), `skip` (AddCenter), `err` (SetCover): neutral 0. A
+  counting `cnt` in SetLake's loop leaves code (10 words).
+- DrawMiniMap, provisional: with the halt now assembly the three `ccASSERT( 1 )` still do it, and a C store in their place doesn't.
+  Tried instead: `subx` and `suby` through helpers that change their parameter in two steps: 21 unpaired, only the order of the two
+  arguments and the registers of `subx`, `suby`, `alpha`; one-step, one-sided, `<<` and `+` forms 45 to 76. Left.
+- Confirmed by the other games: SetMagicCircle (this form) and changeTEX (`GetChunk`) now match in Outbreak and Quarantine as well.
+- MakeHill, provisional: an even-cell helper for SetHeight's arguments (`n /= 2; n *= 2;` or one step) leaves 53 to 64 words. The cast stays.

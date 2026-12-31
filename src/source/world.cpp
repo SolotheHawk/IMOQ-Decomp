@@ -1138,14 +1138,8 @@ void WORLD::Init()
         mirageWall->SetFogSw( 0 );
         obj = (ccObj *)mirageWall->GetSubstAdrsF( "OBJ_sfzair00", 0 );
         obj->Duplicate( 8200 );
-        desc.flag = 80;
-        desc.psm = 0;
-        desc.tw = 7;
-        desc.th = 7;
-        desc.aref = 112;
-        desc.mipmap = 0;
-        desc.pos[0].x = 896;
-        desc.pos[0].y = 0;
+        desc.Init( 80, 0, 7, 7, 112, 0 );
+        desc.pos[0].Set( 896, 0 );
         texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
         texChunk = texc;
         ChangeObjTex( obj, texChunk );
@@ -1202,7 +1196,8 @@ retry:
     if ( field->CheckMount( x / 2 * 2 / 2, y / 2 * 2 / 2, x / 2 * 2 / 2 + ccHalf( size ),
                             y / 2 * 2 / 2 + ccHalf( size ) ) )
     {
-        if ( ++cnt == 100 )
+        cnt++;
+        if ( cnt == 100 )
         {
             delete fractal;
             return 0;
@@ -1236,6 +1231,7 @@ void WORLD::Generate()
     int k;
     int size;
     ccObj *obj;
+    int cnt = 0; // the debug info records it; nothing reads it
     int small;
     int large;
     float pos[4] = { 24000.0f, 24000.0f, 0.0f, 1.0f };
@@ -1284,16 +1280,16 @@ void WORLD::Generate()
     }
     while ( large )
     {
-        size = fieldrand( 10 ) + 20;
-        if ( MakeHill( size ) == 1 )
+        size = fieldrand( 10 );
+        if ( MakeHill( size + 20 ) == 1 )
         {
             large--;
         }
     }
     while ( small )
     {
-        size = fieldrand( 10 ) + 10;
-        if ( MakeHill( size ) == 1 )
+        size = fieldrand( 10 );
+        if ( MakeHill( size + 10 ) == 1 )
         {
             small--;
         }
@@ -1506,14 +1502,8 @@ void WORLD::Generate()
         bird->Init( effccs, "CMP_sfp8how1", 0 );
         bird->SetPos( worldman->dungeonPos[0][0], worldman->dungeonPos[0][1] );
     }
-    desc.flag = 80;
-    desc.psm = 0;
-    desc.tw = 7;
-    desc.th = 7;
-    desc.aref = 112;
-    desc.mipmap = 0;
-    desc.pos[0].x = 896;
-    desc.pos[0].y = 0;
+    desc.Init( 80, 0, 7, 7, 112, 0 );
+    desc.pos[0].Set( 896, 0 );
     if ( !texChunk )
     {
         texc = new ccTexChunk( &nullTexIndex, &nullClutIndex, &desc );
@@ -1629,6 +1619,25 @@ void WORLD::DrawBG()
 
 /*
 ================
+WrapCell
+================
+*/
+// invented name: the map repeats every 40 cells
+static inline int WrapCell( int n )
+{
+    if ( n >= 40 )
+    {
+        n -= 40;
+    }
+    else if ( n < 0 )
+    {
+        n += 40;
+    }
+    return n;
+}
+
+/*
+================
 WORLD::DrawObject
 ================
 */
@@ -1652,24 +1661,8 @@ void WORLD::DrawObject()
     {
         for ( j = y - 6; j < y + 6; j++ )
         {
-            k = i;
-            if ( i >= 40 )
-            {
-                k = i - 40;
-            }
-            else if ( i < 0 )
-            {
-                k = i + 40;
-            }
-            l = j;
-            if ( j >= 40 )
-            {
-                l = j - 40;
-            }
-            else if ( j < 0 )
-            {
-                l = j + 40;
-            }
+            k = WrapCell( i );
+            l = WrapCell( j );
             if ( fobj[k][l] )
             {
                 if ( fobj[k][l]->clump )
@@ -1687,25 +1680,6 @@ void WORLD::DrawObject()
             }
         }
     }
-}
-
-/*
-================
-WrapCell
-================
-*/
-// invented name: the map repeats every 40 cells
-static inline int WrapCell( int n )
-{
-    if ( n >= 40 )
-    {
-        n -= 40;
-    }
-    else if ( n < 0 )
-    {
-        n += 40;
-    }
-    return n;
 }
 
 /*
@@ -1835,7 +1809,9 @@ void WORLD::DrawRain()
             }
             crot[0] = 0.0f;
             crot[1] = 0.0f;
-            r = fieldrand( 157 ) / 100.0f - 0.785f;
+            r = fieldrand( 157 );
+            r /= 100.0f;
+            r -= 0.785f;
             if ( crot[2] + r < -3.14f || crot[2] + r > 3.14f )
             {
                 crot[2] = -1.0f * crot[2];
@@ -2357,9 +2333,9 @@ WORLD::AddCenter
 */
 void WORLD::AddCenter( float x, float y )
 {
+    int skip = 0; // the debug info records it; nothing reads it
     float ls[4] = { 0.0f, 0.0f, 2000.0f, 0.0f };
     float le[4] = { 0.0f, 0.0f, -100.0f, 0.0f };
-    int skip;                                // recorded; nothing reads it
 
     ofs_x += x;
     ofs_y += y;
@@ -2390,31 +2366,23 @@ WORLD::GetHeight
 */
 float WORLD::GetHeight( float xpos, float ypos )
 {
-    float x;                                 // recorded; nothing reads it
-    float y;                                 // recorded; nothing reads it
+    float x;
+    float y;
     float xofs;
     float yofs;
     int mx;
     int my;
-    float r;
-    float x1;
-    float y1;
-    float z1;
-    float x2;
-    float y2;
-    float z2;
-    float x3;
-    float y3;
-    float z3;
 
-    mx = xpos / 600.0f;
-    my = ypos / 600.0f;
+    x = xpos;
+    y = ypos;
+    mx = x / 600.0f;
+    my = y / 600.0f;
     if ( field->check3[mx / 2][my / 2] == 1 )
     {
         return -500.0f;
     }
-    xofs = fmod( xpos, 600.0 );
-    yofs = fmod( ypos, 600.0 );
+    xofs = fmod( x, 600.0 );
+    yofs = fmod( y, 600.0 );
     float v[6][4] = {
         { 0.0f, 600.0f, 0.0f, 1.0f },
         { 0.0f, 0.0f, 0.0f, 1.0f },
@@ -2427,6 +2395,17 @@ float WORLD::GetHeight( float xpos, float ypos )
     float le[4];
     float ln[4];
     float n[4];
+    float r;
+    float x1;
+    float y1;
+    float z1;
+    float x2;
+    float y2;
+    float z2;
+    float x3;
+    float y3;
+    float z3;
+
     v[0][2] = field->GetHeight( mx, my + 1 );
     v[1][2] = field->GetHeight( mx, my );
     v[2][2] = field->GetHeight( mx + 1, my + 1 );
@@ -2616,7 +2595,7 @@ void WORLD::SetSpecialObj()
     int i;
     int j;
     int k;
-    int idx;                                 // recorded; nothing reads it
+    int idx = 0; // the debug info records it; nothing reads it
     ccSubstSearchResult result( 64 );
     ccCoord *coord;
     float pos[4];
@@ -2771,6 +2750,7 @@ void WORLD::SetMagicCircle()
 {
     int i;
     int j;
+    int k;
     int l;
     int m;
     int w;
@@ -2782,7 +2762,6 @@ void WORLD::SetMagicCircle()
     int circleNum = 12;
     float pos[16][4];
     float dist;
-    int k;
 
     for ( i = 0; i < 16; i++ )
     {
@@ -2824,13 +2803,14 @@ void WORLD::SetMagicCircle()
             do
             {
                 cnt = 0;
-                w = fieldrand( 10 );
-                h = fieldrand( 10 );
-                l = h;
-                if ( !field->check[k = i + w][j + l] )
+                k = fieldrand( 10 );
+                l = fieldrand( 10 );
+                if ( !field->check[i + k][j + l] )
                 {
                     ccEntryParamClear( &param );
-                    field->CalcWorldMeshPosition( param.pos, k, j + l );
+                    w = i + k;
+                    h = j + l;
+                    field->CalcWorldMeshPosition( param.pos, w, h );
                     param.pos[2] = GetHeight( param.pos[0], param.pos[1] );
                     dist = ccGetDist( worldman->fieldStartPos, param.pos );
                     for ( m = 0; m < cNum; m++ )
@@ -2892,7 +2872,7 @@ void WORLD::SetCover()
 {
     int i;
     int j;
-    int err;                                 // recorded; nothing reads it
+    int err = 0; // the debug info records it; nothing reads it
     FCOVER *fc;
     float xpos;
     float ypos;
@@ -3068,7 +3048,8 @@ void WORLD::SetKeyObject( FOBJECT_TABLE *tbl, int loop )
             {
                 break;
             }
-            if ( ++cnt == 300 )
+            cnt++;
+            if ( cnt == 300 )
             {
                 return;
             }
@@ -3137,7 +3118,8 @@ void WORLD::SetSubObject( FOBJECT_TABLE *tbl, int loop )
             {
                 break;
             }
-            if ( ++cnt == 300 )
+            cnt++;
+            if ( cnt == 300 )
             {
                 return;
             }
@@ -3168,14 +3150,14 @@ WORLD::SetLake
 */
 void WORLD::SetLake( FOBJECT_TABLE *tbl )
 {
+    FOBJECT2 *fp;
     int i;
     int j;
     int x;
     int y;
-    int cnt;
+    int cnt = 0; // the debug info records it; nothing reads it
     int idx;
     FOBJECT_INFO_TABLE *ptr;
-    FOBJECT2 *fp;
 
     ptr = tbl->p;
     idx = fieldrand( tbl->num );
@@ -3262,7 +3244,8 @@ void WORLD::SetBaseObject( FOBJECT_TABLE *tbl, int loop )
             {
                 break;
             }
-            if ( ++cnt == 300 )
+            cnt++;
+            if ( cnt == 300 )
             {
                 return;
             }
@@ -3330,7 +3313,8 @@ void WORLD::SetTreeObject( FOBJECT_TABLE *tbl, int loop )
             {
                 break;
             }
-            if ( ++cnt == 300 )
+            cnt++;
+            if ( cnt == 300 )
             {
                 return;
             }
@@ -3380,7 +3364,8 @@ void WORLD::SetTreeObject_B( FOBJECT_TABLE *tbl, int loop )
             {
                 break;
             }
-            if ( ++cnt == 300 )
+            cnt++;
+            if ( cnt == 300 )
             {
                 return;
             }
