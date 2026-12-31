@@ -113,7 +113,7 @@ void ccLattice::ClearCnt()
 ccLattice::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii MATCH-PENDING: R17, left uncounted by ruling. Exact, every record agreeing, with the depth limit assigned to ptr inside the condition, `ui32[2] > ( ptr = 0xffffffff )`. Of the four recorded locals only ptr gives the bytes; a literal is folded (the test can't be true), and no inline helper, local or enum tried loads the depth before the limit. Nothing but the bytes shows the assignment
+#ifdef NON_MATCHING // 00579cb0 MakePacket__9ccLatticeFiiii MATCH-PENDING: R17, left uncounted by ruling. Exact, every record agreeing, with the depth limit assigned to ptr inside the condition, `ui32[2] > ( ptr = 0xffffffff )`. Of the four recorded locals only ptr gives the bytes; a literal is folded (the test can't be true), and no inline helper, local, constant or enum tried loads the depth before the limit. Vol. 1 has the same instructions, and the older compiler gives them for this form only
 // one strip's scratchpad frame (unit-private)
 class S
 {   // size 0x50
