@@ -2248,7 +2248,8 @@ void ccSaveData::SetTradeItemTown()
             {
             case EQUIP_WEAPON1:
                 id = spcParam[0].equipment.weapon;
-                fe0 = fe = feTbl1;
+                fe = feTbl1;
+                fe0 = fe;
                 im = f_limitTbl[game->server + 10];
                 break;
             case EQUIP_WEAPON2:
@@ -2283,22 +2284,26 @@ void ccSaveData::SetTradeItemTown()
                 break;
             case EQUIP_HEAD:
                 id = spcParam[0].equipment.head;
-                fe0 = fe = feTblH;
+                fe = feTblH;
+                fe0 = fe;
                 im = f_limitTbl[game->server + 10];
                 break;
             case EQUIP_BODY:
                 id = spcParam[0].equipment.body;
-                fe0 = fe = feTblA;
+                fe = feTblA;
+                fe0 = fe;
                 im = f_limitTbl[game->server + 10];
                 break;
             case EQUIP_ARM:
                 id = spcParam[0].equipment.arm;
-                fe0 = fe = feTblG;
+                fe = feTblG;
+                fe0 = fe;
                 im = f_limitTbl[game->server + 10];
                 break;
             case EQUIP_LEG:
                 id = spcParam[0].equipment.leg;
-                fe0 = fe = feTblB;
+                fe = feTblB;
+                fe0 = fe;
                 im = f_limitTbl[game->server + 10];
                 break;
             }

@@ -105,7 +105,8 @@ ccMcard::ccMcard
 */
 ccMcard::ccMcard()
 {
-    port[1].slot = port[0].slot = 0;
+    port[0].slot = 0;
+    port[1].slot = 0;
     port[0].type = port[0].free = port[0].format = port[0].result = 0;
     port[1].type = port[1].free = port[1].format = port[1].result = 0;
     strcpy( dirName, mcDirName[volumeNum - 1] );

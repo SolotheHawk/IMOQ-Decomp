@@ -1423,7 +1423,8 @@ void ccPGuso::evoActChibi2()
         {
             grow.level = dmylevel;
             changeAnmPG( 0, dmylevel );
-            scale[0] = pgScale = 1.5f;
+            pgScale = 1.5f;
+            scale[0] = pgScale;
             scale[1] = pgScale;
             scale[2] = pgScale;
             *gSaveParam = grow;
@@ -1500,7 +1501,8 @@ void ccPGuso::evoActPon1()
             dmylevel = 2;
             grow.level = 2;
             changeAnmPG( 0, dmylevel );
-            scale[0] = pgScale = 1.0f;
+            pgScale = 1.0f;
+            scale[0] = pgScale;
             scale[1] = pgScale;
             scale[2] = pgScale;
             *gSaveParam = grow;
@@ -1561,7 +1563,8 @@ void ccPGuso::evoActPon1()
             dmylevel = 2;
             grow.level = 2;
             changeAnmPG( 0, dmylevel );
-            scale[0] = pgScale = 1.0f;
+            pgScale = 1.0f;
+            scale[0] = pgScale;
             scale[1] = pgScale;
             scale[2] = pgScale;
             *gSaveParam = grow;
@@ -1700,7 +1703,8 @@ void ccPGuso::evoActPon2()
             dmylevel = 3;
             grow.level = 3;
             changeAnmPG( 0, dmylevel );
-            scale[0] = pgScale = 1.2f;
+            pgScale = 1.2f;
+            scale[0] = pgScale;
             scale[1] = pgScale;
             scale[2] = pgScale;
             *gSaveParam = grow;
@@ -1746,7 +1750,8 @@ void ccPGuso::evoActPon2()
             dmylevel = 3;
             grow.level = 3;
             changeAnmPG( 0, dmylevel );
-            scale[0] = pgScale = 1.2f;
+            pgScale = 1.2f;
+            scale[0] = pgScale;
             scale[1] = pgScale;
             scale[2] = pgScale;
             *gSaveParam = grow;
@@ -1955,7 +1960,8 @@ void ccPGuso::evoActAdult()
             dmylevel = 4;
             grow.level = 4;
             changeAnmPG( 0, dmylevel );
-            scale[0] = pgScale = 1.0f;
+            pgScale = 1.0f;
+            scale[0] = pgScale;
             scale[1] = pgScale;
             scale[2] = pgScale;
             evonum++;

@@ -865,7 +865,8 @@ void ccPucciguso::DrawPG()
     near = 0;
     if ( activeCamPtr->type == 1 )
     {
-        transparency = setTransparency = 1.0f;
+        setTransparency = 1.0f;
+        transparency = setTransparency;
     }
     if ( transDist )
     {

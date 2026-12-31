@@ -4562,7 +4562,8 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
         }
         return 2;
     }
-    ido = cao = -1;
+    cao = -1;
+    ido = cao;
     numo = 1;
     if ( ca < 10 )
     {
@@ -4689,7 +4690,8 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
             }
             else
             {
-                ido = cao = -1;
+                cao = -1;
+                ido = cao;
             }
         }
     }
@@ -12341,7 +12343,9 @@ void ccMenuCtrl::PartyInMenu()
             ml->y = ml->my;
         }
         ml->disp = 7;
-        exceptionDisp = menuStatus = panelStatus = 1;
+        panelStatus = 1;
+        menuStatus = 1;
+        exceptionDisp = 1;
         proccess++;
     case 2:
         SelectScr( 0, 0, 0 );
@@ -26980,13 +26984,15 @@ void ccMenuCtrl::ChatMenuT()
             cmndTargetFix = 1;
             targetForbid = 0;
             ccChangeCmndTarget( 0 );
-            menuStatus = bgStatus = 1;
+            bgStatus = 1;
+            menuStatus = 1;
             ml->disp = 9;
             ml->select = 0;
             ml->page = 0;
             ml->pageNum = 3;
             ml->x = 12;
-            ml->my = ml->y = 7;
+            ml->y = 7;
+            ml->my = 7;
             exceptionDisp = 2;
             reverseHead = 4093;
             ccChangeTalk( &em[46], em[46].name, 3, 46 );

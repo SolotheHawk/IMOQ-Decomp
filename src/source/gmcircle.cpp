@@ -254,7 +254,8 @@ void ccMcPart::main()
         if ( cnt == 0 )
         {
             life = 120;
-            eff->scaleY = eff->scaleX = 5.0f;
+            eff->scaleX = 5.0f;
+            eff->scaleY = 5.0f;
             sceVu0CopyMatrix( lmat, mat );
             lpos[0] = lmat[3][0];
             lpos[1] = lmat[3][1];
