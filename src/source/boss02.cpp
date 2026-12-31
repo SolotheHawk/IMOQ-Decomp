@@ -1913,6 +1913,7 @@ void ccBoss02::SkillAttack()
         UnlockPlayer();
         ResetData();
         _EntryCmndTarget();
+        return;
     }
     else
     {
@@ -1950,7 +1951,11 @@ void ccBoss02::SkillAttack()
             startParticleGenerator( gp );
             ccSeOn3D( 225, targetPos );
             ccSeOn3D( 225, targetPos );
+#if GAME >= 2
+            ccSeOn3D( 257, targetPos );
+#else
             ccSeOn3D( 235, targetPos );
+#endif
         }
         else if ( cou == 1 )
         {

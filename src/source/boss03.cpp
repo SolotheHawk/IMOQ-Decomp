@@ -2328,13 +2328,13 @@ void ccBoss03::OnThinkLaser()
             changeCamera( 1 );
             UnlockPlayer();
             _EntryCmndTarget();
+            ChangeAction( 0, 3, 4 );
 #if GAME >= 2
             if ( _g_bossEffManager )
             {
                 _g_bossEffManager->OffCinemaMode();
             }
 #endif
-            ChangeAction( 0, 3, 4 );
             actProccess++;
         }
         break;
@@ -2477,13 +2477,13 @@ void ccBoss03::OnThinkFall()
         m_camID = 1;
         UnlockPlayer();
         _EntryCmndTarget();
+        pos[2] = 0;
 #if GAME >= 2
         if ( _g_bossEffManager )
         {
             _g_bossEffManager->OffCinemaMode();
         }
 #endif
-        pos[2] = 0;
         leaf = GetLeaves();
         if ( _CountDroppedLeaves( leaf ) == 12 )
         {
@@ -2491,13 +2491,20 @@ void ccBoss03::OnThinkFall()
             {
                 leaf[i].m_bDrop = 0;
             }
+#if GAME >= 2
+            unk_5272c = 1;
+            ChangeAction( 0, 3, 4 );
+#else
             ChangeAction( 26, 3, 4 );
+#endif
         }
         else
         {
             ChangeAction( 0, 3, 4 );
         }
+#if GAME < 2
         actProccess++;
+#endif
         break;
     }
 }
