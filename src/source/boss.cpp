@@ -1162,6 +1162,19 @@ void ccBoss::SpdDown( float ms, float rate )
     }
 }
 
+// invented name: an empty pool of max images, its shadow as long as three of
+// the boss's heights (retail calls it on one line)
+static inline void ccInitAfterImageMngr( ccBossAfterImageManager *mngr, int max, ccChar *ch )
+{
+    mngr->maxAfterImgs = 0;
+    mngr->bInitialized = 0;
+    mngr->maxAfterImgs = max;
+    mngr->bInitialized = 1;
+    mngr->m_shadowLength = ch->base->height + 2.0f * ch->base->height;
+    ccVu0ClearVector( mngr->m_shadowVector );
+    mngr->m_setPreDrawCB = 0;
+}
+
 /*
 ================
 ccBoss::InitAfterImage
@@ -1170,13 +1183,7 @@ ccBoss::InitAfterImage
 void ccBoss::InitAfterImage( ccAnm *, int  )
 {
     ReleaseAfterImage();
-    m_aiMngr.maxAfterImgs = 0;
-    m_aiMngr.bInitialized = 0;
-    m_aiMngr.maxAfterImgs = 256;
-    m_aiMngr.bInitialized = 1;
-    m_aiMngr.m_shadowLength = base->height + 2.0f * base->height;
-    ccVu0ClearVector( m_aiMngr.m_shadowVector );
-    m_aiMngr.m_setPreDrawCB = 0;
+    ccInitAfterImageMngr( &m_aiMngr, 256, this );
     m_bUseAfterImage = 1;
     drawAfterImageSW = 1;
     SetBlendTypeAfterImage( 1 );
