@@ -56,12 +56,16 @@ the volume. Their program files are in `iso/<game>/`.
 - **After any change to shared source or a header, no other game may lose a match** (`port GAME`; `lane merge` tests it). Such a loss is evidence:
   Outbreak and Quarantine were built by another compiler, so a spelling exact here that breaks a match there is probably not the original's, and one that
   makes a function match there is confirmed.
+- **What only the overseas games have** (Vol. 3's debug info doesn't show it): 21 characters with a record (`SPC_NUM`), the last three in a second save object, `saveDataEx`,
+  reached through `ccSaveData`'s accessors; and a dungeon of 15 levels, so `DUNGEON` makes its tables per level (`LEVEL_NUM`). Use those names, not the numbers.
 - They are stripped: `port -t GAME` names their functions by likeness, into `config/<game>/functions.tsv` (generated). A name is a deduction.
+  Our names for functions no disc names are in `config/<game>/names.tsv`, by hand.
   A match means that every word agrees and every use of a name leads to one address in the whole game; data and images aren't compared.
 - Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a
   header that lacks an `#include` fails only there. `system/libcc3d.cpp` isn't compiled for those two (an asm helper's `$t0`, `$t1`).
 - Source that differs is written `#if GAME >= 2`, as little as needed; Infection's build leaves `GAME` undefined.
-- `config/uninit/` and `config/helper-regs.tsv` were made for Infection; whether each row holds for Mutation is not checked.
+- `config/uninit/` and `config/helper-regs.tsv` were made for Infection. Mutation needs rows of its own for at least nine functions (the known signs: a float constant
+  or `$a2` for `$a0`), and there is no table for them yet.
 
 ## Skills
 
