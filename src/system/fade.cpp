@@ -84,11 +84,12 @@ void ccScFade::SendPacket()
     ccDma *p;
     ccDma *pp;
     int pn;
-    int i;
-    ccScFadeElement *e;
 
     if ( !flipFlag )
     {
+        int i;
+        ccScFadeElement *e;
+
         s = (S *)ccSpadAlloc( sizeof( S ) );
         l = layer;
         if ( !l )
@@ -98,21 +99,19 @@ void ccScFade::SendPacket()
         p = 0;
         pp = 0;
         pn = 0;
+        for ( i = 0; i < 4; i++ )
         {
-            int i;
-            ccScFadeElement *e;
-
-            for ( i = 0; i < 4; i++ )
+            e = &elm[i];
+            if ( e->status & 1 )
             {
-                e = &elm[i];
-                if ( e->status & 1 )
-                {
-                    pn++;
-                }
+                pn++;
             }
         }
         if ( pn )
         {
+            int i;
+            ccScFadeElement *e;
+
             pp = (ccDma *)l->GetWork( ( pn * 9 + 1 ) * 16 + 112 );
             if ( pp )
             {

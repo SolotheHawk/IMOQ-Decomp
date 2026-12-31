@@ -42,7 +42,7 @@ public:
     int huft_free( ccUngzip::huft * );
     int inflate_dynamic();
     // next byte of the input, reading the next block when the current one is used up (invented name)
-    unsigned char GetByte();
+    int GetByte();
 
     ccRingBufferTh *rb;                          // 0x00
     ccRingBufferTh *wb;                          // 0x04

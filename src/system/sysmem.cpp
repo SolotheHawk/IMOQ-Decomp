@@ -106,14 +106,11 @@ void ccHeapFree::AddTbl( unsigned int l_size )
 
     if ( l_size < 4096 )
     {
-        size = l_size;
         ltop = &freeTbl[l_size >> 4];
+        size = l_size;
         if ( &list <= ltop->next )
         {
-            list.next = ltop->next;
-            list.before = ltop;
-            ltop->next->before = &list;
-            ltop->next = &list;
+            list.AddNext( ltop );
             return;
         }
         // shipped as is: the walk starts at the list's tail and steps forward, so it only ever
@@ -122,37 +119,25 @@ void ccHeapFree::AddTbl( unsigned int l_size )
         {
             if ( lnow < &list )
             {
-                list.next = lnow->next;
-                list.before = lnow;
-                lnow->next->before = &list;
-                lnow->next = &list;
+                list.AddNext( lnow );
                 return;
             }
         }
-        list.next = ltop->next;
-        list.before = ltop;
-        ltop->next->before = &list;
-        ltop->next = &list;
+        list.AddNext( ltop );
     }
     else
     {
-        size = l_size;
         ltop = &freeTbl[256];
+        size = l_size;
         for ( lnow = ltop->next; lnow != ltop; lnow = lnow->next )
         {
             if ( &list < lnow )
             {
-                list.next = lnow;
-                list.before = lnow->before;
-                lnow->before->next = &list;
-                lnow->before = &list;
+                list.AddBefore( lnow );
                 return;
             }
         }
-        list.next = ltop;
-        list.before = ltop->before;
-        ltop->before->next = &list;
-        ltop->before = &list;
+        list.AddBefore( ltop );
     }
 }
 
@@ -306,20 +291,22 @@ static void _ccFree( void *adrs )
     ccHeap::useSize -= now->size;
     if ( (unsigned int)now < ccHeap::useEnd )
     {
-        unsigned int size;
         ccHeapFree *free;
+        unsigned int size;
 
         if ( ccHeap::useEnd == (unsigned int)now + now->size )
         {
             ccHeap::useEnd = (unsigned int)before + before->size;
         }
         free = (ccHeapFree *)( (unsigned int)now + now->size );
-        if ( (unsigned int)next - (unsigned int)free >= 32 )
+        size = (unsigned int)next - (unsigned int)free;
+        if ( size >= 32 )
         {
             free->DelTbl();
         }
         free = (ccHeapFree *)( (unsigned int)before + before->size );
-        if ( (unsigned int)now - (unsigned int)free >= 32 )
+        size = (unsigned int)now - (unsigned int)free;
+        if ( size >= 32 )
         {
             free->DelTbl();
         }
@@ -332,8 +319,8 @@ static void _ccFree( void *adrs )
     }
     else if ( ccHeap::useEndB == (unsigned int)now )
     {
-        unsigned int size;
         ccHeapFree *free;
+        unsigned int size;
 
         free = (ccHeapFree *)( (unsigned int)before + before->size );
         if ( (unsigned int)now - (unsigned int)free >= 32 )

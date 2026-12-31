@@ -188,12 +188,12 @@ void ccPcmSound::PlayThread( ccTscb *tsm )
     while ( 1 )
     {
         WaitSema( pcmSema );
-        f = tsm->param[1];
-        tsm->param[1] = 0;
-        data = (void *)tsm->param[2];
+        f = tsm->GetParam( 1 );
+        tsm->SetParam( 1, 0 );
+        data = (void *)tsm->GetParam( 2 );
         if ( data )
         {
-            tsm->param[2] = 0;
+            tsm->SetParam( 2, 0 );
             sewordCmd2a( 0x250, (int)data );
         }
         if ( playflag )

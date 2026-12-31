@@ -449,6 +449,21 @@ struct ccHeapFreeList2
 
     // invented name: an empty list, its head linked to itself
     void Init() { next = before = this; }
+    // invented names: links this node in behind l, or in front of it (retail has the four stores on one line)
+    void AddNext( ccHeapFreeList2 *l )
+    {
+        next = l->next;
+        before = l;
+        l->next->before = this;
+        l->next = this;
+    }
+    void AddBefore( ccHeapFreeList2 *l )
+    {
+        next = l;
+        before = l->before;
+        l->before->next = this;
+        l->before = this;
+    }
 };
 
 struct ccSubstSearchTbl

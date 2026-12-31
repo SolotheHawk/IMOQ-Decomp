@@ -87,3 +87,16 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   arguments and the registers of `subx`, `suby`, `alpha`; one-step, one-sided, `<<` and `+` forms 45 to 76. Left.
 - Confirmed by the other games: SetMagicCircle (this form) and changeTEX (`GetChunk`) now match in Outbreak and Quarantine as well.
 - MakeHill, provisional: an even-cell helper for SetHeight's arguments (`n /= 2; n *= 2;` or one step) leaves 53 to 64 words. The cast stays.
+
+## Engine units, records and lines
+- font: `GetPlName()`/`GetPlRealName()` (six sites, records of `name`); ccInitKanji's `ln` by `if`/`else` (a `?:` would record `v0`); Strcat's
+  steps on their lines; `code` declared where it is set and Disp's later locals after the first loop (the original's order); `SetSize( afi, v )`.
+  `dxo` (Disp) is in no other disc: neutral 0.0f.
+- fade SendPacket: the two pairs of `i`, `e` belong to `if ( !flipFlag )` and `if ( pn )`, not to a bare block.
+- ungzip: `GetByte()` returns `int` (records of `len`, `stamp`; the mangled name doesn't tell; `unsigned int` does it too).
+- syspcm PlayThread: `tsm->GetParam( 1 )`, record of `f`. sysmem _ccFree: `size` set and then tested, three times; AddTbl:
+  `ccHeapFreeList2::AddNext`, `AddBefore` (invented; five lines of retail hold the four stores each). sysaxis a2m: `c = sinf( a[3] )` first.
+- world_man GetWordParamFromEvCode: `res` is set in the `if` in the first three passes; in the fourth too it is 9 words off, so that one returns
+  `&top[i]`.
+- libhit _ccHitCheckLM: a `while` (retail's lines). `mhit` is recorded in `v0`: an inline for the list's head or for the next element each
+  clears it, and nothing tells which one: open.

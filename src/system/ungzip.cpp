@@ -128,7 +128,7 @@ ccUngzip::GetByte
 ================
 */
 // invented name: the next byte of the input, reading the ring buffer's next block when this one is used up
-inline unsigned char ccUngzip::GetByte()
+inline int ccUngzip::GetByte()
 {
     if ( inptr >= insize )
     {

@@ -728,19 +728,6 @@ void ccKanji::Disp( char *str, int c, float, float )
     char strn[82];
     int ix;
     int ixn;
-    unsigned int code;
-    int u;
-    int cs;
-    char ch;
-    int v;
-    int x;
-    float dxo;               // the debug info records it; nothing reads it
-    int cn;
-    int cm;
-    int f;
-    int aflp;
-    int afi;
-    int alpha;
 
     if ( c == 0 )
     {
@@ -752,21 +739,23 @@ void ccKanji::Disp( char *str, int c, float, float )
     {
         if ( str[ix] == '#' && str[ix + 1] == '0' )
         {
-            char *name = saveData->plName;
+            char *name = saveData->GetPlName();
 
             while ( *name )
             {
-                strn[ixn++] = *name++;
+                strn[ixn] = *name++;
+                ixn++;
             }
             ix += 2;
         }
         else if ( str[ix] == '#' && str[ix + 1] == '1' )
         {
-            char *name = saveData->plRealName;
+            char *name = saveData->GetPlRealName();
 
             while ( *name )
             {
-                strn[ixn++] = *name++;
+                strn[ixn] = *name++;
+                ixn++;
             }
             ix += 2;
         }
@@ -785,7 +774,7 @@ void ccKanji::Disp( char *str, int c, float, float )
         }
         else
         {
-            code = ccGetExtendedCode( (unsigned char)str[ix] << 8 | (unsigned char)str[ix + 1] );
+            unsigned int code = ccGetExtendedCode( (unsigned char)str[ix] << 8 | (unsigned char)str[ix + 1] );
             if ( (unsigned char)( code >> 8 ) == '%' )
             {
                 strn[ixn] = code >> 8;
@@ -803,6 +792,20 @@ void ccKanji::Disp( char *str, int c, float, float )
     }
     strn[ixn] = 0;
     str = strn;
+
+    int u;
+    int v;
+    int x;
+    float dxo = 0.0f; // the debug info records it; nothing reads it
+    int cn;
+    int cm;
+    int cs;
+    int f;
+    int aflp;
+    int afi;
+    char ch;
+    int alpha;
+
     Extract( str );
     if ( c < 0 || clm < c )
     {
@@ -969,10 +972,7 @@ void ccKanji::Disp( char *str, int c, float, float )
             }
             else
             {
-                sx = afi;
-                su = afi;
-                sy = v;
-                sv = v;
+                SetSize( afi, v );
                 SetUV( aflp << 4, v * ( ( cn - 1 ) / x ) );
                 aflp += afi;
                 afi = 0;
@@ -1064,7 +1064,14 @@ ccKanji *ccInitKanji( int m, int t )
     int ln;
     ccKanji *k;
 
-    ln = t == 0 ? 2 : 3;
+    if ( t == 0 )
+    {
+        ln = 2;
+    }
+    else
+    {
+        ln = 3;
+    }
     k = new ccKanji( ln, m );
     k->kt = t;
     return k;
@@ -1080,7 +1087,6 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
     char str[51];
     char *s2;
     int i;
-    unsigned int code;
 
     s2 = str;
     i = 0;
@@ -1092,17 +1098,20 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
         }
         if ( s1 == 0 )
         {
-            *s2++ = ' ';
+            *s2 = ' ';
+            s2++;
             i++;
             continue;
         }
         if ( *s1 == '#' && s1[1] == '0' )
         {
-            char *name = saveData->plName;
+            char *name = saveData->GetPlName();
 
             while ( i < m && *name )
             {
-                *s2++ = *name++;
+                *s2 = *name;
+                name++;
+                s2++;
                 i++;
             }
             s1 += 2;
@@ -1110,11 +1119,13 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
         }
         if ( *s1 == '#' && s1[1] == '1' )
         {
-            char *name = saveData->plRealName;
+            char *name = saveData->GetPlRealName();
 
             while ( i < m && *name )
             {
-                *s2++ = *name++;
+                *s2 = *name;
+                name++;
+                s2++;
                 i++;
             }
             s1 += 2;
@@ -1122,7 +1133,8 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
         }
         if ( *s1 == 0 )
         {
-            *s2++ = ' ';
+            *s2 = ' ';
+            s2++;
             i++;
         }
         else if ( *s1 == '#' )
@@ -1149,7 +1161,7 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
         }
         else
         {
-            code = ccGetExtendedCode( (unsigned char)*s1 << 8 | (unsigned char)s1[1] );
+            unsigned int code = ccGetExtendedCode( (unsigned char)*s1 << 8 | (unsigned char)s1[1] );
             if ( (unsigned char)( code >> 8 ) == '%' )
             {
                 s2[0] = code >> 8;
@@ -1160,7 +1172,8 @@ void ccKanjiStrcat( char *s0, char *s1, int m )
             }
             else
             {
-                *s2++ = '_';
+                *s2 = '_';
+                s2++;
                 s1++;
                 i++;
             }
@@ -1177,7 +1190,6 @@ ccKanjiStrlen
 */
 int ccKanjiStrlen( char *m )
 {
-    unsigned int code;
     int i;
 
     i = 0;
@@ -1191,13 +1203,13 @@ int ccKanjiStrlen( char *m )
         {
             if ( m[1] == '0' )
             {
-                char *name = saveData->plName;
+                char *name = saveData->GetPlName();
 
                 i += ccKanjiStrlen( name );
             }
             else if ( m[1] == '1' )
             {
-                char *name = saveData->plRealName;
+                char *name = saveData->GetPlRealName();
 
                 i += ccKanjiStrlen( name );
             }
@@ -1229,7 +1241,7 @@ int ccKanjiStrlen( char *m )
             }
             else
             {
-                code = ccGetExtendedCode( (unsigned char)*m << 8 | (unsigned char)m[1] );
+                unsigned int code = ccGetExtendedCode( (unsigned char)*m << 8 | (unsigned char)m[1] );
                 if ( (unsigned char)( code >> 8 ) == '%' )
                 {
                     m += 2;
@@ -1253,7 +1265,6 @@ ccKanjiStrWidth
 */
 int ccKanjiStrWidth( char *m, int kt )
 {
-    unsigned int code;
     int i;
 
     i = 0;
@@ -1267,13 +1278,13 @@ int ccKanjiStrWidth( char *m, int kt )
         {
             if ( m[1] == '0' )
             {
-                char *name = saveData->plName;
+                char *name = saveData->GetPlName();
 
                 i += ccKanjiStrWidth( name, kt );
             }
             else if ( m[1] == '1' )
             {
-                char *name = saveData->plRealName;
+                char *name = saveData->GetPlRealName();
 
                 i += ccKanjiStrWidth( name, kt );
             }
@@ -1351,7 +1362,7 @@ int ccKanjiStrWidth( char *m, int kt )
         }
         else
         {
-            code = ccGetExtendedCode( (unsigned char)*m << 8 | (unsigned char)m[1] );
+            unsigned int code = ccGetExtendedCode( (unsigned char)*m << 8 | (unsigned char)m[1] );
             if ( (unsigned char)( code >> 8 ) == '%' )
             {
                 if ( kt == 1 )
