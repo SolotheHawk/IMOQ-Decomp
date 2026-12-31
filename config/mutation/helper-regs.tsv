@@ -5,6 +5,7 @@ source/mailer.cpp	TimeAlphaCurDraw__16MailList_controlFiiiP6ccMask
 source/particle.cpp	Calc__20ccParticleForceFieldFPv
 source/particle.cpp	Generate__19ccParticleGeneratorFv
 source/particle.cpp	Main__19ccParticleGeneratorFv
+source/strdemo.cpp	Ctrl__8ccStrMsgFv
 source/webnews.cpp	SetWebLength__11Web_controlFv
 source/webnews.cpp	TimeAlphaCurDraw__11Web_controlFiiiP6ccMask
 source/webnews.cpp	WebMove__11Web_controlFv
