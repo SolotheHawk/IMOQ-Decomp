@@ -99,6 +99,9 @@ int ccSeOn3DLoop( int code, float *pos );
 void ccSeOn3DNote( int code, float *pos, char note );
 void ccSeOn( int code );
 void ccSqFade( int sqId, unsigned short per, int t, unsigned char sw );
+#if GAME >= 2
+void ccSqPlayFadeIn( int sqId, unsigned short per, int t );
+#endif
 void ccSeSetParamEnemy( unsigned int param, ccChar *ch, int category );
 void ccEvVoiceStop();
 void ccPortVolSet( int port, unsigned short vol );
