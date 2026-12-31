@@ -15,13 +15,15 @@ VOLUME   := $(or $(if $(GAME),$(patsubst %:$(GAME),%,$(filter %:$(GAME),2:mutati
 $(if $(GAME),$(if $(VOLUME),,$(error GAME is mutation, outbreak or quarantine)))
 OUT      := build$(if $(GAME),/$(GAME))
 
-CC_DIR   := compilers/mwcps2-3.0.1-020123
+# Infection and Mutation were built by 3.0.1 (020123), Outbreak and Quarantine by 3.0b38 (030307)
+LATER    := $(filter 3 4,$(VOLUME))
+CC_DIR   := compilers/$(if $(LATER),mwcps2-3.0b38-030307,mwcps2-3.0.1-020123)
 WIBO     := tools/bin/wibo
 # the compiler with its uninitialized float-constant byte set from config/uninit/<unit>.tsv (tools/src/mwpatch.c)
-MWCC_EXE := build/mwcc/mwccps2.exe
+MWCC_EXE := $(if $(LATER),$(CC_DIR)/mwccps2.exe,build/mwcc/mwccps2.exe)
 # the same compiler with a0 and a1 already recorded as its runtime helpers' argument registers, for the units
 # config/helper-regs.tsv lists (tools/src/mwpatch.c, -m)
-HELPER_EXE   := build/mwcc/mwccps2-a0a1.exe
+HELPER_EXE   := $(if $(LATER),$(MWCC_EXE),build/mwcc/mwccps2-a0a1.exe)
 # (a file compiled inside another one counts for the file that includes it)
 HELPER_UNITS := $(shell awk -F'\t' 'FNR == NR { h[$$1] = $$2; next } NF > 1 && $$1 ~ /\// { print ($$1 in h) ? h[$$1] : $$1 }' config/groups.tsv config/helper-regs.tsv | sort -u)
 mwcc_for = $(WIBO) $(if $(filter $(1),$(HELPER_UNITS)),$(HELPER_EXE),$(MWCC_EXE))
@@ -63,6 +65,9 @@ TOOLS    := $(patsubst tools/src/%.c,tools/build/%,$(wildcard tools/src/*.c))
 all: tools $(OBJS)
 tools: $(TOOLS)
 
+# the patches are for 3.0.1 alone: the later compiler runs as it is, and it has no -include: the units' own includes give it
+# the engine headers as text
+ifeq ($(LATER),)
 # the table directories too: a table added or removed changes them
 $(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(shell find config/uninit -type d 2>/dev/null) tools/build/mwpatch
 	@mkdir -p $(dir $@)
@@ -71,6 +76,7 @@ $(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(shell find config/uninit -type d 
 
 $(HELPER_EXE): $(MWCC_EXE)
 	tools/build/mwpatch -m 0x30 $(CC_DIR)/mwccps2.exe $@ $(UNINIT)
+endif
 
 HEADERS := $(shell find include -name '*.h' 2>/dev/null)
 
@@ -82,10 +88,10 @@ $(PCH): include/system/engine.pch $(HEADERS) $(MWCC_EXE)
 # behind (`match -n`)
 # $(1) directory, $(2) its source tree, $(3) extension, $(4) language, $(5) extra define
 define unit_rule
-$(OUT)/$(1)/%.o: $(2)/%.$(3) $$(PCH) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
+$(OUT)/$(1)/%.o: $(2)/%.$(3) $$(if $$(LATER),,$$(PCH)) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
 	@mkdir -p $$(dir $$@)
 	@rm -f $$@
-	$$(call mwcc_for,$$*.$(3)) $$(subst -lang c++,-lang $(4),$$(CFLAGS))$(if $(filter c++,$(4)), -include ../$(PCH)) $$(call unitflags,$$*.$(3))$(5) $$(EXTRA) $$< -o $$@
+	$$(call mwcc_for,$$*.$(3)) $$(subst -lang c++,-lang $(4),$$(CFLAGS))$(if $(filter c++,$(4)),$(if $(LATER),, -include ../$(PCH))) $$(call unitflags,$$*.$(3))$(5) $$(EXTRA) $$< -o $$@
 endef
 # mwUtils_PS2.c is the one C unit: its symbols are unmangled
 lang_of = $(if $(filter c,$(1)),c,c++)

@@ -18,8 +18,8 @@
 #      @@ swapped, the short way: part of a line
 #      a <= b ==> b >= a
 # `<<<< above` ... `>>>>` puts a helper before the function.
-# variants -j ...            each variant against the second witness too: compiled by the older compiler, the words that differ from Vol. 1's
-#                             code on the Japanese disc (common.sh, vol1_align). Only where that game's source is the same (sister -d jp1).
+# variants -j ...            each variant against the second witness too: compiled by the older compiler, the words that differ from Vol. 2's
+#                             code on the Japanese disc (common.sh, witness_align). Only where that game's source is the same (sister -d jp2).
 # The format is in tools/src/variants.c (several replacements per variant, header variants, at most 24).
 # Prints each variant's unpaired words (common.sh, `distance`), fewest first, then the source's own count. `breaks` names functions of the
 # unit that match now and don't in that variant, `also matches` the other way round.
@@ -64,8 +64,8 @@ group=$(group_of "$u"); [ "$group" = "$u" ] && group=
 # every function of the object: the other files of a group too
 matches() { tools/build/fcheck -U "$1" | awk -F'\t' '$2 ~ /^MATCH/ { split($2, w, " "); if (w[2] !~ /^__sinit_/) print w[2] }' | sort; }
 matches "$o" > "$W/+match"
-[ -z "$vol1" ] || [ -d iso/jp1 ] || { echo "variants: -j needs iso/jp1"; exit 2; }
-export W P u s cmd pch PCH OD src dir host group vol1 order OLDCC ROOT; export -f code_hash distance matches old_cmd vol1_align retail_text compiled_text out_of_order
+[ -z "$vol1" ] || [ -d "iso/$WITNESS" ] || { echo "variants: -j needs iso/jp2 or iso/jp1"; exit 2; }
+export W P u s cmd pch PCH OD src dir host group vol1 WITNESS order OLDCC ROOT; export -f code_hash distance matches old_cmd witness_align retail_text compiled_text out_of_order
 one() { # NAME: "words name note", and the code's hash
   local n=$1 k w x j
   [ $dir = obj ] || { tools/scripts/written "$W/$n.cpp" > "$W/$n.w" && mv "$W/$n.w" "$W/$n.cpp"; }
@@ -85,7 +85,7 @@ one() { # NAME: "words name note", and the code's hash
     { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
   j=
-  [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$k") -o $W/$n.j.o" < /dev/null > /dev/null 2>&1; j="  Vol. 1: $(vol1_align "$W/$n.j.o" "$s" 2>/dev/null)"; }
+  [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$k") -o $W/$n.j.o" < /dev/null > /dev/null 2>&1; j="  $WITNESS: $(witness_align "$W/$n.j.o" "$s" 2>/dev/null)"; }
   [ -z "$order" ] || j="$j  out of order: $(out_of_order "$W/$n.o" "$s" "$W/+order")"
   # the other functions, by matched or not only: a stalled one's count stays withheld
   # under obj/UNIT.o: fcheck reads the overlay off the path, which tells apart an inline kept once per overlay
@@ -106,7 +106,7 @@ export -f one
 printf '%s\n' $names | xargs -P "${VARIANTS_JOBS:-$HALF}" -I{} bash -c 'one "$1" > "$W/$1.res"' _ {}
 cat "$W"/*.res | sort -t$'\t' -k1,1n -k2,2 > "$W/+all"
 awk -F'\t' '{ printf "%-5s  %-24s %s\n", $1 >= 99998 ? "-" : $1, $2, $3 }' "$W/+all"
-j=; [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$cmd") -o $W/+j.o" < /dev/null > /dev/null 2>&1; j="  Vol. 1: $(vol1_align "$W/+j.o" "$s")"; }
+j=; [ -z "$vol1" ] || { MWCIncludes=include eval "$(old_cmd "$cmd") -o $W/+j.o" < /dev/null > /dev/null 2>&1; j="  $WITNESS: $(witness_align "$W/+j.o" "$s")"; }
 [ -z "$order" ] || j="$j  out of order: $(out_of_order "$o" "$s" "$W/+order")"
 echo "source: $(tools/build/fcheck -u "$u" -s "$s" "$o" | head -1)$j"
 # one round for the batch, under the best variant's code: applying that one next costs no further round

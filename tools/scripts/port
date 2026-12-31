@@ -1,10 +1,10 @@
 #!/bin/bash
-# port GAME [UNIT...]      another game of the series (mutation) built from our source: functions that match, and with a UNIT its
+# port GAME [UNIT...]      another game of the series (mutation, outbreak, quarantine) built from our source: functions that match, and with a UNIT its
 #                          functions that don't, with the first difference; without one, the units with the most open code
 # port -s SYMBOL GAME      one function
 # port -t GAME             make config/GAME/functions.tsv, the game's function table (tools/src/port.c), again
 # The game's program files are in iso/GAME (SLUS_*, DATA/*.PRG). They carry no symbols, debug info or relocations, so the
-# functions are found and named by their likeness to Infection's and to the Japanese Vol. 3's (iso/jp3), which have them.
+# functions are found and named by their likeness to Infection's and to the Japanese Vol. 2's and 3's (iso/jp2, iso/jp3), which have them.
 # build/GAME/port.tsv: every compiled function; build/GAME/names.tsv: the address of every name the matches use
 source "$(dirname "$0")/common.sh"
 usage="usage: port [-s SYMBOL] GAME [UNIT...] | port -t GAME"
@@ -16,13 +16,16 @@ make -s tools || exit 2
 T=config/$g/functions.tsv
 if [ -n "$table" ]; then
   donors=("$ELF:$PRGS:$FT:$(xref_table)")
-  [ -d iso/jp3 ] || { echo "port: the table was made with the Japanese Vol. 3 too (iso/jp3): without it many names would be lost"; exit 2; }
-  donors+=("$(DISC=jp3; source tools/scripts/common.sh; echo "$ELF:$PRGS:$FT:$(xref_table)")")
+  for d in jp3 jp2; do   # Vol. 1 is too far from the later games to add anything
+    [ -d "iso/$d" ] || { echo "port: the tables were made with the Japanese Vol. 2 and 3 too (iso/jp2, iso/jp3): without them many names would be lost"; exit 2; }
+    donors+=("$(DISC=$d; source tools/scripts/common.sh; echo "$ELF:$PRGS:$FT:$(xref_table)")")
+  done
   mkdir -p "config/$g"; tools/build/port table "$elf" "iso/$g/DATA" "${donors[@]}" > "$T.tmp" && mv "$T.tmp" "$T"
   exit
 fi
 [ -s "$T" ] || { echo "no $T: port -t $g"; exit 2; }
-make -s GAME="$g" -j"$(nproc)" > "build/$g.log" 2>&1 || { grep -iE -A3 'error' "build/$g.log" | head -20; echo "build failed (build/$g.log)"; exit 1; }
+# -k: a unit this game's compiler refuses is named, and its functions count as open
+make -k -s GAME="$g" -j"$(nproc)" > "build/$g.log" 2>&1 || grep -E "^make: \*\*\* .*Error" "build/$g.log" | sed -E "s,.*obj/([^]]*)\.o\].*,port: \1 doesn't compile for this game (build/$g.log),"
 out=build/$g/port.tsv
 tools/build/port check -v -m "build/$g/names.tsv" "$elf" "iso/$g/DATA" "$T" $(find "build/$g/obj" -name '*.o' | sort) > "$out" || { cat "$out"; exit 2; }
 if [ -n "$only" ]; then awk -F'\t' -v s="$only" '$6 == s { f = 1; print } END { if (!f) { print s ": not compiled, or not in the table"; exit 1 } }' "$out"; exit; fi

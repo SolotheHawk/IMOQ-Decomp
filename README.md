@@ -1,24 +1,27 @@
 # .hack// IMOQ Decompilation
 
-A matching decompilation of the original .hack// series for the PlayStation 2, starting with its first game.
+A matching decompilation of the four original **.hack//** games for the PlayStation 2 (CyberConnect2 / Bandai, 2002-2003):
+**I**nfection, **M**utation, **O**utbreak and **Q**uarantine. The goal is C++ source that the original compilers turn back into
+the retail games' code, byte for byte, and that reads as closely as possible to what the original team wrote.
 
-The finished part is a matching decompilation of **.hack//Infection Part 1** (PlayStation 2, NTSC-U, `SLUS_202.67`, CyberConnect2 /
-Bandai, 2002): C++ source that the original compiler turns back into the retail game's code, byte for byte.
+The games grew out of one another, so one source tree serves all four. **Every function of Infection's own code is matched.** The
+work stays on Infection until its source is as close to the original as the evidence allows; the other three come after it.
 
-**Every function of Infection's own code is matched.** The work goes on, to bring the source closer to what the original
-team wrote (see [What is left](#what-is-left)).
-
-This repository holds no game data. To build or check anything you need your own copy of the game.
+This repository holds no game data. To build or check anything you need your own copies of the games.
 
 ## Status
 
 ![Progress](docs/progress.svg)
 
-<!-- figures:begin status -->
-**All 4,462 functions of the game's own code are matched**, 100% of its 2,783,960 bytes.
+<!-- figures:begin series -->
+<!-- figures:end series -->
 
-With retail's own bytes for the vendor libraries and the data, the rebuilt executable and its four overlays are
-identical to retail's. So are all 2,322 data objects defined so far.
+Nobody has worked on Mutation, Outbreak or Quarantine yet: their figures are what Infection's source already gives when it
+is built for them as it stands.
+
+### Infection
+
+<!-- figures:begin status -->
 <!-- figures:end status -->
 
 - **What the total covers:** the game and its engine, in the main executable and four overlays. Sony's SDK and Metrowerks'
@@ -27,22 +30,15 @@ identical to retail's. So are all 2,322 data objects defined so far.
 - **What the build makes:** compiled objects, which the project's own tools place into copies of the retail images and
   compare. It doesn't link a game you can run, so link order and where the data sits aren't proven.
 
-## The rest of the series
+### Mutation, Outbreak and Quarantine
 
-The later games grew out of the same source, so all four share one source tree, and `GAME` picks the one to build.
-
-| game | state |
-|---|---|
-| **Infection** (Vol. 1) | all code matched |
-| **Mutation** (Vol. 2) | just started: 3,493 of 4,617 functions (50% of the code bytes) match from Infection's source as it stands |
-| **Outbreak** (Vol. 3), **Quarantine** (Vol. 4) | not started; the compiler that built them is identified |
-
-These discs carry no symbols, so their functions are found and named by comparison with Infection and the Japanese Vol. 3. With
-Mutation's program files in `iso/mutation/`:
-
-```bash
-tools/scripts/port mutation
-```
+- **No symbols.** Infection's disc still has its symbols and debug info; these three don't. Their functions are found and named by
+  comparing them with Infection and with the Japanese Vol. 2 and 3, which have theirs too. So the names, and to a small
+  degree the totals, are deductions.
+- **What a match means here:** every instruction agrees, and every use of a name leads to the same address in the whole game.
+  Data isn't compared yet, and the code rules below are only applied to Infection.
+- **Compilers:** Mutation was built with Infection's compiler, the other two with a later one. One engine file doesn't
+  compile with that one yet and counts as open.
 
 ## What counts as matched
 
@@ -66,12 +62,16 @@ Today 180 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 
 
 ## What is left
 
+For Infection:
+
 - **Closer to the original source.** Exact code can still come from source the original team didn't write. The game's debug
   info records variables, their registers and the source line of each instruction, and many matched functions still
   differ from it in small ways: two statements joined in one, a helper function written out, variables declared in another
   order.
 - **The provisional matches:** find the original wording, or better evidence.
 - **Data and linking:** define the remaining data, and link the whole program from source.
+
+Then the rest of the series: the functions that changed from game to game, and the ones each game added.
 
 ## Setup
 
@@ -80,14 +80,17 @@ Put these in place; all of them are git-ignored and must never be committed:
 
 | item | where it goes |
 |---|---|
-| `SLUS_202.67` and `DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` from your own disc | `iso/` (keep the `DATA` folder) |
+| **Infection:** `SLUS_202.67` and `DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` from your own disc | `iso/` (keep the `DATA` folder) |
+| optional, the same files of **Mutation** (`SLUS_205.62`), **Outbreak** (`SLUS_205.63`), **Quarantine** (`SLUS_205.64`) | `iso/mutation/`, `iso/outbreak/`, `iso/quarantine/` |
+| optional, as further evidence: the Japanese Vol. 1 (`SLPS_251.21`), Vol. 2 (`SLPS_251.43`) and Vol. 3 (`SLPS_251.58`) | `iso/jp1/`, `iso/jp2/`, `iso/jp3/` |
 | Metrowerks CodeWarrior PS2 3.0.1, build `020123`, from [decompme/compilers](https://github.com/decompme/compilers/releases) | `compilers/mwcps2-3.0.1-020123/` |
+| for Outbreak and Quarantine: build 3.0b38, `030307`, from the same place | `compilers/mwcps2-3.0b38-030307/` |
 | [wibo](https://github.com/decompals/wibo) 1.2.0 (`wibo-x86_64`), which runs the Windows compiler on Linux | `tools/bin/wibo` |
 | [binutils-mips-ps2-decompals](https://github.com/decompals/binutils-mips-ps2-decompals) v0.10 | `tools/binutils/` |
 | optional: [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) (needs `python3`) | `tools/permuter/` |
 | optional: [Ghidra](https://ghidra-sre.org) 12.2 with its own JDK 25 and [ghidra-emotionengine-reloaded](https://github.com/chaoticgd/ghidra-emotionengine-reloaded) | `tools/ghidra/` |
 
-Build everything:
+Build Infection:
 
 ```bash
 make -j12
@@ -115,13 +118,19 @@ Run every check (needs a committed tree):
 tools/scripts/check
 ```
 
+Build another game from the same source and see what matches:
+
+```bash
+tools/scripts/port mutation
+```
+
 ## Finding your way around
 
 | path | what |
 |---|---|
 | `src/source/`, `src/system/` | the game and engine code, laid out like the original tree |
 | `include/` | one header per module; `include/sdk/` holds SDK declarations rebuilt from the debug info |
-| `config/` | the function table, compiler flags and compiler-state tables, each with its evidence |
+| `config/` | the function tables (Infection's, and one folder for each other game), compiler flags and compiler-state tables, each with its evidence |
 | `tools/` | the project's own tools: C programs in `src/`, the commands in `scripts/` |
 
 A function that stops matching is kept under `#ifdef NON_MATCHING`, with a note on what differs, and the default build leaves
@@ -143,7 +152,7 @@ decompilation skills credited below. Every claim of progress comes from the tool
 - [decompme/compilers](https://github.com/decompme/compilers), behind [decomp.me](https://decomp.me): the packaged
   compiler.
 - [sozud/mwcc-decomp](https://github.com/sozud/mwcc-decomp) (CC0) and
-  [sozud/mwcc-info](https://github.com/sozud/mwcc-info): the starting point for working out which compiler the game
+  [sozud/mwcc-info](https://github.com/sozud/mwcc-info): the starting point for working out which compiler the games
   needed.
 - [mwccps2-debugger](https://github.com/Raikaru/mwccps2-debugger) (Raikaru): findings on the compiler's instruction
   scheduler.
@@ -153,6 +162,6 @@ decompilation skills credited below. Every claim of progress comes from the tool
 ## Legal
 
 This is an unofficial fan project, not affiliated with or endorsed by CyberConnect2, Bandai Namco or Sony.
-*.hack//Infection* and everything in the game belong to their owners. The repository holds no game data, disc images,
+*.hack//* and everything in the games belong to their owners. The repository holds no game data, disc images,
 compilers or SDK files: the source and headers are reconstructions written for study. The tools and build files are
 MIT-licensed; the reconstructed source and headers are not (see [LICENSE](LICENSE)).

@@ -1,11 +1,12 @@
 /* figures: rewrite the README's figure blocks from the tools' tables.
  *
- *   figures README FUNCTIONS.TSV REPORT.TSV WALLS.TSV SRCDIR DATA_OBJECTS PENDING_PARKED UNINIT HELPER PROVISIONAL
+ *   figures README FUNCTIONS.TSV REPORT.TSV WALLS.TSV SRCDIR DATA_OBJECTS PENDING_PARKED UNINIT HELPER PROVISIONAL SERIES.TSV
  *
  * UNINIT, HELPER, PROVISIONAL: `report`'s counts of matches that rest on config/uninit/, on config/helper-regs.tsv and
  * on the provisional rulings.
  * A block is the text between `<!-- figures:begin NAME -->` and `<!-- figures:end NAME -->`; the markers stay.
- * Blocks: status (one row per state, adding up to every target, and the gate and data line), rest (the matches that
+ * SERIES.TSV: a row per game: name, volume, functions matched, functions, percent, bytes matched, percent (progress).
+ * Blocks: series (a row per game), status (one row per state, adding up to every target, and the gate and data line), rest (the matches that
  * rest on a table or a provisional ruling). Totals count game and inline functions of the function table, as report
  * does. */
 #include <stdio.h>
@@ -30,7 +31,7 @@ static const char *word(int n) { static const char *w[] = { "zero","one","two","
     static char b[16]; if (n < 10) return w[n]; sprintf(b, "%d", n); return b; }
 
 int main(int argc, char **argv) {
-    if (argc != 11) { fprintf(stderr, "usage: figures README FUNCTIONS REPORT WALLS SRCDIR DATA PENDING_PARKED UNINIT HELPER PROVISIONAL\n"); return 2; }
+    if (argc != 12) { fprintf(stderr, "usage: figures README FUNCTIONS REPORT WALLS SRCDIR DATA PENDING_PARKED UNINIT HELPER PROVISIONAL SERIES\n"); return 2; }
     long n; char *ft = rd(argv[2], &n), *col[16], *save;
     long total = 0, bytes = 0;
     for (char *l = strtok_r(ft, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
@@ -76,16 +77,24 @@ int main(int argc, char **argv) {
         "are identical to retail's. So are all %s data objects defined so far.\n",
         b, a, 100.0 * ok / total, 100.0 * okb / bytes, pend + pp, walls, left, g);
     if (ok == total) snprintf(m, sizeof m,   /* finished: no rows for what is open */
-        "**All %s functions of the game's own code are matched**, 100%% of its %s bytes.\n\n"
+        "**All %s functions of Infection's own code are matched**, 100%% of its %s bytes.\n\n"
         "With retail's own bytes for the vendor libraries and the data, the rebuilt executable and its four overlays are\n"
         "identical to retail's. So are all %s data objects defined so far.\n", a, bb, g);
     snprintf(rs, sizeof rs, "Today %s matches rest on `config/uninit/`, %s on `config/helper-regs.tsv`, and %s are provisional.\n",
         argv[8], argv[9], word(atoi(argv[10])));
 
+    char se[2048]; int sl = snprintf(se, sizeof se, "| game | functions matching | of the code bytes |\n|---|---|---|\n");
+    char *st = rd(argv[11], &n);
+    for (char *l = strtok_r(st, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
+        if (split(l, col, 7) < 7) { fprintf(stderr, "figures: a bad row in %s\n", argv[11]); return 1; }
+        char x[32], y[32]; commas(atol(col[2]), x); commas(atol(col[3]), y);
+        sl += snprintf(se + sl, sizeof se - sl, "| **%s** (Vol. %s) | %s of %s | %.0f%% |\n", col[0], col[1], x, y, atof(col[6]));
+    }
+
     char *rm = rd(argv[1], &n); char *out = malloc(n + 16384); out[0] = 0;
-    const char *names[] = { "status", "rest" }; const char *txt[] = { m, rs };
+    const char *names[] = { "series", "status", "rest" }; const char *txt[] = { se, m, rs };
     char *cur = rm;
-    for (int k = 0; k < 2; k++) {
+    for (int k = 0; k < 3; k++) {
         char bg[80], en[80]; snprintf(bg, sizeof bg, "<!-- figures:begin %s -->", names[k]); snprintf(en, sizeof en, "<!-- figures:end %s -->", names[k]);
         char *s = strstr(cur, bg), *e2 = s ? strstr(s, en) : NULL;
         if (!s || !e2) { fprintf(stderr, "figures: markers for '%s' missing in %s\n", names[k], argv[1]); return 1; }

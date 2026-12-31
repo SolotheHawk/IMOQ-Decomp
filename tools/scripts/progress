@@ -1,7 +1,8 @@
 #!/bin/bash
-# progress [FILE]     write the README's progress image (default docs/progress.svg): a treemap of the game's code,
-# every function a box sized by its bytes, grouped by code unit, coloured by status (tools/src/progressmap.c). The
-# totals it computes must equal `report`'s; run it after `check` passes on main, with the README's figures.
+# progress [FILE]     write the README's progress image (default docs/progress.svg): a map of each game's code, every function
+# a box sized by its bytes, grouped by code unit, coloured by status (tools/src/progressmap.c), and the README's figures.
+# Infection's status is `report`'s, the other games' is `port`'s; the totals must equal theirs. Needs every game's program
+# files; run it after `check` passes on main.
 source "$(dirname "$0")/common.sh"
 out=${1:-docs/progress.svg}
 # the README states that the rebuilt images are identical to retail's: only after a gate run on this commit, with the byte count report gives
@@ -18,8 +19,23 @@ gb=$(sed -nE 's/^GATE OK: ([0-9]+) bytes.*/\1/p' build/gate/result.txt)
 rb=$(echo "$rp" | sed -nE 's/^bytes matched: .* functions \([^)]*\), ([0-9]+) bytes.*/\1/p')
 [ -n "$gb" ] && [ "$gb" = "$rb" ] || { echo "progress: the gate's bytes ($gb) differ from report's ($rb): a tool bug"; exit 1; }
 mkdir -p "$(dirname "$out")"
-got=$(tools/build/progressmap config/functions.tsv build/report.tsv src 2>&1 >"$out.tmp" | head -1)
-[ "$got" = "$want" ] || { rm -f "$out.tmp"; echo "progress: the map disagrees with report (a tool bug):"; echo "  map:    $got"; echo "  report: $want"; exit 1; }
+# the other games, built from the same source: a row for the README's table and a status file for the map each
+volumes=("mutation:Mutation:2" "outbreak:Outbreak:3" "quarantine:Quarantine:4")
+row() { sed -nE 's/.*: *([0-9]+) of ([0-9]+) functions \(([0-9.]+)%\), ([0-9]+) bytes \(([0-9.]+)%\).*/\1\t\2\t\3\t\4\t\5/p'; }
+series=build/series.tsv; { printf 'Infection\t1\t'; echo "$want" | row; } > "$series"
+maps=(".hack//Infection (Vol. 1)" config/functions.tsv build/report.tsv "matches under the code rules"); wants=$want
+for v in "${volumes[@]}"; do
+  IFS=: read -r g name vol <<< "$v"
+  p=$(tools/scripts/port "$g") || { echo "$p"; echo "progress: port $g failed"; exit 1; }
+  w=$(echo "$p" | sed -nE 's/^([0-9]+) of ([0-9]+) functions match, ([0-9]+) of ([0-9]+) bytes .*/\1 \2 \3 \4/p' |
+    awk '{ printf "matched under the rules: %d of %d functions (%.2f%%), %d bytes (%.2f%%)", $1, $2, 100 * $1 / $2, $3, 100 * $3 / $4 }')
+  [ -n "$w" ] || { echo "progress: no totals from port $g"; exit 1; }
+  awk -F'\t' -v OFS='\t' '$1 == "MATCH" || $1 == "DIFF" { print $2, $6, $1, $3 }' "build/$g/port.tsv" > "build/$g/status.tsv"
+  { printf '%s\t%s\t' "$name" "$vol"; echo "$w" | row; } >> "$series"
+  maps+=(".hack//$name (Vol. $vol)" "config/$g/functions.tsv" "build/$g/status.tsv" "from Infection's source as it stands"); wants+=$'\n'$w
+done
+got=$(tools/build/progressmap "${maps[@]}" 2>&1 >"$out.tmp")
+[ "$got" = "$wants" ] || { rm -f "$out.tmp"; echo "progress: the maps disagree with report and port (a tool bug):"; diff <(echo "$got") <(echo "$wants"); exit 1; }
 mv "$out.tmp" "$out"
 # the README's figure blocks, from the same tables (data count from the data check, parked MATCH-PENDING from the sources)
 tools/scripts/walls >/dev/null
@@ -27,5 +43,5 @@ data=$(tools/build/fcheck -q -d $(find build/obj -name '*.o' | sort) | tail -1 |
 pp=$(grep -rhE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+ MATCH-PENDING' src | wc -l)
 rests() { local n; n=$(echo "$rp" | sed -nE "s/^$1: +([0-9]+) of the matched.*/\\1/p"); echo "${n:-0}"; }
 tools/build/figures README.md "$FT" build/report.tsv build/walls.tsv src "$data" "$pp" \
-  "$(rests 'uninit table')" "$(rests 'helper registers')" "$(rests provisional)" || exit 1
+  "$(rests 'uninit table')" "$(rests 'helper registers')" "$(rests provisional)" "$series" || exit 1
 echo "progress: $out ($want)"

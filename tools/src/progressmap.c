@@ -1,30 +1,32 @@
 /*
- * progressmap.c -- the README's progress image: a map of the game's code, as an SVG on stdout.
+ * progressmap.c -- the README's progress image: a map of each game's code, as an SVG on stdout.
  *
- *   progressmap config/functions.tsv build/report.tsv SRCDIR
+ *   progressmap TITLE FUNCTIONS.TSV STATUS.TSV NOTE [TITLE FUNCTIONS.TSV STATUS.TSV NOTE]...
  *
- * Every function is a rectangle whose area is its size in bytes. The functions of a code unit sit together in a
- * unit's rectangle, the units of the game (source/), the engine (system/) and the header-only inline copies in
- * their own regions: a treemap, laid out with the squarified algorithm. A function is green when it matches
- * under the rules, amber when it is byte-exact but held back (MATCH-PENDING), blue when its unit has source but
- * the function is still open, grey when its unit has no source yet. The totals go to stderr in the line
- * `report` prints, so that `progress` can check the two agree.
+ * One panel per game. Every function is a rectangle whose area is its size in bytes. The functions of a code unit sit
+ * together in a unit's rectangle, the units of the game (source/), the engine (system/) and the header-only inline
+ * copies in their own regions: a treemap, laid out with the squarified algorithm. STATUS.TSV has a row per compiled
+ * function: unit, symbol, MATCH or another word, and the overlay if the row is for one overlay's copy alone (`port`;
+ * `report` leaves it out). Green: it matches. Blue: compiled, but it differs. Grey: the source doesn't have it.
+ * Each game's totals go to stderr in the line `report` prints, so that `progress` can check that they agree.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #define W        1100.0
-#define MAPY     150.0
-#define MAPH     590.0
-#define PAGEH    (MAPY + MAPH + 16.0)
+#define TOP      70.0            /* the title and the legend */
+#define PANELW   531.0
+#define HEAD     56.0            /* a panel's title and bar */
+#define MAPH     330.0
+#define GAP      14.0
+#define MAXFN    8000
 
 typedef struct { double x, y, w, h; } Rect;
 typedef struct { double v; int id; } Item;
-typedef struct { char *unit, *sym; char st; } Row;
+typedef struct { char *unit, *sym, *ovl; char st; } Row;
 typedef struct { char *unit, *sym, *ovl; int size; char st; } Fn;
-typedef struct { char *name; int region, first, n, hasSrc; double bytes, matched; } Unit;
+typedef struct { char *name; int region, first, n; double bytes, matched; } Unit;
 
 static const char *regionName[3] = { "game", "engine", "inline" };
 
@@ -159,118 +161,178 @@ static const char *Commas( double v )
     return buf[n];
 }
 
-static void Bar( double x, double y, const char *label, double pct, double m, double t, const char *unit )
+static int Fields( char *line, char **c, int max )
 {
-    double w = 520.0 * pct / 100.0;
-    printf( "<text x=\"%.0f\" y=\"%.0f\" class=\"l\">%s</text>", x, y, label );
-    printf( "<text x=\"%.0f\" y=\"%.0f\" class=\"r\">%.2f%%</text>", x + 520, y, pct );
-    printf( "<rect x=\"%.0f\" y=\"%.0f\" width=\"520\" height=\"12\" rx=\"6\" class=\"n\"/>", x, y + 7 );
-    printf( "<rect x=\"%.0f\" y=\"%.0f\" width=\"%.1f\" height=\"12\" rx=\"6\" class=\"m\"/>", x, y + 7, w < 12 ? 12 : w );
-    printf( "<text x=\"%.0f\" y=\"%.0f\" class=\"d\">%s of %s %s</text>\n", x, y + 33, Commas( m ), Commas( t ), unit );
+    int n = 0;
+    line[strcspn( line, "\r\n" )] = 0;
+    while ( n < max )
+    {
+        c[n++] = line;
+        if ( !( line = strchr( line, '\t' ) ) )
+        {
+            break;
+        }
+        *line++ = 0;
+    }
+    return n;
 }
 
-int main( int argc, char **argv )
+// the functions of a game, each with its status, sorted by unit
+static int Load( const char *functions, const char *status, Fn **out )
 {
+    char line[1024], *c[8];
+    Row *rows = Xalloc( 20000 * sizeof( Row ) ), *bysym;
+    Fn *fn = Xalloc( MAXFN * sizeof( Fn ) );
+    int nrows = 0, nfn = 0, i, n;
     FILE *f;
-    char line[1024], path[1200];
-    Row *rows = 0, *bysym = 0;
-    Fn *fn = 0;
-    Unit *un = 0;
-    int nrows = 0, nfn = 0, nun = 0, i, k;
-    double fm = 0, ft = 0, bm = 0, bt = 0;
 
-    if ( argc != 4 )
+    if ( !( f = fopen( status, "r" ) ) )
     {
-        fprintf( stderr, "usage: progressmap functions.tsv report.tsv SRCDIR\n" );
-        return 2;
+        perror( status );
+        exit( 1 );
     }
-    if ( !( f = fopen( argv[2], "r" ) ) )
-    {
-        perror( argv[2] );
-        return 1;
-    }
-    rows = Xalloc( 20000 * sizeof( Row ) );
     while ( fgets( line, sizeof line, f ) && nrows < 20000 )
     {
-        char *u = strtok( line, "\t\n" ), *s = strtok( 0, "\t\n" ), *t = strtok( 0, "\t\n" );
-        if ( u && s && t )
+        if ( ( n = Fields( line, c, 8 ) ) >= 3 )
         {
-            rows[nrows++] = ( Row ){ Dup( u ), Dup( s ), !strcmp( t, "MATCH" ) ? 'm' : !strcmp( t, "MATCH-PENDING" ) ? 'p' : 0 };
+            rows[nrows++] = ( Row ){ Dup( c[0] ), Dup( c[1] ), n > 3 ? Dup( c[3] ) : 0, !strcmp( c[2], "MATCH" ) ? 'm' : 's' };
         }
     }
     fclose( f );
     qsort( rows, nrows, sizeof( Row ), ByUnitSym );
-    bysym = Xalloc( nrows * sizeof( Row ) );
+    bysym = Xalloc( ( nrows + 1 ) * sizeof( Row ) );
     memcpy( bysym, rows, nrows * sizeof( Row ) );
     qsort( bysym, nrows, sizeof( Row ), BySym );
 
-    if ( !( f = fopen( argv[1], "r" ) ) )
+    if ( !( f = fopen( functions, "r" ) ) )
     {
-        perror( argv[1] );
-        return 1;
+        perror( functions );
+        exit( 1 );
     }
-    fn = Xalloc( 8000 * sizeof( Fn ) );
-    while ( fgets( line, sizeof line, f ) && nfn < 8000 )
+    while ( fgets( line, sizeof line, f ) && nfn < MAXFN )
     {
-        char *c[7] = { 0 };
-        char *p = line, *e;
-        for ( k = 0; k < 7 && p; k++ )
+        if ( Fields( line, c, 8 ) >= 7 && ( !strcmp( c[4], "game" ) || !strcmp( c[4], "inline" ) ) )
         {
-            c[k] = p;
-            e = strpbrk( p, "\t\n" );
-            if ( e )
-            {
-                *e = 0;
-                p = e + 1;
-            }
-            else
-            {
-                p = 0;
-            }
+            fn[nfn++] = ( Fn ){ Dup( c[3] ), Dup( c[6] ), Dup( c[0] ), atoi( c[2] ), 'n' };
         }
-        if ( k < 7 || !c[6] || ( strcmp( c[4], "game" ) && strcmp( c[4], "inline" ) ) )
-        {
-            continue;
-        }
-        fn[nfn++] = ( Fn ){ Dup( c[3] ), Dup( c[6] ), Dup( c[0] ), atoi( c[2] ), 0 };
     }
     fclose( f );
     qsort( fn, nfn, sizeof( Fn ), FnByUnit );
 
-    // each function's status; the units
-    un = Xalloc( nfn * sizeof( Unit ) );
     for ( i = 0; i < nfn; i++ )
     {
-        Row key = { fn[i].unit, fn[i].sym, 0 }, *r = bsearch( &key, rows, nrows, sizeof( Row ), ByUnitSym );
-        if ( !r && Region( fn[i].unit ) == 2 )
+        Row key = { fn[i].unit, fn[i].sym, 0, 0 }, *r = bsearch( &key, rows, nrows, sizeof( Row ), ByUnitSym );
+        int j, row;
+
+        // rows for one overlay's copy: the one of this function's overlay
+        if ( r && r->ovl )
         {
-            /* filed under a header, or a merged inline copy, which exists once per overlay that expands it: this
-               overlay's copy is matched when a unit of the same overlay has a row for it */
-            int j, row;
-            for ( row = 0; row < nrows && !r; row++ )
+            while ( r > rows && !ByUnitSym( r - 1, &key ) )
             {
-                if ( strcmp( bysym[row].sym, fn[i].sym ) )
-                {
-                    continue;
-                }
-                for ( j = 0; j < nfn && strcmp( fn[j].unit, bysym[row].unit ); j++ )
-                {
-                }
-                if ( j < nfn && !strcmp( fn[j].ovl, fn[i].ovl ) )
-                {
-                    r = &bysym[row];
-                }
+                r--;
+            }
+            while ( r < rows + nrows && !ByUnitSym( r, &key ) && strcmp( r->ovl, fn[i].ovl ) )
+            {
+                r++;
+            }
+            if ( r == rows + nrows || ByUnitSym( r, &key ) )
+            {
+                r = 0;
             }
         }
-        fn[i].st = r && r->st ? r->st : 0;
+        /* filed under a header, or a merged inline copy, which exists once per overlay that expands it: this
+           overlay's copy is matched when a unit of the same overlay has a row for it */
+        for ( row = 0; !r && Region( fn[i].unit ) == 2 && row < nrows; row++ )
+        {
+            if ( strcmp( bysym[row].sym, fn[i].sym ) || bysym[row].ovl )
+            {
+                continue;
+            }
+            for ( j = 0; j < nfn && strcmp( fn[j].unit, bysym[row].unit ); j++ )
+            {
+            }
+            if ( j < nfn && !strcmp( fn[j].ovl, fn[i].ovl ) )
+            {
+                r = &bysym[row];
+            }
+        }
+        if ( r )
+        {
+            fn[i].st = r->st;
+        }
+    }
+    *out = fn;
+    return nfn;
+}
+
+// one unit's functions; boxes of one status are one path, which keeps the file small
+static void DrawUnit( const Unit *un, const Fn *fn, Rect c )
+{
+    static Item fi[MAXFN];
+    static Rect fr[MAXFN];
+    Rect in = { c.x + .7, c.y + .7, c.w - 1.4, c.h - 1.4 };
+    const char *st = "msn", *b;
+    char label[80];
+    int j, pass;
+
+    if ( in.w <= 0.3 || in.h <= 0.3 )
+    {
+        return;
+    }
+    for ( j = 0; j < un->n; j++ )
+    {
+        fi[j] = ( Item ){ fn[un->first + j].size, j };
+    }
+    qsort( fi, un->n, sizeof( Item ), ItemDesc );
+    Squarify( fi, un->n, in, fr );
+    for ( ; *st; st++ )
+    {
+        int any = 0;
+        for ( j = 0; j < un->n; j++ )
+        {
+            Rect q = fr[fi[j].id];
+            if ( fn[un->first + fi[j].id].st != *st || q.w <= 0.1 || q.h <= 0.1 )
+            {
+                continue;
+            }
+            printf( "%sM%.1f %.1fh%.1fv%.1fh-%.1fz", any++ ? "" : "<path d=\"", q.x, q.y, q.w, q.h, q.w );
+        }
+        if ( any )
+        {
+            printf( "\" class=\"f %c\"/>\n", *st );
+        }
+    }
+    // a label on the big units: the name and how much of it matches
+    b = strrchr( un->name, '/' );
+    snprintf( label, sizeof label, "%s", b ? b + 1 : un->name );
+    label[strcspn( label, "." )] = 0;
+    if ( c.w > 10 + 5.3 * strlen( label ) && c.w > 34 && c.h > 26 )
+    {
+        // drawn twice: a dark outline, then the text over it (no reliance on paint-order)
+        for ( pass = 0; pass < 2; pass++ )
+        {
+            printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"%s\">%s</text><text x=\"%.1f\" y=\"%.1f\" class=\"%s\">%.0f%%</text>\n",
+                    c.x + 4, c.y + 12, pass ? "k" : "kb", label, c.x + 4, c.y + 23, pass ? "k" : "kb", 100 * un->matched / un->bytes );
+        }
+    }
+}
+
+// one game: its title and totals, a bar of its code bytes, the map
+static void Panel( const char *title, const char *note, const Fn *fn, int nfn, double x, double y )
+{
+    Unit *un = Xalloc( ( nfn + 1 ) * sizeof( Unit ) );
+    Item ri[3], *ui = Xalloc( ( nfn + 1 ) * sizeof( Item ) );
+    Rect rr[3], *ur = Xalloc( ( nfn + 1 ) * sizeof( Rect ) );
+    double fm = 0, bm = 0, bt = 0, rb[3] = { 0 }, bar;
+    int nun = 0, i, r, k;
+
+    for ( i = 0; i < nfn; i++ )
+    {
         if ( !nun || strcmp( un[nun - 1].name, fn[i].unit ) )
         {
-            snprintf( path, sizeof path, "%s/%s", argv[3], fn[i].unit );
             un[nun].name = fn[i].unit;
             un[nun].region = Region( fn[i].unit );
-            un[nun].first = i;
-            un[nun].hasSrc = un[nun].region != 2 && access( path, R_OK ) == 0;
-            nun++;
+            un[nun++].first = i;
         }
         un[nun - 1].n++;
         un[nun - 1].bytes += fn[i].size;
@@ -282,155 +344,91 @@ int main( int argc, char **argv )
         }
         bt += fn[i].size;
     }
-    ft = nfn;
-    for ( i = 0; i < nfn; i++ )
+    fprintf( stderr, "matched under the rules: %.0f of %d functions (%.2f%%), %.0f bytes (%.2f%%)\n", fm, nfn, 100 * fm / nfn, bm,
+             100 * bm / bt );
+
+    printf( "<text x=\"%.0f\" y=\"%.0f\" class=\"l\">%s</text><text x=\"%.0f\" y=\"%.0f\" class=\"r\">%.*f%% of the code</text>\n", x, y + 14, title,
+            x + PANELW, y + 14, bm == bt ? 0 : 1, 100 * bm / bt );
+    bar = PANELW * bm / bt;
+    printf( "<rect x=\"%.0f\" y=\"%.0f\" width=\"%.0f\" height=\"9\" rx=\"4.5\" class=\"n\"/><rect x=\"%.0f\" y=\"%.0f\" width=\"%.1f\" height=\"9\" rx=\"4.5\" class=\"m\"/>\n",
+            x, y + 21, PANELW, x, y + 21, bar < 9 ? 9 : bar );
+    printf( "<text x=\"%.0f\" y=\"%.0f\" class=\"d\">%s of %s functions</text><text x=\"%.0f\" y=\"%.0f\" class=\"d\" text-anchor=\"end\">%s</text>\n", x, y + 45,
+            Commas( fm ), Commas( nfn ), x + PANELW, y + 45, note );
+
+    for ( k = 0; k < nun; k++ )
     {
-        if ( !fn[i].st )
-        {
-            // an open function in a unit that has source is blue, otherwise grey
-            Unit *u = &un[0];
-            for ( k = 0; k < nun; k++ )
-            {
-                if ( un[k].first <= i && i < un[k].first + un[k].n )
-                {
-                    u = &un[k];
-                }
-            }
-            fn[i].st = u->hasSrc ? 's' : 'n';
-        }
+        rb[un[k].region] += un[k].bytes;
     }
-    fprintf( stderr, "matched under the rules: %.0f of %.0f functions (%.2f%%), %.0f bytes (%.2f%%)\n", fm, ft,
-             100 * fm / ft, bm, 100 * bm / bt );
-
-    printf( "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.0f\" height=\"%.0f\" viewBox=\"0 0 %.0f %.0f\" "
-            "role=\"img\" aria-label=\"Map of the decompilation's progress\">\n", W, PAGEH, W, PAGEH );
-    printf( "<style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}"
-            ".t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}"
-            ".r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}"
-            ".rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}"
-            ".k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}"
-            ".m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}"
-            ".f{stroke:#14161b;stroke-width:.35}</style>\n" );
-    printf( "<rect width=\"%.0f\" height=\"%.0f\" rx=\"10\" fill=\"#22252d\"/>\n", W, PAGEH );
-    printf( "<text x=\"24\" y=\"32\" class=\"t\">.hack//Infection: map of the code</text>\n" );
-    Bar( 24, 62, "Functions", 100 * fm / ft, fm, ft, "functions" );
-    Bar( 556, 62, "Code bytes", 100 * bm / bt, bm, bt, "bytes" );
-    // legend
+    for ( r = 0; r < 3; r++ )
     {
-        static const struct { const char *c, *t; } key[3] = { { "m", "matches" }, { "s", "open or parked" },
-                                                                { "n", "no source yet" } };
-        double x = 24;
-        for ( k = 0; k < 3; k++ )
-        {
-            printf( "<rect x=\"%.0f\" y=\"122\" width=\"10\" height=\"10\" rx=\"2\" class=\"%s\"/>"
-                    "<text x=\"%.0f\" y=\"131\" class=\"d\">%s</text>\n", x, key[k].c, x + 15, key[k].t );
-            x += 15 + 6.2 * strlen( key[k].t ) + 22;
-        }
-        printf( "<text x=\"%.0f\" y=\"131\" class=\"d\" text-anchor=\"end\">each box is a function, sized by its bytes</text>\n",
-                W - 24 );
+        ri[r] = ( Item ){ rb[r], r };
     }
-
-    // regions, units, functions
+    qsort( ri, 3, sizeof( Item ), ItemDesc );
+    Squarify( ri, ri[2].v > 0 ? 3 : 2, ( Rect ){ x, y + HEAD, PANELW, MAPH }, rr );
+    for ( r = 0; r < 3; r++ )
     {
-        Item ri[3], *ui, *fi;
-        Rect rr[3], *ur, *fr;
-        double rb[3] = { 0, 0, 0 };
-        int nr = 0, r;
+        Rect q = rr[r];
+        double rm = 0;
+        int nu = 0;
 
-        ui = Xalloc( nun * sizeof( Item ) );
-        ur = Xalloc( nun * sizeof( Rect ) );
-        fi = Xalloc( nfn * sizeof( Item ) );
-        fr = Xalloc( nfn * sizeof( Rect ) );
+        if ( rb[r] <= 0 )
+        {
+            continue;
+        }
         for ( k = 0; k < nun; k++ )
         {
-            rb[un[k].region] += un[k].bytes;
+            if ( un[k].region == r )
+            {
+                ui[nu++] = ( Item ){ un[k].bytes, k };
+                rm += un[k].matched;
+            }
         }
-        for ( r = 0; r < 3; r++ )
+        if ( q.w > 60 )
         {
-            ri[r] = ( Item ){ rb[r], r };
+            printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"rg\">%s %.0f%%</text>\n", q.x + 2, q.y + 11, regionName[r], 100 * rm / rb[r] );
         }
-        qsort( ri, 3, sizeof( Item ), ItemDesc );
-        nr = rb[2] > 0 ? 3 : 2;
-        Squarify( ri, nr, ( Rect ){ 12, MAPY, W - 24, MAPH }, rr );
-        for ( r = 0; r < 3; r++ )
+        qsort( ui, nu, sizeof( Item ), ItemDesc );
+        Squarify( ui, nu, ( Rect ){ q.x, q.y + 15, q.w - 2, q.h - 15 }, ur );
+        for ( k = 0; k < nu; k++ )
         {
-            Rect q = rr[r], in;
-            int nu = 0, u;
-            double rm = 0;
-
-            if ( rb[r] <= 0 )
-            {
-                continue;
-            }
-            printf( "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" class=\"g\"/>\n", q.x + .5, q.y + .5,
-                    q.w - 1, q.h - 1 );
-            in = ( Rect ){ q.x + 3, q.y + 16, q.w - 6, q.h - 19 };
-            for ( u = 0; u < nun; u++ )
-            {
-                if ( un[u].region == r )
-                {
-                    ui[nu++] = ( Item ){ un[u].bytes, u };
-                    rm += un[u].matched;
-                }
-            }
-            if ( q.w > 40 )
-            {
-                printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"rg\">%s %.0f%%</text>\n", q.x + 6, q.y + 12,
-                        regionName[r], 100 * rm / rb[r] );
-            }
-            qsort( ui, nu, sizeof( Item ), ItemDesc );
-            Squarify( ui, nu, in, ur );
-            for ( k = 0; k < nu; k++ )
-            {
-                Unit *un1 = &un[ui[k].id];
-                Rect c = ur[ui[k].id], fin;
-                int nf = 0, j;
-                char label[80], *b;
-
-                printf( "<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" class=\"u\"/>\n", c.x + .4, c.y + .4,
-                        c.w - .8, c.h - .8 );
-                fin = ( Rect ){ c.x + 1, c.y + 1, c.w - 2, c.h - 2 };
-                if ( fin.w > 0.5 && fin.h > 0.5 )
-                {
-                    for ( j = 0; j < un1->n; j++ )
-                    {
-                        fi[nf++] = ( Item ){ fn[un1->first + j].size, j };
-                    }
-                    qsort( fi, nf, sizeof( Item ), ItemDesc );
-                    Squarify( fi, nf, fin, fr );
-                    for ( j = 0; j < nf; j++ )
-                    {
-                        Rect q2 = fr[fi[j].id];
-                        // full-size boxes with a thin outline in the unit's colour: they keep their shape when the
-                        // image is scaled down (a 0.15 gap and crisp edges vanish below a pixel)
-                        if ( q2.w > 0.1 && q2.h > 0.1 )
-                        {
-                            printf( "<rect x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"%.2f\" class=\"f %c\"/>\n",
-                                    q2.x, q2.y, q2.w, q2.h, fn[un1->first + fi[j].id].st );
-                        }
-                    }
-                }
-                // a label on the big units: the name and how much of it matches
-                b = strrchr( un1->name, '/' );
-                snprintf( label, sizeof label, "%s", b ? b + 1 : un1->name );
-                if ( ( b = strrchr( label, '.' ) ) )
-                {
-                    *b = 0;
-                }
-                if ( c.w > 22 + 5.3 * strlen( label ) && c.h > 26 )
-                {
-                    // drawn twice: a dark outline, then the text over it (no reliance on paint-order)
-                    const char *cls[2] = { "kb", "k" };
-                    int pass;
-                    for ( pass = 0; pass < 2; pass++ )
-                    {
-                        printf( "<text x=\"%.1f\" y=\"%.1f\" class=\"%s\">%s</text>"
-                                "<text x=\"%.1f\" y=\"%.1f\" class=\"%s\">%.0f%%</text>\n", c.x + 4, c.y + 12,
-                                cls[pass], label, c.x + 4, c.y + 23, cls[pass], 100 * un1->matched / un1->bytes );
-                    }
-                }
-            }
+            DrawUnit( &un[ui[k].id], fn, ur[ui[k].id] );
         }
+    }
+}
+
+int main( int argc, char **argv )
+{
+    static const struct { const char *c, *t; } key[3] = { { "m", "matches the retail game" }, { "s", "in our source, but differs" }, { "n", "not in our source yet" } };
+    int games = ( argc - 1 ) / 4, i;
+    double h = TOP + ( ( games + 1 ) / 2 ) * ( HEAD + MAPH + GAP ), x = 12;
+
+    if ( games < 1 || ( argc - 1 ) % 4 )
+    {
+        fprintf( stderr, "usage: progressmap TITLE functions.tsv status.tsv NOTE...\n" );
+        return 2;
+    }
+    printf( "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.0f\" height=\"%.0f\" viewBox=\"0 0 %.0f %.0f\" "
+            "role=\"img\" aria-label=\"Map of the decompilation's progress, game by game\">\n", W, h, W, h );
+    printf( "<style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}"
+            ".t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:14px;font-weight:600;fill:#e6e8ee}"
+            ".r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}"
+            ".rg{font-size:10px;font-weight:600;fill:#9aa1b2;letter-spacing:.4px}"
+            ".k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}"
+            ".m{fill:#4cc38a}.s{fill:#5d6f99}.n{fill:#3a3e49}.f{stroke:#14161b;stroke-width:.35}</style>\n" );
+    printf( "<rect width=\"%.0f\" height=\"%.0f\" rx=\"10\" fill=\"#22252d\"/>\n", W, h );
+    printf( "<text x=\"12\" y=\"28\" class=\"t\">The .hack// series: map of the code</text>\n" );
+    for ( i = 0; i < 3; i++ )
+    {
+        printf( "<rect x=\"%.0f\" y=\"43\" width=\"10\" height=\"10\" rx=\"2\" class=\"%s\"/><text x=\"%.0f\" y=\"52\" class=\"d\">%s</text>\n", x, key[i].c, x + 15, key[i].t );
+        x += 15 + 5.6 * strlen( key[i].t ) + 20;
+    }
+    printf( "<text x=\"%.0f\" y=\"52\" class=\"d\" text-anchor=\"end\">each box is a function, sized by its bytes</text>\n", W - 12 );
+    for ( i = 0; i < games; i++ )
+    {
+        char **a = argv + 1 + i * 4;
+        Fn *fn;
+        int nfn = Load( a[1], a[2], &fn );
+        Panel( a[0], a[3], fn, nfn, 12 + ( i % 2 ) * ( PANELW + GAP ), TOP + ( i / 2 ) * ( HEAD + MAPH + GAP ) );
     }
     printf( "</svg>\n" );
     return 0;
