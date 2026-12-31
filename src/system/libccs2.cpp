@@ -381,13 +381,6 @@ void ccStream::Decode_FBRect()
     ccSetIndexTag( chunkIndex[s0->myID], 0x1100 );
 }
 
-// invented name: a blt group's chunk index: its section tag, and no chunk of its own
-static inline void ccSetBltGrpIndex( ccChunkIndex &index )
-{
-    index.ccstag = 0x1000;
-    index.chunk = 0;
-}
-
 /*
 ================
 ccStream::Decode_BltGrp
@@ -399,29 +392,13 @@ void ccStream::Decode_BltGrp()
     int i;
 
     readBuff->ReadStruct( s0, sizeof( CCSTRM_BLT_GRP ) );
-    ccSetBltGrpIndex( chunkIndex[s0->myID] );
+    ccChunkIndex *index = GetIndex( s0->myID );
+    index->ccstag = 0x1000;
+    index->chunk = 0;
     for ( i = 0; i < s0->texNum; i++ )
     {
         readBuff->ReadU32();
     }
-}
-
-// invented name: a box from its corners, with the centre between them
-static inline void ccSetBbox( ccBbox &bbox, const float &minX, const float &minY, const float &minZ,
-                              const float &maxX, const float &maxY, const float &maxZ )
-{
-    bbox.vertex[0][0] = minX;
-    bbox.vertex[1][0] = maxX;
-    bbox.vertex[0][1] = minY;
-    bbox.vertex[1][1] = maxY;
-    bbox.vertex[0][2] = minZ;
-    bbox.vertex[1][2] = maxZ;
-    bbox.vertex[1][3] = 1.0f;
-    bbox.vertex[0][3] = 1.0f;
-    bbox.center[0] = ( minX + maxX ) / 2.0f;
-    bbox.center[1] = ( minY + maxY ) / 2.0f;
-    bbox.center[2] = ( minZ + maxZ ) / 2.0f;
-    bbox.center[3] = 1.0f;
 }
 
 /*
@@ -446,7 +423,17 @@ void ccStream::Decode_Bbox()
         bboxChunkRoot = chunk;
         chunk->index = index;
         chunk->modelIndex = modelIndex;
-        ccSetBbox( chunk->bbox, s->minX, s->minY, s->minZ, s->maxX, s->maxY, s->maxZ );
+        chunk->bbox.vertex[0][0] = s->minX;
+        chunk->bbox.vertex[1][0] = s->maxX;
+        chunk->bbox.vertex[0][1] = s->minY;
+        chunk->bbox.vertex[1][1] = s->maxY;
+        chunk->bbox.vertex[0][2] = s->minZ;
+        chunk->bbox.vertex[1][2] = s->maxZ;
+        chunk->bbox.vertex[0][3] = chunk->bbox.vertex[1][3] = 1.0f;
+        chunk->bbox.center[0] = ( s->minX + s->maxX ) / 2.0f;
+        chunk->bbox.center[1] = ( s->minY + s->maxY ) / 2.0f;
+        chunk->bbox.center[2] = ( s->minZ + s->maxZ ) / 2.0f;
+        chunk->bbox.center[3] = 1.0f;
     }
 }
 
@@ -521,7 +508,8 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
         s->sc = model->vertexScale / 256.0f;
         size = mmat->vertexNum + 13 + ccBoneNormalSize( mmat->offsetNum );
         size += ( ( 3 * mmat->offsetNum + 1 + 3 * mmat->vertexNum ) / 248 + 1 ) * 20;
-        size = ( size * 11 / 10 + 3 ) & ~3;
+        size = size * 11 / 10;
+        size = ( size + 3 ) & ~3;
         s->data = (unsigned int *)ccMalloc( size * 4 );
         mmat->csBoneData = s->data;
         mmat->csBoneSize = size >> 2;
@@ -912,7 +900,8 @@ void ccStream::Decode_Mmat01( ccModelChunk *, ccMmatChunk *mmat, unsigned short 
     }
     if ( type & 2 )
     {
-        mmat->dmaTagSize = ccModelDmaTag_GetUseSize( mmat->vertexNum, type );
+        size = ccModelDmaTag_GetUseSize( mmat->vertexNum, type );
+        mmat->dmaTagSize = size;
         mmat->dmaTagData = 0;
         mmat->vertexData = 0;
     }
@@ -1108,15 +1097,15 @@ void ccStream::Decode_Model()
     }
     if ( mtype & 6 )
     {
-        c = -( ( vmm.maxx - vmm.minx ) >> 1 );
-        vmm.minx = ( vmm.minx << 1 ) + c;
-        vmm.maxx = ( vmm.maxx << 1 ) + c;
-        c = -( ( vmm.maxy - vmm.miny ) >> 1 );
-        vmm.miny = ( vmm.miny << 1 ) + c;
-        vmm.maxy = ( vmm.maxy << 1 ) + c;
-        c = -( ( vmm.maxz - vmm.minz ) >> 1 );
-        vmm.minz = ( vmm.minz << 1 ) + c;
-        vmm.maxz = ( vmm.maxz << 1 ) + c;
+        c = ( vmm.maxx - vmm.minx ) >> 1;
+        vmm.minx = ( vmm.minx << 1 ) + c * -1;
+        vmm.maxx = ( vmm.maxx << 1 ) + c * -1;
+        c = ( vmm.maxy - vmm.miny ) >> 1;
+        vmm.miny = ( vmm.miny << 1 ) + c * -1;
+        vmm.maxy = ( vmm.maxy << 1 ) + c * -1;
+        c = ( vmm.maxz - vmm.minz ) >> 1;
+        vmm.minz = ( vmm.minz << 1 ) + c * -1;
+        vmm.maxz = ( vmm.maxz << 1 ) + c * -1;
     }
     ccBbox_SetBox( &chunk->bbox, &vmm, chunk->vertexScale );
 }
@@ -1218,13 +1207,6 @@ void ccStream::Decode_Particle()
     }
 }
 
-// invented name: the shadow chunk of a record with no id of its own, the layer table's
-static inline ccShadowChunk *ccDefaultShadowChunk( ccLayerChunkTbl *tbl )
-{
-    ccASSERT( tbl );
-    return tbl->defaultShadowChunk;
-}
-
 /*
 ================
 ccStream::Decode_Shadow
@@ -1232,13 +1214,13 @@ ccStream::Decode_Shadow
 */
 void ccStream::Decode_Shadow()
 {
-    ccShadowChunk *chunk;
     struct S
     {
         CCSTRM_SHADOW shd;
     };
 
     S s[1];
+    ccShadowChunk *chunk;
 
     readBuff->ReadStruct( &s->shd, sizeof( CCSTRM_SHADOW ) );
     ccChunkIndex *index = GetIndex( s->shd.myID );
@@ -1259,7 +1241,11 @@ void ccStream::Decode_Shadow()
     }
     else
     {
-        chunk = ccDefaultShadowChunk( layerChunkTbl );
+        if ( !layerChunkTbl )
+        {
+            ccASSERT( 0 );
+        }
+        chunk = layerChunkTbl->defaultShadowChunk;
     }
     chunk->buffx = s->shd.buffx;
     chunk->buffy = s->shd.buffy;
@@ -1364,12 +1350,14 @@ void ccStream::Decode_Layer()
     if ( !dlnum )
     {
         tbl->defaultLayerChunk = new ccLayerChunk;
-        tbl->defaultLayerChunk->pri = pri++;
+        tbl->defaultLayerChunk->pri = pri;
+        pri++;
     }
     if ( !dsnum )
     {
         tbl->defaultShadowChunk = new ccShadowChunk;
-        tbl->defaultShadowChunk->pri = pri++;
+        tbl->defaultShadowChunk->pri = pri;
+        pri++;
     }
     for ( i = 0; i < layerNum; i++ )
     {
@@ -1889,11 +1877,6 @@ ccStream::Decode_Clut
 */
 void ccStream::Decode_Clut()
 {
-    ccChunkIndex *bltIndex;
-    unsigned int i;
-    int f;
-    unsigned int d;
-    unsigned int alpha;
     struct S
     {
         ccBltData *bltData;
@@ -1905,6 +1888,11 @@ void ccStream::Decode_Clut()
     };
 
     S s[1];
+    ccChunkIndex *bltIndex;
+    unsigned int i;
+    int f;
+    unsigned int d;
+    unsigned int alpha;
 
     bltIndex = 0;
     s->desc.pos.x = s->desc.pos.y = 0;
@@ -2017,16 +2005,6 @@ ccStream::Decode_Texture
 */
 void ccStream::Decode_Texture()
 {
-    ccChunkIndex *bltIndex;
-    unsigned int i;
-    unsigned short w;
-    unsigned short h;
-    unsigned int dataSize;
-    unsigned int alpha;
-    int j;
-    unsigned int size;
-    unsigned int *dp;
-    int f;
     struct S
     {
         ccTexChunkDesc desc;
@@ -2038,6 +2016,16 @@ void ccStream::Decode_Texture()
     };
 
     S s[1];
+    ccChunkIndex *bltIndex;
+    unsigned int i;
+    unsigned short w;
+    unsigned short h;
+    unsigned int dataSize;
+    unsigned int alpha;
+    int j;
+    unsigned int size;
+    unsigned int *dp;
+    int f;
     static short warnPos[4][2] = { { 896, 0 }, { 960, 0 }, { 960, 512 }, { 960, 768 } };
 
     bltIndex = 0;
@@ -2088,14 +2076,19 @@ void ccStream::Decode_Texture()
             dp = chunk->bltData ? (unsigned int *)chunk->bltData[j].dataAdrs : 0;
             s->desc.pos[j].x = readBuff->ReadU16();
             s->desc.pos[j].y = readBuff->ReadU16();
-            for ( size = readBuff->ReadU32(); size; size-- )
+            size = readBuff->ReadU32();
+            for ( ; size; size-- )
             {
-                alpha |= ( *dp++ = readBuff->ReadU32() ) >> 24;
+                alpha |= ( *dp = readBuff->ReadU32() ) >> 24;
+                dp++;
             }
         }
-        if ( !clutIndex && !( alpha & 0x7f ) )
+        if ( !clutIndex )
         {
-            s->desc.flag |= 4;
+            if ( !( alpha & 0x7f ) )
+            {
+                s->desc.flag |= 4;
+            }
         }
         for ( i = 0; i <= s->desc.mipmap; i++ )
         {
@@ -2136,18 +2129,6 @@ static inline ccPcmSound *ccGetActivePcm()
     return ccPcmSound::active;
 }
 
-// invented name: the block of the playing PCM stream to fill next, 0 when none is playing
-static inline unsigned int *ccGetPcmBlock( ccPcmSound *pcm )
-{
-    unsigned int *adrs = 0;
-
-    if ( pcm )
-    {
-        adrs = (unsigned int *)pcm->GetWriteBlock();
-    }
-    return adrs;
-}
-
 /*
 ================
 ccStream::Decode_Pcm
@@ -2155,15 +2136,15 @@ ccStream::Decode_Pcm
 */
 void ccStream::Decode_Pcm()
 {
-    int i;
-    int j;
-    unsigned int *adrs;
     struct S
     {
         CCSTRM_PCM setPcm;
     };
 
     S s;
+    int i;
+    int j;
+    unsigned int *adrs;
 
     readBuff->ReadStruct( &s.setPcm, sizeof( CCSTRM_PCM ) );
     state |= 0x80;
@@ -2175,7 +2156,11 @@ void ccStream::Decode_Pcm()
     }
     for ( i = 0; i < s.setPcm.dataNum; i++ )
     {
-        adrs = ccGetPcmBlock( pcm );
+        adrs = 0;
+        if ( pcm )
+        {
+            adrs = (unsigned int *)pcm->GetWriteBlock();
+        }
         if ( adrs )
         {
             for ( j = 0; j < s.setPcm.dataSize; j++ )
@@ -2571,7 +2556,6 @@ ccStream::DecodeF_Shadow
 */
 void ccStream::DecodeF_Shadow()
 {
-    ccStreamShadow *shadow;
     struct S
     {
         CCSTRM_FSET_SHADOW f;
@@ -2582,6 +2566,7 @@ void ccStream::DecodeF_Shadow()
     };
 
     S s[1];
+    ccStreamShadow *shadow;
 
     readBuff->ReadStruct( &s->f, sizeof( CCSTRM_FSET_SHADOW ) );
     shadow = (ccStreamShadow *)GetAnmSubst( s->f.myID );
@@ -2800,7 +2785,6 @@ ccStream::DecodeF_DistantLight
 */
 void ccStream::DecodeF_DistantLight()
 {
-    ccDistantLight *light;
     struct S
     {
         unsigned int myID;
@@ -2811,6 +2795,7 @@ void ccStream::DecodeF_DistantLight()
     };
 
     S s[1];
+    ccDistantLight *light;
 
     s->myID = readBuff->ReadU32();
     s->flag = readBuff->ReadU32();
@@ -2856,7 +2841,6 @@ ccStream::DecodeF_DirectLight
 */
 void ccStream::DecodeF_DirectLight()
 {
-    ccDirectLight *light;
     struct S
     {
         unsigned int myID;
@@ -2872,6 +2856,7 @@ void ccStream::DecodeF_DirectLight()
     };
 
     S s[1];
+    ccDirectLight *light;
 
     s->myID = readBuff->ReadU32();
     s->flag = readBuff->ReadU32();
@@ -2936,7 +2921,6 @@ ccStream::DecodeF_SpotLight
 */
 void ccStream::DecodeF_SpotLight()
 {
-    ccSpotLight *light;
     struct S
     {
         unsigned int myID;
@@ -2952,6 +2936,7 @@ void ccStream::DecodeF_SpotLight()
     };
 
     S s[1];
+    ccSpotLight *light;
 
     s->myID = readBuff->ReadU32();
     s->flag = readBuff->ReadU32();
@@ -3003,7 +2988,6 @@ ccStream::DecodeF_OmniLight
 */
 void ccStream::DecodeF_OmniLight()
 {
-    ccOmniLight *light;
     struct S
     {
         unsigned int myID;
@@ -3016,6 +3000,7 @@ void ccStream::DecodeF_OmniLight()
     };
 
     S s[1];
+    ccOmniLight *light;
 
     s->myID = readBuff->ReadU32();
     s->flag = readBuff->ReadU32();
@@ -3419,7 +3404,6 @@ ccAnm::InitAnmCtrlWork
 */
 void ccAnm::InitAnmCtrlWork( ccAnmCtrl *c, ccAnmIndex *anmIndex )
 {
-    ccAnmCtrlWork *wp;
     unsigned int size;
 
     size = sizeof( ccAnmCtrlWork );
@@ -3486,7 +3470,7 @@ void ccAnm::InitAnmCtrlWork( ccAnmCtrl *c, ccAnmIndex *anmIndex )
         break;
     }
     }
-    wp = (ccAnmCtrlWork *)ccMalloc( size );
+    ccAnmCtrlWork *wp = (ccAnmCtrlWork *)ccMalloc( size );
     wp->next = workRoot;
     workRoot = wp;
     wp->ctrl = c;
@@ -4263,10 +4247,10 @@ ccAnm::_AnimateFrame
 */
 int ccAnm::_AnimateFrame( unsigned int frame )
 {
-    ccAnmCtrlWork *now;
-    void (*funcSave)(ccAnmNote *);
     unsigned int fn;
     unsigned int f;
+    void (*funcSave)(ccAnmNote *);
+    ccAnmCtrlWork *now;
 
     if ( anmIndex == 0 )
     {
@@ -4304,13 +4288,13 @@ ccAnm::Draw
 void ccAnm::Draw()
 {
     int i;
+    ccView *saveView;
     ccView *localView;
     unsigned int saveAmbient;
-    ccView *saveView;
 
     if ( cam )
     {
-        saveView = ccLayer::active->view;
+        saveView = ccLayer::active->GetView();
         localView = (ccView *)ccMalloc( sizeof( ccView ) );
         *localView = *saveView;
         ccLayer::active->view = localView;

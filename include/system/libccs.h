@@ -69,6 +69,7 @@ public:
     void SetTransparency( float t );
     void Draw();
 
+    ccStreamDrawLayerList() { root = 0; }
     ccStreamDrawLayer *root;                     // 0x00
 };
 

@@ -102,6 +102,15 @@ static inline void ccPadStepActuater( ccPad *pad )
     }
 }
 
+// invented name: reads both pads (retail's line table has all of it on one line of ccSystem::Ctrl)
+static inline void ccReadPads()
+{
+    ccPadStepActuater( &ccSys->pad[0] );
+    ccPadStepActuater( &ccSys->pad[1] );
+    ccSys->pad[0].Read();
+    ccSys->pad[1].Read();
+}
+
 // invented name: empties every layer's packet lists for the next frame
 static inline void ccLayerRefreshAll()
 {
@@ -159,7 +168,11 @@ static void DmacVIF1()
     {
         return;
     }
-    if ( !( id == 0x50 && asp == 2 ) && !( id == 0x60 && asp == 0 ) )
+    if ( id == 0x50 && asp == 2 )
+    {
+        return;
+    }
+    if ( id != 0x60 || asp != 0 )
     {
         if ( id != 0x70 && id != 0 )
         {
@@ -223,8 +236,6 @@ void InitCCSys()
 {
     unsigned int *data;
     int i;
-    sceGsLoadImage gs_limage;
-    sceDmaChan *dma0;
 
     sceDevVif0Reset();
     sceDevVu0Reset();
@@ -234,12 +245,14 @@ void InitCCSys()
     sceSifInitIopHeap();
     sceSdRemoteInit();
     data = (unsigned int *)ccMalloc( 0x40000 );
-    for ( int i = 0; i < 0x10000; i++ )
+    for ( i = 0; i < 0x10000; i++ )
     {
         data[i] = 0;
     }
-    for ( i = 0; i < 0x100000; i += 0x10000 )
+    for ( int i = 0; i < 0x100000; i += 0x10000 )
     {
+        sceGsLoadImage gs_limage;
+
         sceGsSetDefLoadImage( &gs_limage, i / 64, 4, 0, 0, 0, 256, 256 );
         FlushCache( 0 );
         sceGsExecLoadImage( &gs_limage, (u_long128 *)data );
@@ -254,7 +267,7 @@ void InitCCSys()
     *T0_COUNT = 0;
     ccSys->vif1Pcount = 0;
     ccSys->cpuPcount = 0;
-    dma0 = sceDmaGetChan( 0 );
+    sceDmaChan *dma0 = sceDmaGetChan( 0 );
     dma0->chcr.TTE = 1;
     sceDmaSend( dma0, mcVu0_Top );
     ccSys->sysPacket = new ccDrawPacket( 0x300000 );
@@ -329,10 +342,7 @@ void ccSystem::Ctrl()
             SendDMA();
             iEnableDmac( 1 );
         }
-        ccPadStepActuater( &ccSys->pad[0] );
-        ccPadStepActuater( &ccSys->pad[1] );
-        ccSys->pad[0].Read();
-        ccSys->pad[1].Read();
+        ccReadPads();
         ccRefrashDL();
         ccDLSort::buffNow = ccDLSort::buffTop;
     } while ( stillFlag == 1 );

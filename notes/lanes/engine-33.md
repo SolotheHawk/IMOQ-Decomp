@@ -132,3 +132,22 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
 - Left, one-line layout only: loops and `if`/`else` on one line (dungeon, field, opening, world's fobj2 tests, stfroll 488 and 489), `if ( entc ) delete entc;`
   (the test is in the code: the class has no destructor), ccDfComp's `cou0`/`cou1`.
 - Other games: entryCircleObject and ccInitKanji now match in Outbreak and Quarantine.
+
+## libccs.cpp, libccs2.cpp, system.cpp
+- `ccLayer::GetView()` (invented): record of `saveView` in ccAnm::Draw, which then matches in Outbreak and Quarantine too.
+- ccStream::InitScene: `new ccStreamDrawLayerList` with an inline constructor; `obj->index` read in place; its locals declared where they are used, which
+  was the cause of all its differing records (same-named locals of several blocks). InitCCSys the same (`i` twice, `gs_limage`, `dma0`).
+- Removed, since retail's lines show them written out: ccGetPcmBlock (record of `adrs`), ccSetBltGrpIndex (through `index`, a pointer, 10 unpaired otherwise),
+  ccSetBbox (11 lines), ccDefaultShadowChunk.
+- Statements split as retail has them: Decode_Layer (`pri`), Decode_Texture, Decode_Mmat01, Decode_Mmat02, nested `if`s in CompleteChunk, CompleteIndexChunkAdrs.
+- Decode_Model: `c = ( max - min ) >> 1; min = ( min << 1 ) + c * -1;`: retail negates on the next line, and only a written factor of -1 gives that
+  (`- c`, `+ -c`, `* 2 - c`, `+ ( 0 - c )`: 12 unpaired). Vol. 2 is nearer as well (137 to 122 words).
+- DmacVIF1: its three tests are statements of their own, but three plain `if ( x ) { return; }` are 3 unpaired (an empty delay slot retail keeps), as with `goto`, a
+  `switch`, nested or joined conditions; an `else` round the last test is exact. Which test had it isn't known: alt. forms with one or two are exact alike.
+- `ccReadPads()` (invented): both pads' steps and reads, 70 words on one line of ccSystem::Ctrl.
+- Declaration orders of libccs2: all as recorded.
+- Open: `d16` in Decode_Mmat02 (`v0`: a cast of `&d32[5]`, `d32 += 5` first, an inline: no change); `model` in CompleteChunk (retail `v1`, ours `v0`: a macro
+  form 2, the test after the assignment 3 unpaired).
+- Left, layout only: `ccPageNum( ... ) * 64` on two lines (SetScreenModeMain), CompleteChunk 2865 (`n` and its test on one line).
+- `calls` rows of ConvALCNum_*, ApplyClump, ~ccAnm, DelModelChunk, DelSceneObject, DecodeF_Note, PlayScene: only delay slots and one register order of the older
+  compiler; the calls and their order are the same. ccAnmFindCntIndex with `return` in the loop 3, `| 1` 1 unpaired; index, pointer, reference: no difference.
