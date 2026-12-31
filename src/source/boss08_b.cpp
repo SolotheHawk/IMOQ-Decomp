@@ -242,7 +242,7 @@ void ccBoss08_b::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 0, 0, 0 );
@@ -838,7 +838,7 @@ void ccBoss08_b::OnThinkSybly()
             {
                 ccChar *ch;
 
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && !ch->condition.dead )
                 {
                     ccItemSkillCompel( this, ch, 157, 0 );

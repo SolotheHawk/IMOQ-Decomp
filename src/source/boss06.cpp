@@ -321,7 +321,7 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
                 chNum = 0;
                 for ( i = 0; i < 3; i++ )
                 {
-                    ch = ccPartyManager.memberChar[i];
+                    ch = ccGetPartyChar( i );
                     if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                     {
                         chTbl[chNum++] = ch;
@@ -1268,7 +1268,7 @@ void ccBoss06::OnThinkCharm()
         bAlived = 0;
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
             {
                 bAlived = 1;
@@ -1309,7 +1309,7 @@ void ccBoss06::OnThinkCharm()
 
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                 {
                     ccItemSkillCompel( this, ch, 159, 0 );

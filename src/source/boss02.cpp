@@ -97,7 +97,7 @@ inline void ccBoss02::_HoldPartyInRange( int range )
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) )
         {
             sceVu0CopyVector( tp, ch->pos );
@@ -733,7 +733,7 @@ void ccBoss02::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );
@@ -2147,7 +2147,7 @@ void ccBoss02::CharALLHold()
 
     for ( i = 0; i < 3; i++ )
     {
-        ch = ccPartyManager.memberChar[i];
+        ch = ccGetPartyChar( i );
         if ( ccCheckTarget( ch ) )
         {
             ch->EntryAffect( this, 5, -1, 0, 0 );

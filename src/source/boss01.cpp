@@ -1330,7 +1330,7 @@ void ccBoss01::OnMagicAtk()
             life = 100;
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                 {
                     sceVu0CopyVector( tpos, ch->pos );
@@ -1381,7 +1381,7 @@ void ccBoss01::OnMagicAtk()
                 ccChar *ch;
                 int id;
 
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                 {
                     sceVu0CopyVector( tpos, ch->pos );

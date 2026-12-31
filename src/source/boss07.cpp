@@ -319,7 +319,7 @@ int ccBoss07::ExecPatternIndex( int *_patTbl, int _index )
                 chNum = 0;
                 for ( i = 0; i < 3; i++ )
                 {
-                    ch = ccPartyManager.memberChar[i];
+                    ch = ccGetPartyChar( i );
                     if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                     {
                         chTbl[chNum++] = ch;

@@ -1445,7 +1445,7 @@ void ccBoss08_c::OnThinkLaser()
 
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ch && ch->condition.dead == 0 )
                 {
                     aliveNum++;
@@ -1457,7 +1457,7 @@ void ccBoss08_c::OnThinkLaser()
         sceVu0CopyVector( sp, eyeCenter );
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ch && ch->condition.dead == 0 )
             {
                 for ( k = 0; k < laserNum; k++ )
@@ -2270,7 +2270,7 @@ void ccBoss08KillerEye::Generate()
 {
     ccBoss08_c *parent;
 
-    targetChar = ccPartyManager.memberChar[slaveID % 3];
+    targetChar = ccGetPartyChar( slaveID % 3 );
     if ( !ccCheckTarget( targetChar ) || targetChar->condition.dead )
     {
         targetChar = SelectTarget( 0, 999999.0f );

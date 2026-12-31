@@ -498,7 +498,7 @@ void ccBoss::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );
@@ -796,7 +796,7 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
         lastChar = 0;
         for ( i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
             {
                 lastChar = ch;
@@ -804,7 +804,7 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
         }
         for ( int i = 0; i < 3; i++ )
         {
-            ch = ccPartyManager.memberChar[i];
+            ch = ccGetPartyChar( i );
             if ( ch != lastChar && ccCheckTarget( ch ) && ch->condition.dead == 0 )
             {
                 ccItemSkillRequest( this, ch, id, 0 );

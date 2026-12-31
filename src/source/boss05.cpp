@@ -445,7 +445,7 @@ int ccBoss05::ExecPatternIndex( int *patTbl, int index )
                 chNum = 0;
                 for ( i = 0; i < 3; i++ )
                 {
-                    ch = ccPartyManager.memberChar[i];
+                    ch = ccGetPartyChar( i );
                     if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                     {
                         chTbl[chNum++] = ch;
@@ -623,7 +623,7 @@ void ccBoss05::Main()
         {
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     ch->EntryAffect( this, 5, 32767, 0, 0 );

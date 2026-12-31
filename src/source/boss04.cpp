@@ -418,7 +418,7 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
                 chNum = 0;
                 for ( i = 0; i < 3; i++ )
                 {
-                    ch = ccPartyManager.memberChar[i];
+                    ch = ccGetPartyChar( i );
                     if ( ccCheckTarget( ch ) && ch->condition.dead != 0 )
                     {
                         chTbl[chNum++] = ch;
@@ -749,7 +749,7 @@ void ccBoss04::OnThinkPrediction()
 
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                 {
                     ccItemSkillCompel( this, ch, idTbl[m_predId], 0 );
@@ -1070,7 +1070,7 @@ int ccBoss04::OnIceBreak()
             life = 100;
             for ( i = 0; i < 3; i++ )
             {
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) && ch->condition.dead == 0 )
                 {
                     sceVu0CopyVector( tpos, ch->pos );
@@ -1121,7 +1121,7 @@ int ccBoss04::OnIceBreak()
                 ccChar *ch;
                 int id;
 
-                ch = ccPartyManager.memberChar[i];
+                ch = ccGetPartyChar( i );
                 if ( ccCheckTarget( ch ) )
                 {
                     sceVu0CopyVector( tpos, ch->pos );
