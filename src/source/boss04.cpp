@@ -166,6 +166,14 @@ void ccThBoss04( ccTscb *tscb )
     }
 }
 
+#if GAME >= 2
+// invented name: sets the boss camera's MaxRenge (retail loads the camera before the value)
+static inline void ccSetBossCamMaxRenge( ccBossCam *cam, float r )
+{
+    cam->MaxRenge = r;
+}
+#endif
+
 /*
 ================
 ccBoss04::ccBoss04
@@ -211,7 +219,12 @@ ccBoss04::ccBoss04()
     InitBossEffect( 32 );
     InitCenterPos();
     InitStageEffect();
+#if GAME >= 2
+    InitBossCamera( 250.0f, 1500.0f );
+    ccSetBossCamMaxRenge( bossCam, 600.0f );
+#else
     InitBossCamera( 200.0f, 1500.0f );
+#endif
     InitAfterImage( anm, 32 );
     t = &m_eai;
     t->maxFrame = 20.0f;
