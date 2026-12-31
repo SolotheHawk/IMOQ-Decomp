@@ -195,8 +195,7 @@ short *ccEvent::SetCurrentOpen( short *tbl )
     {
         ccEvPhase *eos = (ccEvPhase *)eot;
         eot = (short *)( eos + 1 );
-        currentOpen.phase.phase = eos->phase;
-        currentOpen.phase.comp = eos->comp;
+        currentOpen.phase = *eos;
         break;
     }
     case 4:
@@ -219,12 +218,7 @@ short *ccEvent::SetCurrentOpen( short *tbl )
     {
         ccEvScene *eos = (ccEvScene *)eot;
         eot = (short *)( eos + 1 );
-        currentOpen.scene.area = eos->area;
-        currentOpen.scene.town = eos->town;
-        currentOpen.scene.field = eos->field;
-        currentOpen.scene.dungeon = eos->dungeon;
-        currentOpen.scene.floor = eos->floor;
-        currentOpen.scene.block = eos->block;
+        currentOpen.scene = *eos;
         break;
     }
     case 7:
@@ -290,9 +284,7 @@ short *ccEvent::SetCurrentOpen( short *tbl )
     {
         ccEvOpenStatus *eos = (ccEvOpenStatus *)eot;
         eot = (short *)( eos + 1 );
-        currentOpen.openStatus.index = eos->index;
-        currentOpen.openStatus.num = eos->num;
-        currentOpen.openStatus.comp = eos->comp;
+        currentOpen.openStatus = *eos;
         currentOpen.openStatusRangeFlag = 0;
         break;
     }
@@ -300,9 +292,7 @@ short *ccEvent::SetCurrentOpen( short *tbl )
     {
         ccEvOpenStatus *eos = (ccEvOpenStatus *)eot;
         eot = (short *)( eos + 1 );
-        currentOpen.openStatus.index = eos->index;
-        currentOpen.openStatus.num = eos->num;
-        currentOpen.openStatus.comp = eos->comp;
+        currentOpen.openStatus = *eos;
         currentOpen.openStatusRangeFlag = 1;
         break;
     }
@@ -6432,10 +6422,7 @@ int ccEvent::AddEntry( ccEvEntry *e )
         ccEvEntry *ent = GetEntry( i );
         if ( ent->type == -1 )
         {
-            ent->type = e->type;
-            ent->code = e->code;
-            ent->marker = e->marker;
-            ent->param = e->param;
+            *ent = *e;
             ret = 0;
             break;
         }
@@ -6457,10 +6444,7 @@ int ccEvent::AddEntryMc( ccEvEntryMc *e )
         ccEvEntryMc *ent = GetEntryMc( i );
         if ( ent->type == -1 )
         {
-            ent->type = e->type;
-            ent->code = e->code;
-            ent->marker = e->marker;
-            ent->param = e->param;
+            *ent = *e;
             ret = 0;
             break;
         }
