@@ -68,3 +68,13 @@ Unexplained (recorded without storage, here and in Vol. 1 where it has the funct
 (Convergence), elm (DarkUpheaval ctor, _Entry's sc, Goblin), deleteNum (DarkSummons), fadeEnd/scaleEnd (SoilSummons),
 v/level (WaterSummons Level4), ClutFlg (RingElement), ringTex (effThunderShock).
 drad and the loaded expression in ccFallElement's ctor are the PROVISIONAL-STATEMENT case; nothing new bears on it.
+
+## effect.cpp
+- ccThEffectStr: `tsm->SetDelete( ccThEffectStrDelete, 0 )` (existing helper; one retail line holds both stores).
+  Not in ccThEffect: the same call is exact there too only with the stores, so it keeps them.
+- ccEffect::Main `deg`: ccGetQuaternionAngle (invented), beside ccGetQuaternionAxis; record cleared.
+- Open records: `tsm` (both effect threads; retail merges it into `data`) and ccThEffect's `elmMngr`
+  (ccEffectElementManager::Instance() clears it but rotates two registers unless tsm is merged too). Tried by
+  `locals`: initialiser, declaration order, a cast inline (tsm empty, still rotated).
+- Unread `alp`, the two timed `t`, effSummonsShockWave `p1`, effSkillTornadeObjPos `tn`: unexplained (recorded
+  without storage; Vol. 1 too where it has them). MainStr's three fade constants: genuine, already explained.
