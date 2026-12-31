@@ -1383,11 +1383,11 @@ static void Influence( ccChar *p )
     float pos[4];
     ccPlayer *pw;
     pw = (ccPlayer *)p;
-    hp = pw->HP;
-    sp = pw->SP;
+    hp = p->GetHP();
+    sp = p->GetSP();
     sceVu0CopyVector( pos, pw->pos );
-    cd = &pw->condition;
-    p0 = pw->affectParam[0];
+    cd = ccGetCondition( p );
+    p0 = p->GetAffectParam( 0 );
     switch ( pw->affectType )
     {
     case 1:

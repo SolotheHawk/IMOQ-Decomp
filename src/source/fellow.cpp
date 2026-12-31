@@ -402,9 +402,9 @@ void ccFellow::Influence()
     short p0;
     ccCondition *cd;
 
-    hp = HP;
-    sp = SP;
-    cd = &condition;
+    hp = GetHP();
+    sp = GetSP();
+    cd = ccGetCondition( this );
     p0 = GetAffectParam( 0 );
     switch ( affectType )
     {
@@ -1274,7 +1274,7 @@ ccFellow::UseSkill
 */
 int ccFellow::UseSkill( int sid, ccChar *tp )
 {
-    ccCondition *cp = &condition;
+    ccCondition *cp = ccGetCondition( this );
 
     if ( condition.sleep || cp->paralysis || cp->charm || cp->confusion )
     {

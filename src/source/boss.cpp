@@ -1351,7 +1351,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
         ret = 0;
         for ( pc = cmndPcRoot; pc; pc = ccNextCmnd( pc ) )
         {
-            cd = &pc->condition;
+            cd = ccGetCondition( pc );
             if ( cd->dead == 0 )
             {
                 sceVu0CopyVector( tposP, pc->posP );
@@ -1393,7 +1393,7 @@ ccChar *ccBoss::SelectTarget( int targetType, float radius )
                 continue;
             }
             tba = &( (ccSpcParam *)tt->personality )->real.battleAbility;
-            cd = &tt->condition;
+            cd = ccGetCondition( tt );
             switch ( targetType )
             {
             case 2:
