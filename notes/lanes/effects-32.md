@@ -102,3 +102,12 @@ Fixed by accessors: `ch` in 23 functions (ccGetPartyChar, party.h); CheckDiscMov
 (GetGomoras, invented). Open: Move `spd` (kyvia04, kyviaGomora): a ccBoss getter of moveSpd would be the
 right one, and boss.h is not the lane's. kyvia04 Action `HPcount`: retail v1, ours v0; tried by `locals`:
 plain declaration, `= 0` as a statement either side of `dmyX`, `= HP`.
+
+## Names swapped between two locals (found by comparing `locals` on all 812 functions, not by `-m`)
+The code is the same; the debug record's register or stack slot belongs to the other name. Fixed: kyvia01-04 and
+Core Slave (`i` outer, `sn` inner), kyvia04 LightAtk (`ff`, `Zmove`), TogetherCharPos (`TempPos`, `TogetPos`),
+ccBossEffIceBreak::Draw (`r`, `dirc`), StarDustFlash::_CameraDown (`vp`, `cp`), RefrectionLaser::Draw (order and
+scope of its three `i`), _EntryThunder (`i`, `n`), DarkSummons::Main (order of two `i`, `spd`/`eff`),
+Func_str0580 (the two `i`). Left: DrawPlasma `c` (retail v1, ours a0; `switch ( Mode[n] )` and
+`switch ( c = Mode[n] )` change nothing). Unread `flg` (four KyviaMagicDamage) and `OnFlg`: unexplained, recorded
+without storage; Vol. 1 records `flg` too.
