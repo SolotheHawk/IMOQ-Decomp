@@ -1021,16 +1021,16 @@ void ccBoss05::OnThinkKerse()
             transparency = 1.0f;
             setTransparency = 1.0f;
             _EraseBrotherTargets();
-            CalcEffectCameraPos( targetPos, 1500.0f, camPos );
-            camPos[2] = 50.0f;
-            sceVu0CopyVector( camView, targetPos );
-            camView[2] = 200.0f;
 #if GAME >= 2
             if ( _g_bossEffManager )
             {
                 _g_bossEffManager->OnCinemaMode( 19 );
             }
 #endif
+            CalcEffectCameraPos( targetPos, 1500.0f, camPos );
+            camPos[2] = 50.0f;
+            sceVu0CopyVector( camView, targetPos );
+            camView[2] = 200.0f;
             changeCamera( 3 );
             cameraSetPos( camPos, 3 );
             cameraSetView( camView, 3 );
@@ -1144,13 +1144,13 @@ void ccBoss05::OnThinkKerse()
             ( (EVENTAREAB0 *)worldman->eventmap )->SwitchLayer();
             changeCamera( 2 );
             UnlockPlayer();
+            OffDraw();
 #if GAME >= 2
             if ( _g_bossEffManager )
             {
                 _g_bossEffManager->OffCinemaMode();
             }
 #endif
-            OffDraw();
             ChangeAction( 0, 3, 4 );
         }
         break;

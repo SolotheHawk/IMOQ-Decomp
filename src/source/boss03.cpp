@@ -1251,11 +1251,15 @@ void ccBoss03::PreDrawAnm()
     switch ( actNum )
     {
     case 26:
+#if GAME >= 2
+        anmStatus = anm->AnimateForward();
+#else
         if ( IsGrowTime() )
         {
             anmStatus = anm->AnimateForward();
             m_growInterval = 3;
         }
+#endif
         anm->SetMatrix_PosRotZYX( pos, dirc );
         anm->SetLocalTp( 1.0f );
         break;
@@ -1621,6 +1625,12 @@ void ccBoss03::OnThinkEpitaphWave()
                 ccBossEffWaveShockCreate( pos, dirc, 1.0f );
                 scFadeDef->EntryFlash( 15, 0x80e0ffff );
             }
+#if GAME >= 2
+            if ( checkCameraShakeRange( pos ) )
+            {
+                cameraShake( 2, 2, 3, 2 );
+            }
+#endif
             aws = m_anmw->AnimateForward();
             m_anmw->frameSpd = 512;
             m_anmw->SetMatrix_PosRotZYX( pos, dirc );
@@ -2062,6 +2072,12 @@ void ccBoss03::OnThinkWave()
         {
             ccBossSkillDamage( this, pos, 12 );
         }
+#if GAME >= 2
+        if ( checkCameraShakeRange( pos ) )
+        {
+            cameraShake( 2, 2, 3, 2 );
+        }
+#endif
         m_anmw->frameSpd = 512;
         aws = m_anmw->AnimateForward();
         m_anmw->SetMatrix_PosRotZYX( pos, dirc );
