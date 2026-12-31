@@ -2424,6 +2424,39 @@ void ccEvVoiceRequest( int evNum, int mesNum )
             break;
 
         case 2:
+#if GAME >= 2
+            if ( evNum < 150 )
+            {
+                if ( !saveData->parodyFlag )
+                {
+                    if ( !saveData->voice )
+                    {
+                        vdRequest = evVoiceDataVol2M[evNum - 100];
+                    }
+                    else
+                    {
+                        vdRequest = evVoiceDataVol2ME[evNum - 100];
+                    }
+                    voiceFile = 9;
+                }
+                else
+                {
+                    return;
+                }
+            }
+            else
+            {
+                if ( !saveData->voice )
+                {
+                    vdRequest = evVoiceDataVol2S[evNum - 150];
+                }
+                else
+                {
+                    vdRequest = evVoiceDataVol2SE[evNum - 150];
+                }
+                voiceFile = 10;
+            }
+#else
             if ( evNum < 150 )
             {
                 if ( !saveData->parodyFlag )
@@ -2442,6 +2475,7 @@ void ccEvVoiceRequest( int evNum, int mesNum )
                 vdRequest = evVoiceDataVol2S[evNum - 150];
                 voiceFile = 10;
             }
+#endif
             if ( vdRequest )
             {
                 vdRequest = &vdRequest[mesNum];

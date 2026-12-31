@@ -151,6 +151,11 @@ void tobjSeLoop( float *pos, float alpha );
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern VOICE_DATA *evVoiceDataVol2M[];
 extern VOICE_DATA *evVoiceDataVol2P[];
+#if GAME >= 2
+// the English voices of Vol. 2; no disc names them (invented names)
+extern VOICE_DATA *evVoiceDataVol2ME[];
+extern VOICE_DATA *evVoiceDataVol2SE[];
+#endif
 extern VOICE_DATA *evVoiceDataVol3M[];
 extern VOICE_DATA *evVoiceDataVol3S[];
 extern VOICE_DATA *evVoiceDataVol3P[];
