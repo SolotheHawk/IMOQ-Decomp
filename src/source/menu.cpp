@@ -11417,25 +11417,21 @@ void ccMenuCtrl::EquipmentMenuDisp()
     ccMenuList *ml;
     char str[177];
     int eid[40];
-    ccCondition con;
-    ccCharParamElement real;
-    short sklist[20][2];
-    int n1;
-    int n0;
-    int x;
-    int y;
-    int my;
-    int id;
+    ccItemList *il;
+    int ca;
+    int caw;
+    int elv;
+    int ln;
     ccSpcChar *spc;
     ccSpcParam *b;
-    int elv;
-    int caw;
-    int ca;
-    ccItemList *il;
+    int id;
+    int my;
+
     ml = &menuList[menu];
     il = saveData->GetItemList( equipSpcNum );
     elv = 0;
-    spc = ccSpcManager.registry[ccSpcManager.CheckSpc( equipSpcNum )].charPtr;
+    ln = ccSpcManager.CheckSpc( equipSpcNum );
+    spc = ccGetSpcChar( ln );
     b = saveData->GetSpcParam( equipSpcNum );
     switch ( b->job )
     {
@@ -11464,26 +11460,28 @@ void ccMenuCtrl::EquipmentMenuDisp()
         elv = 1;
         break;
     }
-    // EquipmentMenu's choice of the category, its value in ca not read here:
-    // the empty branch of the first arm is in retail
     if ( ml->page == 0 )
     {
         ca = caw;
     }
     else
     {
-        caw = ml->page + 5;
+        ca = ml->page + 5;
     }
-    id = saveData->GetEquipmentNum( equipSpcNum, caw );
+    id = saveData->GetEquipmentNum( equipSpcNum, ca );
     my = 0;
     for ( int i = 0; i < 40; i++ )
     {
         eid[i] = -1;
-        if ( il->category == caw && il->id != id &&
-             ccGetEquipParam( caw, il->id )->level <= elv )
+        if ( il->category == ca && il->id != id )
         {
-            eid[my] = il->id;
-            my++;
+            ccEquipmentParam *eqp = ccGetEquipParam( ca, il->id );
+
+            if ( eqp->level <= elv )
+            {
+                eid[my] = il->id;
+                my++;
+            }
         }
         il++;
     }
@@ -11501,6 +11499,13 @@ void ccMenuCtrl::EquipmentMenuDisp()
     menuWindow->DispLineH( 15 );
     SetSpriteColor( itemIcon, 7 );
     itemIcon->SetAlpha( alpha );
+
+    int x;
+    int y;
+    int n0;
+    int n1;
+    ccEquipmentParam *eqp;
+
     n0 = 40;
     strcpy( str, equipChangeStr[ml->page] );
     SetSpriteColor( settingKanji[6], 17 );
@@ -11516,7 +11521,8 @@ void ccMenuCtrl::EquipmentMenuDisp()
     settingKanji[6]->MakePacket( 3, 1 );
     SetSpriteColor( settingKanji[6], 7 );
     settingKanji[6]->SetAlpha( alpha );
-    ccKanjiStrcat( str, ccGetEquipParam( caw, id )->name, 16 );
+    eqp = ccGetEquipParam( ca, id );
+    ccKanjiStrcat( str, eqp->name, 16 );
     if ( ml->index == 0 )
     {
         menuWindow->DispSelectCursol( 40.0f, 50.0f, 10, ml->index * 100, alpha,
@@ -11527,7 +11533,7 @@ void ccMenuCtrl::EquipmentMenuDisp()
     itemIcon->SetSource( 0, 288, 9 );
     itemIcon->SetSize( 14, 16 );
     itemIcon->SetPos( 50.0f, 48.0f );
-    itemIcon->MakePacket( ccGetItemIcon( caw, id ), 1 );
+    itemIcon->MakePacket( ccGetItemIcon( ca, id ), 1 );
     settingKanji[6]->Extract( str );
     if ( ml->y < ml->my )
     {
@@ -11540,12 +11546,14 @@ void ccMenuCtrl::EquipmentMenuDisp()
     menuKanji->SetClm( 16, 0, 0, 1 );
     menuKanji->SetAlpha( alpha );
     str[0] = 0;
+
     int num = 0;
     for ( int i = 0; i < my; i++ )
     {
         if ( i >= ml->dy )
         {
-            ccKanjiStrcat( str, ccGetEquipParam( caw, eid[i] )->name, 16 );
+            eqp = ccGetEquipParam( ca, eid[i] );
+            ccKanjiStrcat( str, eqp->name, 16 );
             if ( ml->index == 1 && num == ml->select - ml->dy )
             {
                 menuWindow->DispSelectCursol( 40.0f, num * 19 + 106, 10,
@@ -11556,7 +11564,7 @@ void ccMenuCtrl::EquipmentMenuDisp()
             menuKanji->MakePacket( num, 1 );
             itemIcon->SetAlpha( alpha );
             itemIcon->SetPos( 50.0f, num * 19 + 104 );
-            itemIcon->MakePacket( ccGetItemIcon( caw, eid[i] ), 1 );
+            itemIcon->MakePacket( ccGetItemIcon( ca, eid[i] ), 1 );
             num++;
         }
         if ( num >= ml->y )
@@ -11565,12 +11573,17 @@ void ccMenuCtrl::EquipmentMenuDisp()
         }
     }
     menuKanji->Extract( str );
+
+    ccCondition con;
+    ccCharParamElement real;
+    short sklist[20][2];
     int sid = eid[ml->select];
+
     if ( ml->select < 0 )
     {
         sid = id;
     }
-    ccEquipChangeMenuSub( equipSpcNum, &con, &real, (short *)sklist, caw, sid );
+    ccEquipChangeMenuSub( equipSpcNum, &con, &real, (short *)sklist, ca, sid );
     font->SetType( 1 );
     SetFontColor( font, 7 );
     font->SetAlpha( alpha );
@@ -16471,7 +16484,7 @@ void ccMenuCtrl::FountainMenu2()
     int i;
 
     ml = &menuList[menu];
-    il = saveData->itemList[0];
+    il = saveData->GetItemList( 0 );
     ml->my = 0;
     for ( i = 0; i < 40; i++ )
     {
@@ -16590,14 +16603,6 @@ void ccMenuCtrl::FountainMenu3()
 {
     ccMenuList *ml;
     char str[145];
-    ccSpcChar *ch;
-    int ca;
-    int in;
-    int elv;
-    int inx;
-    short *fet;
-    int inp;
-    ccMsgData m;
     int i;
 
     ml = &menuList[menu];
@@ -16615,15 +16620,15 @@ void ccMenuCtrl::FountainMenu3()
         break;
     case 1:
         Select( 0, 0, 0 );
-        inp = ccPushButton();
-        if ( inp == saveData->assignPADcancel )
+        i = ccPushButton();
+        if ( i == saveData->assignPADcancel )
         {
             ccMsg->Close();
             menuWindow->InitCursol( 1 );
             menuWindowPr->InitCursol( 1 );
             ReturnMenu();
         }
-        else if ( inp == saveData->assignPADok )
+        else if ( i == saveData->assignPADok )
         {
             ccMsg->Close();
             menuWindow->InitCursol( 1 );
@@ -16654,7 +16659,8 @@ void ccMenuCtrl::FountainMenu3()
         ccStoreSpcCondition();
         for ( i = 0; i < 3; i++ )
         {
-            ch = (ccSpcChar *)ccPartyManager.memberChar[i];
+            ccSpcChar *ch = (ccSpcChar *)ccGetPartyChar( i );
+
             if ( ch )
             {
                 ch->ManualModeAI( 1 );
@@ -16777,11 +16783,8 @@ void ccMenuCtrl::FountainMenu3()
         break;
     case 7:
     {
-        short *fet;
-        int in;
-        int elv;
+        int elv = game->GetServer();
 
-        elv = game->server;
         if ( worldman->wordparam->areaLevel > 3 )
         {
             elv += 10;
@@ -16790,8 +16793,10 @@ void ccMenuCtrl::FountainMenu3()
         {
             elv += 5;
         }
-        fet = feTbl[itemNum >> 16];
-        in = -1;
+
+        short *fet = feTbl[itemNum >> 16];
+        int in = -1;
+
         for ( i = 0; i < f_limitTbl[elv]; i++ )
         {
             if ( ( itemNum & 0xffff ) == fet[i] )
@@ -16891,7 +16896,8 @@ void ccMenuCtrl::FountainMenu3()
             waitCount = 0;
             for ( int i = 0; i < 3; i++ )
             {
-                ccSpcChar *ch = (ccSpcChar *)ccPartyManager.memberChar[i];
+                ccSpcChar *ch = (ccSpcChar *)ccGetPartyChar( i );
+
                 if ( ch )
                 {
                     ccEntryCmnd( ch );
@@ -16936,9 +16942,11 @@ void ccMenuCtrl::FountainMenu3()
                 proccess = 17;
                 break;
             case 0:
-                ca = itemNum >> 16;
-                in = itemNum & 0xffff;
-                elv = game->server;
+            {
+                int ca = itemNum >> 16;
+                int in = itemNum & 0xffff;
+                int elv = game->GetServer();
+
                 if ( worldman->wordparam->areaLevel > 3 )
                 {
                     elv += 10;
@@ -16947,8 +16955,10 @@ void ccMenuCtrl::FountainMenu3()
                 {
                     elv += 5;
                 }
-                inx = -1;
-                fet = feTbl[ca];
+
+                int inx = -1;
+                short *fet = feTbl[ca];
+
                 for ( i = 0; i < f_limitTbl[elv]; i++ )
                 {
                     if ( in == fet[i] )
@@ -16959,6 +16969,8 @@ void ccMenuCtrl::FountainMenu3()
                 }
                 if ( inx >= 0 )
                 {
+                    int inp;
+
                     if ( ca < 6 )
                     {
                         if ( !worldman->GetBG() || worldman->GetBG() == 3 )
@@ -17016,6 +17028,9 @@ void ccMenuCtrl::FountainMenu3()
                         inp = 28;
                         ccSeOn( 93 );
                     }
+
+                    ccMsgData m;
+
                     m.emode = 256;
                     m.str[0] = 0;
                     m.str[1] = ccKanjiStrSeparate( fountainMenuHelp[inp], 0 );
@@ -17034,6 +17049,7 @@ void ccMenuCtrl::FountainMenu3()
                     proccess = 17;
                 }
                 break;
+            }
             }
         }
         break;
@@ -17986,7 +18002,7 @@ void ccMenuCtrl::BreedingMenuDisp()
     int impi;
     int my;
     int dy;
-    int x;
+    int x = 0;      // recorded in the debug info; nothing reads it
     int y;
     int df;
     GROWTH_PARAM *g;
@@ -18021,7 +18037,7 @@ void ccMenuCtrl::BreedingMenuDisp()
         menuWindow->DispSquare( 11, ml->y, ccListTitle( ml ) );
     }
     str[0] = 0;
-    imp = saveData->impItemList;
+    imp = saveData->GetImpItemList();
     my = 0;
     dy = 0;
     for ( i = 26; i < 42; i++ )
@@ -18204,17 +18220,9 @@ ccMenuCtrl::TalkMenu
 */
 void ccMenuCtrl::TalkMenu()
 {
-    ccItemList *il;
-    int tn;
-    int i;
-    int ln;
-    int mn;
-    char str[3][62];
-    char strN[33];
-    int tf;
-    ccEvMsgData *msg;
-    ccEvMsgData **msgp;
     ccCharBaseParam *base;
+    ccEvMsgData **msgp;
+    ccEvMsgData *msg;
 
     switch ( proccess )
     {
@@ -18238,7 +18246,8 @@ void ccMenuCtrl::TalkMenu()
                     {
                         if ( !talkTradeFlag )
                         {
-                            tf = talkNum;
+                            int tf = talkNum;
+
                             talkNum = -1;
                             for ( int i = 0; i < 3; i++ )
                             {
@@ -18258,13 +18267,17 @@ void ccMenuCtrl::TalkMenu()
                         if ( talkNum >= 0 )
                         {
                             talkTradeFlag = 0;
-                            il = tpcTradeList[base->id - 66][talkNum];
-                            ln = 0;
+                            ccItemList *il = tpcTradeList[base->id - 66][talkNum];
+                            char str[3][62];
+                            char strN[33];
+                            int ln = 0;
+                            int mn;
+
                             str[0][0] = 0;
                             str[1][0] = 0;
                             str[2][0] = 0;
                             mn = 0;
-                            for ( i = 1; i < 3; i++ )
+                            for ( int i = 1; i < 3; i++ )
                             {
                                 if ( il[i].category >= 0 )
                                 {
@@ -18322,6 +18335,7 @@ void ccMenuCtrl::TalkMenu()
                                                        il[3].id ) );
                                 strcat( str[ln], "#W." );
                             }
+
                             ccMsgData m;
 
                             m.emode = 0;
@@ -18348,7 +18362,8 @@ void ccMenuCtrl::TalkMenu()
                     }
                     else
                     {
-                        tn = 1;
+                        int tn = 1;
+
                         if ( talkLoopCnt < 3 )
                         {
                             tn = ccGetTalkTop( talkNum, saveData->talkNum[0] );
@@ -21932,17 +21947,18 @@ ccMenuCtrl::RecordMenuDisp
 */
 void ccMenuCtrl::RecordMenuDisp()
 {
-    int sec;
-    int minute;
-    int hour;
-    int pt;
-    ccSaveDataInfo *info;
-    int sk;
-    int n1;
-    char str[177];
-    int i;
     ccMenuList *ml;
+    int i;
+    char str[177];
     int n0;
+    int n1;
+    int sk;
+    ccSaveDataInfo *info;
+    int pt;
+    int hour;
+    int minute;
+    int sec;
+
     ml = &menuList[menu];
     menuKanji->Extract( recordMenuStr );
     menuKanji->SetClm( 16, 0, 0, 1 );
@@ -21981,12 +21997,12 @@ void ccMenuCtrl::RecordMenuDisp()
         sk = 0;
         for ( i = 0; i < 12; i++ )
         {
-            n1 = i % 8;
-            if ( !n1 )
+            if ( i % 8 == 0 )
             {
                 str[0] = 0;
                 settingKanji[sk]->SetClm( 16, 0, 0, 1 );
             }
+            n1 = i % 8;
             if ( ml->page == i )
             {
                 menuWindow->DispSelectCursol( n0, i * 20 + 80, ml->x,
@@ -22045,9 +22061,9 @@ void ccMenuCtrl::RecordMenuDisp()
                     font->MakeNum( 0, 2, info->level );
                 }
                 font->SetPos( n0 + 282, i * 20 + 80 );
-                pt = info->playtime;
-                if ( pt < 215999940 )
+                if ( info->playtime < 215999940 )
                 {
+                    pt = info->playtime;
                     hour = pt / 216000;
                     pt -= hour * 216000;
                     minute = pt / 3600;
