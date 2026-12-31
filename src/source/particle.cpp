@@ -1833,14 +1833,14 @@ ccParticle::MainStr
 void ccParticle::MainStr()
 {
     // Main's distance fade: the debug info records its three constants here too, and nothing reads them
-    float DISP_FC = 7000.0f;
-    float RANGE_T = 2000.0f;
-    float NO_DISP_FC = 5000.0f;
+    S *s;
     ccEff *tex = 0;
     ccClump *clump = 0;
     ccAnm *anm = 0;
+    float NO_DISP_FC = 5000.0f;
+    float RANGE_T = 2000.0f;
+    float DISP_FC = 7000.0f;
     int i;
-    S *s;
 
     if ( !strEffectStopFlag || !strFlag )
     {
@@ -2281,10 +2281,10 @@ ccConditionEffect::ccConditionEffect( ccChar *cp, int num )
     int tx4 = 0;
     int gp1;
     int gp2;
-    ccParticleEffectParam *ep;
     ccParticleGenerator *gp;
     float pos[4];
     float head;
+    ccParticleEffectParam *ep;
     ccParticleForceFieldParam *ffp0 = 0;
     ccParticleForceFieldParam *ffp1 = 0;
     ccParticleForceFieldParam *ffp2 = 0;
