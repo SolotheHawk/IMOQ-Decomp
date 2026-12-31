@@ -70,6 +70,18 @@ static int boss05NormalActTbl[39] =
     60, 1, 3, 2, 150, 16, -1,
 };
 
+#if GAME >= 2
+static int boss05SuperActTbl[51] =
+{
+    2, 90, 18, 2, 120, 3, 4, 2,
+    60, 1, 3, 10, -1, 4, 1, 2,
+    120, 17, 2, 150, 4, 2, 90, 1,
+    3, 15, 3, 10, -1, 2, 45, 17,
+    2, 60, 4, 2, 60, 1, 3, 2,
+    60, 10, -1, 2, 45, 16, 2, 150,
+    4, 1, -1,
+};
+#else
 static int boss05SuperActTbl[47] =
 {
     2, 90, 18, 2, 120, 3, 4, 2,
@@ -79,6 +91,7 @@ static int boss05SuperActTbl[47] =
     4, 2, 60, 1, 3, 2, 60, 10,
     -1, 16, 2, 150, 4, 1, -1,
 };
+#endif
 
 static int boss05EpitaphActTbl[26] =
 {

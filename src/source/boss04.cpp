@@ -39,6 +39,17 @@ static char *boss0xAnmTbl[26] =
 };
 
 // the pattern tables: see ccBoss04::ExecPatternIndex for the codes
+#if GAME >= 2
+static int boss04NormalActTbl[42] =
+{
+    2, 60, 4, 1, 2, 90, 17, 3,
+    10, 0, 2, 60, 1, 6, 1000, 3,
+    14, 3, 10, 0, 2, 60, 4, 2,
+    60, 1, 3, 15, 2, 30, 6, 1000,
+    2, 90, 4, 2, 90, 1, 2, 120,
+    17, -1,
+};
+#else
 static int boss04NormalActTbl[52] =
 {
     2, 60, 4, 1, 2, 90, 17, 3,
@@ -49,7 +60,19 @@ static int boss04NormalActTbl[52] =
     6, 1000, 2, 90, 4, 2, 90, 1,
     2, 120, 17, -1,
 };
+#endif
 
+#if GAME >= 2
+static int boss04SuperActTbl[45] =
+{
+    2, 60, 16, 3, 17, 2, 30, 10,
+    0, 2, 90, 6, 1500, 4, 2, 60,
+    1, 2, 60, 14, 3, 10, 0, 2,
+    60, 4, 2, 60, 1, 3, 15, 2,
+    30, 6, 1000, 2, 90, 4, 2, 90,
+    1, 2, 120, 17, -1,
+};
+#else
 static int boss04SuperActTbl[50] =
 {
     2, 60, 16, 3, 17, 2, 30, 10,
@@ -60,6 +83,7 @@ static int boss04SuperActTbl[50] =
     2, 90, 4, 2, 90, 1, 2, 120,
     17, -1,
 };
+#endif
 
 static int boss04EpitaphActTbl[31] =
 {
@@ -166,14 +190,6 @@ void ccThBoss04( ccTscb *tscb )
     }
 }
 
-#if GAME >= 2
-// invented name: sets the boss camera's MaxRenge (retail loads the camera before the value)
-static inline void ccSetBossCamMaxRenge( ccBossCam *cam, float r )
-{
-    cam->MaxRenge = r;
-}
-#endif
-
 /*
 ================
 ccBoss04::ccBoss04
@@ -221,7 +237,7 @@ ccBoss04::ccBoss04()
     InitStageEffect();
 #if GAME >= 2
     InitBossCamera( 250.0f, 1500.0f );
-    ccSetBossCamMaxRenge( bossCam, 600.0f );
+    bossCam->SetMaxRenge( 600.0f );
 #else
     InitBossCamera( 200.0f, 1500.0f );
 #endif

@@ -55,6 +55,8 @@ public:
     int Range;                                   // 0xd0
     int HiRange;                                 // 0xd4
     float MaxRenge;                              // 0xd8
+    // invented name: sets it (retail loads the camera ahead of the value)
+    void SetMaxRenge( float r ) { MaxRenge = r; }
 #if GAME >= 2
     float MaxZRenge;
 #endif

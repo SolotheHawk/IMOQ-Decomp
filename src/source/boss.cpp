@@ -1241,6 +1241,18 @@ void ccBoss::DrawAfterImages()
     }
 }
 
+#if GAME >= 2
+/*
+================
+ccBoss::SetPreDrawAfterImageCB
+================
+*/
+void ccBoss::SetPreDrawAfterImageCB( void ( *cb )( ccAnm * ) )
+{
+    m_aiMngr.m_setPreDrawCB = cb;
+}
+#endif
+
 /*
 ================
 ccBoss::SetBlendTypeAfterImage

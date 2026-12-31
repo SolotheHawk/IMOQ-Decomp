@@ -21,3 +21,4 @@ main	0017a8a0	GetItemFlagIndex__12ccSaveDataExFi
 main	0017a9c0	ClearItemFlag__12ccSaveDataExFv
 main	0017aa20	SetItemFlag__12ccSaveDataExFii
 main	0017aab0	CheckItemFlag__12ccSaveDataExFii
+gcmn	00393d90	OnThinkFire__12ccBoss03LeafFv

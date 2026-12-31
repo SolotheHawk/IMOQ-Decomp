@@ -3426,7 +3426,7 @@ gcmn	00393630	300	source/boss03.cpp	game	DeadEffect	DeadEffect__12ccBoss03LeafFv
 gcmn	00393760	380	source/boss03.cpp	game	OnThinkDie	OnThinkDie__12ccBoss03LeafFv	0.89
 gcmn	003938e0	408	source/boss03.cpp	game	Init	Init__12ccBoss03LeafFv	0.96
 gcmn	00393a80	776	source/boss03.cpp	game	OnThinkDrop	OnThinkDrop__12ccBoss03LeafFv	0.96
-gcmn	00393d90	260	source/boss03.cpp	game	func_00393d90	func_00393d90	new
+gcmn	00393d90	260	source/boss03.cpp	game	OnThinkFire	OnThinkFire__12ccBoss03LeafFv	new
 gcmn	00393ea0	1704	source/boss03.cpp	game	OnThinkCountDown	OnThinkCountDown__12ccBoss03LeafFv	0.92
 gcmn	00394550	64	source/boss03.cpp	game	OnThinkDestroy	OnThinkDestroy__12ccBoss03LeafFv	0.93
 gcmn	00394590	128	source/boss03.cpp	game	OnExit	OnExit__12ccBoss03LeafFv	same

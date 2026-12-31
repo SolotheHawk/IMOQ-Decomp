@@ -71,6 +71,15 @@ void ccThBoss03( ccTscb *tscb )
 ccBoss03 *ccBoss03::s_boss;
 #endif
 
+#if GAME >= 2
+static int boss03EpitaphActTbl[28] =
+{
+    3, 2, 30, 10, 3, 2, 30, 4,
+    2, 30, 1, 2, 30, 3, 2, 30,
+    14, 6, 1500, 2, 30, 4, 2, 30,
+    1, 2, 30, -1,
+};
+#else
 static int boss03EpitaphActTbl[30] =
 {
     3, 2, 30, 10, 3, 2, 30, 4,
@@ -78,6 +87,7 @@ static int boss03EpitaphActTbl[30] =
     9, 3, 250, 6, 1500, 2, 30, 4,
     2, 30, 1, 2, 30, -1,
 };
+#endif
 
 static char *Boss03SlaveAnmTbl[24] =
 {
