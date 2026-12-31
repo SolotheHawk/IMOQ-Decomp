@@ -1363,6 +1363,13 @@ void ccBoss03::OnExitLeaf()
         }
         leaf++;
     }
+#if GAME >= 2
+    unk_5272c = 1;
+    if ( actNum == 30 )
+    {
+        ChangeAction( 0, 3, 4 );
+    }
+#else
     leaf = (ccBoss03Leaf *)slaveCtrl[0];
     for ( i = 0; i < 12; i++ )
     {
@@ -1370,6 +1377,7 @@ void ccBoss03::OnExitLeaf()
         leaf++;
     }
     ChangeAction( 26, 3, 4 );
+#endif
     m_bNoLeaf = 0;
 }
 
@@ -1765,8 +1773,10 @@ ccBoss03::OnThinkDie
 */
 void ccBoss03::OnThinkDie()
 {
+#if GAME < 2
     int fadeEnd;
 
+#endif
     switch ( actProccess )
     {
     case 0:
@@ -1774,7 +1784,9 @@ void ccBoss03::OnThinkDie()
         moveSpd = 0;
         ccVu0ClearVector( moveVector );
         m_effDead = BeginDeadEffect( 2500.0f, 2500.0f );
+#if GAME < 2
         m_animateDead.SetFade( 1.0f, 0, 30.0f );
+#endif
         actProccess++;
         break;
     case 1:
@@ -1788,12 +1800,16 @@ void ccBoss03::OnThinkDie()
         }
         break;
     case 2:
+#if GAME >= 2
+        OnExit();
+#else
         setTransparency = transparency = m_animateDead.m_transparency;
         fadeEnd = m_animateDead.AnimateFade();
         if ( fadeEnd )
         {
             OnExit();
         }
+#endif
         break;
     }
 }
