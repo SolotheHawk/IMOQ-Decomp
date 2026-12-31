@@ -35,3 +35,6 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   (SetPosX, SetPosY): the game reads msg[msgf] again between the loops. ccStrMsgEasy's constructor, destructor, SetMes, FadeOut, Ctrl, Disp
   are inline (names invented); strMsg1040 and strMsg1040p hold four lines each. Ruled out by variants: declaration orders and initialised
   declarations, a layer local, Init/Reset helpers, msgCnt = msgf = 0, a default case.
+- MATCH __sinit_mailtbl.cpp, __sinit_mailtblp.cpp: Mutation has 364 replies and 375 mails in each table. The image holds the rows; the
+  initializer copies each reply into its mail (oneRes, twoRes), and its copies name the rows. The overseas table's Infection rows differ in five
+  titles and one mail's place; MailTblp's in the puzzle mails' numbers and texts. Data is not compared by `port`.
