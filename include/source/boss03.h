@@ -183,7 +183,9 @@ public:
     void OnThinkLaser();
     void OnThinkDash();
     void OnThinkDie();
+#if GAME < 2
     void OnFireEnd();
+#endif
     int _GetLeafIndex( ccSubstSearchTbl *tbl );
     void OnThinkDestroyLeaf();
     ccBoss03();

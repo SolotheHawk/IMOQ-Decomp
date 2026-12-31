@@ -1244,6 +1244,7 @@ int ccBoss03::_GetLeafIndex( ccSubstSearchTbl *tbl )
     return -1;
 }
 
+#if GAME < 2
 /*
 ================
 ccBoss03::OnFireEnd
@@ -1275,6 +1276,7 @@ void ccBoss03::OnFireEnd()
     ccBossSkillDamage( this, targetPos, &newParam );
     ccSetBossBlurColor( bossBlur, 0x48808080 );
 }
+#endif
 
 
 /*
@@ -3074,10 +3076,33 @@ ccBoss03Leaf::OnThinkFire
 */
 void ccBoss03Leaf::OnThinkFire()
 {
+#if GAME >= 2
+    ccBoss03 *parent;
+    int i;
+    ccBoss03Leaf *leaf;
+#endif
+
     if ( anmStatus )
     {
         OnExit();
+#if GAME >= 2
+        // the damage is dealt by ccBoss03::OnThinkRise in this game
+        parent = (ccBoss03 *)master;
+        leaf = (ccBoss03Leaf *)parent->slaveCtrl[0];
+        for ( i = 0; i < 12; i++ )
+        {
+            if ( leaf->m_bDrop && leaf->CheckExit() == 0 )
+            {
+                return;
+            }
+            leaf++;
+        }
+        parent->m_bExplosion = 0;
+        parent->ChangeAction( 28, 3, 4 );
+        ccSetBossBlurColor( parent->bossBlur, 0x48808080 );
+#else
         ( (ccBoss03 *)master )->OnFireEnd();
+#endif
     }
 }
 
