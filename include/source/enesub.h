@@ -322,14 +322,13 @@ class ccPrimPart
 {   // size 0xd0
 public:
     void setAlphaPart( float rate );
-    // invented name: retail expands it in every colour loop of ccPrimRadiate::setColorRadiate
-    void setColorPart( unsigned int c0, unsigned int c1 )
+    // invented name: the two colours to the vertices in turn; retail calls it in every colour loop of
+    // ccPrimRadiate::setColorRadiate
+    void setVertColor()
     {
         ccPrimVert *lv;
         int j;
 
-        col0 = c0;
-        col1 = c1;
         for ( j = 0; j < 4; j++ )
         {
             lv = &vert[j];

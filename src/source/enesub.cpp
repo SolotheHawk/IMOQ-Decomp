@@ -627,7 +627,9 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
                 for ( i = 0; i < pnum; i++ )
                 {
                     lc = &partC[i];
-                    lc->setColorPart( col0, col0 );
+                    lc->col0 = col0;
+                    lc->col1 = col0;
+                    lc->setVertColor();
                 }
             }
             if ( part )
@@ -635,7 +637,9 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
                 for ( i = 0; i < pnum; i++ )
                 {
                     lc = &part[i];
-                    lc->setColorPart( col0, col1 );
+                    lc->col0 = col0;
+                    lc->col1 = col1;
+                    lc->setVertColor();
                 }
             }
         }
@@ -655,7 +659,9 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
                 for ( i = 0; i < pnum; i++ )
                 {
                     lc = &partC[i];
-                    lc->setColorPart( col0, col2 );
+                    lc->col0 = col0;
+                    lc->col1 = col2;
+                    lc->setVertColor();
                 }
             }
             if ( part )
@@ -663,7 +669,9 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
                 for ( i = 0; i < pnum; i++ )
                 {
                     lc = &part[i];
-                    lc->setColorPart( col2, col1 );
+                    lc->col0 = col2;
+                    lc->col1 = col1;
+                    lc->setVertColor();
                 }
             }
         }
@@ -675,7 +683,9 @@ void ccPrimRadiate::setColorRadiate( unsigned int col0, unsigned int col1 )
             for ( i = 0; i < pnum; i++ )
             {
                 lc = &part[i];
-                lc->setColorPart( col0, col1 );
+                lc->col0 = col0;
+                lc->col1 = col1;
+                lc->setVertColor();
             }
         }
     }
