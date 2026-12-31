@@ -181,14 +181,15 @@ void BreakMirror::Mbreak()
     float pos[4];
     float tes[4];
     float Mat[4][4];
-    unsigned char check;
-    int i;
-    float hi;
 
     sceVu0UnitMatrix( Mat );
     ccVu0ClearVector( pos );
     ccVu0ClearVector( tes );
     unsigned char Flg[60] = { 0 };
+    unsigned char check;
+    int i;
+    float hi;
+
     if ( SetPointFlg )
     {
         SlaveMaster->GetPosRot( &Nut_Pos, &Nut_Rot );

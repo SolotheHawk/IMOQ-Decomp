@@ -1224,13 +1224,13 @@ int ccSkillDamage( ccChar *attacker, float *tPos, int tType, ccSkillParam *skill
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    short damage;
-    float range;
-    int halfDmgFlag;
-    int result;
-    int rType;
     S *s;
     ccChar *cmnd;
+    int rType;
+    int result;
+    int halfDmgFlag;
+    float range;
+    short damage;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -1450,14 +1450,14 @@ int ccSkillRecovery( ccChar *creator, ccChar *target, int id, int param )
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    float range;
-    int recovery;
-    int result;
     S *s;
-    int tType;
-    int rType;
-    ccSkillParam *skillParam;
     ccChar *cmnd;
+    ccSkillParam *skillParam;
+    int recovery;
+    int rType;
+    int tType;
+    int result;
+    float range;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
@@ -1570,14 +1570,14 @@ int ccSkillRecovery( ccChar *creator, float *tPos, int id, int param )
         sceVu0FVECTOR pos0;
         sceVu0FVECTOR pos1;
     };
-    float range;
-    int recovery;
-    int result;
     S *s;
-    int tType;
-    int rType;
-    ccSkillParam *skillParam;
     ccChar *cmnd;
+    ccSkillParam *skillParam;
+    int recovery;
+    int rType;
+    int tType;
+    int result;
+    float range;
 
     s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
