@@ -247,17 +247,8 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
 {
     int index;
     int pattern;
-    // the debug info records an and a ccChar target; nothing reads them
-    short an = 0;
     int af;
-    int st;
-    ccChar *target = 0;
-    int id;
-    int n;
-    ccChar *chTbl[3];
-    int chNum;
-    int i;
-    ccChar *ch;
+    short an = 0; // the debug info records it; nothing reads it
 
     index = _index;
     pattern = _patTbl[index++];
@@ -274,6 +265,9 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
     switch ( pattern )
     {
     case 2:
+    {
+        int st;
+
         st = patTbl[index++];
         if ( st == -1 && checkPartyAnnihilation() == 0 )
         {
@@ -290,6 +284,7 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
             ChangeAction( 0, 1, 1 );
         }
         break;
+    }
     case 14:
         ChangeAction( 3, 3, 1 );
         break;
@@ -312,8 +307,19 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
     case 9:
     case 11:
     case 10:
+    {
+        ccChar *target;
+        int id;
+
         if ( pattern == 9 || pattern == 10 )
         {
+            int target;
+            int n;
+            ccChar *ch;
+            ccChar *chTbl[3];
+            int chNum;
+            int i;
+
             n = patTbl[index++];
             if ( n < 0 )
             {
@@ -332,8 +338,6 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
                     ExecPattern( 2, -1, 0, 0 );
                     break;
                 }
-                int target;
-
                 target = abs( ccRand() ) % chNum;
                 targetChar = chTbl[target];
             }
@@ -362,10 +366,12 @@ int ccBoss06::ExecPatternIndex( int *_patTbl, int _index )
         else
         {
             id = patTbl[index++];
-            ccItemSkillRequest( this, pattern == 9 ? targetChar : this, id, 1 );
+            target = pattern == 9 ? targetChar : this;
+            ccItemSkillRequest( this, target, id, 1 );
             ExecPattern( 2, -2, 0, 0 );
         }
         break;
+    }
     case 17:
         ChangeAction( 23, 3, 1 );
         break;

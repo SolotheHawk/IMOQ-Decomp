@@ -371,18 +371,10 @@ ccBoss04::ExecPatternIndex
 */
 int ccBoss04::ExecPatternIndex( int *patTbl, int index )
 {
-    int pattern;
-    // the debug info records an; nothing reads it
-    short an = 0;
-    int af;
     int _index;
-    int target;
-    int id;
-    int n;
-    ccChar *chTbl[3];
-    int chNum;
-    int i;
-    ccChar *ch;
+    int pattern;
+    int af;
+    short an = 0; // the debug info records it; nothing reads it
 
     _index = index;
     pattern = patTbl[index++];
@@ -409,8 +401,19 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
     case 9:
     case 11:
     case 10:
+    {
+        ccChar *target;
+        int id;
+
         if ( pattern == 9 || pattern == 10 )
         {
+            int target;
+            int n;
+            ccChar *ch;
+            ccChar *chTbl[3];
+            int chNum;
+            int i;
+
             target = patTbl[index++];
             if ( target < 0 )
             {
@@ -457,11 +460,12 @@ int ccBoss04::ExecPatternIndex( int *patTbl, int index )
         else
         {
             id = patTbl[index++];
-            ccItemSkillRequest( this, pattern == 9 ? targetChar : this, id,
-                                1 );
+            target = pattern == 9 ? targetChar : this;
+            ccItemSkillRequest( this, target, id, 1 );
             ExecPattern( 2, -2, 0, 0 );
         }
         break;
+    }
     case 1:
         if ( CheckEpitaph() )
         {
