@@ -1295,6 +1295,8 @@ void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
         {
             wordparam->weather = areaInfo->bgnum;
         }
+#if GAME < 2
+        // in the later games these areas have records of their own (SearchEventAreaInfo)
         if ( eventAreaNumber == 71
              && ( saveData->eventFlag[217] & ( (long)1 << 62 ) ) )
         {
@@ -1306,6 +1308,7 @@ void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
             wordparam->enemyOfs = 78;
             wordparam->itemOfs = 122;
         }
+#endif
     }
     wordparam->weather =
         LimitWeather( wordparam->fieldType, wordparam->weather );
