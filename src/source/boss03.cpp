@@ -1419,6 +1419,13 @@ void ccBoss03::OnThinkNeutral()
         ChangeAction( 31, 3, 4 );
         m_dmgCount = ( ccRand() & 0x1f ) + 50;
     }
+#if GAME >= 2
+    else if ( unk_5272c )
+    {
+        unk_5272c = 0;
+        ChangeAction( 26, 3, 4 );
+    }
+#endif
     else if ( m_bPrepareExplodeAll )
     {
         ChangeAction( 27, 3, 4 );
