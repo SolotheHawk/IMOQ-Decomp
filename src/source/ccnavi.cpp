@@ -222,6 +222,12 @@ ccNavi::~ccNavi()
     }
 }
 
+// invented name: the nearest landmark on a main line from a landmark
+static inline int ccNaviMainMark( int n )
+{
+    return abs( naviMapPtr[n].near[0] );
+}
+
 /*
 ================
 ccNavi::RouteSearchByMap
@@ -276,8 +282,8 @@ int ccNavi::RouteSearchByMap( float *start, float *goal )
             goto set;
         }
     }
-    slp = abs( naviMapPtr[smp].near[0] );
-    glp = abs( naviMapPtr[gmp].near[0] );
+    slp = ccNaviMainMark( smp );
+    glp = ccNaviMainMark( gmp );
     temp = route;
     temp = SetRouteP2M( temp, 254, smp );
     if ( smp != slp )
