@@ -69,7 +69,7 @@ ccGimBox::ccGimBox( ccEntry *ent )
     sceVu0CopyVector( dirc, lep->dirc );
     gimId = lep->id;
     SetBaseParam( ccGetGimmickParam( gimId ) );
-    bParam = base;
+    bParam = GetBaseParam();
     sceVu0CopyVector( bodyHit.pos, pos );
     bodyHit.radius = bParam->width;
     bodyHit.height = bParam->height / 2;
@@ -201,7 +201,7 @@ void ccGimBox::breakObject()
     float lpos[4];
 
     sceVu0CopyVector( lpos, pos );
-    bParam = base;
+    bParam = GetBaseParam();
     lpos[2] += bParam->height / 2;
     switch ( gimId )
     {
@@ -261,7 +261,7 @@ void ccGimBox::invokeTrap()
     }
     ccSeOn3D( 39, pos );
     sceVu0CopyVector( lpos, pos );
-    bParam = base;
+    bParam = GetBaseParam();
     lpos[2] += bParam->height / 2;
     switch ( gimId )
     {

@@ -93,7 +93,7 @@ ccGimFood::ccGimFood( ccEntry *ent )
     rollCnt = rollStab = rollDump = 0;
     ccVu0ClearVector( roll );
     perceive = 0;
-    bParam = base;
+    bParam = GetBaseParam();
     sceVu0CopyVector( bodyHit.pos, pos );
     bodyHit.radius = bParam->width;
     bodyHit.height = bParam->height / 2;

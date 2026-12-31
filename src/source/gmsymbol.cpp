@@ -206,7 +206,7 @@ ccGimSymbol::ccGimSymbol( ccEntry *ent )
     sceVu0CopyVector( dirc, lep->dirc );
     gimId = lep->id;
     SetBaseParam( ccGetGimmickParam( gimId ) );
-    bParam = base;
+    bParam = GetBaseParam();
     actNum = 0;
     skillID = symbolSkillTbl[ccRand() & 15];
     fireFlag = 0;
