@@ -688,20 +688,8 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
 {
     int _index;
     int pattern;
-    // the debug info records an, bAnm and a ccChar target; nothing reads
-    // them
-    short an = 0;
     int af;
-    int st;
-    int bAnm = 0;
-    ccChar *target = 0;
-    int id;
-    ccChar *lastChar;
-    int i;
-    ccChar *ch;
-    sceVu0FVECTOR tp;
-    sceVu0FMATRIX mat;
-    sceVu0FVECTOR offset;
+    short an = 0; // the debug info records it; nothing reads it
 
     _index = index;
     pattern = patTbl[index++];
@@ -718,6 +706,9 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
     switch ( pattern )
     {
     case 2:
+    {
+        int st;
+
         st = patTbl[index++];
         if ( st == -1 && checkPartyAnnihilation() == 0 )
         {
@@ -734,6 +725,7 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
             ChangeAction( 12, 3, 4 );
         }
         break;
+    }
     case 4:
         ChangeAction( 18, 3, 4 );
         break;
@@ -747,6 +739,11 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
         ChangeAction( 17, 3, 4 );
         break;
     case 6:
+    {
+        sceVu0FVECTOR tp;
+        sceVu0FMATRIX mat;
+        sceVu0FVECTOR offset;
+
         ccVu0ClearVector( offset );
         offset[0] = patTbl[index++];
         sceVu0UnitMatrix( mat );
@@ -759,6 +756,7 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
         sceVu0CopyVector( dashPrevPos, pos );
         ChangeAction( 7, 3, 1 );
         break;
+    }
     case 8:
         if ( !CheckEpitaph() )
         {
@@ -772,8 +770,8 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
     case 9:
     case 11:
     {
-        int id;
         int ttype;
+        int id;
 
         ttype = patTbl[index++];
         id = patTbl[index++];
@@ -792,6 +790,15 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
         break;
     }
     case 12:
+    {
+        // the debug info records target and bAnm; nothing reads them
+        ccChar *target = 0;
+        int id;
+        int bAnm = 0;
+        ccChar *ch;
+        ccChar *lastChar;
+        int i;
+
         id = patTbl[index++];
         lastChar = 0;
         for ( i = 0; i < 3; i++ )
@@ -816,6 +823,7 @@ int ccBoss::ExecPatternIndex( int *patTbl, int index )
         }
         ExecPattern( 2, -2, 0, 0 );
         break;
+    }
     default:
         if ( !CheckEpitaph() )
         {
