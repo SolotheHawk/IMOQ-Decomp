@@ -47,6 +47,7 @@ static void Func_str0880( ccTscb *tscb );
 static void Func_str0932( ccTscb *tscb );
 static void Func_str1041( ccTscb *tscb );
 static void Func_str1050( ccTscb *tscb );
+static void Func_str1070( ccTscb *tscb );
 static void Func_str1090( ccTscb *tscb );
 static void Func_str9903( ccTscb *tscb );
 static void Func_str9204( ccTscb *tscb );
@@ -89,6 +90,7 @@ static demoFuncTbl StreamDemoFuncTbl[] = {
     { "str0932", Func_str0932 },
     { "str1041", Func_str1041 },
     { "str1050", Func_str1050 },
+    { "str1070", Func_str1070 },
     { "str1090", Func_str1090 },
     { "str9903", Func_str9903 },
     { "str9204", Func_str9204 },
@@ -289,6 +291,38 @@ static Part1070Tbl part1070Tbl[10] = {
 };
 #endif
 
+
+#if GAME >= 2
+// the rocks of str1070
+static ccObjPartParam1070 param1070_1 = {
+    2900.0f, 1000.0f, -15.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 20.0f, 50.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 2048, 0, 300 }
+};
+static ccObjPartParam1070 param1070_1s = {
+    2900.0f, 1000.0f, -15.0f, 10.0f, 0.0f, 0.0f, 0.0f, 500.0f, 20.0f, 50.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 65536, 0, 1 }
+};
+static ccObjPartParam1070 param1070_2 = {
+    4000.0f, 2200.0f, 20.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f, 20.0f, 50.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 2048, 0, 200 }
+};
+static ccObjPartParam1070 param1070_2s = {
+    4000.0f, 2200.0f, 20.0f, 10.0f, 0.0f, 0.0f, 0.0f, 500.0f, 20.0f, 50.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 65536, 0, 1 }
+};
+static ccObjPartParam1070 param1070_4 = {
+    3000.0f, 2000.0f, 120.0f, 120.0f, 0.0f, 1.0f, 500.0f, 1000.0f, 20.0f, 50.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 3072, 0, 200 }
+};
+static ccObjPartParam1070 param1070_4s = {
+    3000.0f, 2000.0f, 150.0f, 120.0f, 0.0f, 1.0f, 1000.0f, 2000.0f, 20.0f, 50.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 65536, 0, 1 }
+};
+static ccObjPartParam1070 param1070_5 = {
+    1000.0f, 4000.0f, 15.0f, 200.0f, 0.0f, 1.0f, 0.0f, 3000.0f, 10.0f, 30.0f,
+    1.0f, 5.0f, 2.0f, 10.0f, { 262144, 0, 1 }
+};
+#endif
 int eventMsg = -2;
 static int vecWorkCnt;
 static ccTscb *eventExTscb;
@@ -3594,6 +3628,128 @@ int ccObjPartCreate1070::Ctrl()
 }
 #endif
 
+
+#if GAME >= 2
+/*
+================
+Func_str1070
+================
+*/
+static void Func_str1070( ccTscb *tscb )
+{
+    ccStream *ccs;
+    ccStrEffectCtrl *ectrl;
+    ccRasterNoizeSDM_sc *rn;
+    ccScFade_sc *fd;
+    ccBufferSampling_sc *bs;
+    ccBufferReverce_sc *br;
+    ccBufferShade_sc *sd;
+    ccStream *ccse;
+    ccObjChunk *objChunk[6];
+
+    ccs = (ccStream *)tscb->GetParam( 0 );
+    ectrl = new ccStrEffectCtrl( ccs );
+    rn = ectrl->rn;
+    fd = ectrl->fd;
+    bs = ectrl->bs;
+    br = ectrl->br;
+    sd = ectrl->sd;
+    ccse = ccGetStreamCcs( "str1070e" );
+    char *objChunkName[6] = {
+        "OBJ_xpart00", "OBJ_xpart01", "OBJ_xpart02",
+        "OBJ_xpart03", "OBJ_xpart04", "OBJ_xpart05"
+    };
+    int i;
+    for ( i = 0; i < 6; i++ )
+    {
+        objChunk[i] = (ccObjChunk *)ccse->GetChunkAdrsF( objChunkName[i], 0 );
+    }
+    ccStrPartGrp *part = new ccStrPartGrp;
+    while ( !tscb->param[1] && ( ccs->state & 0x40 ) )
+    {
+        switch ( ccs->frameNow )
+        {
+        case 260:
+            part->Clear();
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_1s );
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_1 );
+            break;
+        case 261:
+            sd->Start( 64, 500.0f, 2.0f, 7, 2 );
+            break;
+        case 411:
+            part->Clear();
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_2s );
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_2 );
+            break;
+        case 505:
+            sd->Start( 80, 3100.0f, 1.0f, 7, 1 );
+            part->Clear();
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_4s );
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_4 );
+            break;
+        case 636:
+            sd->Start( 64, 2500.0f, 2.0f, 8, 2 );
+            part->Clear();
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_4s );
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_4 );
+            break;
+        case 781:
+            sd->Start( 80, 8500.0f, 1.3f, 8, 2 );
+            part->Clear();
+            ccObjPartCreate1070::Create( part, objChunk, 0, &param1070_5 );
+            break;
+        case 932:
+            sd->Stop();
+            break;
+        }
+        ccAnmNote *eventExNote;
+        unsigned int eventExNoteParam;
+        while ( ( eventExNote = ccGetEventExNote( eventExNoteParam ) ) != 0 )
+        {
+            unsigned int tim;
+            switch ( eventExNoteParam )
+            {
+            case 1:
+                rn->Start();
+                break;
+            case 2:
+                rn->Stop();
+                break;
+            case 3:
+                br->Start();
+                break;
+            case 4:
+                br->Stop();
+                break;
+            case 5:
+            case 15:
+            case 25:
+                bs->Reflex( 1.01f, 0x40808080 );
+                bs->SetFadeOut( 10 );
+                break;
+            case 6:
+            case 16:
+            case 26:
+                bs->StartFadeOut();
+                break;
+            case 899:
+                tim = ccs->GetFrameEnd() - ccs->GetFrameNow();
+                fd->Fade( tim, 0, 0x80000000 );
+                break;
+            }
+        }
+        ccLayer::active = ccs->defaultLayer;
+        part->Ctrl();
+        ectrl->Exec();
+        tscb->Breath( 1 );
+    }
+    tscb->Breath( 1 );
+    delete part;
+    delete ectrl;
+    ccDeleteThread( tscb );
+}
+#endif
 /*
 ================
 ccInitStreamDemoThread
