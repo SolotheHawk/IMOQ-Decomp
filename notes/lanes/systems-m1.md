@@ -21,3 +21,12 @@ Also closed: GetWordParamFromEvCode, IsProtectArea, ShowMap, SetActiveLayer (cas
   it, invented name; compiled object is word for word the image's function). Its one caller is at gcmn 0x5f5fb8.
 - DeleteEvent deletes an event map Vol. 3 does not have (area 126, Mutation): class `EVENTAREA08` (invented name) is
   declared in world_man.cpp. Its unit (gcmn 0x416f00 constructor, 0x416fc0 destructor, 0x417030) is in no source file of ours.
+
+## sndlib: Mutation refuses a sound whose first byte (progNo) is negative
+ccSeOn, ccSeOnNote, ccSeOn3D, ccSeOn3DLoop (returns -1), ccSeOn3DNote return early; ccEvVoiceStop returns when
+`ccSnd->pgRaceFlag` (0x13a); ccLoadFLStart and ccLoadResourceFL call ccEvVoiceStop when ccSnd exists. PCStep/SetParamPC/
+SetParamInu play nothing for code 202. All matched except ccSeOn (3 words), ccSeOnNote (3), ccSndEvRequest (6): where
+no call separates the test from the message, the image reuses the loaded byte and sign-extends it again (`dsll32 24;
+dsra32`); ours reuses it directly. Outbreak matches ccSeOn with the source as it is. Ruled out (variants): `char` local,
+getter in SETBL, inline helpers for the message without an `int` value. The only exact spelling found is an `int progNo`
+local with `(char)progNo` at the use (an invented local and a steering cast: not taken).
