@@ -96,21 +96,21 @@ void ccEvent::Init()
     enablePhase = -1;
     for ( i = 0; i < 16; i++ )
     {
-        ccEvEntry *ent = &entry[i];
+        ccEvEntry *ent = GetEntry( i );
         ent->type = -1;
         ent->code = -1;
         ent->marker = -1;
     }
     for ( i = 0; i < 16; i++ )
     {
-        ccEvEntryMc *ent = &entryMc[i];
+        ccEvEntryMc *ent = GetEntryMc( i );
         ent->type = -1;
         ent->code = -1;
         ent->marker = -1;
     }
     for ( i = 0; i < 16; i++ )
     {
-        ccEvTarget *t = &target[i];
+        ccEvTarget *t = GetTarget( i );
         t->type = -1;
         t->code = -1;
     }
@@ -6379,7 +6379,7 @@ int ccEvent::AddTarget( ccEvTarget *e )
 
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvTarget *t = &target[i];
+        ccEvTarget *t = GetTarget( i );
         if ( t->type == e->type && t->code == e->code )
         {
             return ret;
@@ -6387,7 +6387,7 @@ int ccEvent::AddTarget( ccEvTarget *e )
     }
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvTarget *t = &target[i];
+        ccEvTarget *t = GetTarget( i );
         if ( t->type == -1 )
         {
             t->type = e->type;
@@ -6408,7 +6408,7 @@ void ccEvent::DelTarget( ccEvTarget *e )
 {
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvTarget *t = &target[i];
+        ccEvTarget *t = GetTarget( i );
         if ( t->type == e->type && t->code == e->code )
         {
             t->type = -1;
@@ -6429,7 +6429,7 @@ int ccEvent::AddEntry( ccEvEntry *e )
 
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvEntry *ent = &entry[i];
+        ccEvEntry *ent = GetEntry( i );
         if ( ent->type == -1 )
         {
             ent->type = e->type;
@@ -6454,7 +6454,7 @@ int ccEvent::AddEntryMc( ccEvEntryMc *e )
 
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvEntryMc *ent = &entryMc[i];
+        ccEvEntryMc *ent = GetEntryMc( i );
         if ( ent->type == -1 )
         {
             ent->type = e->type;
@@ -6477,7 +6477,7 @@ void ccEvent::AddAreaCode( ccEvAreaCode *e )
 {
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvAreaCode *ac = &areaCode[i];
+        ccEvAreaCode *ac = GetAreaCode( i );
         if ( ac->code == e->code && ac->except == e->except )
         {
             return;
@@ -6485,7 +6485,7 @@ void ccEvent::AddAreaCode( ccEvAreaCode *e )
     }
     for ( int i = 0; i < 16; i++ )
     {
-        ccEvAreaCode *ac = &areaCode[i];
+        ccEvAreaCode *ac = GetAreaCode( i );
         if ( ac->code < 0 )
         {
             ac->code = e->code;
