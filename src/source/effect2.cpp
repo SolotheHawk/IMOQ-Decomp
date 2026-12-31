@@ -862,7 +862,7 @@ void ccFallElement::Main()
                         int tType;
                         int ID;
 
-                        creator = m_skillPtr->creator;
+                        creator = m_skillPtr->GetCreator();
                         sceVu0CopyVector( tPos, m_skillPtr->tPos );
                         tType = m_skillPtr->tType;
                         ID = m_skillPtr->ID;
@@ -1089,7 +1089,7 @@ void ccThunderFallElement::Main()
     {
         if ( ccSkillEntryCheck( m_skillPtr ) )
         {
-            ccChar *creator = m_skillPtr->creator;
+            ccChar *creator = m_skillPtr->GetCreator();
             float tPos[4];
 
             sceVu0CopyVector( tPos, m_skillPtr->tPos );
@@ -7110,7 +7110,7 @@ void ccTornadeElement::Main()
     if ( ccSkillEntryCheck( m_skillPtr ) )
     {
         sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
-        if ( !ccCheckTarget( m_skillPtr->creator ) )
+        if ( !ccCheckTarget( m_skillPtr->GetCreator() ) )
         {
             m_delFlag = 1;
             return;
@@ -7275,8 +7275,8 @@ void ccTornadeElement::_Level4()
     creator = 0;
     if ( ccSkillEntryCheck( m_skillPtr ) )
     {
-        target = m_skillPtr->target;
-        creator = m_skillPtr->creator;
+        target = m_skillPtr->GetTarget();
+        creator = m_skillPtr->GetCreator();
     }
     sceVu0CopyVector( tPos, m_tPos );
     ccTransPosW2P( tPosP, tPos );
