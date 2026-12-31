@@ -2099,15 +2099,25 @@ void ccBoss04::OnThinkMagic()
             ccVu0ClearVector( offset );
             offset[0] = 1000.0f;
             OnMagicCamera( vp, d, offset, 3 );
+#if GAME >= 2
+            {
+                int tbl[4] = { 227, 219, 203, 259 };
+
+                m_skillID = tbl[abs( ccSys->count & 3 )];
+            }
+            ccOnSkillCinemaMode( m_skillID );
+#endif
             actProccess++;
         }
         break;
     case 1:
         if ( cnt == 60 )
         {
+#if GAME < 2
             int tbl[4] = { 227, 219, 203, 259 };
 
             m_skillID = tbl[abs( ccSys->count & 3 )];
+#endif
             ccItemSkillRequest( this, targetChar, m_skillID, 1 );
             actCount = 0;
             actProccess++;
