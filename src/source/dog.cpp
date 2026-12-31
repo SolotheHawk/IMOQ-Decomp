@@ -272,7 +272,6 @@ void ccDog::move()
     unsigned short deg0;
     unsigned short deg1;
 
-
     ds = ccGetDist3D( pos, nextPos );
     deg = ccGetDirc( pos, nextPos );
     deg0 = RAD2DEG( dirc[2] );

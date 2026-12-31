@@ -1268,7 +1268,7 @@ int viBufGetTs( ViBuf *f, TimeStamp *ts )
     return 1;
 }
 
-// invented name (the SDK sample's): sets up the video stream's ring buffer
+// invented name (as Sony's mpeg sample is remembered to call it; not checked): sets up the video stream's ring buffer
 static inline void viBufCreate( ViBuf *f, u_long128 *data, u_long128 *tag, int n, TimeStamp *ts, int n_ts )
 {
     f->data = data;
@@ -1321,7 +1321,7 @@ void videoDecBeginPut( VideoDec *vd, unsigned char * *ptr0, int *len0, unsigned 
     viBufBeginPut( &vd->vibuf, ptr0, len0, ptr1, len1 );
 }
 
-// invented name (the SDK sample's): counts the bytes put into the ring
+// invented name (as Sony's mpeg sample is remembered to call it; not checked): counts the bytes put into the ring
 static inline void viBufEndPut( ViBuf *f, int size )
 {
     WaitSema( f->sema );
@@ -1350,7 +1350,7 @@ void videoDecReset( VideoDec *vd )
     vd->state = 0;
 }
 
-// invented name (the SDK sample's): stops the DMA of the ring and frees it
+// invented name (as Sony's mpeg sample is remembered to call it; not checked): stops the DMA of the ring and frees it
 static inline void viBufDelete( ViBuf *f )
 {
     setD4Chcr( 5 );
@@ -1660,7 +1660,7 @@ void audioDecStart( AudioDec *ad )
     ad->state = 2;
 }
 
-// invented name (the SDK sample's): stops the sound, keeping its place
+// invented name (as Sony's mpeg sample is remembered to call it; not checked): stops the sound, keeping its place
 static inline void audioDecPause( AudioDec *ad )
 {
     ad->state = 3;

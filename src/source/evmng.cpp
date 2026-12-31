@@ -1,5 +1,4 @@
 // evmng.cpp -- the event system: scripted scenes, their conditions, and what they register
-
 #include <math.h>
 #include "source/evmng.h"
 #include "source/NameEntry.h"
@@ -6706,7 +6705,6 @@ ccEvent::CamCtrl
 */
 void ccEvent::CamCtrl()
 {
-
     if ( cam.vpCtrl == 8 )
     {
         CamzCtrl();

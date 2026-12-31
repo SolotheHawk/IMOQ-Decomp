@@ -3258,8 +3258,6 @@ void ccSkill::UpheavalSystem()
     }
     if ( ( level < 3 && count == TC1 + HIT ) || ( level == 2 && count == TC2 + HIT ) )
     {
-
-
         ccSkillDamage2( creator, target, tPos, tType, acFlag, ID );
         ccSeOn3DNote( 56, tPos, 67 );
         if ( checkCameraShakeRange( tPos ) )

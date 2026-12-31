@@ -30,7 +30,6 @@
 
 #include <string.h>
 
-
 // invented name: opens an information window of one line (retail loads the line before the message)
 static inline void ccOpenInfoLine( char *line )
 {
@@ -42,7 +41,6 @@ static inline void ccOpenInfoLines( char *m0, char *m1, char *m2 )
 {
     ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
 }
-
 
 static void ccEpitaphMsg( char **estr0, int mn );
 
