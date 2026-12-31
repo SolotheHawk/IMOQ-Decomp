@@ -266,15 +266,19 @@ void FOBJECT2::Draw()
         float local_world[4][4];
         ccDrawModelParam param;
     };
-    S *s;
-    float tmp[4];
+    float x;
+    float y;
     float l;
+    float tmp[4];
+    S *s;
 
     sceVu0CopyVector( tmp, wp );
     ccTransPosW2P( lp, tmp );
     ccTransPosP2W( tmp, lp );
     disp = 1;
-    l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+    x = lp[0] * lp[0];
+    y = lp[1] * lp[1];
+    l = sqrt( x + y );
     if ( l > 9600.0f )
     {
         if ( clump )

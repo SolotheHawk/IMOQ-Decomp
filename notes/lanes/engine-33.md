@@ -100,3 +100,18 @@ One entry per conclusion: function, conclusion, evidence and commit, ruled out b
   `&top[i]`.
 - libhit _ccHitCheckLM: a `while` (retail's lines). `mhit` is recorded in `v0`: an inline for the list's head or for the next element each
   clears it, and nothing tells which one: open.
+
+## libcc3d.cpp, shadow.cpp, sprite.cpp
+- Helpers of ours that retail's lines show written out in place, removed: DuplicateMaterial (ccMmat::Duplicate, with `data` set in the `if` that
+  tests the member: five records), UpdateDirc, GetInvertMatrix (Direct, Spot, Omni), ChangeClut, ccSetScissor (its two depths are an array kept in registers,
+  which leaves no record), `ccSprite::GetLayer` (four sites: `l = layer; if ( !l ) { l = ccLayer::GetActive(); }`, three lines of retail; the
+  record of `l` comes from `GetActive()`).
+- Helpers restored (invented): `ccMaterial::GetTexChunk()`; `ccDrawModelParam::SetModel( m )` and `SetMmat( m, n )` (four and ten stores on one line each);
+  `SetDrawModelParam` (sysdrawenv.h) at six sites, with a fog argument; `ccShadowSubIVector` (five sites); `d[3] = 1` belongs to `ccShadowCross`.
+- `layer->GetWork( size )`, not `packetCtrl.GetWork`: record of `pk` in TransFrameBuffer; used at every such site of the three units.
+- ccObj::Draw has the same eight stores on one line, but the common inline with a flag for the primitive is 19 unpaired (the primitive is worked out
+  first): written out.
+- FOBJECT2::Draw: `x`, `y` hold the squares (records; Vol. 2 too). Plain copies are 2 unpaired.
+- ccSetFogBlendColor: the tests read `ccDrawEnv::active` anew. ccSetColor: its locals belong to two inner blocks.
+- Open: `bf` in ccModel::Draw (`v0`): `else bf = 2` 3 words, `int bf = 2` 4 words.
+- Left: DuplicateBbox (its local is in no record, so it was a helper; its lines are only a body in the same file), wrapped arguments, macros of assembly.

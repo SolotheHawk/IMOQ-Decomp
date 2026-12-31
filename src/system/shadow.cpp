@@ -26,10 +26,6 @@
 #define SCE_GS_SET_SCISSOR( x0, x1, y0, y1 ) \
     ( (unsigned long)( x0 ) | ( (unsigned long)( x1 ) << 16 ) | ( (unsigned long)( y0 ) << 32 ) \
         | ( (unsigned long)( y1 ) << 48 ) )
-#define SCE_GS_SET_PRIM( prim, iip, tme, fge, abe, aa1, fst, ctxt, fix ) \
-    ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
-        | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
-        | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
 #define SCE_GS_SET_XYZ( x, y, z ) \
     ( (unsigned long)( x ) | ( (unsigned long)( y ) << 16 ) | ( (unsigned long)( z ) << 32 ) )
 #define SCE_GS_SET_UV( u, v ) ( (unsigned long)( u ) | ( (unsigned long)( v ) << 16 ) )
@@ -72,6 +68,7 @@ static inline void ccShadowCross( int *d, const int *a, const int *b )
     d[0] = x;
     d[1] = y;
     d[2] = z;
+    d[3] = 1;
 }
 
 // invented name: copies an integer vector
@@ -81,6 +78,15 @@ static inline void ccShadowCopyIVector( int *d, const int *s )
     d[1] = s[1];
     d[2] = s[2];
     d[3] = s[3];
+}
+
+// invented name: the difference of two integer vectors
+static inline void ccShadowSubIVector( int *d, const int *a, const int *b )
+{
+    d[0] = a[0] - b[0];
+    d[1] = a[1] - b[1];
+    d[2] = a[2] - b[2];
+    d[3] = a[3] - b[3];
 }
 
 // invented name: a shadow vertex as an integer vector with w = 1
@@ -115,21 +121,10 @@ static int SetShadowNormal2( Spad00 *s )
     int i;
     float f;
 
-    // written out, not -=, which loads the operands in the other order
-    s->iv2[0] = s->iv2[0] - s->iv1[0];
-    s->iv2[1] = s->iv2[1] - s->iv1[1];
-    s->iv2[2] = s->iv2[2] - s->iv1[2];
-    s->iv2[3] = s->iv2[3] - s->iv1[3];
-    s->iv3[0] = s->iv3[0] - s->iv1[0];
-    s->iv3[1] = s->iv3[1] - s->iv1[1];
-    s->iv3[2] = s->iv3[2] - s->iv1[2];
-    s->iv3[3] = s->iv3[3] - s->iv1[3];
-    s->in[0] = s->iv2[0] - s->iv3[0];
-    s->in[1] = s->iv2[1] - s->iv3[1];
-    s->in[2] = s->iv2[2] - s->iv3[2];
-    s->in[3] = s->iv2[3] - s->iv3[3];
+    ccShadowSubIVector( s->iv2, s->iv2, s->iv1 );
+    ccShadowSubIVector( s->iv3, s->iv3, s->iv1 );
+    ccShadowSubIVector( s->in, s->iv2, s->iv3 );
     ccShadowCross( s->in, s->in, s->iv3 );
-    s->in[3] = 1;
     sceVu0ITOF0Vector( s->v1, s->in );
     sceVu0Normalize( s->v1, s->v1 );
     for ( i = 0; i < s->nNum; i++ )
@@ -161,14 +156,8 @@ static void SetShadowWork2( Spad00 *s, int nNum, ccChunkIndex * )
     ccShadowGetVertex( s->iv1, &s->vTbl[s->id1] );
     ccShadowGetVertex( s->iv2, &s->vTbl[s->id2] );
     ccShadowGetVertex( s->iv3, &s->vTbl[s->id3] );
-    s->iv2[0] = s->iv2[0] - s->iv1[0];
-    s->iv2[1] = s->iv2[1] - s->iv1[1];
-    s->iv2[2] = s->iv2[2] - s->iv1[2];
-    s->iv2[3] = s->iv2[3] - s->iv1[3];
-    s->iv3[0] = s->iv3[0] - s->iv1[0];
-    s->iv3[1] = s->iv3[1] - s->iv1[1];
-    s->iv3[2] = s->iv3[2] - s->iv1[2];
-    s->iv3[3] = s->iv3[3] - s->iv1[3];
+    ccShadowSubIVector( s->iv2, s->iv2, s->iv1 );
+    ccShadowSubIVector( s->iv3, s->iv3, s->iv1 );
     for ( i = 0; i < s->wNum; i++ )
     {
         if ( s->wTbl[i].flag == 0 && s->id1 == s->wTbl[i].id2 && s->id2 == s->wTbl[i].id1 )
@@ -617,7 +606,8 @@ void ccShadowModel::Draw( ccDrawModelParam *param )
             break;
         }
         sceVu0OuterProduct( s->n, ( *param->local_world )[0], ( *param->local_world )[1] );
-        if ( sceVu0InnerProduct( s->n, ( *param->local_world )[2] ) < 0.0f )
+        f = sceVu0InnerProduct( s->n, ( *param->local_world )[2] );
+        if ( f < 0.0f )
         {
             s->color2 = s->color0;
             s->color0 = s->color1;
@@ -692,7 +682,7 @@ void ccShadowPacket::SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, sho
     short h;
     short tbw0;
 
-    pk = (gss_Packet *)layer->packetCtrl.GetWork( sizeof( gss_Packet ) );
+    pk = (gss_Packet *)layer->GetWork( sizeof( gss_Packet ) );
     if ( pk )
     {
         layer->AddWork( pk, sizeof( gss_Packet ) );
@@ -739,15 +729,15 @@ TransFrameBuffer
 static void TransFrameBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char tw, unsigned char th,
                               unsigned int flag, unsigned int mask )
 {
+    tfb_Packet *pk;
     int wpos[4];
     int spos[4];
     short sbp0;
     short spsm;
     short sbw0;
     short h;
-    tfb_Packet *pk;
 
-    pk = (tfb_Packet *)layer->packetCtrl.GetWork( sizeof( tfb_Packet ) + sizeof( tfb_Gif01 ) );
+    pk = (tfb_Packet *)layer->GetWork( sizeof( tfb_Packet ) + sizeof( tfb_Gif01 ) );
     if ( pk )
     {
         layer->AddWork( pk, sizeof( tfb_Packet ) + sizeof( tfb_Gif01 ) );
@@ -822,7 +812,7 @@ static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char
     short h;
     short tbw0;
 
-    pk = (ftb_Packet *)layer->packetCtrl.GetWork( sizeof( ftb_Packet ) );
+    pk = (ftb_Packet *)layer->GetWork( sizeof( ftb_Packet ) );
     if ( pk )
     {
         layer->AddWork( pk, sizeof( ftb_Packet ) );
@@ -1175,9 +1165,12 @@ ccShadowPacketList *ccShadowPacket::GetPacketList( int alpha )
         return plistRoot;
     }
     ptbl = ptbl2->next;
-    if ( ptbl && ptbl->alpha - alpha > alpha - ptbl2->alpha )
+    if ( ptbl )
     {
-        return ptbl;
+        if ( ptbl->alpha - alpha > alpha - ptbl2->alpha )
+        {
+            return ptbl;
+        }
     }
     return ptbl2;
 }

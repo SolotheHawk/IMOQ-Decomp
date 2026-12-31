@@ -65,23 +65,6 @@ struct S
 
 /*
 ================
-ccSprite::GetLayer
-================
-*/
-inline ccLayer *ccSprite::GetLayer()
-{
-    ccLayer *l;
-
-    l = layer;
-    if ( l == 0 )
-    {
-        l = ccLayer::GetActive();
-    }
-    return l;
-}
-
-/*
-================
 ccSprite::GetPacket
 ================
 */
@@ -90,10 +73,14 @@ inline ccDma *ccSprite::GetPacket()
     ccDma *p;
     ccLayer *l;
 
-    l = GetLayer();
+    l = layer;
+    if ( !l )
+    {
+        l = ccLayer::GetActive();
+    }
     if ( packet == 0 )
     {
-        packet = (ccDma *)l->packetCtrl.GetWork( packetSize * 16 + 144 );
+        packet = (ccDma *)l->GetWork( packetSize * 16 + 144 );
         if ( packet == 0 )
         {
             return 0;
@@ -243,7 +230,11 @@ void ccSprite::SendPacket()
     {
         return;
     }
-    l = GetLayer();
+    l = layer;
+    if ( !l )
+    {
+        l = ccLayer::GetActive();
+    }
     if ( packetNum && packet )
     {
         p = packet + 9;
@@ -324,7 +315,11 @@ void ccSprite::MakePacketStr( char *str, int t )
     {
         return;
     }
-    l = GetLayer();
+    l = layer;
+    if ( !l )
+    {
+        l = ccLayer::GetActive();
+    }
     p = GetPacket();
     if ( p == 0 )
     {
@@ -817,16 +812,23 @@ void ccSprite::Trans()
 {
     ccLayer *l;
 
-    l = GetLayer();
+    l = layer;
+    if ( !l )
+    {
+        l = ccLayer::GetActive();
+    }
     if ( texChunk )
     {
         if ( texChunk->bltData )
         {
             texChunk->bltData->SendUnlocked( l, texChunk->mipmap + 1 );
         }
-        if ( clutChunk && clutChunk->bltData )
+        if ( clutChunk )
         {
-            clutChunk->bltData->SendUnlocked( l );
+            if ( clutChunk->bltData )
+            {
+                clutChunk->bltData->SendUnlocked( l );
+            }
         }
     }
     else if ( bltGrp )

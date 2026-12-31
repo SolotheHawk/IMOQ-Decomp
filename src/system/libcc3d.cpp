@@ -85,12 +85,6 @@
 #define CC_DRAW_MODEL       0x01
 #define CC_DRAW_SHADOW      0x02
 
-#define SCE_GS_SET_PRIM( prim, iip, tme, fge, abe, aa1, fst, ctxt, fix ) \
-    ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
-        | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
-        | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
-#define SCE_GS_PRIM_TRISTRIP    4
-
 // invented names: the CCS chunk type tags
 #define CC_CCS_CLUMP    0x900
 #define CC_CCS_OBJECT   0x100
@@ -530,8 +524,8 @@ ccTexChunk::SetBuffAdrs
 */
 void ccTexChunk::SetBuffAdrs( short *buffAdrs )
 {
-    unsigned short w;
     unsigned int i;
+    unsigned short w;
 
     if ( bltData )
     {
@@ -1437,13 +1431,6 @@ void ccSetColor( float *vec, unsigned int col, float rate )
         int col[4];
         float fcol[4];
     };
-    int i;
-    float p3;
-    float p2;
-    float p1;
-    float s;
-    float v;
-    float h;
 
     if ( ( col >> 24 ) == 0 )
     {
@@ -1465,7 +1452,16 @@ void ccSetColor( float *vec, unsigned int col, float rate )
     }
     else
     {
-        i = ( col & 0xff ) * 6;
+        float h;
+        float s;
+        float v;
+        float p1;
+        float p2;
+        float p3;
+        int i;
+
+        i = col & 0xff;
+        i *= 6;
         h = i & 0xff;
         s = ( col >> 8 ) & 0xff;
         v = ( col >> 16 ) & 0xff;
@@ -1679,22 +1675,6 @@ void ccDistantLight::Init( ccLightChunk * )
 
 /*
 ================
-ccDistantLight::UpdateDirc
-================
-*/
-// in the unit and not in libcc3d.h, which cannot include lightVector's header
-inline void ccDistantLight::UpdateDirc()
-{
-    if ( matCalcSW )
-    {
-        UpdateLWMatrix();
-        sceVu0ApplyMatrix( dirc, lwMatrix, lightVector );
-        matCalcSW = 0;
-    }
-}
-
-/*
-================
 ccDistantLight::CheckRange
 ================
 */
@@ -1704,7 +1684,12 @@ int ccDistantLight::CheckRange( ccLightSetInfo *setInfo, float * )
     {
         return 0;
     }
-    UpdateDirc();
+    if ( matCalcSW )
+    {
+        UpdateLWMatrix();
+        sceVu0ApplyMatrix( dirc, lwMatrix, lightVector );
+        matCalcSW = 0;
+    }
     sceVu0CopyVector( setInfo->normal, dirc );
     sceVu0ScaleVector( setInfo->color, color, intensity );
     return 1;
@@ -1717,7 +1702,12 @@ ccDistantLight::GetDirc
 */
 void ccDistantLight::GetDirc( float *d )
 {
-    UpdateDirc();
+    if ( matCalcSW )
+    {
+        UpdateLWMatrix();
+        sceVu0ApplyMatrix( dirc, lwMatrix, lightVector );
+        matCalcSW = 0;
+    }
     sceVu0CopyVector( d, dirc );
 }
 
@@ -1763,20 +1753,6 @@ inline void ccDirectLight::UpdateInvertMatrix()
 
 /*
 ================
-float
-================
-*/
-inline float (*ccDirectLight::GetInvertMatrix())[4]
-{
-    if ( matCalcSW )
-    {
-        UpdateInvertMatrix();
-    }
-    return invertMatrix;
-}
-
-/*
-================
 ccDirectLight::CheckRange
 ================
 */
@@ -1786,15 +1762,20 @@ int ccDirectLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
     {
         float v[4];
     };
-    float rr;
-    float v;
 
     if ( intensity <= CC_LIGHT_MIN_INTENSITY )
     {
         return 0;
     }
     S *s = (S *)ccSpadAlloc( sizeof( S ) );
-    sceVu0ApplyMatrix( s->v, GetInvertMatrix(), checkPos );
+    float rr;
+    float v;
+
+    if ( matCalcSW )
+    {
+        UpdateInvertMatrix();
+    }
+    sceVu0ApplyMatrix( s->v, invertMatrix, checkPos );
     s->v[2] = -s->v[2];
     if ( s->v[2] < 0.0f )
     {
@@ -1878,20 +1859,6 @@ inline void ccSpotLight::UpdateInvertMatrix()
 
 /*
 ================
-float
-================
-*/
-inline float (*ccSpotLight::GetInvertMatrix())[4]
-{
-    if ( matCalcSW )
-    {
-        UpdateInvertMatrix();
-    }
-    return invertMatrix;
-}
-
-/*
-================
 ccSpotLight::CheckRange
 ================
 */
@@ -1901,17 +1868,22 @@ int ccSpotLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
     {
         float v[4];
     };
-    float r;
-    float fallOffR;
-    float v;
-    float hotSpotR;
 
     if ( intensity <= CC_LIGHT_MIN_INTENSITY )
     {
         return 0;
     }
     S *s = (S *)ccSpadAlloc( sizeof( S ) );
-    sceVu0ApplyMatrix( s->v, GetInvertMatrix(), checkPos );
+    float r;
+    float fallOffR;
+    float v;
+    float hotSpotR;
+
+    if ( matCalcSW )
+    {
+        UpdateInvertMatrix();
+    }
+    sceVu0ApplyMatrix( s->v, invertMatrix, checkPos );
     s->v[2] = -s->v[2];
     if ( s->v[2] < 0.0f )
     {
@@ -1979,15 +1951,20 @@ int ccOmniLight::CheckRange( ccLightSetInfo *setInfo, float *checkPos )
         float v[4];
         float sq[4];
     };
-    float v;
-    float r;
 
     if ( intensity <= CC_LIGHT_MIN_INTENSITY )
     {
         return 0;
     }
     S *s = (S *)ccSpadAlloc( sizeof( S ) );
-    sceVu0SubVector( s->v, checkPos, GetLWMatrix()[3] );
+    float v;
+    float r;
+
+    if ( matCalcSW )
+    {
+        UpdateLWMatrix();
+    }
+    sceVu0SubVector( s->v, checkPos, lwMatrix[3] );
     sceVu0MulVector( s->sq, s->v, s->v );
     r = s->sq[0] + s->sq[1] + s->sq[2];
     if ( farDownEnd != 0.0f )
@@ -2211,23 +2188,6 @@ static inline ccModelDmaST *ccModelDmaST_Copy( ccModelDmaST *src, unsigned int n
     return dst;
 }
 
-// invented name: gives the mmat a material of its own (retail inlines it, holding the old one without a local)
-inline void ccMmat::DuplicateMaterial()
-{
-    ccMaterial *old;
-
-    old = material;
-    if ( old )
-    {
-        material = new ccMaterial( *old );
-        if ( dupFlag & CC_DUP_MATERIAL )
-        {
-            delete old;
-        }
-        dupFlag |= CC_DUP_MATERIAL;
-    }
-}
-
 void ccMmat::Duplicate( unsigned int dup, unsigned short type )
 {
     void *data;
@@ -2238,7 +2198,16 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
 
     if ( dup & CC_DUP_MATERIAL )
     {
-        DuplicateMaterial();
+        if ( material )
+        {
+            data = material;
+            material = new ccMaterial( *(ccMaterial *)data );
+            if ( dupFlag & CC_DUP_MATERIAL )
+            {
+                delete (ccMaterial *)data;
+            }
+            dupFlag |= CC_DUP_MATERIAL;
+        }
     }
     f = 0;
     if ( type & 2 )
@@ -2249,9 +2218,9 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
     {
         if ( dup & CC_DUP_CSBONE )
         {
-            data = csBoneData;
-            if ( data )
+            if ( csBoneData )
             {
+                data = csBoneData;
                 dp0 = (u_long128 *)data;
                 dp1 = (u_long128 *)ccMalloc( csBoneSize << 4 );
                 for ( i = 0; i < csBoneSize; i++ )
@@ -2271,9 +2240,9 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
     {
         if ( dup & CC_DUP_VERTEX )
         {
-            data = vertexData;
-            if ( data )
+            if ( vertexData )
             {
+                data = vertexData;
                 vertexData = ccModelDmaVertex_Copy( (ccModelDmaVertex *)data, vertexNum );
                 if ( dupFlag & CC_DUP_VERTEX )
                 {
@@ -2285,9 +2254,9 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
         }
         if ( dup & CC_DUP_NORMAL )
         {
-            data = normalData;
-            if ( data )
+            if ( normalData )
             {
+                data = normalData;
                 normalData = ccModelDmaNormal_Copy( (ccModelDmaNormal *)data, vertexNum );
                 if ( dupFlag & CC_DUP_NORMAL )
                 {
@@ -2299,9 +2268,9 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
         }
         if ( dup & CC_DUP_COLOR )
         {
-            data = colorData;
-            if ( data )
+            if ( colorData )
             {
+                data = colorData;
                 colorData = ccModelDmaColor_Copy( (ccModelDmaColor *)data, vertexNum );
                 if ( dupFlag & CC_DUP_COLOR )
                 {
@@ -2313,9 +2282,9 @@ void ccMmat::Duplicate( unsigned int dup, unsigned short type )
         }
         if ( dup & CC_DUP_ST )
         {
-            data = stData;
-            if ( data )
+            if ( stData )
             {
+                data = stData;
                 stData = ccModelDmaST_Copy( (ccModelDmaST *)data, vertexNum );
                 if ( dupFlag & CC_DUP_ST )
                 {
@@ -2503,9 +2472,12 @@ void ccModel::Duplicate( unsigned int dup )
 {
     int i;
 
-    if ( ( dup & CC_DUP_BBOX ) && bbox )
+    if ( dup & CC_DUP_BBOX )
     {
-        DuplicateBbox();
+        if ( bbox )
+        {
+            DuplicateBbox();
+        }
     }
     for ( i = 0; i < mmatNum; i++ )
     {
@@ -2899,9 +2871,12 @@ ccObj::SetModel
 */
 void ccObj::SetModel( ccModel *model )
 {
-    if ( this->model && dupModel )
+    if ( this->model )
     {
-        delete this->model;
+        if ( dupModel )
+        {
+            delete this->model;
+        }
     }
     dispSW = model ? CC_OBJ_DISP : 0;
     dupModel = 0;
@@ -3121,8 +3096,12 @@ void ccEff::Draw( unsigned short patNum )
         dl = (ccEffPac0 *)layer->GetWork( sizeof( ccEffPac0 ) );
         if ( dl )
         {
-            ccSetDmaTag( &dl->nextTag1, 0x20, &dl->nextTag2 );
-            ccSetDmaTag( &dl->nextTag2, 0x20, 25 );
+            *(u_long128 *)&dl->nextTag1 = 0;
+            dl->nextTag1.id = 0x20;
+            dl->nextTag1.next = &dl->nextTag2;
+            *(u_long128 *)&dl->nextTag2 = 0;
+            dl->nextTag2.id = 0x20;
+            dl->nextTag2.qwc = 25;
             dl->nextTag2.p[0] = 0x05000000;
             dl->nextTag2.p[1] = 0x01000404;
             tex.SendImages( layer, &dl->nextTag1 );
@@ -3272,7 +3251,10 @@ ccEffObj::ChangeClut
 */
 void ccEffObj::ChangeClut( ccClutChunk *clutChunk, ccClutChunk *chunk )
 {
-    eff.ChangeClut( clutChunk, chunk );
+    if ( chunk == eff.tex.clutChunk )
+    {
+        eff.tex.clutChunk = clutChunk;
+    }
 }
 
 /*
@@ -3998,7 +3980,8 @@ void ccModelDmaTag_SetTag( _sceDmaTag *dp, unsigned int vertexNum, unsigned shor
     dp->p[0] = 0x030000ec;
     dp->p[1] = 0x0200018a;
     dp += 1;
-    for ( cnt = 0, num = vertexNum; num > 0; cnt++, num -= 48 )
+    cnt = 0;
+    for ( num = vertexNum; num > 0; cnt++, num -= 48 )
     {
         int size = num < 48 ? num : 48;
         *(u_long128 *)dp = 0;
@@ -4235,30 +4218,6 @@ static inline void ccLinkPacketAfter( _sceDmaTag *headTag, _sceDmaTag *tailTag, 
     tag->next = headTag;
 }
 
-// invented name: the view's bounding box clip planes in screen space, the near one and the far one
-// (their depths go in by value: retail keeps them in registers across the two projections)
-static inline void ccSetScissor( ccModel_MatrixPacket *pk, ccView *view, float *v, float fz, float nz )
-{
-    v[0] = 0;
-    v[1] = 0;
-    v[2] = fz;
-    v[3] = 1.0f;
-    sceVu0ApplyMatrix( v, view->view_screen, v );
-    pk->d0.scissorMin[0] = -view->bboxClipMin[0];
-    pk->d0.scissorMin[1] = -view->bboxClipMin[1];
-    pk->d0.scissorMin[2] = v[2] / -fz;
-    pk->d0.scissorMin[3] = -1.0f;
-    v[0] = 0;
-    v[1] = 0;
-    v[2] = nz;
-    v[3] = 1.0f;
-    sceVu0ApplyMatrix( v, view->view_screen, v );
-    pk->d0.scissorMax[0] = view->bboxClipMax[0];
-    pk->d0.scissorMax[1] = view->bboxClipMax[1];
-    pk->d0.scissorMax[2] = v[2] / nz;
-    pk->d0.scissorMax[3] = 1.0f;
-}
-
 static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int flag );
 
 /*
@@ -4268,28 +4227,28 @@ ccSetFogBlendColor
 */
 static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int flag )
 {
-    int b0;
-    int g0;
-    int r0;
+    float fz;
+    float nz;
     float br;
     float fr;
     float tr;
-    float nz;
-    float fz;
+    int r0;
+    int g0;
+    int b0;
     if ( flag )
     {
         fog = ( 100.0f - ccDrawEnv::active->blendRate ) * 2.55f;
         fogCol = ccDrawEnv::active->blendColor;
         return;
     }
-    nz = ccDrawEnv::active->fogNear;
     fz = ccDrawEnv::active->fogFar;
-    if ( !( nz < zz ) )
+    nz = ccDrawEnv::active->fogNear;
+    if ( !( ccDrawEnv::active->fogNear < zz ) )
     {
         br = ccDrawEnv::active->blendRate;
         fr = ccDrawEnv::active->nearRate;
     }
-    else if ( fz <= zz )
+    else if ( ccDrawEnv::active->fogFar <= zz )
     {
         br = 0.0f;
         fr = ccDrawEnv::active->farRate;
@@ -4300,8 +4259,8 @@ static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int 
         fr = ( zz - nz ) * ( ccDrawEnv::active->farRate + ccDrawEnv::active->nearRate ) / ( fz - nz );
     }
     tr = 1.0f / ( br + fr );
-    g0 = ( ccDrawEnv::active->fogColor >> 8 ) & 0xff;
     r0 = ccDrawEnv::active->fogColor & 0xff;
+    g0 = ( ccDrawEnv::active->fogColor >> 8 ) & 0xff;
     b0 = ( ccDrawEnv::active->fogColor >> 16 ) & 0xff;
     r0 = (int)( tr * ( br * (int)( ccDrawEnv::active->blendColor & 0xff ) + fr * r0 ) );
     g0 = (int)( tr * ( br * (int)( ( ccDrawEnv::active->blendColor >> 8 ) & 0xff ) + fr * g0 ) );
@@ -4328,7 +4287,7 @@ _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
     ccModel_ModelPacket *pk;
     if ( !param->dmaTagData )
     {
-        param->dmaTagData = (_sceDmaTag *)param->layer->packetCtrl.GetWork(
+        param->dmaTagData = (_sceDmaTag *)param->layer->GetWork(
             ccModelDmaTag_GetUseSize( param->vertexNum, param->type ) );
         if ( !param->dmaTagData )
         {
@@ -4340,7 +4299,7 @@ _sceDmaTag *ccSetModelPacket( ccDrawModelParam *param )
         ccModelDmaTag_SetColor( param->dmaTagData, param->vertexNum, param->type, param->colorData );
         ccModelDmaTag_SetST( param->dmaTagData, param->vertexNum, param->type, param->stData );
     }
-    pk = (ccModel_ModelPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_ModelPacket ) );
+    pk = (ccModel_ModelPacket *)param->layer->GetWork( sizeof( ccModel_ModelPacket ) );
     if ( pk )
     {
         unsigned int uv = ccGetMaterialUV( param->mmat->material );
@@ -4381,8 +4340,9 @@ static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
     ccDrawEnv *env;
     unsigned int fogCol;
     float fog;
+    float z[2];              // kept in registers, so the debug info has no record of it
 
-    pk = (ccModel_MatrixPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_MatrixPacket ) );
+    pk = (ccModel_MatrixPacket *)param->layer->GetWork( sizeof( ccModel_MatrixPacket ) );
     if ( pk )
     {
         s = (S *)ccSpadAlloc( sizeof( S ) );
@@ -4411,17 +4371,32 @@ static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
         if ( param->type & 1 )
         {
             sceVu0MulMatrix( pk->d0.localLight, param->lightNormal, *param->local_world );
-            pk->d0.localLight[2][3] = 0;
-            pk->d0.localLight[1][3] = 0;
-            pk->d0.localLight[0][3] = 0;
-            pk->d0.localLight[3][2] = 0;
-            pk->d0.localLight[3][1] = 0;
-            pk->d0.localLight[3][0] = 0;
+            pk->d0.localLight[0][3] = pk->d0.localLight[1][3] = pk->d0.localLight[2][3] = 0.0f;
+            pk->d0.localLight[3][0] = pk->d0.localLight[3][1] = pk->d0.localLight[3][2] = 0.0f;
             sceVu0CopyMatrix( pk->d0.lightColor, param->lightColor );
         }
         *(u_long128 *)pk->d0.clipMin = *(u_long128 *)view->clipMin;
         *(u_long128 *)pk->d0.clipMax = *(u_long128 *)view->clipMax;
-        ccSetScissor( pk, view, s->v, view->bboxClipMax[3], view->bboxClipMin[3] );
+        z[0] = view->bboxClipMin[3];
+        z[1] = view->bboxClipMax[3];
+        s->v[0] = 0.0f;
+        s->v[1] = 0.0f;
+        s->v[2] = z[1];
+        s->v[3] = 1.0f;
+        sceVu0ApplyMatrix( s->v, view->view_screen, s->v );
+        pk->d0.scissorMin[0] = -view->bboxClipMin[0];
+        pk->d0.scissorMin[1] = -view->bboxClipMin[1];
+        pk->d0.scissorMin[2] = s->v[2] / -z[1];
+        pk->d0.scissorMin[3] = -1.0f;
+        s->v[0] = 0.0f;
+        s->v[1] = 0.0f;
+        s->v[2] = z[0];
+        s->v[3] = 1.0f;
+        sceVu0ApplyMatrix( s->v, view->view_screen, s->v );
+        pk->d0.scissorMax[0] = view->bboxClipMax[0];
+        pk->d0.scissorMax[1] = view->bboxClipMax[1];
+        pk->d0.scissorMax[2] = s->v[2] / z[0];
+        pk->d0.scissorMax[3] = 1.0f;
         if ( env->blendRate == 0.0f )
         {
             pk->d0.fogA = env->fogA;
@@ -4433,8 +4408,7 @@ static ccModel_MatrixPacket *ccSetMatrixPacket( ccDrawModelParam *param )
         else
         {
             ccSetFogBlendColor( fog, fogCol, param->local_screen[3][3], (int)param->prim & 0x20 );
-            pk->d0.fogB = 0;
-            pk->d0.fogA = 0;
+            pk->d0.fogA = pk->d0.fogB = 0.0f;
             pk->d0.fogMin = pk->d0.fogMax = fog;
             pk->d0.gtagData[0][0] = fogCol;
             param->prim |= CC_PRIM_FGE;
@@ -4459,7 +4433,7 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
     unsigned long prim;
     unsigned long test1;
     ccTexChunk *texChunk;
-    pk = (ccModel_MaterialPacket *)param->layer->packetCtrl.GetWork( sizeof( ccModel_MaterialPacket ) );
+    pk = (ccModel_MaterialPacket *)param->layer->GetWork( sizeof( ccModel_MaterialPacket ) );
     if ( pk )
     {
         *(u_long128 *)&pk->nextTag = 0;
@@ -4471,7 +4445,7 @@ _sceDmaTag *ccSetMaterialPacket( ccDrawModelParam *param )
         pk->gtag0[1] = 14;
         pk->gtagData[0][0] = 0;
         pk->gtagData[0][1] = 63;
-        texChunk = param->material->tex.texChunk;
+        texChunk = param->material->GetTexChunk();
         if ( param->type & 0x400 )
         {
             texChunk = 0;
@@ -4551,11 +4525,11 @@ _ccCheckBoundingBoxEx
 */
 int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4], int func )
 {
-    int res;
-    float (*scissorMax)[4];
-    float (*scissorMin)[4];
-    float (*clipMax)[4];
     float (*clipMin)[4];
+    float (*clipMax)[4];
+    float (*scissorMin)[4];
+    float (*scissorMax)[4];
+    int res;
 
     scissorMax = (float (*)[4])view->bboxClipMax;
     scissorMin = (float (*)[4])view->bboxClipMin;
@@ -4607,10 +4581,7 @@ void ccModel::Draw( ccDrawModelParam *param )
     {
         return;
     }
-    param->vertexScale = vertexScale;
-    param->type = type;
-    param->flag = flag;
-    param->model = this;
+    param->SetModel( this );
     sceVu0MulMatrix( param->local_screen, param->view->world_screen, *param->local_world );
     bf = 2;
     if ( bbox )
@@ -4664,16 +4635,7 @@ void ccModel::Draw( ccDrawModelParam *param )
             continue;
         }
         param->material = nowMat;
-        param->rwflag = 0;
-        param->dmaTagSize = l_mmat->dmaTagSize;
-        param->dmaTagData = l_mmat->dmaTagData;
-        param->vertexNum = l_mmat->vertexNum;
-        param->vertexData = l_mmat->vertexData;
-        param->normalData = l_mmat->normalData;
-        param->colorData = l_mmat->colorData;
-        param->stData = l_mmat->stData;
-        param->mmat = l_mmat;
-        param->mmatNum = i;
+        param->SetMmat( l_mmat, i );
         if ( param->modifier )
         {
             param->modifier->Modify( param );
@@ -4901,20 +4863,20 @@ void ccModel::DrawBoneType( ccDrawModelParam *param )
         float m1[4][4];
     };
 
-    ccMaterial *matOld;
-    ccMaterial *matNow;
-    unsigned long test1;
+    unsigned int qwc0;
+    ccDma *dp;
+    S *s;
+    int i;
+    ccMaterial *mat;
+    ccDma *dp0;
     float fog;
     unsigned int fogCol;
-    ccDma *dp0;
-    ccMaterial *mat;
-    int i;
-    S *s;
-    ccDma *dp;
-    unsigned int qwc0;
+    unsigned long test1;
+    ccMaterial *matOld;
+    ccMaterial *matNow;
 
     qwc0 = objNum * 4 + 30;
-    dp = (ccDma *)param->layer->packetCtrl.GetWork( ( qwc0 + ( mmatNum * 14 + 2 ) ) * 16 );
+    dp = (ccDma *)param->layer->GetWork( ( qwc0 + ( mmatNum * 14 + 2 ) ) * 16 );
     if ( dp == 0 )
     {
         return;
@@ -4922,7 +4884,7 @@ void ccModel::DrawBoneType( ccDrawModelParam *param )
     dp0 = dp;
     s = (S *)ccSpadAlloc( sizeof( S ) );
     mat = mmat->material;
-    param->t = mat->transparency * param->transparency;
+    param->t = mmat->material->transparency * param->transparency;
     sceVu0MulMatrix( s->m1, param->lightNormal, *param->local_world );
     s->m1[0][3] = s->m1[1][3] = s->m1[2][3] = 0.0f;
     s->m1[3][0] = s->m1[3][1] = s->m1[3][2] = 0.0f;
@@ -5025,7 +4987,9 @@ void ccModel::DrawBoneType( ccDrawModelParam *param )
     {
         param->prim |= 0x40;
     }
-    ccSetDmaTag( &dp[1].dmaTag, 0x20, &dp[2] );
+    dp[1].ul128 = 0;
+    dp[1].dmaTag.id = 0x20;
+    dp[1].dmaTag.next = &dp[2].dmaTag;
     SendUseMaterials( param->layer, &dp[1].dmaTag );
     dp += 2;
     matOld = 0;

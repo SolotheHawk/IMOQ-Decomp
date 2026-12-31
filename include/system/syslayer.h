@@ -75,7 +75,7 @@ public:
     // without it; ccScFade::SendPacket calls the packet controller itself, and is longer with it
     void AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag ) { packetCtrl.AddPacketFront( headTag, tailTag ); }
     // invented name: a block of the layer's packet memory. The debug info shows it at the callers that keep the block
-    // in a saved register and record it in v0 (ccEff::Draw, ccShadowModel::Draw): a local set from an inline's result
+    // in a saved register and record it in v0 (ccEff::Draw, ccShadowModel::Draw, TransFrameBuffer): a local set from an inline's result
     void *GetWork( int size ) { return packetCtrl.GetWork( size ); }
     // invented name: ends a block GetWork gave, size bytes long and one packet in itself, and adds it ahead of the
     // layer's others: its DMA tag gets the rest of the block as its count (ccSprite::SendPacket, ccScFade::SendPacket

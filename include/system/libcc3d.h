@@ -221,6 +221,7 @@ class ccMaterial
 public:
     ccMaterial( ccMaterial const &orig );
     void Init( ccMaterialChunk *chunk );
+    ccTexChunk *GetTexChunk() { return tex.texChunk; }   // invented name
 
     ccTex tex;                                   // 0x00
     ccMaterialChunk *chunk;                      // 0x0c
@@ -464,8 +465,6 @@ class ccMmat
 public:
     ccMmat() {}
     void Duplicate( unsigned int dup, unsigned short type );
-    // invented name: gives the mmat a material of its own (retail inlines it in Duplicate)
-    void DuplicateMaterial();
     ~ccMmat();
     void Init( ccMmatChunk *chunk );
     void Copy( ccMmat const &orig );
@@ -513,9 +512,6 @@ public:
     virtual ~ccDistantLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float * );
     void Init( ccLightChunk * );
-    // invented name: brings dirc up to date with a stale lwMatrix (retail inlines it in CheckRange and
-    // GetDirc)
-    void UpdateDirc();
     void GetDirc( float *d );
     // invented name: retail loads the light before the constant (WORLD_MAN::SleepDistantLight)
     void SetIntensity( float i ) { intensity = i; }
@@ -882,6 +878,28 @@ struct gss_Packet
 
 struct ccDrawModelParam
 {   // size 0x1a0
+    // invented names: what ccModel::Draw takes from the model, and from each of its mmats (one line of retail each)
+    void SetModel( ccModel *m )
+    {
+        vertexScale = m->vertexScale;
+        type = m->type;
+        flag = m->flag;
+        model = m;
+    }
+    void SetMmat( ccMmat *m, int n )
+    {
+        rwflag = 0;
+        dmaTagSize = m->dmaTagSize;
+        dmaTagData = m->dmaTagData;
+        vertexNum = m->vertexNum;
+        vertexData = m->vertexData;
+        normalData = m->normalData;
+        colorData = m->colorData;
+        stData = m->stData;
+        mmat = m;
+        mmatNum = n;
+    }
+
     float local_screen[4][4];                    // 0x00
     float m0[4][4];                              // 0x40
     float center[4];                             // 0x80
@@ -1298,11 +1316,10 @@ class ccDirectLight : public ccLight
 public:
     // inline constructor (retail has no out-of-line copy: ccCreateLight)
     ccDirectLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
-    // invented names: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines
-    // them in CheckRange); the bodies are in libcc3d.cpp, since here they change how EVENTAREA01's
+    // invented name: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines it in
+    // CheckRange); the body is in libcc3d.cpp, since here it changes how EVENTAREA01's
     // constructor compiles
     void UpdateInvertMatrix();
-    float (*GetInvertMatrix())[4];
     virtual ~ccDirectLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );
@@ -1436,11 +1453,10 @@ class ccSpotLight : public ccLight
 public:
     // inline constructor (retail has no out-of-line copy: ccCreateLight)
     ccSpotLight( ccLightChunk *chunk ) : ccLight( chunk, 0 ) { Init( chunk ); }
-    // invented names: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines
-    // them in CheckRange); the bodies are in libcc3d.cpp, since here they change how EVENTAREA01's
+    // invented name: the inverse of lwMatrix, worked out again when lwMatrix is stale (retail inlines it in
+    // CheckRange); the body is in libcc3d.cpp, since here it changes how EVENTAREA01's
     // constructor compiles
     void UpdateInvertMatrix();
-    float (*GetInvertMatrix())[4];
     virtual ~ccSpotLight() {}
     virtual int CheckRange( ccLightSetInfo *setInfo, float *checkPos );
     void Init( ccLightChunk * );

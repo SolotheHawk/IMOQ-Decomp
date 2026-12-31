@@ -274,14 +274,7 @@ void STATICMODEL::Draw()
     s = (S *)ccSpadAlloc( sizeof( S ) );
     sceVu0UnitMatrix( s->local_world );
     sceVu0TransMatrix( s->local_world, s->local_world, pos );
-    s->param.modifier = 0;
-    s->param.local_world = &s->local_world;
-    s->param.layer = ccLayer::active;
-    s->param.view = s->param.layer->view;
-    s->param.env = ccDrawEnv::active;
-    s->param.transparency = 1.0f;
-    s->param.tex1 = *(unsigned long *)&s->param.env->tex1;
-    s->param.prim = 44;
+    SetDrawModelParam( &s->param, &s->local_world, 1.0f );
     model->Draw( &s->param );
     ccSys->spadAdrs = (unsigned int)s;
 }
@@ -304,14 +297,7 @@ void STATICMODEL::DrawWithOutFog()
         s = (S *)ccSpadAlloc( sizeof( S ) );
         sceVu0UnitMatrix( s->local_world );
         sceVu0TransMatrix( s->local_world, s->local_world, pos );
-        s->param.modifier = 0;
-        s->param.local_world = &s->local_world;
-        s->param.layer = ccLayer::active;
-        s->param.view = s->param.layer->view;
-        s->param.env = ccDrawEnv::active;
-        s->param.transparency = 1.0f;
-        s->param.tex1 = *(unsigned long *)&s->param.env->tex1;
-        s->param.prim = 12;
+        SetDrawModelParam( &s->param, &s->local_world, 1.0f, 0 );
         model->Draw( &s->param );
         ccSys->spadAdrs = (unsigned int)s;
     }

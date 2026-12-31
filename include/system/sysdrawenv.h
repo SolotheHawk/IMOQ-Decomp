@@ -12,6 +12,13 @@
 #include "system/syslayer.h"
 #include "sdk/sce.h"
 
+// libgraph's
+#define SCE_GS_SET_PRIM( prim, iip, tme, fge, abe, aa1, fst, ctxt, fix ) \
+    ( (unsigned long)( prim ) | ( (unsigned long)( iip ) << 3 ) | ( (unsigned long)( tme ) << 4 ) \
+        | ( (unsigned long)( fge ) << 5 ) | ( (unsigned long)( abe ) << 6 ) | ( (unsigned long)( aa1 ) << 7 ) \
+        | ( (unsigned long)( fst ) << 8 ) | ( (unsigned long)( ctxt ) << 9 ) | ( (unsigned long)( fix ) << 10 ) )
+#define SCE_GS_PRIM_TRISTRIP    4
+
 class ccDrawEnv;
 class ccLightGrp;
 class ccShadowPacket;
@@ -84,9 +91,9 @@ inline void ccAddLight( ccLight *light )
     cc3d->lightGrp.AddGrp( light );
 }
 
-// invented name: the parameters of a model drawn in the active layer and environment (FOBJECT2::Draw, FCOVER::Draw
-// and FIELD_MESH::draw expand it; retail loads the transparency before the stores)
-static inline void SetDrawModelParam( ccDrawModelParam *p, sceVu0FMATRIX *m, float t )
+// invented name: the parameters of a model drawn in the active layer and environment (retail has the eight stores on one
+// line at six sites: STATICMODEL twice, FOBJECT2, FCOVER, LEAF, FIELD_MESH; it loads the transparency first)
+static inline void SetDrawModelParam( ccDrawModelParam *p, sceVu0FMATRIX *m, float t, int fog = 1 )
 {
     p->modifier = 0;
     p->local_world = m;
@@ -95,7 +102,7 @@ static inline void SetDrawModelParam( ccDrawModelParam *p, sceVu0FMATRIX *m, flo
     p->env = ccDrawEnv::active;
     p->transparency = t;
     p->tex1 = *(unsigned long *)&p->env->tex1;
-    p->prim = 44;
+    p->prim = SCE_GS_SET_PRIM( SCE_GS_PRIM_TRISTRIP, 1, 0, fog, 0, 0, 0, 0, 0 );
 }
 
 #endif // SYSDRAWENV_H
