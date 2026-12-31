@@ -2751,7 +2751,8 @@ void ccSaveData::AddItem( int pid, int ca, int iid, int n )
         {
             il1->id = iid;
             il1->category = ca;
-            int in = il1->num + n;
+            int in = il1->num;
+            in += n;
             if ( in > 99 )
             {
                 in = 99;
@@ -2887,7 +2888,8 @@ void ccSaveData::DelItem( int pid, int ca, int iid, int n )
     {
         int n0;
 
-        n0 = impItemList[iid] - n;
+        n0 = impItemList[iid];
+        n0 -= n;
         if ( n0 < 0 )
         {
             n0 = 0;

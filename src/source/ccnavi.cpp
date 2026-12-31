@@ -680,7 +680,8 @@ float ccNavi::CheckDistMainLine( int ml, int sjct, int gjct )
         return dn;
     }
     m = naviMainLineTbl[ml];
-    j = m[2] * 2 + 4;
+    j = m[2];
+    j = j * 2 + 4;
     i = m[j - 1];
     for ( a = 0; a < i; a++ )
     {
