@@ -2059,6 +2059,12 @@ int ccWordsPlay( int code, ccChar *cp )
 {
     ccCharBaseParam *bp;
 
+#if GAME >= 2
+    if ( ccSnd->rejectWavFlag )
+    {
+        return -1;
+    }
+#endif
     if ( eventMng->puppetShow )
     {
         return -1;
@@ -2998,6 +3004,13 @@ ccPgBgmEnd
 */
 void ccPgBgmEnd( int param )
 {
+#if GAME >= 2
+    if ( ccSnd->pgRaceFlag )
+    {
+        ccSnd->pgRaceFlag = 0;
+        return;
+    }
+#endif
     ccBgmStop();
     if ( param == 0 )
     {
@@ -3102,6 +3115,9 @@ void ccSndMoviePlayer( int sw, int playNum )
         {
         case 7:
         case 27:
+#if GAME >= 2
+        case 47:
+#endif
             ccSqStop( 1 );
             break;
 
@@ -3117,6 +3133,9 @@ void ccSndMoviePlayer( int sw, int playNum )
         {
         case 7:
         case 27:
+#if GAME >= 2
+        case 47:
+#endif
             ccSqPlay( 1 );
             break;
 
