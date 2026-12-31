@@ -1603,10 +1603,6 @@ ccBossKyvia02::ThunderboltAtk
 */
 void ccBossKyvia02::ThunderboltAtk()
 {
-    unsigned char t_flg;
-    ccChar *ch;
-    int i;
-    ccParticleGenerator *Gp;
 
     switch ( actProccess )
     {
@@ -1761,6 +1757,10 @@ void ccBossKyvia02::ThunderboltAtk()
         float boltvec[4];
         float boltpos[4];
         int bossNo;
+        unsigned char t_flg;
+        ccChar *ch;
+        int i;
+        ccParticleGenerator *Gp;
 
         ccVu0ClearVector( boltvec );
         boltvec[2] = 500.0f;
