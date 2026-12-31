@@ -2504,6 +2504,10 @@ void ccBoss03::OnThinkRise()
 {
     ccBoss03Leaf *leaf;
     int i;
+#if GAME >= 2
+    ccSkillParam *srcParam;
+    ccSkillParam newParam;
+#endif
 
     switch ( actProccess )
     {
@@ -2551,6 +2555,21 @@ void ccBoss03::OnThinkRise()
         if ( actProccess == 2 && actCount >= 5 )
         {
             scFadeDef->EntryFlash2( 60, 60, 0x80e0ffff );
+#if GAME >= 2
+            leaf = (ccBoss03Leaf *)slaveCtrl[0];
+            for ( i = 0; i < 12; i++ )
+            {
+                if ( leaf->CheckExit() == 0 && leaf->m_bDrop && leaf->m_bExplode == 0 )
+                {
+                    m_explodeLeafNum++;
+                }
+                // retail never steps the pointer: the first leaf is counted twelve times
+            }
+            srcParam = ccGetBossSkillParam( 10 );
+            newParam = *srcParam;
+            newParam.atk = m_explodeLeafNum * 300 / 7;
+            ccBossSkillDamage( this, targetPos, &newParam );
+#endif
             actProccess++;
         }
         if ( actCount == 5 )
@@ -2562,7 +2581,9 @@ void ccBoss03::OnThinkRise()
                 if ( leaf->CheckExit() == 0 && leaf->m_bDrop && leaf->m_bExplode == 0 )
                 {
                     leaf->Order( 26 );
+#if GAME < 2
                     m_explodeLeafNum++;
+#endif
                     return;
                 }
                 leaf++;
