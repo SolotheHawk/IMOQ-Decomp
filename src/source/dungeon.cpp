@@ -242,13 +242,13 @@ FOOT::FOOT
 */
 FOOT::FOOT( int level, MAP_INFO (*RealMap)[80][80] )
 {
-    const float blocksize = 750.0f;
-    int s;
-    int exit;
-    int door;
-    int roomsize;
     int i;
     int j;
+    int door;
+    int roomsize;
+    int exit;
+    float blocksize = 750.0f;
+    int s;
 
     x = y = 40;
     roomNumber = 0;
@@ -691,26 +691,6 @@ unsigned char FOOT::CheckDirection( int level, MAP_INFO (*RealMap)[80][80] )
     return d;
 }
 
-// invented name: the fog table of a clut and texture set, and the row in it for the dungeon's type
-inline void DUNGEON::SetFogParam( float *normal, float *hacked )
-{
-    if ( type == 8 || type == 9 )
-    {
-        fogParam = dungeonFog_forest;
-        fogIndex = worldman->GetBG();
-    }
-    else if ( type >= 4 )
-    {
-        fogParam = hacked;
-        fogIndex = type - 4;
-    }
-    else
-    {
-        fogParam = normal;
-        fogIndex = type;
-    }
-}
-
 // invented name: the edited dungeon of an event area and dungeon code, or 0
 static inline EDITDUNGEON *FindEditDungeon( int area, int code )
 {
@@ -857,27 +837,111 @@ DUNGEON::DUNGEON( int c )
     fogIndex = 0;
     if ( worldman->clutType == 2 && worldman->texType == 0 )
     {
-        SetFogParam( dungeonFog, dungeonFog_hacked );
+        if ( type == 8 || type == 9 )
+        {
+            fogParam = dungeonFog_forest;
+            fogIndex = worldman->GetBG();
+        }
+        else if ( type >= 4 )
+        {
+            fogParam = dungeonFog_hacked;
+            fogIndex = type - 4;
+        }
+        else
+        {
+            fogParam = dungeonFog;
+            fogIndex = type;
+        }
     }
     if ( worldman->clutType == 3 && worldman->texType == 0 )
     {
-        SetFogParam( dungeonFog_C1, dungeonFog_hacked_C1 );
+        if ( type == 8 || type == 9 )
+        {
+            fogParam = dungeonFog_forest;
+            fogIndex = worldman->GetBG();
+        }
+        else if ( type >= 4 )
+        {
+            fogParam = dungeonFog_hacked_C1;
+            fogIndex = type - 4;
+        }
+        else
+        {
+            fogParam = dungeonFog_C1;
+            fogIndex = type;
+        }
     }
     if ( worldman->clutType == 4 && worldman->texType == 0 )
     {
-        SetFogParam( dungeonFog_C2, dungeonFog_hacked_C2 );
+        if ( type == 8 || type == 9 )
+        {
+            fogParam = dungeonFog_forest;
+            fogIndex = worldman->GetBG();
+        }
+        else if ( type >= 4 )
+        {
+            fogParam = dungeonFog_hacked_C2;
+            fogIndex = type - 4;
+        }
+        else
+        {
+            fogParam = dungeonFog_C2;
+            fogIndex = type;
+        }
     }
     if ( worldman->clutType == 2 && worldman->texType == 1 )
     {
-        SetFogParam( dungeonFog_TEX, dungeonFog_hacked_TEX );
+        if ( type == 8 || type == 9 )
+        {
+            fogParam = dungeonFog_forest;
+            fogIndex = worldman->GetBG();
+        }
+        else if ( type >= 4 )
+        {
+            fogParam = dungeonFog_hacked_TEX;
+            fogIndex = type - 4;
+        }
+        else
+        {
+            fogParam = dungeonFog_TEX;
+            fogIndex = type;
+        }
     }
     if ( worldman->clutType == 3 && worldman->texType == 1 )
     {
-        SetFogParam( dungeonFog_TEX_C1, dungeonFog_hacked_TEX_C1 );
+        if ( type == 8 || type == 9 )
+        {
+            fogParam = dungeonFog_forest;
+            fogIndex = worldman->GetBG();
+        }
+        else if ( type >= 4 )
+        {
+            fogParam = dungeonFog_hacked_TEX_C1;
+            fogIndex = type - 4;
+        }
+        else
+        {
+            fogParam = dungeonFog_TEX_C1;
+            fogIndex = type;
+        }
     }
     if ( worldman->clutType == 4 && worldman->texType == 1 )
     {
-        SetFogParam( dungeonFog_TEX_C2, dungeonFog_hacked_TEX_C2 );
+        if ( type == 8 || type == 9 )
+        {
+            fogParam = dungeonFog_forest;
+            fogIndex = worldman->GetBG();
+        }
+        else if ( type >= 4 )
+        {
+            fogParam = dungeonFog_hacked_TEX_C2;
+            fogIndex = type - 4;
+        }
+        else
+        {
+            fogParam = dungeonFog_TEX_C2;
+            fogIndex = type;
+        }
     }
     int r = (int)fogParam[fogIndex * 9];
     int g = (int)fogParam[fogIndex * 9 + 1];
@@ -1680,24 +1744,6 @@ static inline int GetBigRoomType( EDITDUNGEON *edit, int floor, int index )
 
 /*
 ================
-GetRoomType
-================
-*/
-// invented name: a number past the fifteen rooms of a floor is a data error
-static inline int GetRoomType( DUNGEON *d, int floor, int index )
-{
-    ccASSERT( index < 15 );
-    return GetBigRoomType( d->edit, floor, index );
-}
-
-// invented name: the debug info shows the room's number came from an inline
-static inline int GetRoomIndex( ROOMDATA *roomdata )
-{
-    return roomdata->index;
-}
-
-/*
-================
 DUNGEON::MakeRoom
 ================
 */
@@ -1710,12 +1756,12 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     int roomsize;
     int ret;
     unsigned char direc;
+    float rpos[4]; // held in registers, so the debug info has none; the Japanese Vol. 2 records it here
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float circlePos[4];
     char name[128];
     float blocksize = 750.0f;
-    float rpos[4];      // SetRoom's name for the same position; held in registers here, so the debug info has none
     ccSubstSearchResult result3( 64 );
     char *symroom[10] = { "ANM_sd1m0n90", "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd1m0n90",
         "ANM_sd2m0n90", "ANM_sd3m0n90", "ANM_sd5m0n90", "ANM_sd4m0n80", "ANM_sd4m0n80" };
@@ -1724,8 +1770,11 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     {
         return;
     }
-    idx = GetRoomIndex( roomdata );
-    ret = GetRoomType( this, level, idx );
+    if ( roomdata->index >= 15 )
+    {
+        ccASSERT( 0 );
+    }
+    ret = GetBigRoomType( edit, level, roomdata->index );
     if ( !ret )
     {
         switch ( roomdata->size )
@@ -1745,11 +1794,10 @@ void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
     {
         roomsize = 16;
     }
-    // the height is set as in SetRoom, and nothing reads it: without it the zero that the start directions are tested against
-    // shares a register with the zero stored below, which retail doesn't have
     rpos[0] = ( roomdata->x + roomsize / 2 ) * blocksize;
     rpos[1] = ( roomdata->y + roomsize / 2 ) * blocksize;
     rpos[2] = 0.0f;
+    idx = roomdata->index;
     direc = roomdata->dirc;
     for ( k = 0; k < num; k++ )
     {
@@ -2047,44 +2095,6 @@ void DUNGEON::MakeRealMap()
     }
 }
 
-// invented name: an edit data's item word (the attribute above, the three-digit number below) as the four
-// characters ccGetItemEditCode reads
-static inline int MakeItemEditText( int item )
-{
-    int h;
-    int t;
-    int o;
-    int attr;
-    int num;
-
-    attr = item >> 16;
-    num = item - ( attr << 16 );
-    h = num / 100 + '0';
-    num %= 100;
-    t = num / 10 + '0';
-    o = num % 10 + '0';
-    return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | o;
-}
-
-// invented name: MakeItemEditText for an item box's flag (the attribute above, a byte-sized number below)
-static inline int MakeBoxItemEditText( int item )
-{
-    int attr;
-    int num;
-    int h;
-    int t;
-
-    attr = item >> 16;
-    num = item & 0xff;
-    h = num - num % 100;
-    h = h / 100 + '0';
-    t = num - num % 10;
-    t = t / 10 + '0';
-    num = item & 0xff;
-    num = num % 10 + '0';
-    return ( attr << 24 ) | ( h << 16 ) | ( t << 8 ) | num;
-}
-
 // invented name: takes the next place of one kind off the list: its index, or -1
 inline int DUNGEON::GetGimPos( int kind )
 {
@@ -2132,6 +2142,7 @@ void DUNGEON::SetIDOL()
     float rot;
     ROOMDATA *roomdata;
     int id;
+    int code[4]; // held in registers, so the debug info has none
 
     while ( 1 )
     {
@@ -2191,8 +2202,13 @@ void DUNGEON::SetIDOL()
             roomdata = GetRoomData( edit, gimPos[i].floor, gimPos[i].room );
             if ( roomdata->itemID )
             {
-                id = roomdata->itemID;
-                param.param[1] = ccGetItemEditCode( MakeItemEditText( id ) );
+                // the item's word (the attribute above, a three-digit number below) as four characters
+                code[0] = roomdata->itemID >> 16;
+                id = roomdata->itemID - ( code[0] << 16 );
+                code[1] = id / 100 + '0';
+                code[2] = id % 100 / 10 + '0';
+                code[3] = id % 100 % 10 + '0';
+                param.param[1] = ccGetItemEditCode( ( code[0] << 24 ) | ( code[1] << 16 ) | ( code[2] << 8 ) | code[3] );
             }
             gimIdx++;
         }
@@ -2208,7 +2224,8 @@ DUNGEON::SetItemBox
 void DUNGEON::SetItemBox()
 {
     int i;
-    int idx;
+int idx;
+    int code[4]; // held in registers, so the debug info has none
     int cnt;
     ccEntryParam param;
     float dmy[4];
@@ -2325,10 +2342,23 @@ void DUNGEON::SetItemBox()
                     param.id = 4;
                     break;
                 }
-                idx = edit->gimname[i].flag;
-                if ( idx )
+                if ( idx = edit->gimname[i].flag )
                 {
-                    param.param[1] = ccGetItemEditCode( MakeBoxItemEditText( idx ) );
+                    // as in SetIDOL, with a byte-sized number
+                    code[0] = idx >> 16;
+
+                    code[1] = idx & 0xff;
+                    code[1] = code[1] - code[1] % 100;
+                    code[1] = code[1] / 100 + '0';
+
+                    code[2] = idx & 0xff;
+                    code[2] = code[2] - code[2] % 10;
+                    code[2] = code[2] / 10 + '0';
+
+                    code[3] = idx & 0xff;
+                    code[3] = code[3] % 10 + '0';
+
+                    param.param[1] = ccGetItemEditCode( ( code[0] << 24 ) | ( code[1] << 16 ) | ( code[2] << 8 ) | code[3] );
                 }
                 param.param[0] = gimIdx;
                 gimIdx++;
@@ -4379,7 +4409,7 @@ void DUNGEON::SetDoor( int lvl, int idx )
     float p[4];
     float rot[4];
     float m[4][4];
-    unsigned char flag;
+unsigned char flag = 0; // the debug info records it; nothing reads it
     char *doorname[1] = { "OBJ_0pae0_*" };
     EDITDUNGEON *now;
     float nxtRoomPos[4];
@@ -4452,8 +4482,7 @@ void DUNGEON::SetDoor( int lvl, int idx )
         sceVu0TransMatrix( m, m, p );
         sceVu0CopyMatrix( door[i]->matrix, m );
         door[i]->matCalcSW = 1;
-        flag = ccCheckActiveObject( lvl, idx );
-        if ( flag == 1 )
+        if ( ccCheckActiveObject( lvl, idx ) == 1 )
         {
             doorFlag = 1;
             for ( j = 0; j < GetFrameMax( door[i] ); j++ )
@@ -4581,14 +4610,14 @@ void DUNGEON::OpenDoor( int lvl, int idx )
 {
     int i;
     int j;
+    ccSubstSearchResult result( 64 );
     ccCoord *coord;
     float p[4];
     float rot[4];
     float m[4][4];
-    unsigned char flag;
-    EDITDUNGEON *now;
-    ccSubstSearchResult result( 64 );
+    unsigned char flag = 0; // the debug info records it; nothing reads it
     char *doorname[1] = { "OBJ_0pae0_*" };
+    EDITDUNGEON *now;
 
     lockNum = 0;
     lockOff = 0;
@@ -5523,34 +5552,6 @@ void DUNGEON::DrawMap()
     }
 }
 
-// invented name: the sound of a moving door, by the dungeon's type
-inline void DUNGEON::DoorSe( float *pos )
-{
-    switch ( type )
-    {
-    case 0:
-    case 4:
-        ccSeOn3D( 45, pos );
-        break;
-    case 1:
-    case 5:
-        ccSeOn3D( 46, pos );
-        break;
-    case 2:
-    case 6:
-        ccSeOn3D( 47, pos );
-        break;
-    case 3:
-    case 7:
-        ccSeOn3D( 51, pos );
-        break;
-    case 8:
-    case 9:
-        ccSeOn3D( 48, pos );
-        break;
-    }
-}
-
 /*
 ================
 DUNGEON::MoveDoor
@@ -5576,7 +5577,29 @@ void DUNGEON::MoveDoor( int here )
                         if ( !doorFlag )
                         {
                             sceVu0CopyVector( n, door[i]->matrix[3] );
-                            DoorSe( n );
+                            switch ( type )
+                            {
+                            case 0:
+                            case 4:
+                                ccSeOn3D( 45, n );
+                                break;
+                            case 1:
+                            case 5:
+                                ccSeOn3D( 46, n );
+                                break;
+                            case 2:
+                            case 6:
+                                ccSeOn3D( 47, n );
+                                break;
+                            case 3:
+                            case 7:
+                                ccSeOn3D( 51, n );
+                                break;
+                            case 8:
+                            case 9:
+                                ccSeOn3D( 48, n );
+                                break;
+                            }
                         }
                         lockOff = door[i]->AnimateForward();
                         door[i]->HitEnable( 1 );
@@ -5598,7 +5621,29 @@ void DUNGEON::MoveDoor( int here )
                         if ( CloseStart == GetFrameMax( door[i] ) )
                         {
                             sceVu0CopyVector( n, door[i]->matrix[3] );
-                            DoorSe( n );
+                            switch ( type )
+                            {
+                            case 0:
+                            case 4:
+                                ccSeOn3D( 45, n );
+                                break;
+                            case 1:
+                            case 5:
+                                ccSeOn3D( 46, n );
+                                break;
+                            case 2:
+                            case 6:
+                                ccSeOn3D( 47, n );
+                                break;
+                            case 3:
+                            case 7:
+                                ccSeOn3D( 51, n );
+                                break;
+                            case 8:
+                            case 9:
+                                ccSeOn3D( 48, n );
+                                break;
+                            }
                         }
                         if ( CloseStart )
                         {
@@ -5665,7 +5710,8 @@ int DUNGEON::MakeMiniMap( int here )
         p2[0] = pos[level][here][0];
         p2[1] = pos[level][here][1];
         p2[2] = -500.0f;
-        if ( !GetBigRoomType( edit, level, here ) )
+        ret = GetBigRoomType( edit, level, here );
+        if ( !ret )
         {
             switch ( minimap[level][here].size )
             {
@@ -5707,7 +5753,8 @@ int DUNGEON::MakeMiniMap( int here )
                 sy = ( p[1] - 165.0f ) / 300.0f;
                 if ( sx < 200 && sy < 200 )
                 {
-                    if ( ccHitCheckLM( p, p2, -1 ) != -1.0f )
+                    length = ccHitCheckLM( p, p2, -1 );
+                    if ( length != -1.0f )
                     {
                         if ( !smallmap[level][sx][sy] )
                         {
@@ -5998,6 +6045,8 @@ void DUNGEON::Draw()
     int i;
     int j;
     int k;
+    int xp;
+    int yp;
     int ret;
     float rot[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
     float p[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -6048,7 +6097,9 @@ void DUNGEON::Draw()
     ret = MakeMiniMap( here );
     if ( ret )
     {
-        tex = (ccTexChunk *)ccs->GetChunkAdrsF( "TEX_xdsmap02", 0 );
+        xp = 12;
+        yp = 12;
+        tex = (ccTexChunk *)ccs->GetChunk( "TEX_xdsmap02" );
         texp = tex->bltData ? (unsigned char *)tex->bltData->dataAdrs : 0;
         for ( j = 0; j < 200; j++ )
         {

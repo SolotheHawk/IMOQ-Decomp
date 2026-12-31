@@ -492,8 +492,8 @@ void ccChar::ConditionTimeCount()
     ccBossParam *b;
     int sv;
 
-    t = GetType() & 0x7;
-    if ( t )
+    t = GetType();
+    if ( t & 0x7 )
     {
         ccSpcParam *b;
 
@@ -501,7 +501,7 @@ void ccChar::ConditionTimeCount()
         temp = &b->temp;
         time = &b->time;
     }
-    else if ( GetType() & 0x60 )
+    else if ( t & 0x60 )
     {
         ccEnemyParam *b;
 
@@ -509,7 +509,7 @@ void ccChar::ConditionTimeCount()
         temp = &b->temp;
         time = &b->time;
     }
-    else if ( GetType() & 0x80 )
+    else if ( t & 0x80 )
     {
         b = ccGetBossParam( this );
         temp = &b->temp;
@@ -728,7 +728,7 @@ void ccChar::ConditionTimeCount()
             if ( condition.poison % 90 == 0 )
             {
                 sv = 0;
-                if ( t )
+                if ( t & 0x7 )
                 {
                     ccSpcChar *spc;
 
@@ -753,7 +753,7 @@ void ccChar::ConditionTimeCount()
     }
     if ( condition.curse == 0 )
     {
-        if ( t )
+        if ( t & 0x7 )
         {
             ccSpcChar *spc;
 

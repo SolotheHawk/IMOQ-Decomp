@@ -903,11 +903,11 @@ extern void *_stack_size[];
 extern void *_end[];
 
 // halts on a write to address 0 followed by a nop (invented name: the engine's own macro isn't recorded).
-// Retail has 116 such stores (`sw zero,0(zero)`) in 70 functions, 111 with a nop right after, which the scheduler
-// never fills and only an explicit nop reproduces; the other five are plain stores
-// RULE-EXCEPTION: R18, ccASSERT is the original's halt: a store to address 0, then an unfilled nop that no C
-// spelling reproduces (AGENTS.md, R18 ruling)
-#define ccASSERT( x ) if ( !( x ) ) { *(int *)0 = 0; asm( "nop" ); }
+// RULE-EXCEPTION: R18, ccASSERT is the original's halt. Retail has 116 stores to address 0 (`sw zero,0(zero)`) in 70 functions,
+// 111 with a nop right after, which the scheduler never fills and only an explicit nop reproduces. The store is
+// assembly too: written in C it makes the compiler load the members read before it again after it, which retail
+// doesn't do (DUNGEON::MakeRoom); the asm isn't volatile (MakeRoom again)
+#define ccASSERT( x ) if ( !( x ) ) { asm( "sw $0,0($0)" ); asm( "nop" ); }
 
 // stores VU0's constant register vf0, (0, 0, 0, 1), to a 16-byte-aligned vector (invented name: the engine's own
 // macro isn't recorded). Retail has `sqc2 $vf0,0(reg)` at about 220 sites in 37 functions (engine and game) and

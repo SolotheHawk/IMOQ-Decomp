@@ -96,10 +96,8 @@ public:
     int GetGimPos( int kind );
     void ChangeFieldClut( ccAnm *anm );
     void ChangeDungeonClut( ccAnm *anm );
-    void DoorSe( float *pos );
     unsigned char GetRoomNumber( float *p );
     void AddGimPos( float *p, float *dirc, int room, int kind );
-    void SetFogParam( float *normal, float *hacked );
 
     int code;                                    // 0x00
     int level;                                   // 0x04

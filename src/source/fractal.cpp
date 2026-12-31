@@ -17,13 +17,13 @@ NSPLINE::PreCalc
 */
 void NSPLINE::PreCalc()
 {
-    float r2;
-    float r3;
+    int i;
+    int step;
+    float *localVal;
     float r0;
     float r1;
-    float *localVal;
-    int step;
-    int i;
+    float r2;
+    float r3;
 
     step = size / ( keyNum - 1 );
     localVal = new float[keyNum + 2];
@@ -64,7 +64,7 @@ void NSPLINE::PreCalc()
         r1 = localVal[i + 1];
         if ( i == 0 )
         {
-            r2 = r1 - r0;
+            r2 = localVal[i + 1] - localVal[i];
         }
         else
         {
@@ -536,13 +536,13 @@ FRACTAL2::InitNaturalSpline
 */
 void FRACTAL2::InitNaturalSpline( tagNSPLINEDATA *data )
 {
-    float r2;
-    float r3;
+    int i;
+    int step;
+    float *localVal;
     float r0;
     float r1;
-    float *localVal;
-    int step;
-    int i;
+    float r2;
+    float r3;
 
     step = size / ( keyNum - 1 );
     localVal = new float[keyNum + 2];
@@ -583,7 +583,7 @@ void FRACTAL2::InitNaturalSpline( tagNSPLINEDATA *data )
         r1 = localVal[i + 1];
         if ( i == 0 )
         {
-            r2 = r1 - r0;
+            r2 = localVal[i + 1] - localVal[i];
         }
         else
         {
@@ -1064,13 +1064,12 @@ FIREFLY2::Draw
 */
 void FIREFLY2::Draw()
 {
-    float l;
-    // the debug info records y and x; nothing reads them
-    float y = 0.0f;
-    float x = 0.0f;
+    int i;
     float lp[4];
     float wp[4];
-    int i;
+    float x;
+    float y;
+    float l;
 
     if ( !isSpark && life < 100 )
     {
@@ -1078,7 +1077,9 @@ void FIREFLY2::Draw()
     }
     eff[0]->SetTransparency( t );
     ccTransPosW2P( lp, pos[0] );
-    l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+    x = lp[0] * lp[0];
+    y = lp[1] * lp[1];
+    l = sqrt( x + y );
     if ( l > 1000.0f )
     {
         return;

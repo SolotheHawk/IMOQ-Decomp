@@ -74,10 +74,10 @@ void ccMessage::Disp()
 {
     int wf;
     int kf;
+    int line;
     int i;
     float x;
     float y;
-    int iy;
 
     wf = 0;
     kf = 0;
@@ -218,9 +218,8 @@ void ccMessage::Disp()
                     }
                 }
             }
-            iy = strLine;
-            iy = iy < 4 ? iy : 3;
-            for ( i = 0; i <= iy; i++ )
+            line = strLine < 4 ? strLine : 3;
+            for ( i = 0; i <= line; i++ )
             {
                 if ( sf[i] && strClm[i] )
                 {
@@ -257,7 +256,7 @@ void ccMessage::Disp()
         }
         else
         {
-            iy = (int)y - 32 - ln * 20;
+            int iy = (int)y - 32 - ln * 20;
             for ( i = 0; i < ln; i++ )
             {
                 if ( sf[i] )

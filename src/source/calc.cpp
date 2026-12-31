@@ -392,7 +392,8 @@ void ccSetDirc( float *ndp, float td, int param )
     short deg0;
     short deg1;
 
-    deg0 = RAD2DEG( *ndp );
+    nd = *ndp;
+    deg0 = RAD2DEG( nd );
     deg1 = RAD2DEG( td );
     deg0 += ccGetDircChg( deg0, deg1, param );
     nd = DEG2RAD( deg0 );
@@ -515,26 +516,6 @@ void ccSetRad( float *ndp, float td, float param )
 
 /*
 ================
-AddRad
-================
-*/
-// adds r to the angle nr and wraps it into -PI..PI (invented name: retail inlines it into
-// ccSetRadDisperse; the double offset converts to its float parameter)
-static inline void AddRad( float &nr, float r )
-{
-    nr += r;
-    if ( nr > PI )
-    {
-        nr -= PI * 2;
-    }
-    if ( nr < -PI )
-    {
-        nr += PI * 2;
-    }
-}
-
-/*
-================
 ccSetRadDisperse
 ================
 */
@@ -543,7 +524,15 @@ void ccSetRadDisperse( float *nrp, float dsp )
     float nr;
 
     nr = *nrp;
-    AddRad( nr, dsp * ( ccRand() / 2147483648.0 ) );
+    nr += ccRandF( dsp );
+    if ( nr > PI )
+    {
+        nr -= PI * 2;
+    }
+    if ( nr < -PI )
+    {
+        nr += PI * 2;
+    }
     *nrp = nr;
 }
 
@@ -554,12 +543,11 @@ ccSetDist
 */
 void ccSetDist( float *ndp, float td, float param )
 {
-    float d;
     float nd;
+    float d;
 
     nd = *ndp;
-    d = td - nd;
-    if ( d )
+    if ( d = td - *ndp )
     {
         d *= param;
         nd += d;

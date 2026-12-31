@@ -19,8 +19,8 @@ void initHitCheck()
     int area;
     int areaPrev;
 
-    area = game->area;
-    areaPrev = game->areaPrev;
+    area = game->GetArea();
+    areaPrev = game->GetAreaPrev();
     if ( areaPrev == -1 || area == 0 || ( area == 1 && areaPrev == 0 ) )
     {
         initHitCheck1();

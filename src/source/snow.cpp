@@ -164,7 +164,7 @@ void LENSFLARE::Draw( ccStream *flare, char *target, int flag )
     cameraGetPos( cpos, camID );
     if ( ccCheckCameraDeg( cpos, 12288 ) != 0 || !flag )
     {
-        dmy = (ccDummyPosChunk *)flare->GetChunkAdrsF( target, 0 );
+        dmy = (ccDummyPosChunk *)flare->GetChunk( target );
         if ( !flag && ccCheckCameraDeg( dmy->pos, 12288 ) == 0 )
         {
             return;
