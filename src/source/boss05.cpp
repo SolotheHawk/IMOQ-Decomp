@@ -690,7 +690,7 @@ void ccBoss05::Move()
     float spd;
 
     ccTransPosW2P( posP, pos );
-    spd = moveSpd;
+    spd = GetMoveSpd();
     if ( spd != 0.0f )
     {
         posP[0] += spd * sinf( moveDirc );
@@ -2109,7 +2109,7 @@ void ccBoss05Brother::Move()
     sceVu0ApplyMatrix( m_posB, mat, m_posB );
     parent->TransPosB2W( pos, m_posB );
     ccTransPosW2P( posP, pos );
-    spd = moveSpd;
+    spd = GetMoveSpd();
     if ( spd != 0 )
     {
         posP[0] += spd * sinf( moveDirc );

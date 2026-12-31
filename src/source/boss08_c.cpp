@@ -1968,7 +1968,7 @@ void ccBoss08Eye::Move()
         CalcMasterCoord();
     }
     ccTransPosW2P( posP, pos );
-    spd = moveSpd;
+    spd = GetMoveSpd();
     if ( spd != 0.0f )
     {
         posP[0] += spd * sinf( moveDirc );
@@ -2124,7 +2124,7 @@ void ccBoss08Eye::CalcMasterCoord()
     float mposP[4];
 
     parent = (ccBoss08_c *)master;
-    spd = m_moveSpdB;
+    spd = GetMoveSpdB();
     if ( spd != 0.0f )
     {
         m_posB[0] += spd * sinf( m_moveDircB );

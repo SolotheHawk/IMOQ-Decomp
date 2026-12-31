@@ -359,7 +359,7 @@ void ccBoss02::Move()
     float spd;
 
     ccTransPosW2P( posP, pos );
-    spd = moveSpd;
+    spd = GetMoveSpd();
     if ( spd != 0.0f )
     {
         posP[0] += spd * sinf( moveDirc );

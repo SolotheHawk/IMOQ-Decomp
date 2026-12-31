@@ -203,6 +203,8 @@ public:
     void EntryCmndTarget();
     // invented name: whether the command target was taken off (ccBossSkillDamage puts it back afterwards)
     int GetEraseTarget() { return m_bEraseTarget; }
+    // invented name: the speed it moves at (the Move functions record a local set from it in f20)
+    float GetMoveSpd() { return moveSpd; }
     void InitStageEffect();
     void InitBossEffect( int  );
     void InitCenterPos();

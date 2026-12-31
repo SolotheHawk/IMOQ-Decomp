@@ -54,6 +54,8 @@ public:
     virtual ~ccBoss08Eye();
     virtual void Main();
     virtual void Move();
+    // invented name: the speed of its body's own movement
+    float GetMoveSpdB() { return m_moveSpdB; }
     virtual void Order( int cmd );
     virtual void Think();
     void OnThinkTeraLaser();
