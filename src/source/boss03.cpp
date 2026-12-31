@@ -2556,6 +2556,9 @@ ccBoss03Leaf::PreDrawAnm
 */
 void ccBoss03Leaf::PreDrawAnm()
 {
+    // the debug info records it; nothing reads it
+    ccBoss03 *parent = 0;
+
     switch ( actNum )
     {
     case 19:
