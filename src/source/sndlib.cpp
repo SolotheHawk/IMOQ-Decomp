@@ -124,10 +124,23 @@ static char *spcVoiceDataE[19] = {
 };
 // the volume of the sequence-less background stream: parameter and volumes
 // (left in the high half, right in the low)
+#if GAME >= 2
+static int bgmParam[8][2] = {
+    { 2, 0x7fff7fff },
+    { 0, 0x7fff7fff },
+    { 0, 0x7fff7fff },
+    { 0, 0x7fff7fff },
+    { 0, 0x7fff7fff },
+    { 2, 0x7fff7fff },
+    { 0, 0x7fff7fff },
+    { 2, 0x7fff7fff }
+};
+#else
 static int bgmParam[2][2] = {
     { 2, 0x7fff7fff },
     { 0, 0x7fff7fff }
 };
+#endif
 static char *evVoiceFile[20] = {
     "cdrom0:\\VOICE\\PGUSO.BIN",
     "cdrom0:\\VOICE\\FOUNTAIN.BIN",
