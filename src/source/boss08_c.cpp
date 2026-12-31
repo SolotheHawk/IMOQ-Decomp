@@ -2202,8 +2202,8 @@ void ccBoss08KillerEye::Affect()
     short p0;
 
     hp = HP;
-    mhp = maxHP;
-    p0 = affectParam[0];
+    mhp = GetMaxHP();
+    p0 = GetAffectParam( 0 );
     if ( affectType == 21 || ( actForbid != 2 && !lockPlayer ) )
     {
         p = ccGetBossParam( base->id );

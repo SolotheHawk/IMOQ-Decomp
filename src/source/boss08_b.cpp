@@ -341,8 +341,8 @@ void ccBoss08_b::Affect()
          || ( actForbid != 2 && !lockPlayer ) )
     {
         hp = HP;
-        mhp = maxHP;
-        p0 = affectParam[0];
+        mhp = GetMaxHP();
+        p0 = GetAffectParam( 0 );
         switch ( affectType )
         {
         case 1:

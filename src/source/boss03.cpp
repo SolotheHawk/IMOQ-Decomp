@@ -668,9 +668,9 @@ void ccBoss03::Affect()
     short mhp;
     short p0;
 
-    mhp = maxHP;
+    mhp = GetMaxHP();
     hp = HP;
-    p0 = affectParam[0];
+    p0 = GetAffectParam( 0 );
     if ( !lockPlayer )
     {
         switch ( affectType )
@@ -2624,9 +2624,9 @@ void ccBoss03Leaf::Affect()
 
     if ( !lockPlayer )
     {
-        mhp = maxHP;
+        mhp = GetMaxHP();
         hp = HP;
-        p0 = affectParam[0];
+        p0 = GetAffectParam( 0 );
         switch ( affectType )
         {
         case 1:
