@@ -139,3 +139,9 @@ By function:
 - `viBufAddDMA`: the block after `index` comes from an inline function (`nextBlock`, invented): record of `index`, and its operands' order (18 words to 0 with the
   right order of declarations). Open: `consume` is a variable of its own in retail; ours is merged with `read_start`. Tried: one expression in four orders (2 or 3 words,
   `read_start` in v0 for v1), `dmaIndex` with one return, with a local, unsigned.
+
+### sdmng
+
+- `CheckEventEntry`, `ClearEventEntry`: `game->GetField()` (record) and three nested tests (a retail line each). `SetTimeIdolRank`: `GetTimeIdolRank()` (record of `i`).
+- `SetSpcItemTown`: `il0 = itemList[i]` (own register: not through the accessor), `spc = GetSpcParam( i )` (record); the locals are declared with their values where they are first used;
+  the item's price is `vpr`, `pr` the money (order and blocks: `vpr` is declared before either `pr`).

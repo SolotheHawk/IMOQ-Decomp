@@ -2043,16 +2043,11 @@ void ccSaveData::SetSpcItemTown()
         {
             int j;
             ccItemList *il;
-            ccItemList *il0;
-            ccItemList *il1;
-            ccSpcParam *spc;
-            int mn;
-            int pr;
+            ccItemList *il0 = itemList[i];
+            ccItemList *il1 = spcDefaultItemList[i];
+            ccSpcParam *spc = GetSpcParam( i );
+            int mn = 0;
 
-            il0 = GetItemList( i );
-            il1 = spcDefaultItemList[i];
-            spc = &spcParam[i];
-            mn = 0;
             il = il0;
             for ( j = 0; j < 40; j++ )
             {
@@ -2066,11 +2061,9 @@ void ccSaveData::SetSpcItemTown()
             {
                 for ( int dn = 0; mn - 20 > dn; dn++ )
                 {
-                    int vp;
-                    int vpn;
+                    int vp = 9999999;
+                    int vpn = -1;
 
-                    vp = 9999999;
-                    vpn = -1;
                     il = il0;
                     for ( int j = 0; j < 40; j++, il++ )
                     {
@@ -2096,10 +2089,10 @@ void ccSaveData::SetSpcItemTown()
                             {
                                 continue;
                             }
-                            pr = ccGetItemPrice( il->category, il->id );
-                            if ( vp >= pr )
+                            int vpr = ccGetItemPrice( il->category, il->id );
+                            if ( vp >= vpr )
                             {
-                                vp = pr;
+                                vp = vpr;
                                 vpn = j;
                             }
                         }
@@ -2109,8 +2102,7 @@ void ccSaveData::SetSpcItemTown()
                         break;
                     }
                     il = &saveData->GetItemList( i )[vpn];
-                    int vpr = il->num * vp / 2;
-                    pr = spc->base.gold + vpr;
+                    int pr = spc->base.gold + il->num * vp / 2;
                     if ( pr > 9999999 )
                     {
                         pr = 9999999;
@@ -2123,11 +2115,8 @@ void ccSaveData::SetSpcItemTown()
             {
                 if ( il1->category >= 0 )
                 {
-                    int pr;
-                    int n;
-
-                    pr = 0;
-                    n = GetItemNum( i, il1->category, il1->id );
+                    int pr = 0;
+                    int n = GetItemNum( i, il1->category, il1->id );
                     if ( n < il1->num )
                     {
                         pr = ( il1->num - n )
@@ -3136,16 +3125,21 @@ ccSaveData::CheckEventEntry
 */
 int ccSaveData::CheckEventEntry( int num )
 {
-    int ret;
-    int fn;
-    ret = 0;
-    fn = game->field;
-    if ( fn && fn <= 160 && num / 32 < 6 )
+    int ret = 0;
+    int fn = game->GetField();
+
+    if ( fn )
     {
-        ret = eventEntry[fn - 1][num / 32] & ( 1 << ( num % 32 ) );
-        if ( ret )
+        if ( fn <= 160 )
         {
-            ret = 1;
+            if ( num / 32 < 6 )
+            {
+                ret = eventEntry[fn - 1][num / 32] & ( 1 << ( num % 32 ) );
+                if ( ret )
+                {
+                    ret = 1;
+                }
+            }
         }
     }
     return ret;
@@ -3158,11 +3152,17 @@ ccSaveData::ClearEventEntry
 */
 void ccSaveData::ClearEventEntry( int num )
 {
-    int fn;
-    fn = game->field;
-    if ( fn && fn <= 160 && num / 32 < 6 )
+    int fn = game->GetField();
+
+    if ( fn )
     {
-        eventEntry[fn - 1][num / 32] &= ~( 1 << ( num % 32 ) );
+        if ( fn <= 160 )
+        {
+            if ( num / 32 < 6 )
+            {
+                eventEntry[fn - 1][num / 32] &= ~( 1 << ( num % 32 ) );
+            }
+        }
     }
 }
 
@@ -3448,11 +3448,12 @@ void ccSaveData::SetTimeIdolRank( int r, char *n, char *t )
 {
     int ro;
     int i;
+
     if ( r < 0 || r > 4 )
     {
         return;
     }
-    ro = timeIdolRank;
+    ro = GetTimeIdolRank();
     if ( r != ro )
     {
         if ( ro < 0 )
