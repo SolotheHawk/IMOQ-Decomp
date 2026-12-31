@@ -8376,19 +8376,8 @@ ccMenuCtrl::TargetMenu
 void ccMenuCtrl::TargetMenu()
 {
     ccMenuList *ml;
-    ccItemParam *ipm;
-    char str[177];
-    ccChar *cmnd;
-    ccChar *cmndList[8];
-    ccItemList itlist[40];
-    short sl[20];
-    int tt;
-    float tr;
-    ccSkillParam *spm;
-    int sid;
-    int cnum;
-    ccItemList *il;
     ccMenuList *mlPrev;
+    int i;
 
     ml = &menuList[menu];
     mlPrev = &menuList[ml->prev];
@@ -8396,18 +8385,28 @@ void ccMenuCtrl::TargetMenu()
     {
     case 0:
         ml->select = 0;
-        for ( int i = 0; i < 16; i++ )
+        for ( i = 0; i < 16; i++ )
         {
             subTarget[i] = 0;
         }
         proccess++;
     case 1:
+        char str[177];
+        ccChar *cmnd;
+        ccChar *cmndList[8];
+
         str[0] = 0;
-        tt = 0;
-        spm = 0;
-        ipm = 0;
-        sid = -1;
-        cnum = 0;
+
+        int tt = 0;
+        float tr = 0.0f;
+        ccItemList itlist[40];
+        short sl[20];
+        ccSkillParam *spm = 0;
+        ccItemParam *ipm = 0;
+        int sid = -1;
+        int cnum = 0;
+        ccItemList *il;
+
         switch ( ml->prev )
         {
         case 4:
@@ -8517,6 +8516,7 @@ void ccMenuCtrl::TargetMenu()
                              cmnd->condition.dead == 0 )
                         {
                             float pos[4];
+                            int i = 0;      // recorded in the debug info; nothing reads it
 
                             sceVu0CopyVector( pos, cmnd->pos );
                             if ( ccCheckCameraDeg( pos, 5120 ) )
@@ -8601,10 +8601,10 @@ void ccMenuCtrl::TargetMenu()
             ccChangeCmndTarget( cmndList[ml->select] );
             if ( ( spm && ( spm->type & 0x6000 ) ) || sid == 3 || sid == 5 )
             {
-                float pos0[4];
                 ccChar *cmndt = ( spm->type & 0x2000 )
                                     ? plw.pw
                                     : cmndTarget;
+                float pos0[4];
 
                 sceVu0CopyVector( pos0, cmndt->posP );
                 if ( cmndTarget->base->type & 6 )
@@ -8619,14 +8619,13 @@ void ccMenuCtrl::TargetMenu()
                 {
                     cmnd = cmndObjRoot;
                 }
-                cnum = 0;
+
+                int i = 0;
+
                 while ( cmnd )
                 {
                     if ( cmnd != cmndTarget && cmnd->condition.dead == 0 )
                     {
-                        float pos1[4];
-                        float dist;
-
                         if ( sid == 3 || sid == 5 )
                         {
                             if ( cmnd->base->type & 0x60 )
@@ -8652,6 +8651,10 @@ void ccMenuCtrl::TargetMenu()
                                 }
                             }
                         }
+
+                        float pos1[4];
+                        float dist;
+
                         sceVu0CopyVector( pos1, cmnd->posP );
                         sceVu0SubVector( pos1, pos1, pos0 );
                         pos1[2] = 0.0f;
@@ -8659,9 +8662,9 @@ void ccMenuCtrl::TargetMenu()
                         dist = sqrtf( sceVu0InnerProduct( pos1, pos1 ) );
                         if ( dist <= spm->targetRange + cmnd->GetBaseParam()->width )
                         {
-                            subTarget[cnum] = cmnd;
-                            cnum++;
-                            if ( cnum >= 16 )
+                            subTarget[i] = cmnd;
+                            i++;
+                            if ( i >= 16 )
                             {
                                 break;
                             }
