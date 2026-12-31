@@ -136,6 +136,11 @@ def main(argv):
             jobs = int(argv.pop(0))
         elif opt == '-T' and argv:
             seconds = int(argv.pop(0))
+        elif opt == '-h':      # the comment above is the manual, as for the bash scripts
+            for line in open(__file__).read().split('\n')[1:]:
+                if not line.startswith('#'):
+                    return
+                print(line[2:])
         else:
             sys.exit('uninit: unknown option ' + opt)
     if len(argv) not in (2, 3):

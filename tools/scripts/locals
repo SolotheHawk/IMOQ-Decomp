@@ -5,7 +5,7 @@
 # used twice (two loops' `int i`) is paired in listed order. `-` : not recorded on that side (census has the rulings).
 # The parked build is read for a parked function, else the default one.
 # locals -v [UNIT...]    every parked function (of those units) with a local retail records in v0 and ours doesn't: retail set
-#                        it straight from an inline call that the source lacks (AGENTS.md, Toolchain)
+#                        it straight from an inline call that the source lacks (docs/compiler-notes.md)
 # locals -m [UNIT...]    the matched functions whose records differ from retail's though the code is exact: `+` a local retail
 #                        set straight from an inline call, a ?:, a kept expression or a parameter and ours didn't, `-` one ours
 #                        did and retail didn't. An accessor too few or too many: the source isn't the original's yet. `~` one

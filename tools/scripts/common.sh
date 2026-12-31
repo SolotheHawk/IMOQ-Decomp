@@ -1,4 +1,10 @@
 # shared by the tool scripts
+# -h: a script's header comment is its manual (variants also has a format, described in its C program)
+if [ "$1" = -h ]; then
+  awk 'NR > 1 { if (!/^#/) exit; sub(/^# ?/, ""); print }' "$0"
+  case $0 in */variants) sed -n '/^ \* SPEC/,/^ \*\//{/^ \*\//d; s/^ \* \?//; p}' "$(dirname "$0")/../src/variants.c";; esac
+  exit 0
+fi
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 OD=$ROOT/tools/binutils/mips-ps2-decompals-objdump
 FT=$ROOT/config/functions.tsv

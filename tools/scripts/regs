@@ -4,7 +4,7 @@
 # For a register wall: the function's locals in the order they are served (the first gets the lowest register), each with its
 # internal number, and `*` where retail's debug info has another register. Then the answer to the question such a wall asks:
 # which local, with another number, would sit where retail has it with all the others in place. A number is a matter of source
-# (AGENTS.md, "How saved registers are given out"): a local set from an inline's result takes a low one, a local set from
+# (docs/compiler-notes.md, Registers): a local set from an inline's result takes a low one, a local set from
 # anything else one after all the temporaries.
 #   -a          the variables without a name too (repeated expressions, temporaries), with the line that first sets them
 #   -m          compiled with the helpers' register record set, as a unit in config/helper-regs.tsv is (`helperregs`)
