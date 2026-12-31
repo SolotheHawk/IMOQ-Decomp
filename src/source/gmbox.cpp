@@ -237,10 +237,10 @@ ccGimBox::invokeTrap
 */
 void ccGimBox::invokeTrap()
 {
-    float lpos[4];
-    ccCharBaseParam *bParam;
-    int smokeCol;
     ccChar *ltg;
+    int smokeCol;
+    ccCharBaseParam *bParam;
+    float lpos[4];
 
     ccSpcMessageOpenTrapBox();
     ltg = GetAffectPerson();
