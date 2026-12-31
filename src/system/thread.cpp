@@ -20,19 +20,6 @@ static ccTscb *tscbEnd;     // its link is the last block of the list
 
 /*
 ================
-SetLink
-
-invented name: links a block to the next one (retail inlines it: ccInitThread's arguments are
-loaded before the block, as for an inline helper's parameters; it belongs to ccTscb)
-================
-*/
-static inline void SetLink( ccTscb *tscb, ccTscb *next )
-{
-    tscb->link = next;
-}
-
-/*
-================
 ccTscb::ccTscb
 ================
 */
@@ -67,8 +54,7 @@ void ccTscb::GoThread( void (*func)(void *), int pri )
 {
     ThreadParam *t;
 
-    t = (ThreadParam *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( t + 1 );
+    t = (ThreadParam *)ccSpadAlloc( sizeof( ThreadParam ) );
     entry = func;
     priority = pri;
     t->entry = func;
@@ -121,9 +107,9 @@ ccTscb *ccStartThread( void (*func)(void *), int pri, int size )
     ccTscb *start;
 
     tscb = new ccTscb( size );
-    start = tscbEnd->link;
-    SetLink( start, tscb );
-    SetLink( tscbEnd, tscb );
+    start = tscbEnd->GetLink();
+    start->SetLink( tscb );
+    tscbEnd->SetLink( tscb );
     tscb->GoThread( func, pri );
     return tscb;
 }
@@ -159,8 +145,7 @@ void ccDeleteAllThread()
     tscb = tscbCtrl;
     for ( ;; )
     {
-        tscb = tscb->link;
-        if ( !tscb )
+        if ( !( tscb = tscb->GetLink() ) )
         {
             break;
         }
@@ -209,7 +194,7 @@ void ccSleepAllThread()
     tscb = tscbCtrl;
     for ( ;; )
     {
-        tscb = tscb->link;
+        tscb = tscb->GetLink();
         if ( !tscb )
         {
             break;
@@ -240,7 +225,7 @@ void ccSleepNoSleepThread( int mask, int compel )
     tscb = tscbCtrl;
     for ( ;; )
     {
-        tscb = tscb->link;
+        tscb = tscb->GetLink();
         if ( !tscb )
         {
             break;
@@ -287,8 +272,7 @@ void ccWakeAllThread()
     tscb = tscbCtrl;
     for ( ;; )
     {
-        tscb = tscb->link;
-        if ( !tscb )
+        if ( !( tscb = tscb->GetLink() ) )
         {
             break;
         }
@@ -311,7 +295,7 @@ void ccBreathThread( int cnt )
 
     tid = GetThreadId();
     tscb = tscbCtrl;
-    while ( tscb = tscb->link )
+    while ( tscb = tscb->GetLink() )
     {
         if ( tid == tscb->tid )
         {
@@ -338,7 +322,7 @@ ccTscb *ccCheckThreadMoving( int tid )
     tscb = tscbCtrl;
     if ( tscb )
     {
-        while ( tscb = tscb->link )
+        while ( tscb = tscb->GetLink() )
         {
             if ( tid == tscb->tid )
             {
@@ -364,7 +348,7 @@ ccTscb *ccCheckThreadMovingName( char *n )
     tscb = tscbCtrl;
     if ( tscb )
     {
-        while ( tscb = tscb->link )
+        while ( tscb = tscb->GetLink() )
         {
             if ( !strcmp( tscb->name, n ) )
             {
@@ -387,7 +371,7 @@ void ccInitThread()
     tscbCtrl->GoThread( ccThControl, 1 );
     tscbEnd = new ccTscb( 2048 );
     tscbEnd->GoThread( ccThEndProcess, 127 );
-    SetLink( tscbEnd, tscbCtrl );
+    tscbEnd->SetLink( tscbCtrl );
 }
 
 /*
@@ -397,8 +381,8 @@ ccThControl
 */
 void ccThControl( void * )
 {
-    ccTscb *prev;
     ccTscb *tscb;
+    ccTscb *prev;
 
     for ( ;; )
     {
@@ -407,8 +391,7 @@ void ccThControl( void * )
         for ( ;; )
         {
             prev = tscb;
-            tscb = tscb->link;
-            if ( !tscb )
+            if ( !( tscb = tscb->GetLink() ) )
             {
                 break;
             }
@@ -418,11 +401,7 @@ void ccThControl( void * )
                 StartThread( tscb->tid, tscb );
                 continue;
             }
-            if ( tscb->del )
-            {
-                tscb->del++;
-            }
-            if ( tscb->del != 0 )
+            if ( tscb->StepDelete() )
             {
                 if ( tscb->del == 2 )
                 {
@@ -434,22 +413,16 @@ void ccThControl( void * )
                 }
                 if ( tscb->del >= 3 )
                 {
-                    SetLink( prev, tscb->link );
-                    if ( tscb == tscbEnd->link )
+                    prev->SetLink( tscb->GetLink() );
+                    if ( tscb == tscbEnd->GetLink() )
                     {
-                        SetLink( tscbEnd, prev );
+                        tscbEnd->SetLink( prev );
                     }
                     if ( tscb->func )
                     {
                         tscb->func( tscb->tmng );
                     }
-                    if ( tscb )
-                    {
-                        TerminateThread( tscb->tid );
-                        DeleteThread( tscb->tid );
-                        ccFree( tscb->stack );
-                        delete tscb;
-                    }
+                    delete tscb;
                     tscb = prev;
                 }
             }

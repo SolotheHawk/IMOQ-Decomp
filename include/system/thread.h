@@ -8,13 +8,36 @@
 #ifndef THREAD_H
 #define THREAD_H
 
+#include "sdk/eekernel.h"
+
 class ccTscb;
+void ccFree( void *adrs );                       // sysmem.cpp
 
 class ccTscb
 {   // size 0x54
 public:
     ccTscb( int s );
+    // frees the thread: its deletion stands on one line of ccThControl in retail, the four calls expanded there
+    ~ccTscb()
+    {
+        TerminateThread( tid );
+        DeleteThread( tid );
+        ccFree( stack );
+    }
     void Breath( int cnt );
+    // invented names: the next block of the list (retail's records of tscb show the call; SetLink's arguments load before
+    // the block)
+    ccTscb *GetLink() { return link; }
+    void SetLink( ccTscb *next ) { link = next; }
+    // invented name: counts a pending deletion on, and tells whether there is one (one line of ccThControl in retail)
+    int StepDelete()
+    {
+        if ( del )
+        {
+            del++;
+        }
+        return del;
+    }
     // invented name: stores a thread parameter (acces.cpp; retail loads the value before the thread)
     void SetParam( int n, int v ) { param[n] = v; }
     // invented name: names the thread, as SetParam sets a parameter (retail loads the thread before the name)
