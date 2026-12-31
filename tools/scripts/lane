@@ -84,6 +84,8 @@ start)
   echo "matched, order and blocks: $S/build/lane-blocks.txt ($(tail -1 "$S/build/lane-blocks.txt"))"
   (cd "$S" && tools/scripts/census $(cut -f1 build/lane-functions.tsv | sort -u) | grep "retail only") > "$S/build/lane-missing.txt"
   echo "matched, locals missing: $S/build/lane-missing.txt ($(grep -c . "$S/build/lane-missing.txt"))"
+  (cd "$S" && tools/scripts/sister -m $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-witness.txt"
+  echo "matched, not Vol. 2's code by the older compiler: $S/build/lane-witness.txt ($(tail -1 "$S/build/lane-witness.txt"))"
   (cd "$S" && tools/scripts/regs -v $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-regs.txt"
   echo "register order: $S/build/lane-regs.txt ($(tail -1 "$S/build/lane-regs.txt"))"
   echo "findings: notes/lanes/$name.md"
@@ -161,6 +163,14 @@ merge)
             if (index(acc, " " f[2] " ")) printf "accepted: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k])
             else { printf "REGRESSION: %s %s now %s\n", f[1], f[2], (lane[k]==""?"missing":lane[k]); bad++ } }
           exit bad > 0 }' build/report.base.tsv "$S/build/report.tsv" || die "regression: fix it in the lane or name it with --accept"
+  # the other games built from the same source: none may lose a match (AGENTS.md, The other games of the series)
+  for g in mutation outbreak quarantine; do
+    ls "iso/$g"/SLUS_* > /dev/null 2>&1 || { echo "$g: no program files, not checked"; continue; }
+    for d in . "$S"; do (cd "$d" && tools/scripts/port "$g" > build/port-$g.txt) || die "port $g failed in $d"; done
+    lost=$(awk -F'\t' -v acc="$accept" '$1 != "MATCH" { next } FNR == NR { h[$3 "\t" $6]; next } !(($3 "\t" $6) in h) && !index(acc, " " $6 " ") { print "  " $6 "  " $2 }' "$S/build/$g/port.tsv" "build/$g/port.tsv")
+    echo "$g: $(grep -m1 'functions match' "$S/build/port-$g.txt")"
+    [ -z "$lost" ] || { echo "$lost"; die "$g loses these matches: fix the source (#if GAME) or name them with --accept"; }
+  done
   # the lane's stall record, for the merge review: every lead claimed must be a real one
   echo "== stall: $(grep -c . "$S/build/stall.tsv" 2>/dev/null || echo 0) tracked, limit $(cat "$S/build/stall.limit" 2>/dev/null || echo 6)"
   (cd "$S" && tools/build/stall list | grep STALLED)

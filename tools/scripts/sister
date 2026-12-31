@@ -1,16 +1,57 @@
 #!/bin/bash
-# sister [-d] DISC SYMBOL     one function on the American disc beside a Japanese one: DISC is jp1 or jp2 (Vol. 1 and 2, SLPS_251.21 and 251.43,
+# sister [-d] DISC SYMBOL     one function on the American disc beside a Japanese one: DISC is jp1 or sister -s jp1|jp2|jp3 [SYMBOL...] | sister -m [UNIT...]" (Vol. 1 and 2, SLPS_251.21 and 251.43,
 #                             earlier versions, an older CodeWarrior build) or jp3 (Vol. 3, SLPS_251.58, a later one, a compiler like ours).
 #                             Every instruction with the source line each disc's debug info gives it; -d: only the rows that differ
 # sister -l DISC SYMBOL       the Japanese one's locals and lines: source line, words, first instruction
 # sister -s DISC [SYMBOL...]  one row per function (all parked and provisional ones without a name): both sizes, both line spans, words that differ
 # sister -c [-a] UNIT SYMBOL  our source (a parked body too) compiled by the older compiler, beside the code of Vol. 2 (left): the second witness;
 #                             WITNESS=jp1 before the command takes Vol. 1
+# sister -m [UNIT...]        the matched functions whose source lines are spaced alike on Vol. 2 (so most likely the same source) and which our
+#                             source, compiled by the older compiler, doesn't give there: words that differ, the kind (calls, size, order,
+#                             registers), unit, symbol; calls first. Leads: that compiler isn't proven to be Vol. 2's, and Vol. 2 can have other
+#                             constants or parameters. About two minutes for the whole project
 # A second build of the same source: a spelling has to fit both, and a statement that left no code on one disc may have left
 # some on the other. The versions differ, so first see whether the function is the same one. Evidence about the original, never a match.
 # Needs the disc's program files in iso/DISC (SLPS_*, DATA/*.PRG); the tables go to build/DISC.
 source "$(dirname "$0")/common.sh"
 usage="usage: sister -c [-a] UNIT SYMBOL | sister [-d | -l] jp1|jp2|jp3 SYMBOL | sister -s jp1|jp2|jp3 [SYMBOL...]"
+# -m's workers, run side by side: rows of UNIT|SYMBOL|OVERLAY:ADDR here|there, and the directory of the objects
+if [ "$1" = -m1 ]; then
+  t=$2; shift 2; jelf=$(ls iso/"$WITNESS"/SLPS_* | head -1)
+  gaps() { tools/build/lines retail "$1" "$2" "$3" 2>/dev/null | awk -F'\t' '$2 && $2 != p { if (p) printf "%d ", $2 - p; p = $2 }'; }
+  for row; do
+    IFS='|' read -r u s here there <<< "$row"
+    o=$t/$(host_of "$u" | tr / _).o; [ -s "$o" ] || continue
+    g=$(gaps "$ELF" "$FT" "$here"); [ -n "$g" ] && [ "$g" = "$(gaps "$jelf" "build/$WITNESS/functions.tsv" "$there")" ] || continue
+    witness_align -c 0 "$o" "$s" | awk -v u="$u" -v s="$s" '
+      function plain(x) { gsub(/\$f[0-9]+/, "F", x); gsub(/\<(v[01]|a[0-3]|t[0-9]|s[0-7]|at|fp)\>/, "R", x); gsub(/[ \t]+/, " ", x); gsub(/^ | $/, "", x); return x }
+      /^aligned/ || !/^ *[0-9a-f]* +[*<>~] / { next }
+      { n++; if (/jal/) calls++
+        if (/^ *[0-9a-f]+ +</) l++; else if (/^ +>/) r++
+        else { i = index($0, "|"); a = substr($0, 1, i - 1); sub(/^ *[0-9a-f]+ +[*~] /, "", a); if (plain(a) != plain(substr($0, i + 1))) other++ } }
+      END { if (n) printf "%5d  %-9s  %s  %s\n", n, calls ? "calls" : l != r ? "size" : l || other ? "order" : "registers", u, s }'
+    echo "tested"
+  done
+  exit
+fi
+if [ "$1" = -m ]; then
+  shift; WITNESS=jp2; [ -d iso/jp2 ] || { echo "sister: no iso/jp2"; exit 2; }
+  make -s tools "$PCH" || exit 2
+  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+  (DISC=jp2; source "$ROOT/tools/scripts/common.sh")   # makes that disc's function table
+  units=$([ $# -gt 0 ] && printf '%s\n' "$@" || (cd src && ls source/*.c* system/*.c*))
+  one() { MWCIncludes=include eval "$(old_cmd "$(compile_cmd "$1" "$(obj_of "$1")")") -o $2/${1//\//_}.o" < /dev/null > "$2/${1//\//_}.log" 2>&1 || echo "$1: the older compiler refuses it"; }
+  export -f one
+  for u in $units; do host_of "$u"; done | sort -u | xargs -P"$HALF" -I{} bash -c 'source tools/scripts/common.sh; one {} '"$t"
+  awk -F'\t' -v units="$(echo $units)" 'BEGIN { n = split(units, a, " "); for (i = 1; i <= n; i++) want[a[i]] }
+    FNR == NR { at[$7] = $1 ":" $2; next } $5 == "game" && ($4 in want) && ($7 in at) { print $4 "|" $7 "|" $1 ":" $2 "|" at[$7] }' build/jp2/functions.tsv "$FT" > "$t/rows"
+  [ -s "$t/rows" ] || { echo "sister: no function of these units on jp2"; exit 2; }
+  WITNESS=jp2 xargs -a "$t/rows" -d '\n' -n20 -P"$HALF" tools/scripts/sister -m1 "$t" > "$t/out"
+  grep -v '^tested' "$t/out" | sed -E 's/^( *[0-9]+  )calls/0\1calls/; t; s/^/1/' | sort -k1.1,1.1 -k1.2,1n | cut -c2-
+  n=$(grep -c '^tested' "$t/out"); [ "$n" -gt 0 ] || { echo "sister: nothing tested"; exit 2; }
+  echo "sister: $(grep -vc '^tested' "$t/out") of $n functions with Vol. 2's line spacing differ from its code"
+  exit
+fi
 if [ "$1" = -c ]; then
   shift; n=2; [ "$1" = -a ] && { n=-1; shift; }
   u=${1:?$usage} s=${2:?$usage}; [ -f "src/$u" ] && [ -d "iso/$WITNESS" ] || { echo "sister: no src/$u or no iso/$WITNESS"; exit 2; }
