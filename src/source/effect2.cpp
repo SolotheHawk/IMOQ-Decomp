@@ -976,7 +976,6 @@ ccThunderFallElement::ccThunderFallElement( ccSkill *skillPtr, int level )
 {
     ELEMENT_T *elements;
     int levelCount[4] = { 1, 2, 3, 8 };
-    int i;
 
     m_skillPtr = skillPtr;
     m_level = level;
@@ -998,6 +997,7 @@ ccThunderFallElement::ccThunderFallElement( ccSkill *skillPtr, int level )
         float spP[4];
         float ep[4];
         float epP[4];
+        int i;
 
         sceVu0CopyVector( tpos, skillPtr->tPos );
         ccTransPosW2P( tposP, tpos );
@@ -3276,6 +3276,8 @@ ccWaterSummonsElement::ccWaterSummonsElement( ccSkill *skillPtr, int level )
     float spP[4];
     float offset[4];
     float mat[4][4];
+    ccEffectElement *elm;
+    ELEMENT_T *elements;
 
     sceVu0CopyVector( tpos, skillPtr->tPos );
     ccTransPosW2P( tposP, tpos );
@@ -3307,8 +3309,6 @@ ccWaterSummonsElement::ccWaterSummonsElement( ccSkill *skillPtr, int level )
     }
     else
     {
-        ccEffectElement *elm;
-        ELEMENT_T *elements;
         int i;
         float dirc[4];
 
@@ -3861,12 +3861,11 @@ ccDarkSummonsElement::ccDarkSummonsElement( ccSkill *skillPtr, int level )
     }
 
     int ringNum;
+    float dirc[4];
 
     ringNum = 16;
     for ( int i = 0; i < ringNum; i++ )
     {
-        float dirc[4];
-
         ccVu0ClearVector( dirc );
         dirc[1] = ccRandF( PI );
         dirc[2] = ccRandF( PI );
@@ -4837,10 +4836,9 @@ ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
     m_target = skillPtr->target;
     m_level = level;
     sceVu0CopyVector( m_tPos, m_skillPtr->tPos );
+    float dirc[4];
     for ( int i = 0; i < levelCount[m_level - 1]; i++ )
     {
-        float dirc[4];
-
         dirc[1] = ccRandF( PI );
         dirc[2] = ccRandF( PI );
         effSummonRingElement( m_pos, dirc, 166 );
@@ -4859,7 +4857,6 @@ ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
         float mat[4][4];
         ccStarElement *elm;
         STAR_T *star;
-        float d;
 
         m_starTbl = new STAR_T[8];
         star = m_starTbl;
@@ -4878,6 +4875,8 @@ ccGoblinSummonsElement::ccGoblinSummonsElement( ccSkill *skillPtr, int level )
             ccTransPosP2W( sp, spP );
             sceVu0CopyVector( epP, spP );
             epP[2] += 1000.0f;
+            float d;
+
             d = ccHitCheckLM2( spP, epP, 0x20000000 );
             if ( d == -1.0f )
             {
@@ -7263,7 +7262,6 @@ ccTornadeElement::_Level4
 */
 void ccTornadeElement::_Level4()
 {
-    int level;
     int START_1[4] = { 20, 25, 30, 35 };
     int START_2[4] = { 30, 35, 40, 45 };
     int BLUR = START_2[0] + 10;
@@ -7337,6 +7335,8 @@ void ccTornadeElement::_Level4()
     }
     if ( index >= 0 )
     {
+        int level;
+
         level = 2;
         int sndcode[4] = { 58, 59, 60, 61 };
         float p[4];
