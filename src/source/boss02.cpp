@@ -356,7 +356,6 @@ void ccBoss02::Action()
     float tempPos[4];
     float Z;
     int i;
-    int pn;
 
     check = 0;
     switch ( actNum )
@@ -560,7 +559,7 @@ void ccBoss02::Action()
         case 0:
             if ( ccCheckTarget( targetChar ) )
             {
-                pn = ccPartyManager.CheckMemberID( targetChar->base->id );
+                int pn = ccPartyManager.CheckMemberID( targetChar->base->id );
                 ccRequestBossStream( ccMenu, 42, 1 << pn );
                 actProccess = 1;
             }
@@ -1159,8 +1158,8 @@ void ccBoss02::SwitchActionPattern( int pattern )
     SetCameraEyes();
     if ( ddFlg == 0 )
     {
-        float tempoff[4];
         ccParticleGenerator *gp;
+        float tempoff[4];
 
         tempoff[0] = 0;
         tempoff[1] = 0;
@@ -1176,8 +1175,8 @@ void ccBoss02::SwitchActionPattern( int pattern )
     }
     if ( ddFlg == 1 )
     {
-        float tempoff[4];
         ccParticleGenerator *gp;
+        float tempoff[4];
 
         tempoff[0] = 0;
         tempoff[1] = 0;
@@ -3161,7 +3160,6 @@ void ccBoss02Slave::EnemyBurst()
     ccParticleGenerator *gp;
     ccEffSamonRing *Sub1;
     ccEffSamonRing *Sub2;
-    int ringID;
 
     gp = new ccParticleGenerator( &BurstGenerator[3], &BurstForceField[4], &BurstForceField[3], 0, 0 );
     sceVu0CopyVector( gp->pos, TargetPOS );
@@ -3197,6 +3195,7 @@ void ccBoss02Slave::EnemyBurst()
     Tsca[0] = Tsca[1] = Tsca[2] = Tsca[3] = 1.5f;
     Spoint[0] = Spoint[1] = Spoint[2] = Spoint[3] = 0.5f;
     int IDlist[3] = { 191, 193, 191 };
+    int ringID;
     ringID = IDlist[samonID];
     ID = ccBossEffSamonRingCreate( Tpos, Trot, Tsca, ringID );
     Sub2 = (ccEffSamonRing *)ccGetBossEffAdrs( ID );
