@@ -776,9 +776,6 @@ ccBossEffIceMissile::ccBossEffIceMissile
 ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*func)(float *, int), ccBossCam *Cam )
 {
     char *CMPSTR;
-    ccClutChunk *clut;
-    ccObj *obj;
-    int i;
 
     t = 0.0f;
     EnyFlg = 0;
@@ -801,6 +798,9 @@ ccBossEffIceMissile::ccBossEffIceMissile( float (*vec)[4], int ModelFlg, int (*f
     char *nameTbl[4] = { "OBJ_x048", "OBJ_x049", "OBJ_x050", "OBJ_x051" };
     char *cltTbl[4] = { "CLT_x048", "CLT_x049", "CLT_x050", "CLT_x051" };
     char buff[32];
+    ccClutChunk *clut;
+    ccObj *obj;
+    int i;
     if ( NO == 1 )
     {
         EffAnm2 = new ccAnm;
@@ -3059,7 +3059,6 @@ void HellSpecialExpress::Draw()
     float damy[4];
     int num;
     ccParticleGenerator *gp;
-    int n;
 
     ccVu0ClearVector( damy );
     if ( HellStartScene() )
@@ -3129,6 +3128,8 @@ void HellSpecialExpress::Draw()
                                     Ogp->ParticleKill();
                                     Ogp = 0;
                                 }
+                                int n;
+
                                 for ( n = 0; n < SoulNum; n++ )
                                 {
                                     if ( ccCheckParticleGenerator( Sgp[n] ) )
@@ -3483,7 +3484,6 @@ void ccBossEffCinemaFade::Draw()
     ccMask *n;
     int flg;
     int Color;
-    int i;
 
     if ( m_drawNameFlag )
     {
@@ -3609,6 +3609,8 @@ void ccBossEffCinemaFade::Draw()
         m_bEnabled = 0;
         break;
     }
+    int i;
+
     for ( i = 0; i < 2; i++ )
     {
         scfade[i].SendPacket();
@@ -4087,11 +4089,11 @@ ccBossEffIceBreak::ccBossEffIceBreak
 ccBossEffIceBreak::ccBossEffIceBreak( float *tPos, float scale )
 {
     ccStream *ccsc;
-    int n;
-    ccParticleForceFieldParam *ff;
 
     ccsc = ccStream::GetCCSAdrs( "particle" );
     char *cmpstr[4] = { "CMP_x201a", "CMP_x201b", "CMP_x201c", "CMP_x201d" };
+    int n;
+    ccParticleForceFieldParam *ff;
     float headPos[4];
     m_scale = scale;
     m_transparency = 0.0f;
@@ -4132,7 +4134,6 @@ ccBossEffIceBreak::Draw
 */
 void ccBossEffIceBreak::Draw()
 {
-    int i;
 
     switch ( m_proccess )
     {
@@ -4157,6 +4158,7 @@ void ccBossEffIceBreak::Draw()
             float tpos[4];
             float r[4];
             float dirc[4];
+            int i;
             sceVu0CopyVector( tpos, m_tPos );
             m_proccess++;
             scFadeDef->EntryFlash( 30, 0x80e0ffff );
@@ -4211,8 +4213,6 @@ ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
     CONNECTION_T *co;
     ccEff *thunder;
     ccClump *bow;
-    ccClutChunk *clt;
-    int i;
 
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
     ccscPtcl = ccStream::GetCCSAdrs( "particle" );
@@ -4229,6 +4229,8 @@ ccBossEffThunder2::ccBossEffThunder2( float *pos, float , int type )
     sceVu0CopyVector( m_connection[0].pos, tpos );
     co = m_connection;
     char *cltStr[2] = { "CLT_x012", "CLT_x012c1" };
+    ccClutChunk *clt;
+    int i;
     clt = (ccClutChunk *)ccscPtcl->GetChunk( cltStr[type] );
     for ( i = 0; i < 10; i++ )
     {
@@ -4284,9 +4286,6 @@ void ccBossEffThunder2::Draw()
     float posP[4];
     float tan;
     int anmIndex;
-    ccClump *bow;
-    ccEff *thunder;
-    float t;
 
     anmIndex = m_anmIndex;
     sceVu0CopyVector( spos, m_connection[0].pos );
@@ -4304,6 +4303,10 @@ void ccBossEffThunder2::Draw()
         sceVu0AddVector( co->pos, pv, spos );
         co++;
     }
+    ccClump *bow;
+    ccEff *thunder;
+    float t;
+
     co = m_connection;
     nco = co + 1;
     for ( i = 0; i < anmIndex; i++ )
@@ -4394,6 +4397,7 @@ int ccBossEffThunder2::Shock()
     float pos[4];
     float rot[4];
     float v;
+    int i;
     float expPos[4];
     float expSpd[4];
 
@@ -4404,7 +4408,7 @@ int ccBossEffThunder2::Shock()
     rot[0] = DEG2RAD( -16384 );
     rot[2] = ccRandF( PI );
     v = 45.0f;
-    for ( int i = 0; i < 4; i++ )
+    for ( i = 0; i < 4; i++ )
     {
         effRadiateSomething2( pos, rot, v, 4, 4 );
     }
@@ -5005,7 +5009,6 @@ void ccBossEffTransform::Draw()
     int count;
     LAY_T *lay;
     ccClump *eff;
-    int i;
 
     gen = g_transformGen;
     ff = g_transformFF;
@@ -5050,6 +5053,7 @@ void ccBossEffTransform::Draw()
     lay = m_layTbl;
     eff = m_cmpLay;
     float s[4] = { 0.5f, 2.0f, 0.5f, 1.0f };
+    int i;
     for ( i = 0; i < 8; i++ )
     {
         if ( lay->status > 0 )
@@ -6466,7 +6470,6 @@ ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar
     int i;
     CONNECTION_T *co;
     float t;
-    ccStream *ccscEff;
 
     m_refNum = tpNum + 2;
     m_refIndex = 1;
@@ -6494,6 +6497,7 @@ ccBossEffRefrectionLaser::ccBossEffRefrectionLaser( float *sp, float *ep, ccChar
         co->status = 0;
         co++;
     }
+    ccStream *ccscEff;
     ccscEff = ccStream::GetCCSAdrs( "xeffect" );
     m_laserBlue = new ccObj( ccscEff, "OBJ_ex31les1" );
     ccSetModelAlphaBlend( m_laserBlue->model );
@@ -7362,6 +7366,8 @@ void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T *p )
     float spP[4];
     float epP[4];
     float laserLen[4];
+    float dirc;
+    float radius;
     float spd;
     float mat[4][4];
     float len;
@@ -7378,8 +7384,6 @@ void ccBossEffLaserRain2::_Init( ccBossEffLaserRain2::LASER_T *p )
     }
     else
     {
-        float dirc;
-        float radius;
 
         radius = ccRandF( m_range );
         dirc = ccRandF( PI );
@@ -7795,8 +7799,6 @@ ccBossEffPhantom::ccBossEffPhantom( float *pos, float dirc )
     float cp[4];
     float mat[4][4];
     float posP[4];
-    ccStream *ccscPtcl;
-    float vp[4];
 
     tbl = m_elements;
     gen = g_phantomGen;
@@ -7854,6 +7856,9 @@ ccBossEffPhantom::ccBossEffPhantom( float *pos, float dirc )
         tbl->status = 0;
         tbl++;
     }
+    ccStream *ccscPtcl;
+    float vp[4];
+
     ccscPtcl = ccStream::GetCCSAdrs( "particle" );
     m_scale = 1000.0f;
     m_corona = new ccEff( ccscPtcl, "EFF_x000", 1 );
