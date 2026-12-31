@@ -749,7 +749,7 @@ static int calcPan( float *pos )
     short deg2;
     float x;
     float y;
-    float z;
+    float z = 0.0f;     // recorded in the debug info; nothing reads it
     unsigned short cdeg;
     float degCam;
     short degCam2;
@@ -772,7 +772,6 @@ static int calcPan( float *pos )
     deg2 = RAD2DEG( deg );
     x = viewPos[0] - cpos[0];
     y = viewPos[1] - cpos[1];
-    z = viewPos[2] - cpos[2];
     degCam = atan2f( y, x );
     degCam2 = RAD2DEG( degCam );
     cdeg = deg2 - degCam2;

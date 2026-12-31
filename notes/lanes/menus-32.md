@@ -154,7 +154,7 @@ By function:
 - `ccSeOnPCStep`, `ccSeSetParamPC`: `hitAttr` needs a getter for `ccChar::hitAttribute` (tried in common.h, `GetHitAttribute()`: both records right, unit exact).
   common.h isn't the lane's: open, for the orchestrator.
 - `bgmChurch`: `game->GetBlock()`; `vol` without the cast (record). `skillVoicePlay`: `if`/`else` for `skillType` (record). `ccSound::sdCommand`: `i` and `num` were each other's.
-- Unexplained: `type`, `area`, `xpos`, `calcPan`'s `z`.
+- Unexplained: `type`, `area`, `xpos`, `calcPan`'s `z` (below).
 
 ### spc, toppage
 
@@ -168,7 +168,8 @@ A matched function's `S` rows in `lines` (one of our statements over two retail 
 
 - `ActInTown`, `ManualControl`: `dd = MoveP2P( ... ); if ( dd < ... )` (7 places; Vol. 1 keeps `dd` in f20 there). `PreviewMail`: `breakRemit = PrePos` (as its sister `PreviewRes` has)
   and `check = saveData->GetMailState( ... )`. `SubReplyMail`: `breakRemit`. `strFileOpen`: `ret` is the last `sceLseek`'s result. `SetParty`: `n = ccPartyManager.memberID[i]`.
-- `calcPan`: the first angle is one line without locals; `x`, `y` and then `z = viewPos[2] - cpos[2]` for the view: the free line after `y`, in Vol. 1 too. The compiler drops `z`.
+- `calcPan`: the first angle is one retail line, without locals; `x` and `y` are the view's. `z` keeps a neutral value: `z = viewPos[2] - cpos[2];` after `y` is exact and would fill a free line (free in Vol. 1
+  too), but a blank line explains that as well. A lead only.
 - `bbs.cpp`, `readMpeg`, `ccSeSetParamPC`, menu.cpp's: in their own entries.
 - `KanjiDraw`, `ccEquipChangeMenuSub`, `DispSquareTag`: the increments are statements of their own (a retail line each).
 
