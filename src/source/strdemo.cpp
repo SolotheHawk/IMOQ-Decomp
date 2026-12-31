@@ -1561,7 +1561,6 @@ static void Func_str0580( ccTscb *tscb )
     ccStream *ccse;
     ccEffChunk *smeff;
     ccObjChunk *rockChunk[4];
-    int i;
     ccStrPartGrp *part;
     ccEventObj *evobj;
     ccStrEffectCtrl *ectrl;
@@ -1577,9 +1576,8 @@ static void Func_str0580( ccTscb *tscb )
     ccse = ccGetStreamCcs( "str0580e" );
     smeff = (ccEffChunk *)ccse->GetChunkAdrsF( "EFF_x001", 0 );
     {
-        ccChunkSearchResult res( 64 );
         int i; // the chunks'
-
+        ccChunkSearchResult res( 64 );
 
         ccse->GetChunkAdrs( "OBJ_se1_6ro*", &res );
         ccASSERT( res.num == 4 );
@@ -1714,7 +1712,7 @@ static void Func_str0580( ccTscb *tscb )
         ectrl->Exec();
         tscb->Breath( 1 );
     }
-    for ( i = 0; i < 3; i++ )
+    for ( int i = 0; i < 3; i++ )
     {
         ectrl->Exec();
         tscb->Breath( 1 );

@@ -3513,14 +3513,14 @@ void ccThunderSummonsElement::_EntryThunder( int num )
     int n;
 
     smallTbl = m_smallThunderTbl;
-    for ( n = 0; n < num; n++ )
+    for ( i = 0; i < num; i++ )
     {
         index = -1;
-        for ( i = 0; i < 16; i++ )
+        for ( n = 0; n < 16; n++ )
         {
-            if ( !smallTbl[i].thunder )
+            if ( !smallTbl[n].thunder )
             {
-                index = i;
+                index = n;
                 break;
             }
         }
@@ -4035,7 +4035,6 @@ void ccDarkSummonsElement::Main()
         int count;
         float nposP[4];
         int bAllEnd;
-        int i;
 
         tbl = m_ballTbl;
         count = m_count++;
@@ -4063,10 +4062,10 @@ void ccDarkSummonsElement::Main()
                 }
             }
         }
-        for ( i = 0; i < 4; i++ )
+        for ( int i = 0; i < 4; i++ )
         {
-            float spd[4];
             ccEffectElement *eff;
+            float spd[4];
 
             elm = &tbl->elm;
             Btime = tbl->splineTime;
