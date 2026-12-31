@@ -632,7 +632,8 @@ void ccEnemyU::moveEU()
 
     ldircP = (int *)&targetDirc;
     ldirc = *ldircP;
-    lrnd = ( ccRand() & 3 ) + 18;
+    lrnd = ccRand() & 3;
+    lrnd += 18;
     ldirc >>= lrnd;
     ldirc <<= lrnd;
     *ldircP = ldirc;

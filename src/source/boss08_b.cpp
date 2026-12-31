@@ -1661,8 +1661,8 @@ int ccBoss08_b::_DrawElement()
     float t;
     ccAnm *elmAnm;
     int count;
-    // the debug info records dist and eai; nothing reads them
-    float dist = 0.0f;
+    // the debug info records eai; nothing reads it
+    float dist;
     ENTRYAFTERIMAGE_T *eai = 0;
 
     tbl = m_elementTbl;
@@ -1690,7 +1690,8 @@ int ccBoss08_b::_DrawElement()
             {
             case 1:
                 ccTransPosW2P( spP, tbl->sp );
-                t = ccGetDist( spP, elmP ) / 1000.0f;
+                dist = ccGetDist( spP, elmP );
+                t = dist / 1000.0f;
                 if ( t >= 1.0f )
                 {
                     t = 1.0f;
@@ -1701,7 +1702,8 @@ int ccBoss08_b::_DrawElement()
                 break;
             case 2:
                 ccTransPosW2P( epP, tbl->ep );
-                t = 1.0f - ccGetDist( tposP, elmP ) / 1000.0f;
+                dist = ccGetDist( tposP, elmP );
+                t = 1.0f - dist / 1000.0f;
                 if ( t <= 0.0f )
                 {
                     t = 0.0f;
