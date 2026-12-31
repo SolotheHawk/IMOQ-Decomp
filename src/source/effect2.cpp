@@ -1170,17 +1170,6 @@ ccConvergenceElement::ccConvergenceElement( ccSkill *skillPtr, int attr, int lev
 {
     int levelCount[4] = { 3, 6, 8, 24 };
     ELEMENT_T *elements;
-    float sp[4];
-    float spP[4];
-    float ep[4];
-    float epP[4];
-    float offset[4];
-    float tpos[4];
-    float tposP[4];
-    float offset2[4];
-    float mat[4][4];
-    float dirc[4];
-    float v0[4];
 
     m_skillPtr = skillPtr;
     m_target = skillPtr->target;
@@ -1250,6 +1239,18 @@ ccConvergenceElement::ccConvergenceElement( ccSkill *skillPtr, int attr, int lev
         ccASSERT( 0 );
         break;
     }
+    float sp[4];
+    float spP[4];
+    float ep[4];
+    float epP[4];
+    float offset[4];
+    float tpos[4];
+    float tposP[4];
+    float offset2[4];
+    float mat[4][4];
+    float dirc[4];
+    float v0[4];
+
     switch ( level )
     {
     case 3:
@@ -1356,7 +1357,6 @@ void ccConvergenceElement::Main()
     case 3:
     {
         int i;
-        float v[4];
 
         for ( i = 0; i < elmNum; i++ )
         {
@@ -1399,6 +1399,8 @@ void ccConvergenceElement::Main()
                         break;
                     }
                     case 1:
+                        float v[4];
+
                         if ( elements[i].life-- < 0 || elm->AnimatePos() )
                         {
                             elements[i].status++;
@@ -1451,6 +1453,7 @@ void ccConvergenceElement::Main()
     }
     case 4:
     {
+        int allCrash = 0; // the debug info records it; nothing reads it
         int allClash;
 
         allClash = 1;
@@ -1459,8 +1462,6 @@ void ccConvergenceElement::Main()
         case 0:
         {
             int i;
-            float v[4];
-            int allCrash = 0; // the debug info records it; nothing reads it
 
             for ( i = 0; i < elmNum; i++ )
             {
@@ -1508,6 +1509,8 @@ void ccConvergenceElement::Main()
                         allClash = 0;
                         break;
                     case 1:
+                        float v[4];
+
                         if ( elements[i].life-- < 0 || elm->AnimatePos() )
                         {
                             elements[i].status++;
@@ -1708,9 +1711,9 @@ void ccConvergenceElement::Shock4( float *_pos )
     {
     case 0x10:
     {
-        float s;
-        float spd[4];
         ccEffectElement *eff;
+        float spd[4];
+        float s;
 
         ccVu0ClearVector( spd );
         s = 5.0f;
@@ -1723,9 +1726,9 @@ void ccConvergenceElement::Shock4( float *_pos )
     }
     case 8:
     {
-        float s;
-        float spd[4];
         ccEffectElement *eff;
+        float spd[4];
+        float s;
 
         ccVu0ClearVector( spd );
         s = 5.0f;
@@ -1739,9 +1742,9 @@ void ccConvergenceElement::Shock4( float *_pos )
     }
     case 0x20:
     {
-        float s;
-        float spd[4];
         ccEffectElement *eff;
+        float spd[4];
+        float s;
 
         ccVu0ClearVector( spd );
         s = 5.0f;
@@ -1784,9 +1787,9 @@ void ccConvergenceElement::Shock4( float *_pos )
     }
     case 0x80:
     {
-        float s;
-        float spd[4];
         ccEffectElement *eff;
+        float spd[4];
+        float s;
 
         ccVu0ClearVector( spd );
         s = 5.0f;
