@@ -130,3 +130,12 @@ By function:
   (tried: `col = 80;` before the first `MakePacket`, where three retail lines are free: exact, record right). What it was isn't known: open.
 - `KanjiDraw`: `mlist` is a `?:`; `DmyMain = m_MainAct; switch ( m_MainAct )`. `CutInBlock`: the two characters are read through `cblk[point * 2]`, `torken` is set once, on the
   retail line before the copy.
+
+### mpeg
+
+- `readMpeg`: written as the SDK's movie sample is laid out: `ctrlmask = 0x800` (a constant local: record v0), both rests set from `file->size` where declared, the pad test nested
+  (two retail lines). Records and order right.
+- `viBufModifyPts`: `ts` declared first needs `isInRange` to keep the distance in a local before the comparison (50 words to 0; `viBufGetTs` unchanged).
+- `viBufAddDMA`: the block after `index` comes from an inline function (`nextBlock`, invented): record of `index`, and its operands' order (18 words to 0 with the
+  right order of declarations). Open: `consume` is a variable of its own in retail; ours is merged with `read_start`. Tried: one expression in four orders (2 or 3 words,
+  `read_start` in v0 for v1), `dmaIndex` with one return, with a local, unsigned.

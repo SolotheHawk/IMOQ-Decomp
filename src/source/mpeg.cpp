@@ -106,30 +106,29 @@ readMpeg
 */
 static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
 {
-    int readrest;
-    int isPaused = 0;                        // recorded in the debug info; nothing reads it
-    unsigned int pushed = 0;                 // recorded in the debug info; nothing reads it
-    unsigned int button_old = 0;             // recorded in the debug info; nothing reads it
-    int isStarted;
-    int proceed;
-    int count;
-    int writerest;
-    int getsize;
-    int putsize;
+    unsigned int ctrlmask = 0x800;
     unsigned char *put_ptr;
     unsigned char *get_ptr;
-    unsigned int ctrlmask;
-    writerest = file->size;
-    readrest = writerest;
-    isStarted = 0;
+    int putsize;
+    int getsize;
+    int readrest = file->size;
+    int writerest = file->size;
+    int count;
+    int proceed;
+    int isStarted = 0;
+    unsigned int button_old = 0;    // button_old, pushed and isPaused: recorded in the debug info; nothing reads them
+    unsigned int pushed = 0;
+    int isPaused = 0;
+
     while ( writerest > 4 && videoDecGetState( vd ) != 3 )
     {
-        ctrlmask = ccSys->pad[0].push;
-        if ( ctrlmask != 0 && vd->mpeg.frameCount > 10
-            && ( ctrlmask & ( saveData->assignPADok | saveData->assignPADcancel | 0x800 ) ) != 0 )
+        if ( ccSys->pad[0].push && vd->mpeg.frameCount > 10 )
         {
-            videoDecAbort( videoDec );
-            retFlag = -1;
+            if ( ccSys->pad[0].push & ( saveData->assignPADok | saveData->assignPADcancel | ctrlmask ) )
+            {
+                videoDecAbort( videoDec );
+                retFlag = -1;
+            }
         }
         putsize = readBufBeginPut( rb, &put_ptr );
         if ( readrest > 0 && putsize >= 0x10000 )
@@ -907,6 +906,12 @@ static inline int dmaIndex( ViBuf *f, unsigned int madr )
     return ( madr - (unsigned int)f->data ) >> 11;
 }
 
+// invented name: the block after i in the ring
+static inline int nextBlock( ViBuf *f, int i )
+{
+    return ( i + 1 ) % f->n;
+}
+
 /*
 ================
 viBufReset
@@ -980,16 +985,16 @@ viBufAddDMA
 */
 int viBufAddDMA( ViBuf *f )
 {
-    int read_n;
-    int read_start;
-    int consume;
-    unsigned int d4chcr;
-    int isNewData;
-    int last;
-    int id;
-    int index;
     int i;
-    isNewData = 0;
+    int index;
+    int id;
+    int last;
+    unsigned int d4chcr;
+    int isNewData = 0;
+    int consume;
+    int read_start;
+    int read_n;
+
     WaitSema( f->sema );
     if ( f->isActive == 0 )
     {
@@ -1015,7 +1020,7 @@ int viBufAddDMA( ViBuf *f )
     {
         id = i == read_n - 1 ? 0 : 3;
         setTag( (QWORD *)( f->tag + index ), (void *)( (unsigned int)f->data + index * 2048 ), id, 128 );
-        index = ( index + 1 ) % f->n;
+        index = nextBlock( f, index );
     }
     f->dmaN += read_n;
     if ( f->dmaN != 0 )
@@ -1146,7 +1151,9 @@ int viBufRestartDMA( ViBuf *f )
 // invented name: whether pos lies in the len bytes from start of a ring of size bytes
 static inline int isInRange( int pos, int start, int len, int size )
 {
-    return ( pos + size - start ) % size < len;
+    int d = ( pos + size - start ) % size;
+
+    return d < len;
 }
 
 // invented name: the smaller of two counts
@@ -1162,11 +1169,13 @@ viBufModifyPts
 */
 int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
 {
+    TimeStamp *ts;
     int rd;
     int datasize;
     int loop;
     int len;
-    TimeStamp *ts;
+
+
     rd = ( f->n_ts + ( f->wt_ts - f->count_ts ) ) % f->n_ts;
     datasize = f->n << 11;
     loop = 1;
