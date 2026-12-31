@@ -29,6 +29,8 @@ public:
     virtual void Think();
     // invented name: starts the slave Gomora (retail inlines it in kyviaCore::StartGomora)
     void StartOne() { timeFlg = 1; state = 1; }
+    // invented name: see kyviaGomora.cpp
+    void Appear();
     void FadeGomora();
     int StartInit();
     void KyviaExModeOn_G();

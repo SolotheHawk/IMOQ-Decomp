@@ -1017,6 +1017,25 @@ void kyviaGomora::ListStepUp( int num )
     }
 }
 
+// invented name: puts the slave into the fight (retail calls it on one line)
+inline void kyviaGomora::Appear()
+{
+    StFlg = 0;
+    SetSpPoint();
+    state = 0;
+    Alpha = 1.0f;
+    LifeFlg = 1;
+    bodyHit.radius = base->width;
+    bodyHit.height = base->height;
+    bodyHit.type = 128;
+    bodyHit.mask = 128;
+    bodyHit.mask2 = 0;
+    bodyHit.HitEnable();
+    ccEntryCmnd( this );
+    DpCou = 3;
+    timeCount = fabs( ccRandF( 0.005f ) ) + 0.005f;
+}
+
 /*
 ================
 kyviaGomora::Think
@@ -1066,20 +1085,7 @@ void kyviaGomora::Think()
             }
             break;
         case 2:
-            StFlg = 0;
-            SetSpPoint();
-            state = 0;
-            Alpha = 1.0f;
-            LifeFlg = 1;
-            bodyHit.radius = base->width;
-            bodyHit.height = base->height;
-            bodyHit.type = 128;
-            bodyHit.mask = 128;
-            bodyHit.mask2 = 0;
-            bodyHit.HitEnable();
-            ccEntryCmnd( this );
-            DpCou = 3;
-            timeCount = fabs( ccRandF( 0.005f ) ) + 0.005f;
+            Appear();
             StFlg = 0;
             TmpAtkFlg = 0;
             break;
