@@ -1,6 +1,5 @@
 // mailer.cpp -- the mail window of the desktop: the mail list, reading a mail and replying to it
 
-#include "source/acces.h"
 #include "source/mailer.h"
 #include "source/camera.h"
 #include "source/sdmng.h"
@@ -1517,8 +1516,8 @@ void MailList_control::SetLength( int breakRemit )
     float moveY;
     float Len;
 
-    h = ccRowsHeight( mailnumber, 16 );
-    T = ccRowsHeight( Numremit, 16 ) / h;
+    h = (float)( mailnumber << 4 );
+    T = (float)( Numremit << 4 ) / h;
     Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {
@@ -1557,8 +1556,8 @@ void MailList_control::SetLength( int pos, int breakRemit, ccMailData *mail )
     float moveY;
     float Len;
 
-    h = ccRowsHeight( mail->line, 16 );
-    T = ccRowsHeight( Numremit, 16 ) / h;
+    h = (float)( mail->line << 4 );
+    T = (float)( Numremit << 4 ) / h;
     Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {
@@ -1597,8 +1596,8 @@ void MailList_control::SetLength( int pos, int breakRemit, ccReMailData *mail )
     float moveY;
     float Len;
 
-    h = ccRowsHeight( mail->line, 16 );
-    T = ccRowsHeight( Numremit, 16 ) / h;
+    h = (float)( mail->line << 4 );
+    T = (float)( Numremit << 4 ) / h;
     Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {

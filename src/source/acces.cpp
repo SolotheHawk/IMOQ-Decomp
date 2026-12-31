@@ -525,8 +525,8 @@ void Acces_control::SetLength()
     float moveY;
     float Len;
 
-    h = ccRowsHeight( WallNumber, 16 );
-    T = ccRowsHeight( Numremit, 16 ) / h;
+    h = (float)( WallNumber << 4 );
+    T = (float)( Numremit << 4 ) / h;
     Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {

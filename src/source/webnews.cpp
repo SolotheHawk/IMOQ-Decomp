@@ -1,6 +1,5 @@
 // webnews.cpp -- the news window of the desktop: the page list, the page view and its scroll bars
 
-#include "source/acces.h"
 #include "source/webnews.h"
 #include "source/camera.h"
 #include "source/sdmng.h"
@@ -567,8 +566,8 @@ void Web_control::SetLength()
     float moveY;
     float Len;
 
-    h = ccRowsHeight( htmlnumber, 16 );
-    T = ccRowsHeight( Numremit, 16 ) / h;
+    h = (float)( htmlnumber << 4 );
+    T = (float)( Numremit << 4 ) / h;
     Temp = scrsize.hi * T;
     if ( Temp > scrsize.hi )
     {
@@ -644,7 +643,7 @@ void Web_control::SetWebLength()
     int moveY;
 
     breakRemit = Len = 0.0f;
-    h = ccRowsHeight( Html->hight / MovePoint, MovePoint );
+    h = MovePoint * ( Html->hight / MovePoint );
     T = (float)MovePoint * ( websize.hi / (float)MovePoint ) / h;
     Temp = scrweb.hi * T;
     if ( (float)Html->hight <= websize.hi )
