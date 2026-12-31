@@ -1,3 +1,5 @@
+make -s tools || exit 2
+order=; [ "$1" = -o ] && { order=1; shift; }
 #!/bin/bash
 # census [UNIT | OBJ...]     each compiled function's locals (every scope, by type and name) against the ones retail's
 # debug info records for it: a local retail doesn't record is invented (a fakematch: MATCH-PENDING), one it
@@ -6,6 +8,10 @@
 # summary line; exit 1 if any.
 #   census -p [UNIT...]     the parked build of those units (all of them without one): a parked function listed here
 #                           has another body than retail's, so fix its variables before any register search
+#   census -o [UNIT...]     the matched functions that declare the same locals in another order than the original, or in
+#                           another block: retail's debug info lists them block by block, the last declared first. Printed
+#                           in the order to declare them, retail's then ours. Registers can agree all the same: a name
+#                           swap or a missed use can hide there
 source "$(dirname "$0")/common.sh"
 make -s tools || exit 2
 if [ "$1" = -p ]; then
@@ -27,6 +33,20 @@ fi
 R=$(mktemp); O=$(mktemp); trap 'rm -f "$R" "$O"' EXIT
 tools/build/dwarf1 locals iso/SLUS_202.67 > "$R"
 for o in "${objs[@]}"; do tools/build/dwarf1 locals "$o" 2>/dev/null; done > "$O"
+if [ "$order" ]; then
+  awk -F'\t' '
+    function name(d) { gsub(/\[[^]]*\]/, "", d); sub(/.*[ *&]/, "", d); return d }
+    { k = $1 " " $2 }
+    $3 == "" { next }
+    FNR == NR { r[k] = name($3) " " r[k]; rs[k, $3]++; rn[k]++; next }
+    { if (!(k in o)) ord[++n] = k; o[k] = name($3) " " o[k]; if (++os[k, $3] > rs[k, $3]) other[k] = 1; on[k]++ }
+    END { for (i = 1; i <= n; i++) { k = ord[i]; if (!(k in r) || other[k] || on[k] != rn[k]) continue
+            checked++; if (r[k] == o[k]) continue
+            bad++; split(k, u, " "); printf "%s %s\n  retail: %s\n  ours:   %s\n", u[1], u[2], r[k], o[k] }
+          printf "census: %d of %d functions with the same locals declare them in another order or block\n", bad, checked
+          exit !checked }' "$R" "$O"
+  exit
+fi
 awk -F'\t' '
   # key: unit + function; value: sorted multiset of declarations
   FNR == NR { k = $1 SUBSEP $2; if ($3 != "") r[k] = r[k] $3 "\n"; rk[k] = 1; next }
