@@ -947,7 +947,11 @@ void WORLD_MAN::Enter( float *pos )
                         }
                         break;
                     case 108:
+#if GAME >= 2
+                        game->ChangeArea( 1, 12 );
+#else
                         game->ChangeArea( 1, 9 );
+#endif
                         break;
                     case 66:
                         game->ChangeArea( 1, 67 );
@@ -1317,6 +1321,12 @@ int WORLD_MAN::CheckLensFlare()
     {
         return 0;
     }
+#if GAME >= 2
+    if ( saveData->crisis == 1 )
+    {
+        return 0;
+    }
+#endif
     if ( GetWeather() == 0 || GetWeather() == 1 || GetWeather() == 4 )
     {
         if ( GetTime() == 0 || GetTime() == 1 )
@@ -2525,6 +2535,11 @@ void WORLD_MAN::SetActiveLayer( int layer )
     case 6:
         ccLayer::active = refLayer;
         break;
+#if GAME >= 2
+    case 7:
+        ccLayer::active = cloudLayer;
+        break;
+#endif
     case 5:
         ccLayer::active = charLayer;
         break;
