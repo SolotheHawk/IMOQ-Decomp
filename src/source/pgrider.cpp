@@ -288,11 +288,7 @@ ccPucciguso::ccPucciguso( int n )
     cloak = 1.0f;
     cnt = 0;
     cycle = rand() >> 3;
-    aid = id;
-    if ( aid > 0 )
-    {
-        aid++;
-    }
+    aid = id > 0 ? id + 1 : id;
     for ( i = 0; i < 7; i++ )
     {
         puccigusoAnimTblPG[i][7] = aid + '0';
