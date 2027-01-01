@@ -20,6 +20,7 @@
 # `<<<< above` ... `>>>>` puts a helper before the function.
 # variants -g GAME ...       against another game of the series (`port`): its build, its code, its rounds (SYMBOL+GAME). Every variant is compiled
 #                             for Infection too, and `breaks Infection` names what it would lose there: put such a spelling under #if GAME
+#                             (with -d the locals are listed as Vol. 3's debug info has them, or Infection's where Vol. 3 lacks the function)
 # variants -j ...            each variant against the second witness too: compiled by the older compiler, the words that differ from Vol. 2's
 #                             code on the Japanese disc (common.sh, witness_align). Only where that game's source is the same (sister -d jp2).
 # The format is in tools/src/variants.c (several replacements per variant, header variants, at most 24).
@@ -37,7 +38,7 @@ u=${1:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}; s=${2:?usage: variant
 is_parked "$u" "$s" && dir=parked || dir=obj
 host=$(host_of "$u"); o=build/$dir/${host%.*}.o; key=$s
 if [ -n "$game" ]; then
-  [ -z "$vol1$decls" ] || { echo "variants: -g goes without -j and -d"; exit 2; }
+  [ -z "$vol1" ] || { echo "variants: -g goes without -j"; exit 2; }
   elf=$(ls "iso/$game"/SLUS_* 2>/dev/null | head -1); [ -n "$elf" ] || { echo "no program in iso/$game"; exit 2; }
   [ -s "build/$game/names.tsv" ] || tools/scripts/port "$game" > /dev/null
   dir=obj; key=$s+$game; io=$o; make -s tools "$io" || exit 2
@@ -54,12 +55,14 @@ W=$(mktemp -d); P=$(mktemp -d build/pch.XXXXXX); trap 'rm -rf "$W" "$P"' EXIT   
 if [ -n "$decls" ]; then
   # the locals as the debug info lists them (an inner block's too: it keeps no blocks)
   # a function that matches: only the original's order, and how many locals each variant leaves out of place
-  if [ $dir = obj ]; then
+  if [ $dir = obj ] && [ -z "$game" ]; then
     order=1; retail_locals "$u" "$s" > "$W/+order"
     sed -E 's/\[[^]]*\]//g; s/.*[ *&]//' "$W/+order" | xargs tools/build/declspec -m "src/$u" "$s" > "$W/+spec" 2> "$W/+runs" ||
       { grep "^by hand" "$W/+runs" || echo "variants: $s has no locals to put in another order"; exit 2; }
   else
-    tools/build/dwarf1 func iso/SLUS_202.67 "$s" | sed -nE 's/^ +[^/]*[ *]([A-Za-z_][A-Za-z0-9_]*)(\[[^;]*\])*;.*/\1/p' |
+    from=iso/SLUS_202.67
+    if [ -n "$game" ]; then for x in iso/jp3/SLPS_*; do [ -f "$x" ] && tools/build/dwarf1 func "$x" "$s" 2> /dev/null | grep -q '{' && from=$x; done; fi
+    tools/build/dwarf1 func "$from" "$s" | sed -nE 's/^ +[^/]*[ *]([A-Za-z_][A-Za-z0-9_]*)(\[[^;]*\])*;.*/\1/p' |
       xargs tools/build/declspec "src/$u" "$s" > "$W/+spec" || { echo "variants: $s has no two locals declared one after the other"; exit 2; }
   fi
 else cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2; fi

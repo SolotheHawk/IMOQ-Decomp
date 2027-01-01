@@ -10,6 +10,8 @@
  *                                             verdict doesn't cover whether its names lead where other units' uses do
  *   port check -n SYMBOL -N FILE ELF PRGDIR TABLE   what each word of the game's function refers to, one line a word, as
  *                                             tools/src/align.c reads it: `  <- TYPE NAME`, `@` for an address without a name
+ *   port check -x -N FILE ELF PRGDIR TABLE     the same for every function, in the form of build/xref.tsv (overlay, address, type, name+offset;
+ *                                             `@ADDRESS` without a name): what `disasm` and `xref` read for this game
  *   port check -t SYMBOL -N FILE ELF PRGDIR TABLE OBJ  the game's function as assembly with relocations, the target of a
  *                                             permuter search (`permute -g`). An address without a sure name takes the one OBJ
  *                                             uses at the same places (data only this function uses), else `@0`, a literal
@@ -460,7 +462,7 @@ static int Table( int argc, char **argv )
 /* ------------------------------------------------------------------ check */
 
 typedef struct { char *key; uint32_t addr; int fn; } Use;             /* one use of a name, and the address it gives */
-typedef struct { char *key; uint32_t addr, size; int fns; } Name;
+typedef struct { char *key; uint32_t addr, size; int fns, defined; } Name;
 typedef struct { const char *path; char unit[200]; uint8_t *b; Elf32_Shdr *sh; int nsh; Elf32_Sym *sym; int nsym; const char *str; } Obj;
 typedef struct { Obj *ob; Elf32_Sym *s; Fn *to; int bad, words, use0, use1; char why[300]; } Cand;
 
@@ -776,7 +778,15 @@ typedef struct { int type; const char *name; uint32_t addr, base; } Ref;   /* ba
 /* one word's reference */
 static void SetRef( const Game *g, int o, Ref *ref, int type, uint32_t addr )
 {
-    ref->type = type; ref->addr = addr; ref->name = strdup( NameAt( g, o, addr, &ref->base ) );
+    /* asked again and again for the same addresses when a whole game is read (-x) */
+    static struct { uint32_t addr, base; int o; const char *name; } seen[1 << 16];
+    uint32_t h = ( addr * 2654435761u + o ) >> 16;
+    if ( !seen[h].name || seen[h].addr != addr || seen[h].o != o )
+    {
+        seen[h].addr = addr; seen[h].o = o;
+        seen[h].name = strdup( NameAt( g, o, addr, &seen[h].base ) );
+    }
+    ref->type = type; ref->addr = addr; ref->name = seen[h].name; ref->base = seen[h].base;
 }
 
 /* what the game's words refer to: calls and jumps to a function, gp-relative operands, and lui with the addiu, load or store that completes it */
@@ -807,6 +817,32 @@ static void GameRefs( const Game *g, const Fn *x, Ref *ref )
         else if ( load || ( op >= 8 && op < 15 ) || op == 24 || op == 25 ) at[rt] = -1;
         else if ( op == 0 || op == 28 ) at[rd] = -1;
         else if ( op == 17 && rs < 4 ) at[rt] = -1;
+    }
+}
+
+static const char *TypeName( int t );
+
+/* -x: a function that two names have (one body merged) is listed once */
+static void AllRefs( const Game *g )
+{
+    int i, j;
+    for ( i = 0; i < g->nfn; i++ )
+    {
+        const Fn *x = &g->fn[i];
+        Ref *ref;
+        if ( i && x[-1].o == x->o && x[-1].addr == x->addr ) continue;
+        ref = calloc( x->size / 4 + 1, sizeof( Ref ) );
+        GameRefs( g, x, ref );
+        for ( j = 0; j < (int)x->size / 4; j++ )
+        {
+            const Ref *r = &ref[j];
+            if ( !r->type ) continue;
+            printf( "%s\t%08x\t%s\t", g_ov[x->o], x->addr + j * 4, TypeName( r->type ) );
+            if ( r->name[0] == '@' ) printf( "@%08x\n", r->addr );
+            else if ( r->addr != r->base ) printf( "%s+0x%x\n", r->name, r->addr - r->base );
+            else printf( "%s\n", r->name );
+        }
+        free( ref );
     }
 }
 
@@ -1207,7 +1243,7 @@ static int CmpSized( const void *a, const void *b ) { return strcmp( ( (const Si
 static int Check( int argc, char **argv )
 {
     static Game g;
-    int verbose = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
+    int verbose = 0, all = 0, a = 0, i, j, k, ok = 0, okb = 0, tot = 0, lone = 0, conflicts = 0;
     const char *only = NULL, *mapTo = NULL, *words = NULL, *refs = NULL, *target = NULL, *data = NULL;
     char *infection = NULL;
     Sized *sized = NULL;
@@ -1215,6 +1251,7 @@ static int Check( int argc, char **argv )
     for ( ; a < argc && argv[a][0] == '-'; a++ )
     {
         if ( !strcmp( argv[a], "-v" ) ) verbose = 1;
+        else if ( !strcmp( argv[a], "-x" ) ) all = 1;
         else if ( !strcmp( argv[a], "-s" ) && a + 1 < argc ) only = argv[++a];
         else if ( !strcmp( argv[a], "-w" ) && a + 1 < argc ) words = argv[++a];
         else if ( !strcmp( argv[a], "-n" ) && a + 1 < argc ) refs = argv[++a];
@@ -1225,8 +1262,9 @@ static int Check( int argc, char **argv )
         else if ( !strcmp( argv[a], "-I" ) && a + 1 < argc ) infection = argv[++a];
         else die( "unknown option", argv[a] );
     }
-    if ( argc - a < ( refs ? 3 : 4 ) ) die( "usage", "port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ..." );
+    if ( argc - a < ( refs || all ? 3 : 4 ) ) die( "usage", "port check [-v] [-s SYMBOL] [-m FILE] ELF PRGDIR TABLE OBJ..." );
     LoadImages( &g, argv[a], argv[a + 1] ); LoadTable( &g, argv[a + 2] );
+    if ( all ) { AllRefs( &g ); return 0; }
     if ( refs )
     {
         for ( k = 0; k < g.nfn && strcmp( g.fn[k].sym, refs ); k++ ) ;
@@ -1285,7 +1323,7 @@ static int Check( int argc, char **argv )
         Sized w = { nm, 0 }, *z;
         snprintf( nm, sizeof nm, "%s", g_name[i].key ); *strrchr( nm, '@' ) = 0;
         z = bsearch( &w, sized, nsized, sizeof( Sized ), CmpSized );
-        if ( ( g_name[i].size = z ? z->size : 0 ) ) continue;
+        if ( ( g_name[i].size = z ? z->size : 0 ) ) { g_name[i].defined = 1; continue; }
         for ( g_name[i].size = 1024, j = 0; j < g_nname; j++ )
             if ( g_name[j].addr > g_name[i].addr && g_name[j].addr - g_name[i].addr < g_name[i].size ) g_name[i].size = g_name[j].addr - g_name[i].addr;
     }
@@ -1333,7 +1371,7 @@ static int Check( int argc, char **argv )
     {
         FILE *f = fopen( mapTo, "w" );
         if ( !f ) die( "can't write", mapTo );
-        for ( i = 0; i < g_nname; i++ ) fprintf( f, "%s\t%08x\t%d\t%u\n", g_name[i].key, g_name[i].addr, g_name[i].fns, g_name[i].size );
+        for ( i = 0; i < g_nname; i++ ) fprintf( f, "%s\t%08x\t%d\t%u\t%s\n", g_name[i].key, g_name[i].addr, g_name[i].fns, g_name[i].size, g_name[i].defined ? "ours" : "-" );
         fclose( f );
     }
     if ( data ) Data( &g, data, infection );

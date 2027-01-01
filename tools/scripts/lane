@@ -29,6 +29,11 @@ start)
   [ "$cur" = HEAD ] || die "slot $S is on branch $cur: merge or park it first"
   case $name in *[!A-Za-z0-9_-]*|'') die "lane name: letters, digits, - and _ only";; esac
   git rev-parse --verify -q "refs/heads/$br" >/dev/null && die "branch $br exists"
+  # what every game matches today: `port` in the slot says what the lane gains and loses against it
+  if ls iso/mutation/SLUS_* > /dev/null 2>&1; then
+    tools/scripts/port -b all > /dev/null || die "port -b all failed on main"
+    for g in mutation outbreak quarantine; do mkdir -p "$S/build/$g" && cp "build/$g"/base.tsv "build/$g"/base-data.tsv "$S/build/$g/"; done
+  fi
   git -C "$S" checkout -q --detach main && git -C "$S" checkout -q -b "$br" main || die "checkout failed"
   mkdir -p "$S/build" "$S/notes/lanes"
   # the worker's conclusions, committed as they are reached: they outlive an interrupted session
@@ -200,6 +205,12 @@ merge)
       $1 != "DIFF" || index(acc, " " $6 " ") { next } { w = was[$2 "\t" $3 "\t" $6] } w == "SAME" || (g == "mutation" && w != "DIFF") { print "  " $6 "  " $2 "  " $7 }' "build/$g/data.tsv" "$S/build/$g/data.tsv")
     [ -z "$wrong" ] || { echo "$wrong"; die "$g: this data differs from the image: correct it (#if GAME) or name it with --accept"; }
   done
+  # Mutation's matches declare the locals a disc records
+  if ls iso/mutation/SLUS_* iso/jp3/SLPS_* > /dev/null 2>&1; then
+    (cd "$S" && tools/scripts/census -g mutation) > "$S/build/census-mutation.txt" ||
+      { grep -A2 'same size' "$S/build/census-mutation.txt"; die "Mutation: locals that Vol. 3's debug info records otherwise, in a function of the same size (or nothing was compared)"; }
+    echo "mutation $(tail -1 "$S/build/census-mutation.txt")"
+  fi
   # the lane's stall record, for the merge review: every lead claimed must be a real one
   echo "== stall: $(grep -c . "$S/build/stall.tsv" 2>/dev/null || echo 0) tracked, limit $(cat "$S/build/stall.limit" 2>/dev/null || echo 6)"
   (cd "$S" && tools/build/stall list | grep STALLED)

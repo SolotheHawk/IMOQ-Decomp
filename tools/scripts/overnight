@@ -18,7 +18,8 @@
 # least: those that don't fit, the ones with the most words differing, wait for the next run.
 # Results: build/permute/overnight.tsv (unit, symbol, words differing, base score, best score found, state). A function of another
 # game is SYMBOL+GAME, there and as a folder; its open functions are the ones `port` lists at the game's size with the code
-# differing, its words the unpaired ones. `other class`: calls or branches differ, which no permutation settles.
+# differing, its words the unpaired ones. `other class`: calls or branches differ, which no permutation settles. `like SYMBOL`: the
+# same code as that function but for the names it uses, so only that one is searched and its result holds for this one too.
 # A lower best score is a lead to translate into real source; 0 is a candidate, not a match. Each search's
 # output stays in build/permute/SYMBOL/ (output-<score>-<n>/diff.txt; the 40 best). Ctrl-C stops; the results so far remain.
 # Cleaning up removes what no review reads: the folders of functions no longer open and of searches that found
@@ -178,16 +179,22 @@ if [ ${#todo[@]} -gt 0 ]; then
     g=(); case $2 in *+*) g=(-g "${2##*+}") ;; esac
     tools/scripts/permute "${g[@]}" "$1" "${2%+*}" > "$l" 2>&1 || echo "permute: cannot prepare" >> "$l"' _
 fi
+# one function written out many times (one per character, say) is searched once: the same code but for its relocated words
+declare -A first=(); twins=0
+code_of() { awk '/\.reloc/ { r = 1; next } /\.word/ { print r ? "-" : $2; r = 0 }' "build/permute/$1/target.s" 2>/dev/null | md5sum; }
 for q in "${todo[@]}"; do
   read -r u sym words <<<"$q"; l=build/permute/$sym.prepare.log
   # another game's class is known only now; a base that compiles to something else would search from the wrong place
   if grep -qE '^class: (inline|control)' "$l"; then kept+=("$u"$'\t'"$sym"$'\t'"$words"$'\t-\t-\tother class'); aside=$((aside + 1))
   elif grep -q '^permute: WARNING' "$l"; then skipped=$((skipped + 1)); echo "  its base is not the source: $u $sym ($l)"
-  elif [ "$(tail -1 "build/permute/$sym.prepare.log")" != "permute: cannot prepare" ]; then queue+=("$q")
+  elif [ "$(tail -1 "build/permute/$sym.prepare.log")" != "permute: cannot prepare" ]; then
+    k="$(game_of "$sym") $words $(code_of "$sym")"
+    if [ -n "${first["$k"]}" ]; then kept+=("$u"$'\t'"$sym"$'\t'"$words"$'\t-\t-\tlike '"${first["$k"]}"); twins=$((twins + 1))
+    else first["$k"]=$sym; queue+=("$q"); fi
   else skipped=$((skipped + 1)); echo "  cannot prepare: $u $sym (build/permute/$sym.prepare.log)"; fi
 done
 n=${#queue[@]}
-echo "overnight: $n functions to search, $((${#kept[@]} - aside)) settled by earlier runs (kept), $aside of another class (calls or branches differ), $skipped cannot be prepared"
+echo "overnight: $n functions to search, $((${#kept[@]} - aside - twins)) settled by earlier runs (kept), $twins the same code as one of them (what it finds holds for them), $aside of another class (calls or branches differ), $skipped cannot be prepared"
 fit=$((hours * 3600 / LEAST))
 if [ "$n" -gt "$fit" ]; then echo "overnight: $hours hours are enough for $fit of them; the rest waits for the next run"; queue=("${queue[@]:0:$fit}"); n=$fit; fi
 # the table holds the kept rows (walls since matched or changed drop out); new rows are appended as they finish

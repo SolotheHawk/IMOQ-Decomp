@@ -53,7 +53,7 @@ the volume. Their program files are in `iso/<game>/`.
 - **Layouts:** Mutation's classes follow the debug info of the Japanese Vol. 3 (`tools/build/dwarf1 type iso/jp3/SLPS_251.58 NAME`), not Vol. 2's. A member no disc
   names is `unk_<offset>`, with Mutation's offset, placed by the code that uses it (`port -d`). What differs only because a disc is Japanese stays as ours
   (save data's `voice` and `strWinMode`, the name entry, the memory card texts).
-- **After any change to shared source or a header, no other game may lose a match** (`port GAME`; `lane merge` tests it). Such a loss is evidence:
+- **After any change to shared source or a header, no other game may lose a match** (`port all`; `lane merge` tests it). Such a loss is evidence:
   Outbreak and Quarantine were built by another compiler, so a spelling exact here that breaks a match there is probably not the original's, and one that
   makes a function match there is confirmed.
 - **What only the overseas games have** (Vol. 3's debug info doesn't show it): 21 characters with a record (`SPC_NUM`), the last three in a second save object, `saveDataEx`,
@@ -62,7 +62,7 @@ the volume. Their program files are in `iso/<game>/`.
   Our names for functions no disc names are in `config/<game>/names.tsv`, by hand.
   A match means that every word agrees and every use of a name leads to one address in the whole game. **It says nothing about the tables the function reads:**
   `port` lists the data objects that differ on `DATA` lines, and `lane merge` refuses a new one; a `LONGER` line is a lead that the game added elements.
-- **Evidence for a function of Mutation's:** Vol. 3's debug info: `sister -l jp3 SYMBOL` (locals, blocks, line spacing), `DISC=jp3 disasm SYMBOL`. Where Vol. 3 has the
+- **Evidence for a function of Mutation's:** Vol. 3's debug info: `sister -l jp3 SYMBOL` (locals, blocks, line spacing), `DISC=jp3 disasm SYMBOL`, and `census -g mutation` (after a match: a local that no disc records). Where Vol. 3 has the
   same size, its source is most likely the same too, texts apart. An open function stays in the default build, where Infection needs it; its measured note goes in the findings file, not in a park note.
 - Compilers: Mutation has Infection's; Outbreak and Quarantine `mwcps2-3.0b38-030307`, unpatched and without the precompiled engine headers, so a
   header that lacks an `#include` fails only there. `system/libcc3d.cpp` isn't compiled for those two (an asm helper's `$t0`, `$t1`).
@@ -125,7 +125,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `diff` | `diff [-n] [-r \| -p] [-a \| -c N] UNIT SYMBOL`: retail left, ours right. `-r` ignores register names, so what is left is structure: look at it first |
 | `report` | `report [-d]`: both progress numbers; `-d`: what changed since the last run, for a header change |
 | `rules` | `tools/build/rules FILE...`: [match] findings and advisories |
-| `census` | `census [-p \| -o] [UNIT...]`: locals against retail's debug info. An invented one makes the function `MATCH-PENDING`; `-o`: order and blocks |
+| `census` | `census [-p \| -o \| -g mutation] [UNIT...]`: locals against retail's debug info. An invented one makes the function `MATCH-PENDING`; `-o`: order and blocks; `-g mutation`: its matches against Infection's record and Vol. 3's |
 | headers | `headertest` (they compile; sizes, layouts, mangled names), `tools/build/vptr HEADER...` (vtable pointers): after every header change |
 | `gate` | `gate`: clean rebuild, images hashed. Needs a committed tree |
 | `check` | `check`: all of the above and `xcheck` (a second judge that shares no code with `fcheck`) in one summary. Needs a committed tree |
@@ -134,16 +134,16 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 
 | verb | command |
 |---|---|
-| `disasm` | `disasm [-c] SYMBOL [OVERLAY \| UNIT]`: retail's code with referents and literals (`-c`: compact) |
+| `disasm` | `disasm [-c] SYMBOL [OVERLAY \| UNIT]`: retail's code with referents and literals (`-c`: compact); `-a ADDR [SIZE]`: by address. `DISC=mutation` (or another game, `jp1` to `jp3`) before it reads that disc; so does `xref` |
 | debug info | `tools/build/dwarf1 func\|type\|var iso/SLUS_202.67 NAME`: signature and locals; a layout (`--all`: every unit's); a global's type, address and units |
-| data | `tools/build/dump iso/SLUS_202.67 NAME` (or `-a ADDR TYPE [COUNT]`): a global as a C initializer; `tools/build/lit` for an `@N` literal |
+| data | `tools/build/dump iso/SLUS_202.67 NAME` (or `-a ADDR TYPE [COUNT]`): a global as a C initializer; `tools/build/lit` for an `@N` literal. `dump ELF -g GAME NAME` or `-g GAME -a ADDR TYPE [COUNT]`: out of another game's files (types from ELF; `any`: text or a word) |
 | `xref` | `xref SYMBOL [UNIT]`: every retail function that refers to it |
 | `lines` | `lines UNIT [SYMBOL]`: the original's statements beside ours. `J` several of ours on one retail line, `S` one of ours over several, `O` order, `-` one side only. `-m`: matched functions, `-s`: parked ones |
 | `nestifs` | `nestifs [-w \| -c] [UNIT...]`: conditions of matched functions that were two nested `if`s |
 | `locals` | `locals UNIT SYMBOL`: each local's register or slot, retail beside ours. `-m`, `-v`: functions with an accessor too few or too many; `-o`: declaration order |
 | `regs` | `regs UNIT SYMBOL [NAME=REG...]`: why the registers differ, and which local has to move |
 | `sister` | `sister [-d] jp1\|jp2\|jp3 SYMBOL`: the same function on a Japanese disc. `-c UNIT SYMBOL`: our source by the older compiler; `-m`: matched functions it disagrees with |
-| `port` | `port GAME [UNIT...]`: another game built from our source, a unit's open functions with their words unpaired, and the data that differs; `port -s SYMBOL GAME`: one function; `port -d [-r] [-a \| -c N] SYMBOL GAME`: its code beside ours, as `diff` shows it (a round of the stall limit) |
+| `port` | `port GAME [UNIT...]`: another game built from our source, a unit's open functions with their words unpaired, and the data that differs; `port all`: the three games in short, with what was gained and lost since the lane began (`port -b all` sets that baseline); `port -s SYMBOL GAME`: one function; `port -d [-r] [-a \| -c N] SYMBOL GAME`: its code beside ours, as `diff` shows it (a round of the stall limit) |
 | `clones` | `clones [-m MIN%] [UNIT...]`: unmatched functions that nearly repeat another one |
 | `helpers` | `helpers WORD...`: the inline helpers that exist (search before inventing one); `-d`: the same body in several files |
 | `decompile` | `decompile SYMBOL...`, `decompile -u`: Ghidra's draft, never source (Repository hygiene) |
@@ -157,7 +157,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 | `probe` | `probe [-b] [-l] [-j] UNIT FILE [SPEC]`: what the compiler does with a small test file, kept outside `src/` |
 | `flags` | `flags UNIT [FLAGS...]`; `flags -w UNIT "FLAGS" "EVIDENCE"` |
 | `uninit` | `uninit [-g GAME] [-l \| -w \| -t] UNIT SYMBOL [SET]`: is the float-load order only the uninitialized byte? `-w` writes the row, `-t` a trial one (take it out before parking) |
-| `helperregs` | `helperregs [-s \| UNIT... \| -d UNIT SYMBOL \| -g GAME]`: what the helpers' register record changes |
+| `helperregs` | `helperregs [-g GAME] [-s \| UNIT... \| -d UNIT SYMBOL]`: what the helpers' register record changes |
 | `permute` | `permute [-g GAME] UNIT SYMBOL`, then `permuter build/permute/SYMBOL -j8 --better-only` (another game's folder is `SYMBOL+GAME`). Score 0 is a candidate, not a match. `overnight [-g GAME]`: every open register wall of Infection and Mutation, or of the game named, unattended; `overnight -r`: its results |
 | `declorders` | `declorders -m [UNIT...]`: the original's declaration order in matched functions, wherever they stay exact |
 | units | `scaffold UNIT` starts one; `put`, `park`, `unpark [-a]` move bodies and notes in and out of `NON_MATCHING`; `walls [-w]` lists the parked ones |
@@ -266,6 +266,7 @@ One header per module, `include/<dir>/<unit>.h`, maintained by hand (`headergen`
 | before writing any inline helper | `helpers WORD...`; `lines` says whether the original called one there |
 | a body differs | `diff -n -r`, then `lines`, then `locals`; the word table last. Then the sign in `docs/compiler-notes.md` |
 | any open function, before trying spellings | `sister jp2`, `jp1` and `jp3`: is it the same there, or an earlier wording? |
+| another game's function or table that nothing names | `DISC=mutation disasm -a ADDR`, `dump -g mutation`, never a reader of your own |
 | two or more spellings to try | one `variants` batch (`-j`), never edit-and-`match` in a loop |
 | what the compiler does with a construct | `probe` |
 | only registers differ | `locals -o`, `regs`, `lines` until no row is unexplained, `variants -d`, then `permute` |

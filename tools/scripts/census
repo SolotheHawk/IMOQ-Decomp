@@ -10,8 +10,37 @@
 #                           another block: retail's debug info lists them block by block, the last declared first. Printed
 #                           in the order to declare them, retail's then ours. Registers can agree all the same: a name
 #                           swap or a missed use can hide there
+#   census -g mutation [UNIT...]     the functions that match in Mutation (the later games' compiler records other locals), against two records:
+#                           Infection's, and the Japanese Vol. 3's, whose source is nearest to that game's. Printed: a function whose locals
+#                           are neither's (`same size`: Vol. 3's function is as long, so its locals are most likely right and ours wrong),
+#                           and one that no disc records, whose locals rest on the bytes alone. Exit 1 if a `same size` one differs
 source "$(dirname "$0")/common.sh"
 make -s tools || exit 2
+if [ "$1" = -g ]; then
+  g=${2:?census -g GAME [UNIT...]}; shift 2; [ "$g" = mutation ] || { echo "census: -g mutation only: the later games' compiler records other locals for the same source"; exit 2; }
+  for u; do [ -f "src/$u" ] || { echo "census: no src/$u"; exit 2; }; done
+  tools/scripts/port "$g" > /dev/null || { echo "census: port $g failed"; exit 2; }
+  j3=$(DISC=jp3; source tools/scripts/common.sh; echo "$FT"); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+  tools/build/dwarf1 locals iso/SLUS_202.67 > "$W/1" & tools/build/dwarf1 locals iso/jp3/SLPS_* > "$W/2" & wait
+  find "build/$g/obj" -name '*.o' | sort | while read -r o; do tools/build/dwarf1 locals "$o" 2> /dev/null; done > "$W/3"
+  make -s -j"$(nproc)" all > /dev/null || { echo "census: build failed"; exit 2; }   # a local nothing uses has no record in either build of ours
+  find build/obj -name '*.o' | sort | while read -r o; do tools/build/dwarf1 locals "$o" 2> /dev/null; done > "$W/4"
+  awk -F'\t' -v us="$*" 'BEGIN { any = split(us, a, " "); for (i = 1; i <= any; i++) want[a[i]] = 1 }
+    function sorted(x,   a, n, i, r) { n = split(x, a, "\n"); n = asort(a); for (i = 1; i <= n; i++) if (a[i] != "") r = r " [" a[i] "]"; return r == "" ? " none" : r }
+    FILENAME == ARGV[1] { if ($1 == "MATCH" && (!any || ($2 in want))) { f = $2; sub(/.*\//, "", f); size[f, $6] = $5 } next }
+    FILENAME == ARGV[2] { jsize[$7] = $3; next }
+    { k = $1 SUBSEP $2; w = FILENAME; sub(/.*\//, "", w); has[w, k] = 1; if ($3 != "") rec[w, k] = rec[w, k] $3 "\n"; if (w == 3) ours[k] = 1 }
+    END { for (k in ours) { if (!(k in size)) continue
+        n++; split(k, q, SUBSEP); o = sorted(rec[3, k])
+        if ((has[1, k] && o == sorted(rec[1, k])) || (has[4, k] && o == sorted(rec[4, k]))) { inf++; continue }
+        if (!has[2, k]) { none++; print q[1] "  " q[2] "  no record of this game\47s version; ours:" o; continue }
+        if (o == sorted(rec[2, k])) { jap++; continue }
+        same = jsize[q[2]] == size[k]; bad += same; other += !same
+        printf "%s  %s  %s\n    ours:  %s\n    Vol. 3:%s\n", q[1], q[2], same ? "same size" : "another size (" size[k] ", Vol. 3 " jsize[q[2]] ")", o, sorted(rec[2, k]) }
+      printf "census: %d matched functions: locals as Infection\47s in %d, as Vol. 3\47s in %d, neither\47s in %d (%d of Vol. 3\47s size), no record %d\n", n, inf, jap, bad + other, bad, none
+      exit !n || bad > 0 }' "build/$g/port.tsv" "$j3" "$W/1" "$W/2" "$W/3" "$W/4"
+  exit
+fi
 order=; [ "$1" = -o ] && { order=1; shift; }
 if [ "$1" = -p ]; then
   shift; [ $# -gt 0 ] || mapfile -t < <(cd src && ls */*.{cpp,CPP,c} 2>/dev/null) && [ $# -gt 0 ] || set -- "${MAPFILE[@]}"

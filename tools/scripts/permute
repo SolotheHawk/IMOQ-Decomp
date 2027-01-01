@@ -19,7 +19,7 @@
 #   settings.toml  func_name = permuter_fn, mwcc weights, objdump.sh
 # -g GAME: against another game of the series (mutation, outbreak, quarantine), in build/permute/SYMBOL+GAME/, the name the stall
 # limit has for it. Its target.o comes from `port check -t` (tools/src/port.c), which works out what the game's words refer to; the
-# types come from our own object's debug info, as the game has none. Run `port GAME` first if sources changed: it makes the names.
+# types come from our own object's debug info, as the game has none, and other units' functions and globals from Infection's or Vol. 3's. Run `port GAME` first if sources changed: it makes the names.
 # The compiled base.c is compared with the build's own object: a warning says that the search would start from other code.
 # The permuter scores the function's disassembly (mnemonics, operands, relocation names), not fcheck's words:
 # a score of 0 is a candidate, never a match. Check every candidate with `match -n` / `fcheck`.
@@ -203,6 +203,13 @@ for d in "${defs[@]}"; do defstr="$defstr '$d'"; done
 # methods of the class and its bases, globals and file statics (dwarf1 var), enumerators, functions, and the
 # classes they reach as real struct definitions (flattened bases; dwarf1 type), a few levels deep.
 DW=iso/SLUS_202.67; [ -z "$game" ] || DW=$built
+# a function or a variable of another unit is in the discs' debug info, not in our object's: a mangled name fixes the parameters
+dwarf() { # func|var NAME
+  local e r
+  for e in $DW ${game:+iso/SLUS_202.67 $(ls iso/jp3/SLPS_* 2>/dev/null)}; do
+    r=$(tools/build/dwarf1 "$1" "$e" "$2" 2>/dev/null); case $r in ""|dwarf1:*) ;; *) printf '%s\n' "$r"; return ;; esac
+  done
+}
 KWRE='unsigned|signed|short|int|long|char|float|double|void|const|struct|class|enum|union|static|inline|extern|volatile'
 mkdir -p "$tmp/ty"
 declared=$(grep -ohE '(\b(class|struct|union|enum)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*|\btypedef\b[^;{}]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*(\[[^]]*\])?[[:space:]]*;)' "$tmp/P.i" |
@@ -255,7 +262,7 @@ method_sig() { # CLASSCHAIN NAME -> a member function pointer declaration "RET (
     fi
     rows=$(printf '%s\n' "$rows" | head -1)   # an overload: the first
     s=$(printf '%s' "$rows" | cut -f7)
-    sg=$(tools/build/dwarf1 func $DW "$s" 2>/dev/null | sed -n 2p)
+    sg=$(dwarf func "$s" | sed -n 2p)
     case $sg in ""|*"&"*) return 1 ;; esac
     printf '%s\n' "$sg" | sed -E "s/^(.*[^A-Za-z0-9_])$c::$2\((.*)\)\$/\1(*$2)(\2)/; s/^$c::$2\(/int (*$2)(/" | grep -q '(\*' || return 1
     printf '%s\n' "$sg" | sed -E "s/^(.*[^A-Za-z0-9_ ] ?)$c::$2\((.*)\)\$/\1(*$2)(\2)/; s/^(.*[A-Za-z0-9_]) +$c::$2\((.*)\)\$/\1 (*$2)(\2)/"
@@ -324,11 +331,11 @@ for f in $used; do
   # a free function named once
   if [ "$(awk -F'\t' -v f="$f" '$6 == f && $7 !~ /__[0-9]/' "$FT" | wc -l)" = 1 ]; then
     fs=$(awk -F'\t' -v f="$f" '$6 == f && $7 !~ /__[0-9]/ { print $7 }' "$FT")
-    sg=$(tools/build/dwarf1 func $DW "$fs" 2>/dev/null | sed -n 2p)
+    sg=$(dwarf func "$fs" | sed -n 2p)
     case $sg in ""|*"&"*|*::*) ;; *) addvar "extern $sg;"; declared_names+="$f"$'\n'; continue ;; esac
   fi
   # a global or file static
-  v=$(tools/build/dwarf1 var $DW "$f" 2>/dev/null | sed -n 1p)
+  v=$(dwarf var "$f" | sed -n 1p)
   case $v in ""|"dwarf1:"*) ;; *)
     v=$(printf '%s' "$v" | sed -E 's/^static +//; s/;  +\/\/.*$//')
     addvar "extern $v;"; declared_names+="$f"$'\n'; continue ;;

@@ -3,9 +3,14 @@
  *
  *   dump ELF NAME [OVERLAY]                   a global, a file static, or a function's static local
  *   dump ELF -a ADDR TYPE [COUNT] [OVERLAY]   COUNT objects of TYPE at an address (hex)
+ *   dump ELF -g GAME NAME | -a ADDR ...       the same out of another game of the series (mutation, outbreak, quarantine; run from the
+ *                                             repository's root): the bytes and addresses are the game's, the types ELF's. Name the Japanese
+ *                                             Vol. 3 as ELF for a type the later games changed. NAME has an address only if a function that
+ *                                             matches uses it (`port` works them out). An array has as many elements as our source gives it for
+ *                                             that game, if it defines it, else as many as the type: for one that may be longer use -a with a COUNT
  *
  * TYPE is a class, struct, union, enum or typedef the debug info names, or one of: char, s8, u8, short, u16, int,
- * u32, hex, long, u64, float, double, str (a NUL-terminated string) and ptr. OVERLAY (main, gcmn, demo, desktop,
+ * u32, hex, long, u64, float, double, str (a NUL-terminated string), ptr, and any (a string if it is text, else a word as hex and float). OVERLAY (main, gcmn, demo, desktop,
  * toppage) is needed only for an address in the overlays' range (they all load at 0x400800; default gcmn) and for a
  * name several images define.
  * Pointers print as the symbol they point to (`&name+0x10`), a pointer to char as the string. Bytes over 0x7f in a
@@ -15,6 +20,9 @@
 #define DWARF1_NO_MAIN
 #include "dwarf1.c"
 #include <ctype.h>
+#include <glob.h>
+#include <strings.h>
+#include <unistd.h>
 
 #define NOVL 5
 static const char *g_ovl[NOVL] = { "main", "gcmn", "demo", "desktop", "toppage" };
@@ -23,6 +31,12 @@ static Img            g_img[NOVL];
 static const uint8_t *g_sym;
 static const char    *g_str;
 static uint32_t       g_nsym;
+
+/* -g: another game's images and names */
+typedef struct { char *name; uint32_t addr, size; int k, ours; } GameName;   /* ours: the size is our compiled object's */
+static const char *g_game;
+static GameName *g_gname;
+static int g_ngname;
 
 static const char *SymName( const uint8_t *s ) { return g_str + rd32( s ); }
 
@@ -84,6 +98,81 @@ static void LoadImages( const char *elf )
     }
 }
 
+static void AddGameName( const char *name, uint32_t addr, uint32_t size, int k, int ours )
+{
+    static int max;
+    if ( g_ngname == max && !( g_gname = realloc( g_gname, ( max = max * 2 + 8192 ) * sizeof( GameName ) ) ) ) die( "out of memory" );
+    g_gname[g_ngname].name = strdup( name ); g_gname[g_ngname].addr = addr; g_gname[g_ngname].size = size; g_gname[g_ngname].ours = ours; g_gname[g_ngname++].k = k;
+}
+
+static int OvlNamed( const char *s )
+{
+    int k;
+    for ( k = 0; k < NOVL; k++ ) if ( !strcmp( s, g_ovl[k] ) ) return k;
+    return -1;
+}
+
+static uint8_t *ReadAll( const char *path, uint32_t *size )
+{
+    FILE *f = fopen( path, "rb" );
+    uint8_t *b;
+    if ( !f ) { fprintf( stderr, "dump: can't read %s\n", path ); exit( 1 ); }
+    fseek( f, 0, SEEK_END ); *size = ftell( f ); rewind( f );
+    b = malloc( *size + 1 );
+    if ( !b || fread( b, 1, *size, f ) != *size ) die( "cannot read a file" );
+    b[*size] = 0;
+    fclose( f );
+    return b;
+}
+
+/* the game's files: a stripped ELF, whose first segment is main, and overlays that say where they load. The names: config/GAME/functions.tsv
+   and build/GAME/names.tsv, which `port` writes (NAME[:UNIT]@OVERLAY, address, users, size) */
+static void LoadGame( const char *game )
+{
+    char path[600];
+    glob_t gl;
+    uint32_t size;
+    uint8_t *e, *ph;
+    char *l;
+    int k;
+    snprintf( path, sizeof path, "iso/%s/SLUS_*", game );
+    if ( glob( path, 0, NULL, &gl ) || !gl.gl_pathc ) die( "no program in iso/GAME (run from the repository's root)" );
+    e = ReadAll( gl.gl_pathv[0], &size );
+    ph = e + rd32( e + 0x1c );
+    g_img[0].img = e + rd32( ph + 4 ); g_img[0].base = rd32( ph + 8 ); g_img[0].size = rd32( ph + 16 ); g_img[0].shndx = -1;
+    for ( k = 1; k < NOVL; k++ )
+    {
+        char up[16];
+        int i;
+        for ( i = 0; g_ovl[k][i]; i++ ) up[i] = toupper( (unsigned char)g_ovl[k][i] );
+        up[i] = 0;
+        snprintf( path, sizeof path, "iso/%s/DATA/%s.PRG", game, up );
+        g_img[k].img = ReadAll( path, &g_img[k].size ); g_img[k].base = rd32( g_img[k].img + 8 ); g_img[k].shndx = -1;
+    }
+    g_game = game;
+    snprintf( path, sizeof path, "config/%s/functions.tsv", game );
+    for ( l = strtok( (char *)ReadAll( path, &size ), "\n" ); l; l = strtok( NULL, "\n" ) )
+    {
+        char ov[16], sym[600];
+        uint32_t a, n;
+        if ( sscanf( l, "%15[^\t]\t%x\t%u\t%*[^\t]\t%*[^\t]\t%*[^\t]\t%599[^\t]", ov, &a, &n, sym ) == 4 && OvlNamed( ov ) >= 0 ) AddGameName( sym, a, n, OvlNamed( ov ), 0 );
+    }
+    snprintf( path, sizeof path, "build/%s/names.tsv", game );
+    if ( access( path, R_OK ) ) { fprintf( stderr, "dump: no %s: run tools/scripts/port %s first\n", path, game ); exit( 1 ); }
+    for ( l = strtok( (char *)ReadAll( path, &size ), "\n" ); l; l = strtok( NULL, "\n" ) )
+    {
+        char key[700], ours[8] = "", *at;
+        uint32_t a, n;
+        if ( sscanf( l, "%699[^\t]\t%x\t%*d\t%u\t%7s", key, &a, &n, ours ) < 3 || !( at = strrchr( key, '@' ) ) || OvlNamed( at + 1 ) < 0 ) continue;
+        *at = 0;
+        /* a name that main's data has is seen from every overlay */
+        AddGameName( key, a, n, a < g_img[1].base ? 0 : OvlNamed( at + 1 ), !strcmp( ours, "ours" ) );
+    }
+}
+
+/* the name without its unit */
+static int BareLen( const char *n ) { const char *c = strrchr( n, ':' ); return c && strchr( c, '/' ) ? (int)( c - n ) : (int)strlen( n ); }
+
 /* ---------------------------------------------------------------- values */
 
 static void PrintString( int k, uint32_t addr, uint32_t max )
@@ -105,12 +194,41 @@ static void PrintString( int k, uint32_t addr, uint32_t max )
     putchar( '"' );
 }
 
+/* printable up to its NUL, not empty: ASCII, or Shift-JIS in pairs */
+static int IsText( int k, uint32_t addr )
+{
+    const uint8_t *p;
+    uint32_t a;
+    for ( a = addr; a - addr < 4096 && ( p = Bytes( k, a, 2 ) ); a++ )
+    {
+        if ( !*p ) return a > addr;
+        if ( ( ( *p >= 0x81 && *p <= 0x9f ) || ( *p >= 0xe0 && *p <= 0xfc ) ) && p[1] >= 0x40 ) { a++; continue; }
+        if ( *p >= 0x7f || ( *p < 0x20 && *p != '\n' && *p != '\t' && *p != 0x1b ) ) return 0;
+    }
+    return 0;
+}
+
 static void PrintPointer( int k, uint32_t v, int isChar )
 {
     uint32_t i, bv = 0;
     const uint8_t *best = NULL, *p;
     int home;
     if ( !v ) { printf( "0" ); return; }
+    if ( g_game && !isChar )
+    {
+        const GameName *b = NULL;
+        for ( i = 0; i < (uint32_t)g_ngname; i++ )
+        {
+            const GameName *n = &g_gname[i];
+            if ( ( n->k && n->k != k ) || n->addr > v || v >= n->addr + ( n->size ? n->size : 1 ) ) continue;
+            if ( !b || n->addr > b->addr ) b = n;
+        }
+        if ( b && v == b->addr ) printf( "&%.*s", BareLen( b->name ), b->name );
+        else if ( b ) printf( "&%.*s+0x%x", BareLen( b->name ), b->name, v - b->addr );
+        else if ( IsText( k, v ) ) PrintString( k, v, 4096 );
+        else printf( "0x%08x", v );
+        return;
+    }
     if ( isChar && ( p = Bytes( k, v, 1 ) ) ) { PrintString( k, v, 4096 ); return; }
     home = v >= g_img[k].base && v < g_img[k].base + g_img[k].size ? k : v < 0x400800 ? 0 : k;
     for ( i = 1; i < g_nsym; i++ )
@@ -346,6 +464,62 @@ static int ImageOf( const char *name, uint32_t addr )
     return addr < 0x400800 ? 0 : -1;
 }
 
+/* NAME out of the other game: its address from `port`, its type from the debug info's variable of that name */
+static int DumpGameName( const char *name, int want )
+{
+    int i, j, found = 0;
+    for ( i = 0; i < g_ngname; i++ )
+    {
+        const GameName *n = &g_gname[i];
+        const Entry *e = NULL;
+        const char *unit = n->name + BareLen( n->name );
+        char type[512], decl[640];
+        Attr loc, a;
+        if ( BareLen( n->name ) != (int)strlen( name ) || strncmp( n->name, name, strlen( name ) ) || ( want >= 0 && n->k != want ) ) continue;
+        for ( j = 0; j < i && ( g_gname[j].addr != n->addr || g_gname[j].k != n->k || strcmp( g_gname[j].name, n->name ) ); j++ ) ;
+        if ( j < i ) continue;
+        /* a static of several units: its own unit's variable, if one is named so */
+        for ( j = 0; j < g_numEnt; j++ )
+        {
+            const Entry *v = &g_ent[j], *cu;
+            size_t l;
+            if ( ( v->tag != TAG_global_variable && v->tag != TAG_local_variable ) || !Name( v ) || strcmp( Name( v ), name ) ) continue;
+            if ( !GetAttr( v, AT_location, &loc ) || loc.len != 5 || loc.val[0] != 3 || !TypeAttr( v, &a ) ) continue;
+            if ( !e ) e = v;
+            cu = CuOf( v );
+            if ( !*unit || !Name( cu ) ) continue;
+            l = strlen( strrchr( unit, '/' ) + 1 );
+            if ( !strncasecmp( BaseName( Name( cu ) ), strrchr( unit, '/' ) + 1, l ) && BaseName( Name( cu ) )[l] == '.' ) { e = v; break; }
+        }
+        found++;
+        printf( "// %s %s %08x%s\n", g_game, g_ovl[n->k], n->addr, unit );
+        if ( !e ) { printf( "%s: no variable of this name in the debug info: dump it with -a and a type\n", name ); continue; }
+        TypeAttr( e, &a );
+        TypeOfAttr( e, type, sizeof type );
+        {
+            ArrayShape s;
+            int ptr;
+            uint32_t was = AttrSize( &a );
+            const Entry *t = AttrTarget( &a, &ptr );
+            if ( n->ours && n->size != was && t && !ptr && t->tag == TAG_array_type && GetArrayShape( t, &s ) && s.ndims && s.dims[0] && !( n->size % ( was / s.dims[0] ) ) )
+            {
+                printf( "// %u elements in our source for this game, %d in the debug info\n%s = ", n->size / ( was / s.dims[0] ), s.dims[0], name );
+                s.dims[0] = n->size / ( was / s.dims[0] );
+                PrintDim( n->k, &s, 0, n->addr, 0 );
+                printf( ";\n" );
+                continue;
+            }
+            if ( n->ours && n->size != was ) printf( "// %u bytes in our source for this game, %u in the debug info: the type below may be wrong here\n", n->size, was );
+        }
+        Decl( type, name, decl, sizeof decl );
+        if ( !Bytes( n->k, n->addr, AttrSize( &a ) ) ) { printf( "%s;    // uninitialized: not in the image\n", decl ); continue; }
+        printf( "%s = ", decl );
+        PrintAttr( n->k, &a, n->addr, 0 );
+        printf( ";\n" );
+    }
+    return found;
+}
+
 static int DumpName( const char *name, int want )
 {
     typedef struct { uint32_t addr; int k; } Seen;
@@ -387,11 +561,11 @@ static void DumpAddr( uint32_t addr, const char *type, int count, int k )
         { "double", 0xf } };
     const Entry *t = NULL;
     const uint8_t *p;
-    int i, j, f = -1, str = !strcmp( type, "str" ), hex = !strcmp( type, "hex" ), ptr = !strcmp( type, "ptr" );
+    int i, j, f = -1, str = !strcmp( type, "str" ), hex = !strcmp( type, "hex" ), any = !strcmp( type, "any" ), ptr = !strcmp( type, "ptr" );
     uint32_t step = 4;
     for ( i = 0; i < (int)( sizeof fund / sizeof *fund ); i++ ) if ( !strcmp( type, fund[i].name ) ) f = i;
     if ( f >= 0 ) step = FundSize( fund[f].ft );
-    else if ( !str && !hex && !ptr )
+    else if ( !str && !hex && !ptr && !any )
     {
         for ( i = 0; i < g_numEnt && !t; i++ )
         {
@@ -417,6 +591,13 @@ static void DumpAddr( uint32_t addr, const char *type, int count, int k )
         if ( !( p = Bytes( k, addr, step ) ) ) die( "outside the image" );
         if ( f >= 0 ) PrintFund( fund[f].ft, p );
         else if ( hex ) printf( "0x%08x", rd32( p ) );
+        else if ( any )
+        {
+            float v;
+            memcpy( &v, p, 4 );
+            if ( IsText( k, addr ) ) PrintString( k, addr, 4096 );
+            else { printf( "0x%08x  ", rd32( p ) ); PrintFloat( v ); }
+        }
         else if ( ptr ) PrintPointer( k, rd32( p ), 0 );
         else PrintEntry( k, t, addr, 0 );
         addr += step;
@@ -434,23 +615,28 @@ static int OvlArg( const char *s )
 
 int main( int argc, char **argv )
 {
-    int byAddr = argc > 2 && !strcmp( argv[2], "-a" );
+    const char *game = NULL;
+    int byAddr;
+    if ( argc > 3 && !strcmp( argv[2], "-g" ) ) { game = argv[3]; argv[3] = argv[1]; argv += 2; argc -= 2; }
+    byAddr = argc > 2 && !strcmp( argv[2], "-a" );
     if ( argc < ( byAddr ? 5 : 3 ) )
     {
-        fprintf( stderr, "usage: dump ELF NAME [OVERLAY] | dump ELF -a ADDR TYPE [COUNT] [OVERLAY]\n" );
+        fprintf( stderr, "usage: dump ELF [-g GAME] NAME [OVERLAY] | dump ELF [-g GAME] -a ADDR TYPE [COUNT] [OVERLAY]\n" );
         return 2;
     }
     LoadElf( argv[1] );
     ParseAll();
-    LoadImages( argv[1] );
+    if ( game ) LoadGame( game ); else LoadImages( argv[1] );
     if ( byAddr )
     {
         uint32_t addr = (uint32_t)strtoul( argv[3], NULL, 16 );
-        int i = 5, count = 1, k = addr < 0x400800 ? 0 : 1;
+        int i = 5, count = 1, k = addr < g_img[1].base ? 0 : 1;
         if ( i < argc && isdigit( (unsigned char)argv[i][0] ) ) count = atoi( argv[i++] );
         if ( i < argc ) k = OvlArg( argv[i] );
         DumpAddr( addr, argv[4], count, k );
     }
+    else if ( game && DumpGameName( argv[2], argc > 3 ? OvlArg( argv[3] ) : -1 ) ) ;
+    else if ( game ) die( "no function that matches leads to this name: find its address in `DISC=GAME disasm`, then -a" );
     else if ( !DumpName( argv[2], argc > 3 ? OvlArg( argv[3] ) : -1 ) )
         die( "no such variable with an address (an anonymous literal: tools/build/lit; a type at an address: -a)" );
     if ( g_unreadable ) fprintf( stderr, "dump: `?`: outside the image\n" );

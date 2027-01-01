@@ -9,10 +9,15 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 OD=$ROOT/tools/binutils/mips-ps2-decompals-objdump
 FT=$ROOT/config/functions.tsv
 cd "$ROOT"
-# the disc the retail side is read from: the American one, or with DISC=jp1 or jp3 a Japanese one (tools/scripts/sister),
-# whose ELF is in iso/$DISC, and whose function table is made here from its own debug info
+# the disc the retail side is read from: the American one, or with DISC=jp1, jp2 or jp3 a Japanese one (tools/scripts/sister),
+# whose ELF is in iso/$DISC, and whose function table is made here from its own debug info; or with DISC=mutation, outbreak or
+# quarantine another game of the series, whose tables `port` deduced (`disasm`, `xref`)
 ELF=iso/SLUS_202.67 PRGS=iso/DATA XREF=build/xref.tsv BASE=$((0x400800))
-if [ -n "$DISC" ]; then
+case $DISC in '') ;; mutation|outbreak|quarantine)
+  ELF=$(ls "iso/$DISC"/SLUS_* 2>/dev/null | head -1) PRGS=iso/$DISC/DATA XREF=build/$DISC/xref.tsv FT=$ROOT/config/$DISC/functions.tsv
+  [ -n "$ELF" ] && [ -s "$FT" ] || { echo "no program in iso/$DISC, or no $FT" >&2; exit 2; }
+  BASE=$(($(od -An -tu4 -j8 -N4 "$PRGS/GCMN.PRG"))) ;;   # one address for all its overlays
+*)
   ELF=$(ls "iso/$DISC"/SLPS_* 2>/dev/null | head -1) PRGS=iso/$DISC/DATA XREF=build/$DISC/xref.tsv FT=$ROOT/build/$DISC/functions.tsv
   [ -n "$ELF" ] || { echo "no program in iso/$DISC" >&2; exit 2; }
   if [ ! -s "$FT" ] || [ "$FT" -ot "$ELF" ] || [ "$FT" -ot tools/build/functable ]; then
@@ -20,8 +25,8 @@ if [ -n "$DISC" ]; then
     tools/build/dwarf1 units "$ELF" > "build/$DISC/units.tsv" && tools/build/functable "$ELF" "build/$DISC/units.tsv" /dev/null > "$FT.tmp" 2>/dev/null
     [ -s "$FT.tmp" ] && mv "$FT.tmp" "$FT" || { echo "no function table for $DISC" >&2; exit 2; }
   fi
-  BASE=$((16#$("$ROOT/tools/binutils/mips-ps2-decompals-readelf" -S -W "$ELF" | sed -nE "s/.* gcmn\.prg +[A-Z]+ +([0-9a-f]+) .*/\1/p")))
-fi
+  BASE=$((16#$("$ROOT/tools/binutils/mips-ps2-decompals-readelf" -S -W "$ELF" | sed -nE "s/.* gcmn\.prg +[A-Z]+ +([0-9a-f]+) .*/\1/p"))) ;;
+esac
 # the file a unit is compiled in: itself, or the one that includes it (config/groups.tsv)
 host_of() { awk -F'\t' -v u="$1" '$1 == u { h = $2 } END { print h ? h : u }' "$ROOT/config/groups.tsv"; }
 # every file of a unit's group, the including one first; the unit alone if it has no group
@@ -63,7 +68,14 @@ sym_table() { "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -s -W "$1" | sed
 # retail relocations as "overlay<tab>address<tab>type<tab>symbol[+addend]" rows (build/xref.tsv, made once
 # from the ELF's .rel<section> tables; overlay names as in config/functions.tsv)
 xref_table() {
-  local x=$XREF
+  local x=$XREF n=build/$DISC/names.tsv
+  case $DISC in mutation|outbreak|quarantine)   # no relocations: what each word refers to is worked out from its address
+    [ -s "$n" ] || tools/scripts/port "$DISC" > /dev/null || exit 2   # port makes the names from its matches
+    if [ ! -s "$x" ] || [ "$n" -nt "$x" ] || [ "$FT" -nt "$x" ] || [ tools/build/port -nt "$x" ]; then
+      tools/build/port check -x -N "$n" "$ELF" "$PRGS" "$FT" > "$x.$$" && mv "$x.$$" "$x" || exit 2
+    fi
+    echo "$x"; return ;;
+  esac
   if [ ! -s "$x" ] || [ "$x" -ot "$ELF" ]; then
     mkdir -p "${x%/*}"
     "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -r -W "$ELF" | awk '

@@ -12,14 +12,23 @@
 #   -g GAME    another game that Infection's compiler built (mutation): config/helper-regs.tsv holds for it too, and
 #              config/GAME/helper-regs.tsv adds units. The whole game is built with the record set nowhere, in the
 #              table's units and everywhere: its rows are judged as above (0 and 1 for a match and a difference instead of
-#              words), then the units the tables lack, and any function the tables' units lose
+#              words), then the units the tables lack, and any function the tables' units lose. UNIT... after it: these units' lines only
+#   -g GAME -d UNIT SYMBOL [-r] [-a | -c N]   that function's code beside the game's (`port -d`) with the record set; no round is recorded
 # Output, tab-separated: unit, symbol, words without, words with, verdict.
 source "$(dirname "$0")/common.sh"
 T=config/helper-regs.tsv
 if [ "$1" = -g ]; then
-  g=$2; T=config/$g/helper-regs.tsv; elf=$(ls "iso/$g"/SLUS_* 2>/dev/null | head -1)
+  g=$2; shift 2; T=config/$g/helper-regs.tsv; elf=$(ls "iso/$g"/SLUS_* 2>/dev/null | head -1)
   [ "$g" = mutation ] && [ -n "$elf" ] || { echo "usage: helperregs -g mutation (iso/mutation needed; the later games' compiler has no patched copy)"; exit 2; }
   make -s tools || exit 2
+  if [ "$1" = -d ]; then
+    [ $# -ge 3 ] && [ -f "src/$2" ] || { echo "usage: helperregs -g GAME -d UNIT SYMBOL [-r] [-a | -c N]"; exit 2; }
+    u=$(host_of "$2"); s=$3; shift 3; o=build/$g/helper-one
+    make -s GAME="$g" OUT="$o" "HELPER_UNITS=$u" "$o/obj/${u%.*}.o" > /dev/null || exit 1
+    PORT_OBJ=$o exec tools/scripts/port -d "$@" "$s" "$g"
+  fi
+  for u; do [ -f "src/$u" ] || { echo "helperregs: no src/$u"; exit 2; }; done
+  us=$(for u; do group_of "$u"; done | xargs)
   all=$(cd src && find source system -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | tr '\n' ' ')
   build() { # NAME [MAKE VARIABLE]
     local o=build/$g/helper-$1; shift; mkdir -p "$o"
@@ -29,7 +38,8 @@ if [ "$1" = -g ]; then
   }
   build off HELPER_UNITS= & build tables & build on "HELPER_UNITS=$all" & wait
   o=build/$g; [ -s "$o/helper-off/verdicts.tsv" ] && [ -s "$o/helper-on/verdicts.tsv" ] && [ -s "$o/helper-tables/verdicts.tsv" ] || { echo "helperregs: a build gave nothing ($o/helper-*/log)"; exit 1; }
-  awk -F'\t' -v OFS='\t' '
+  awk -F'\t' -v OFS='\t' -v us="$us" 'BEGIN { any = split(us, a, " "); for (i = 1; i <= any; i++) want[a[i]] = 1 }
+    { u = $1; sub(/^#.*/, "", u) } any && !(u in want) { next }
     FILENAME == ARGV[1] { if (!/^#/ && NF > 1) row[$1 OFS $2] = 1; next }
     FILENAME == ARGV[2] { off[$1 OFS $2] = $3; next }
     FILENAME == ARGV[3] { tab[$1 OFS $2] = $3; next }

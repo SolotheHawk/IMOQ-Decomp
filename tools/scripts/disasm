@@ -6,10 +6,23 @@
 # shown and the others are named.
 #   -c  compact, about half the size, for reading: offsets from the function's start (branch targets too),
 #       relocated words with their symbol only, no opcode bytes and no nops
+# disasm [-c] -a ADDR [SIZE] [OVERLAY]    code by address (hex), for a function no table names; without SIZE the whole function that holds
+#       ADDR. OVERLAY: main below the overlays' address, else gcmn unless given
+# DISC=jp1, jp2 or jp3 before it reads a Japanese disc, DISC=mutation, outbreak or quarantine another game of the series: there the names are
+# `port`'s deductions from the functions that match so far, and `@ADDRESS` is a place without one (the literals at the end show what it holds)
 source "$(dirname "$0")/common.sh"
 T=$(mktemp)   # never the environment's T
 c=; [ "$1" = -c ] && { c=1; shift; }
-s=${1:?usage: disasm [-c] SYMBOL [OVERLAY | UNIT]}
+usage="usage: disasm [-c] SYMBOL [OVERLAY | UNIT] | disasm [-c] -a ADDR [SIZE] [OVERLAY]"
+s=${1:?$usage}
+if [ "$s" = -a ]; then
+  at=${2:?$usage}; at=${at#0x}; shift 2; size=; case $1 in [0-9]*) size=$(($1)); shift ;; esac
+  [[ $at =~ ^[0-9a-fA-F]+$ ]] || { echo "$usage"; exit 2; }
+  ovl=${1:-$([ $((16#$at)) -ge "$BASE" ] && echo gcmn || echo main)}
+  row=$(awk -F'\t' -v o="$ovl" -v v=$((16#$at)) '$1 == o && $2 ~ /^[0-9a-f]+$/ { a = strtonum("0x" $2); if (v >= a && v < a + $3) { print; exit } }' "$FT")
+  if [ -n "$size" ]; then row=$(printf '%s\t%08x\t%s\t%s\t-\t-\t%s' "$ovl" $((16#$at)) "$size" "$(cut -f4 <<< "$row")" "$(cut -f7 <<< "$row")+")
+  elif [ -z "$row" ]; then echo "no function of $ovl holds $at: give a SIZE"; exit 2; fi
+else
 # the mangled symbol first; a plain name only when it names one function (`main` would also find
 # ccPGuso::main)
 row=$(awk -F'\t' -v s="$s" -v o="$2" '$7==s && (o=="" || $1==o || $4==o || $1 ":" $2==o)' "$FT")
@@ -21,13 +34,16 @@ if [ -z "$row" ]; then
   [ $(echo "$rows" | wc -l) -eq 1 ] || { echo "$s names several functions; give the symbol:"; echo "$rows" | cut -f7 | sed 's/^/  /'; exit 2; }
   row=$rows
 fi
-IFS=$'\t' read -r ovl addr size unit kind name sym <<<"$row"
+fi
+IFS=$'\t' read -r ovl addr size unit kind name sym _ <<<"$row"
 a=$((16#$addr))
 echo "# $sym  $ovl  $addr  $size bytes  $unit"
 # each instruction a retail relocation touches gets "  <- TYPE symbol" (from the relocation table: the
 # overlays' raw .PRG bytes carry none)
 {
-  if [ "$ovl" = main ]; then
+  if [ "$ovl" = main ] && [[ $ELF == */SLUS_20* && -n $DISC ]]; then   # a stripped ELF: its section has no name
+    "$OD" -D -z --start-address=$a --stop-address=$((a+size)) "$ELF"
+  elif [ "$ovl" = main ]; then
     "$OD" -d -z -j main --start-address=$a --stop-address=$((a+size)) "$ELF"
   else
     "$OD" -D -z -b binary -m mips:5900 -EL --adjust-vma=$BASE --start-address=$a --stop-address=$((a+size)) "$PRGS/${ovl^^}.PRG"
@@ -57,7 +73,10 @@ lits=$(awk -v gp=$((16#${gp:-0})) '
   / <- R_MIPS_LO16 @/ { s = $NF; if (s in hi) { v = imm($0); if (v > 32767) v -= 65536; a = hi[s] * 65536 + v; if (!(a in seen)) { seen[a] = 1; printf "%x\n", a } } }
   / <- R_MIPS_GPREL16 @/ { v = imm($0); if (v > 32767) v -= 65536; a = gp + v; if (!(a in seen)) { seen[a] = 1; printf "%x\n", a } }' "$T.l")
 if [ -n "$lits" ]; then
-  make -s -C "$ROOT" tools/build/lit >/dev/null
+  make -s -C "$ROOT" tools/build/lit tools/build/dump >/dev/null
   echo "# literals"
+  case $DISC in mutation|outbreak|quarantine)
+    for x in $lits; do tools/build/dump iso/SLUS_202.67 -g "$DISC" -a "$x" any "$ovl"; done | sed 's/^/# /'; exit ;;
+  esac
   "$ROOT/tools/build/lit" "$ELF" "$(xref_table)" "$ovl" $lits | sed 's/^/# /'
 fi

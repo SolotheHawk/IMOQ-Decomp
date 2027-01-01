@@ -2,6 +2,7 @@
 # xref SYMBOL [UNIT]     every retail function that refers to SYMBOL (a function, global or vtable), by its
 # relocations: references, address, size, unit, symbol. UNIT keeps that unit's functions only. A name no relocation
 # carries is looked up as part of one instead: the symbols that contain it are listed.
+# DISC=mutation (outbreak, quarantine, jp1, jp2, jp3) before it asks that disc; for the stripped games a place without a name is `@ADDRESS`, 8 digits
 source "$(dirname "$0")/common.sh"
 s=${1:?usage: xref SYMBOL [UNIT]}
 x=$(xref_table)
