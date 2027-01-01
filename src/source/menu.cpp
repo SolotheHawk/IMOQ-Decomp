@@ -304,14 +304,6 @@ static inline void ccCountItemIdol( ccSaveData *save )
     }
 }
 
-// invented name: stores the screen position (the arguments are computed
-// before saveData is read)
-static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
-{
-    save->screenX = x;
-    save->screenY = y;
-}
-
 // invented name: one more symbol, up to 10000
 static inline void ccCountSymbol( ccSaveData *save )
 {
@@ -353,12 +345,6 @@ static inline int ccCheckGateMark( ccSaveData *save, int town, int n )
 static inline GROWTH_PARAM *ccGetGrowth( ccSaveData *save, int town )
 {
     return &save->growth[town];
-}
-
-// invented name: a list's window title
-static inline char *ccListTitle( ccMenuList *ml )
-{
-    return ml->element->strT;
 }
 
 // invented name: a list's entry name
@@ -438,12 +424,6 @@ static inline void ccSetItemHelp( ccMsgData *m, int ca, int id )
     }
 }
 
-// invented name: sets the saved camera type
-static inline void ccSetCamType( ccSaveData *save, int type )
-{
-    save->camType = type;
-}
-
 // invented name: the source corner of an icon sheet whose cells the icon number
 // counts four to a row
 static inline void ccSetIconUV( ccSprite *s, int u, int v )
@@ -472,23 +452,11 @@ static inline void ccChangeHelp( char *m0, char *m1, char *m2 )
     ccMsg->ChangeInfo( m0, m1, m2, 0, -1, -1 );
 }
 
-static inline void ccChangeHelp( char *m0, char *m1 )
-{
-    ccMsg->ChangeInfo( m0, m1, 0, 0, -1, -1 );
-}
-
 // invented name: where the event message's window goes
 static inline void ccSetHelpPos( ccMessage *m, float x, float y )
 {
     m->dx = x;
     m->dy = y;
-}
-
-// invented name: the value under a list's cursor (retail forms the list's
-// address once)
-static inline short ccGetMenuData( ccMenuList *l )
-{
-    return l->data[l->select];
 }
 
 // invented name: a character's type (retail reads the word; a direct store
@@ -779,16 +747,6 @@ ccMenuCtrl::~ccMenuCtrl()
     delete menuWindow;
     delete menuWin;
     delete menuLayer;
-}
-
-// invented name: a list read from its element's data
-inline void ccMenuList::Init( ccMenuElement *e )
-{
-    element = e;
-    data = e->data;
-    disp = *data++;
-    x = *data++;
-    y = *data++;
 }
 
 /*
@@ -13227,13 +13185,6 @@ static void ccThControllerMenu( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-
-// invented name: how the camera is controlled (retail loads the save data before the member's offset)
-static inline int ccGetCamType( ccSaveData *save )
-{
-    return save->camType;
-}
-
 
 /*
 ================

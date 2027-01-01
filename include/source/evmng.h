@@ -348,6 +348,28 @@ struct ccMenuElement
     short *data;                                 // 0x08
 };
 
+// invented name: a list read from its element's data
+inline void ccMenuList::Init( ccMenuElement *e )
+{
+    element = e;
+    data = e->data;
+    disp = *data++;
+    x = *data++;
+    y = *data++;
+}
+
+// invented name: a list's window title
+static inline char *ccListTitle( ccMenuList *ml )
+{
+    return ml->element->strT;
+}
+
+// invented name: the value under a list's cursor (retail forms the list's address once)
+static inline short ccGetMenuData( ccMenuList *l )
+{
+    return l->data[l->select];
+}
+
 struct ccEvBossSmoke
 {   // size 0xa
     short floor;                                 // 0x00
@@ -490,9 +512,48 @@ struct ccEvCamera
     short dist;                                  // 0x0a
 };
 
+// invented name: how many menus ccDtMenu has; the number itself stands for a menu being changed to
+#define DTMENU_NUM 12
+
+// the option and save menu of the title screen and the desktop (source/dtmenu.cpp)
 struct ccDtMenu
 {   // size 0x234
+    ccDtMenu();
+    ~ccDtMenu();
+    void InitMenuList();
+    void Disp();
+    void ExceptionDisp();
+    void StillOff();
+    void OpenMenu( short t );
     int CheckMenuType();
+    void Select( int pn, int lim );
+    void SelectXY( int x0, int x1, int y0, int y1, int lim, int xs, int ys );
+    void SystemMenu();
+    void ControllerMenu();
+    void ControllerMenuDisp();
+    void VibrationMenu();
+    void VibrationMenuDisp();
+    void ScreenMenu();
+    void ScreenMenuDisp();
+    void SoundMenu();
+    void SoundMenuDisp();
+    void ResetMenu();
+    void FadeMenu();
+    void SaveSelMenu();
+    void SaveMenu();
+    void SaveMenuDisp();
+    void VoiceMenu();
+    void VoiceMenuDisp();
+    void StrwinMenu();
+    void StrwinMenuDisp();
+    // invented names, after ccMenuCtrl's: retail has them in place only (defined in dtmenu.cpp)
+    void StillOn();
+    void CloseMenu();
+    void ReturnMenu();
+    void ChangeMenu( int m );
+    void ChangeStatus( int n );
+    void ExtractChoices();
+    void ExtractKanji( char *str ) { menuKanji->Extract( str ); }
     // invented name: retail loads the menu before the constant (ccEvent::DispInfo)
     void SetExternFlag( int f ) { externFlag = f; }
     // invented name: retail loads the menu before the constant

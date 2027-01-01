@@ -1,0 +1,6 @@
+# source/dtmenu.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+StrwinMenuDisp__8ccDtMenuFv	2
+VibrationMenuDisp__8ccDtMenuFv	2
+VoiceMenuDisp__8ccDtMenuFv	2
+__ct__8ccDtMenuFv	3,5,7

@@ -502,7 +502,7 @@ void ccSetFileListField();
 void ccSetFileListDemo();
 void ccSetFileListDesktop();
 void ccSetFileListToppage();
-void ccThDtMenu( void *data );     // retail's SDK image holds it (config/functions.tsv); no header declares it
+void ccThDtMenu( void *data );     // dtmenu.cpp
 
 extern WaveData Wave[];          // wavetbl.cpp
 extern unsigned char ResetOpFlg;  // mother.cpp

@@ -700,6 +700,24 @@ extern ccSaveData *saveData;     // font.cpp
 #if GAME >= 2
 extern ccSaveDataEx *saveDataEx; // font.cpp
 #endif
+
+// invented names: how the camera is controlled (retail loads the save data before the member's offset)
+static inline int ccGetCamType( ccSaveData *save )
+{
+    return save->camType;
+}
+
+static inline void ccSetCamType( ccSaveData *save, int type )
+{
+    save->camType = type;
+}
+
+// invented name: stores the screen position (the arguments are computed before saveData is read)
+static inline void ccSetScreenPos( ccSaveData *save, int x, int y )
+{
+    save->screenX = x;
+    save->screenY = y;
+}
 extern int ORIGINAL_WALL_1;      // sdmng.cpp
 extern int ORIGINAL_WALL_2;      // sdmng.cpp
 extern int ORIGINAL_WALL_3;      // sdmng.cpp

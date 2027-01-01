@@ -127,6 +127,12 @@ static inline void ccOpenInfo( char *m0, char *m1 = 0, char *m2 = 0 )
     ccMsg->OpenInfo( m0, m1, m2, 0, -1, -1 );
 }
 
+// invented name: the message's two lines changed (retail evaluates the second line first, as the arguments of an inline function)
+static inline void ccChangeHelp( char *m0, char *m1 )
+{
+    ccMsg->ChangeInfo( m0, m1, 0, 0, -1, -1 );
+}
+
 // invented name: retail evaluates the message before it loads ccChat (pgbreed.cpp, rtownnpc.cpp)
 static inline void ccOpenChat( ccChar *c, char *m )
 {
