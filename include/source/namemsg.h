@@ -90,19 +90,19 @@ static char *STR_STR_LOCK =
 static char *STR_NORES = "Don't reply";
 static char *STR_SEND_COMP = "Reply sent.";
 static char *STR_SEL_REMAIL = "Choose reply e-mail.";
-static char *STR_SEND_MAIL = "Send e-mail?\0\0";
-static char *STR_NEWMAIL = "You have new mail.\0\0";
+static char *STR_SEND_MAIL = "Send e-mail?";
+static char *STR_NEWMAIL = "You have new mail.";
 static char *STR_MAIL = "You have \0 new mail.\0No new mail.\0 new mails.\0";
 
 // the name-entry screen
-static char *STR_YES_J = "YES\0\0";
-static char *STR_NO_J = "NO\0\0";
+static char *STR_YES_J = "YES";
+static char *STR_NO_J = "NO";
 // Shift-JIS: "please enter the reading"
-static char *STR_WARNING = "\211\271\223\307\202\335\223\374\227\315\202\265\202\304\202\255\202\276\202\263\202\242\0\0";
-static char *STR_ENTER2 = "";
+static char *STR_WARNING = "\211\271\223\307\202\335\223\374\227\315\202\265\202\304\202\255\202\276\202\263\202\242\0";
+static char *STR_ENTER2 = "\0\0";
 static char *STR_ALLNAME_RESET = "Start from previous field.\0\0";
 static char *STR_AFFIRMATION2 = "Registering name.\0Proceed?\0";
-static char *STR_ENTRY_NAME = "Your Name\0\0";
+static char *STR_ENTRY_NAME = "Your Name\0";
 static char *STR_ENTRY_GAME_NAME = "Character Name\0";
 
 // the three titles of the name preview, the current field's one highlighted

@@ -385,22 +385,51 @@ static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *
 
 typedef struct { uint32_t off; uint8_t type; uint32_t sym; } ORel;
 
-/* a pointer to an anonymous target (a string literal): 1 if what it points at, up to its NUL, equals the
-   bytes at retail's pointer value (looked up in overlay o, then in main), 0 if they differ, -1 if the
-   object's target can't be read */
+/* the size of retail's anonymous object (a literal) that starts at addr in overlay o, 0 if none does */
+static uint32_t RetailLiteralSize( int o, uint32_t addr )
+{
+    static int *next, *head;
+    enum { BUCKETS = 1 << 16 };
+    uint32_t i;
+    if ( !next )
+    {
+        next = calloc( g_rnsym, sizeof( int ) ); head = calloc( BUCKETS, sizeof( int ) );
+        for ( i = 1; i < g_rnsym; i++ )
+        {
+            const uint8_t *s = g_relf + g_rsym + i * 16;
+            int *h = &head[( rd32( s + 4 ) >> 2 ) % BUCKETS];
+            if ( ( s[12] & 0xf ) != 1 || RSymName( i )[0] != '@' ) continue;
+            next[i] = *h; *h = i;
+        }
+    }
+    for ( i = head[( addr >> 2 ) % BUCKETS]; i; i = next[i] )
+    {
+        const uint8_t *s = g_relf + g_rsym + i * 16;
+        if ( rd32( s + 4 ) == addr && rd16( s + 14 ) == g_ovl[o].shndx ) return rd32( s + 8 );
+    }
+    return 0;
+}
+
+/* a pointer to an anonymous target (a string literal): 1 if what it points at equals the bytes at retail's
+   pointer value (looked up in overlay o, then in main), 0 if they differ, -1 if the object's target can't be
+   read. A literal is compared whole, by its size: one can hold several strings, each with its NUL. Without a
+   size on our side it is compared up to its first NUL */
 static int SamePointee( const Obj *ob, uint32_t symIdx, uint32_t add, uint32_t rptr, int o, int alt )
 {
     const uint8_t *ts = Sym( ob, symIdx ), *tsec, *a, *b;
-    uint32_t at, n;
+    uint32_t at, n, size = rd32( ts + 8 ), rsize;
     if ( rd16( ts + 14 ) == 0 || rd16( ts + 14 ) >= ob->shnum ) return -1;
     tsec = Sh( ob, rd16( ts + 14 ) );
     at = rd32( ts + 4 ) + add;
     if ( rd32( tsec + 4 ) == 8 || at >= rd32( tsec + 20 ) ) return -1;
     a = ob->b + rd32( tsec + 16 ) + at;
-    for ( n = 0; at + n < rd32( tsec + 20 ) && a[n] && n < 4096; n++ ) ;
-    b = RetailAt( o, rptr, n + 1 );
-    if ( !b && alt >= 0 ) b = RetailAt( alt, rptr, n + 1 );
-    return b && !memcmp( a, b, n + 1 );
+    if ( size > add ) n = size - add;
+    else { for ( n = 0; at + n < rd32( tsec + 20 ) && a[n] && n < 4096; n++ ) ; n++; }
+    if ( !( b = RetailAt( o, rptr, n ) ) && alt >= 0 ) { o = alt; b = RetailAt( o, rptr, n ); }
+    if ( !b || memcmp( a, b, n ) ) return 0;
+    if ( rptr < g_ovl[o].base || rptr >= g_ovl[o].base + g_ovl[o].size ) o = OVL_MAIN;
+    rsize = add ? 0 : RetailLiteralSize( o, rptr );
+    return !rsize || size <= add || rsize == size;
 }
 
 /* a function's static local is named `name$N`, N a counter of what the unit compiled before it: the same

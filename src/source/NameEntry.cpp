@@ -1019,10 +1019,10 @@ void NameEntry_Control::KanjiDraw()
     ccKanji *mlist;
     static char *MenuBlockE[4] =
     {
-        "Default        One Back        Enter\0",
-        "#GDefault#W        One Back        Enter\0",
-        "Default        #GOne Back#W        Enter\0",
-        "Default        One Back        #GEnter#W\0",
+        "Default        One Back        Enter",
+        "#GDefault#W        One Back        Enter",
+        "Default        #GOne Back#W        Enter",
+        "Default        One Back        #GEnter#W",
     };
 
     DmyMain = m_MainAct;

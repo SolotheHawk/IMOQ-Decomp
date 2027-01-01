@@ -1104,6 +1104,20 @@ static int SameBytes( const Game *g, Obj *ob, int sec, uint32_t at, uint32_t len
                     else snprintf( why, max, "+0x%x leads to other data: %s", k, in );
                     return 0;
                 }
+                /* a literal can hold several strings, and the game records no sizes: bytes between our end and the next place a literal
+                   can start (every eighth) are more of the game's */
+                if ( !add && n == t->st_size && n && !lit[n - 1] && ob->str[t->st_name] == '@' && !( to & 7 ) )
+                {
+                    const uint8_t *s = At( g, o, to, ( n + 7 ) & ~7u );
+                    uint32_t c = n;
+                    char x[60];
+                    while ( s && c & 7 && !s[c] ) c++;
+                    if ( s && c & 7 )
+                    {
+                        snprintf( why, max, "+0x%x text ends at %u, the game's goes on: \"%s\"", k, n, Shown( s + n, 24, x ) );
+                        return 0;
+                    }
+                }
             }
         }
         else if ( ( f = FunctionAt( g, nm, o, to - add ) ) >= 0 )

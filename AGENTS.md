@@ -181,7 +181,7 @@ against `config/gate.sha1`, with retail bytes where no source exists. Every func
 stays parked. Debug sections are evidence, not gated: layout changes are free.
 
 Blind spots: `fcheck` rebuilds the image, not the original linker, so link order and section placement aren't proven; data is compared object by
-object (`fcheck -d`: bytes, pointers, globals defined twice), not placed.
+object (`fcheck -d`: bytes, pointers, whole literals by their recorded size, globals defined twice), not placed.
 
 `banked` means the gate printed `GATE OK`. Report only from that line.
 

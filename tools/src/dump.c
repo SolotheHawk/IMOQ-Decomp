@@ -13,8 +13,10 @@
  * u32, hex, long, u64, float, double, str (a NUL-terminated string), ptr, and any (a string if it is text, else a word as hex and float). OVERLAY (main, gcmn, demo, desktop,
  * toppage) is needed only for an address in the overlays' range (they all load at 0x400800; default gcmn) and for a
  * name several images define.
- * Pointers print as the symbol they point to (`&name+0x10`), a pointer to char as the string. Bytes over 0x7f in a
- * string print as \x escapes. Overlay images are read from DATA/ beside the ELF. An object past the end of its image
+ * Pointers print as the symbol they point to (`&name+0x10`), a pointer to char as the string: the whole literal, by the size the
+ * symbol table gives it, since one can hold several strings, each with its \0. The other games record no sizes: there it ends at the
+ * first NUL, and `...` after it says that more follows before the next place a literal can start. Bytes over 0x7f in a string print
+ * as \x escapes. Overlay images are read from DATA/ beside the ELF. An object past the end of its image
  * is uninitialized: it says so.
  */
 #define DWARF1_NO_MAIN
@@ -175,13 +177,28 @@ static int BareLen( const char *n ) { const char *c = strrchr( n, ':' ); return 
 
 /* ---------------------------------------------------------------- values */
 
+/* the size of the literal that starts at addr, without the NUL the compiler adds; -1 if the symbol table has none there */
+static int LiteralLength( int k, uint32_t addr )
+{
+    uint32_t i;
+    int home = addr >= g_img[k].base && addr < g_img[k].base + g_img[k].size ? k : 0;
+    for ( i = 1; !g_game && i < g_nsym; i++ )
+    {
+        const uint8_t *s = g_sym + i * 16;
+        if ( rd32( s + 4 ) == addr && ( s[12] & 0xf ) == 1 && rd16( s + 14 ) == g_img[home].shndx && SymName( s )[0] == '@' ) return rd32( s + 8 ) - 1;
+    }
+    return -1;
+}
+
 static void PrintString( int k, uint32_t addr, uint32_t max )
 {
     const uint8_t *p;
-    int hex = 0;
+    int hex = 0, len = LiteralLength( k, addr );
     putchar( '"' );
-    for ( ; max && ( p = Bytes( k, addr, 1 ) ) && *p; addr++, max-- )
+    for ( ; ( len >= 0 ? len-- > 0 : max-- > 0 ) && ( p = Bytes( k, addr, 1 ) ) && ( *p || len >= 0 ); addr++ )
     {
+        /* \0 would swallow an octal digit after it */
+        if ( !*p ) { const uint8_t *q = Bytes( k, addr + 1, 1 ); printf( len > 0 && q && *q >= '0' && *q <= '7' ? "\\0\" \"" : "\\0" ); hex = 0; continue; }
         /* a hex escape swallows the hex digits after it: close the string and open it again */
         if ( hex && isxdigit( *p ) ) printf( "\" \"" );
         hex = 0;
@@ -192,6 +209,8 @@ static void PrintString( int k, uint32_t addr, uint32_t max )
         else putchar( *p );
     }
     putchar( '"' );
+    if ( g_game && max && ( p = Bytes( k, addr, 1 ) ) && !*p )
+        for ( addr++; addr & 7; addr++ ) if ( ( p = Bytes( k, addr, 1 ) ) && *p ) { printf( "..." ); break; }
 }
 
 /* printable up to its NUL, not empty: ASCII, or Shift-JIS in pairs */
@@ -384,12 +403,12 @@ static void PrintEntry( int k, const Entry *t, uint32_t addr, int depth )
             bits = c->tag == TAG_member ? U32( c, AT_bit_size, 0 ) : 0;
             if ( bits )
             {
-                /* DWARF 1 counts a field's offset from the unit's most significant bit */
+                /* Metrowerks counts a field's offset from the unit's lowest bit, not from the highest as DWARF 1 has it */
                 uint32_t size = U32( c, AT_byte_size, AttrSize( &a ) ), i, off = U32( c, AT_bit_offset, 0 );
                 uint64_t v = 0;
                 if ( size > 8 || !( p = Bytes( k, addr + MemberOffset( c ), size ) ) ) { printf( "?" ); continue; }
                 for ( i = 0; i < size; i++ ) v |= (uint64_t)p[i] << ( 8 * i );
-                v >>= size * 8 - off - bits;
+                v >>= off;
                 if ( bits < 64 ) v &= ( 1ull << bits ) - 1;
                 printf( "%llu", (unsigned long long)v );
             }
