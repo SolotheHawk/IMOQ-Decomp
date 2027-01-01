@@ -17,6 +17,7 @@
 #include "system/font.h"
 #include "system/syslayer.h"
 #include "system/system.h"
+#include "system/sysview.h"
 #include "system/thread.h"
 
 // pad bits (invented names, after the SCE pad's)
