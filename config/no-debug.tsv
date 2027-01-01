@@ -1,0 +1,3 @@
+# Game code the retail build has no debug info for: functable gives it its unit and kind `game` (without a row it would pass for
+# the SDK's). One row per run of functions: unit, first address, end address (main program), evidence.
+source/dtmenu.cpp	00169b00	00171560	no DWARF record, so the file name is invented, but the symbols are the class ccDtMenu and its thread (Metrowerks mangling, which SCE's gcc never makes); they stand in link order between source/mother.cpp and source/sdmng.cpp, use the game's globals, and are this compiler's code: the file was compiled without -g

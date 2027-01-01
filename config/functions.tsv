@@ -172,9 +172,9 @@ main	00168570	560	source/mother.cpp	game	ccSetupToppage	ccSetupToppage__Fv
 main	00168320	592	source/mother.cpp	game	ccSetupDesktop	ccSetupDesktop__Fv
 main	001678c0	128	source/mother.cpp	game	ccThMotherDelete	ccThMotherDelete__FPv
 main	00375310	208	source/mother.cpp	game	__sinit_mother.cpp	__sinit_mother.cpp
-main	0016b7a0	80	sdk	sdk	ccThControllerMenu__FP6ccTscb	ccThControllerMenu__FP6ccTscb
-main	00169b30	44	sdk	sdk	ccThDtMenuDeleteInstant__FPv	ccThDtMenuDeleteInstant__FPv
-main	00169b00	40	sdk	sdk	ccThDtMenuDelete__FPv	ccThDtMenuDelete__FPv
+main	0016b7a0	80	source/dtmenu.cpp	game	ccThControllerMenu	ccThControllerMenu__FP6ccTscb
+main	00169b30	44	source/dtmenu.cpp	game	ccThDtMenuDeleteInstant	ccThDtMenuDeleteInstant__FPv
+main	00169b00	40	source/dtmenu.cpp	game	ccThDtMenuDelete	ccThDtMenuDelete__FPv
 main	003753e0	676	source/sdmng.cpp	game	__sinit_sdmng.cpp	__sinit_sdmng.cpp
 main	001715e0	64	source/sdmng.cpp	game	ccThSaveSys	ccThSaveSys__FP6ccTscb
 main	0017a7f0	556	source/sndlib.cpp	game	seHitAttr	seHitAttr__Fi
@@ -509,7 +509,7 @@ gcmn	00453400	32	source/gimmick.cpp	game	ccGimmickAffect	ccGimmickAffect__FP6ccC
 main	001cdef0	296	source/effect.cpp	game	effTransferRing	effTransferRing__FP6ccCharf
 gcmn	0047b170	108	?	inline	__dt__14ccBossEffDrainFv	__dt__14ccBossEffDrainFv
 gcmn	004709d0	996	source/bosseff.cpp	game	__ct	__ct__22ccBossEffStarDustFlashFPfPf
-main	0016d4d0	504	sdk	sdk	ScreenMenu__8ccDtMenuFv	ScreenMenu__8ccDtMenuFv
+main	0016d4d0	504	source/dtmenu.cpp	game	ScreenMenu	ScreenMenu__8ccDtMenuFv
 main	001560b0	180	system/ringbuff.cpp	game	EndWriteBlock	EndWriteBlock__14ccRingBufferThFv
 gcmn	00591c10	492	source/personal.cpp	game	ChatMessagePresentOtherFellow	ChatMessagePresentOtherFellow__4ccAIFP6ccChar
 main	00103410	740	system/sysframe.cpp	game	ccGetTexBuffSizeSub	ccGetTexBuffSizeSub__FUcUsUs
@@ -555,7 +555,7 @@ main	00143b20	52	system/libccs.cpp	game	GetCCSAdrs	GetCCSAdrs__8ccStreamFP8ccStr
 gcmn	00434880	40	source/enemy.cpp	game	noteEnemy	noteEnemy__7ccEnemyFv
 main	001cf540	868	source/effect.cpp	game	effWoodFragment	effWoodFragment__FPfPfffii
 main	0013c580	52	system/libcc3d.cpp	game	EndAnm	EndAnm__8ccEffObjFv
-main	0016b7f0	5624	sdk	sdk	ControllerMenuDisp__8ccDtMenuFv	ControllerMenuDisp__8ccDtMenuFv
+main	0016b7f0	5624	source/dtmenu.cpp	game	ControllerMenuDisp	ControllerMenuDisp__8ccDtMenuFv
 main	00165630	124	source/mcard.cpp	game	ccMcardInit	ccMcardInit__Fv
 gcmn	005a3940	1576	source/world.cpp	game	DrawMiniMap	DrawMiniMap__5WORLDFv
 gcmn	0046c340	704	source/bosseff.cpp	game	Init	Init__15ccBossEffMeteo2FPfPffPFPf_if
@@ -834,7 +834,7 @@ gcmn	00573df0	112	source/skill.cpp	game	ccSkillDamage	ccSkillDamage__FP6ccCharP6
 gcmn	0044f900	56	source/enemyS.cpp	game	note	note__8ccEnemySFP9ccAnmNote
 gcmn	005a0880	16	source/spc.cpp	game	ccSpcConditionEffectON	ccSpcConditionEffectON__Fv
 main	00139830	444	system/libcc3d.cpp	game	CheckRange	CheckRange__11ccOmniLightFP14ccLightSetInfoPf
-main	0016ef90	804	sdk	sdk	SaveSelMenu__8ccDtMenuFv	SaveSelMenu__8ccDtMenuFv
+main	0016ef90	804	source/dtmenu.cpp	game	SaveSelMenu	SaveSelMenu__8ccDtMenuFv
 gcmn	005c95c0	1496	source/dungeon.cpp	game	RoomSelect	RoomSelect__7DUNGEONFPfii
 desktop	00412570	72	source/stfroll.cpp	game	ccThStaffRollDelete	ccThStaffRollDelete__FPv
 gcmn	005cefd0	32	source/dungeon.cpp	game	SetCenter	SetCenter__7DUNGEONFff
@@ -948,7 +948,7 @@ gcmn	00424050	8	source/roottown.h	game	DrawObj2	DrawObj2__8ROOTTOWNFv
 gcmn	00500d20	148	source/effect2.cpp	game	__dt	__dt__20ccThunderBoltElementFv
 main	0011b458	1480	sdk	sdk	_printf	_printf
 main	00153e80	224	system/libhit.cpp	game	checkHitResultAttlibute	checkHitResultAttlibute__Fv
-main	0016b320	1144	sdk	sdk	ControllerMenu__8ccDtMenuFv	ControllerMenu__8ccDtMenuFv
+main	0016b320	1144	source/dtmenu.cpp	game	ControllerMenu	ControllerMenu__8ccDtMenuFv
 main	001208f0	128	sdk	sdk	sceSifAllocSysMemory	sceSifAllocSysMemory
 main	0011ba20	56	sdk	sdk	kprintf	kprintf
 gcmn	00487030	320	source/boss02.cpp	game	SetMonster	SetMonster__13ccBoss02SlaveFi
@@ -1680,7 +1680,7 @@ demo	0040a8d0	68	source/mpeg.cpp	game	voBufDelete	voBufDelete__FP5VoBuf
 desktop	00418960	1104	source/NameEntry.cpp	game	JudgmentProcess	JudgmentProcess__17NameEntry_ControlFv
 main	001a5860	244	source/message.cpp	game	Change	Change__9ccMessageFP11ccEvMsgDataPcii
 gcmn	00573dc0	44	source/skill.cpp	game	ccSkillDamage	ccSkillDamage__FP6ccCharP6ccCharP12ccSkillParami
-main	0016a760	60	sdk	sdk	StillOff__8ccDtMenuFv	StillOff__8ccDtMenuFv
+main	0016a760	60	source/dtmenu.cpp	game	StillOff	StillOff__8ccDtMenuFv
 gcmn	00570f40	32	source/common.cpp	game	ccGetEquipWeapon6Param	ccGetEquipWeapon6Param__Fi
 gcmn	00587c20	172	source/personal.cpp	game	CheckDebuffSkillListNum	CheckDebuffSkillListNum__4ccAIFv
 gcmn	0045b5a0	32	source/boss.cpp	game	Release	Release__23ccBossAfterImageManagerFv
@@ -1691,7 +1691,7 @@ main	00117d68	12	sdk	sdk	sceMpegSetImageBuff	sceMpegSetImageBuff
 main	0013f3b0	188	system/libcc3d.cpp	game	CheckBoundingBox	CheckBoundingBox__5ccObjFv
 gcmn	00484240	100	source/boss02.cpp	game	DataDrainAtk	DataDrainAtk__8ccBoss02Fv
 gcmn	004ab6d0	228	source/boss08_b.cpp	game	ccThBoss08b_Main	ccThBoss08b_Main__FP6ccTscb
-main	0016cdf0	848	sdk	sdk	VibrationMenu__8ccDtMenuFv	VibrationMenu__8ccDtMenuFv
+main	0016cdf0	848	source/dtmenu.cpp	game	VibrationMenu	VibrationMenu__8ccDtMenuFv
 gcmn	00570f00	32	source/common.cpp	game	ccGetEquipWeapon4Param	ccGetEquipWeapon4Param__Fi
 gcmn	005c3ad0	1120	source/dungeon.cpp	game	SetAnmObject	SetAnmObject__7DUNGEONFii
 main	00153310	80	system/libhit.cpp	game	HitEnable	HitEnable__9ccCharHitFv
@@ -1741,9 +1741,9 @@ main	001a6160	268	source/message.cpp	game	__ct	__ct__9ccChatMsgFv
 gcmn	00570ea0	32	source/common.cpp	game	ccGetEquipWeapon1Param	ccGetEquipWeapon1Param__Fi
 gcmn	004a74a0	1036	source/boss08.cpp	game	PreDrawAnm	PreDrawAnm__8ccBoss08Fv
 gcmn	00473ed0	516	source/bosseff.cpp	game	Draw	Draw__20ccBossEffEnergyGrow2Fv
-main	0016aeb0	1128	sdk	sdk	SystemMenu__8ccDtMenuFv	SystemMenu__8ccDtMenuFv
+main	0016aeb0	1128	source/dtmenu.cpp	game	SystemMenu	SystemMenu__8ccDtMenuFv
 gcmn	0057c5f0	980	source/personal.cpp	game	__ct	__ct__4ccAIFi
-main	00169b60	984	sdk	sdk	__ct__8ccDtMenuFv	__ct__8ccDtMenuFv
+main	00169b60	984	source/dtmenu.cpp	game	__ct	__ct__8ccDtMenuFv
 gcmn	00526ed0	1016	source/menu.cpp	game	SetSkillList	SetSkillList__10ccMenuCtrlFiiPsi
 gcmn	0056b920	264	source/common.cpp	game	SetBaseParam	SetBaseParam__6ccCharFP15ccBossParamDataP11ccBossParam
 main	00124e60	2892	sdk	sdk	__kernel_rem_pio2	__kernel_rem_pio2
@@ -1920,7 +1920,7 @@ gcmn	004e5a70	568	source/kyviaGomora.cpp	game	DepartureMove	DepartureMove__11kyv
 demo	004038f0	108	source/DataControl.cpp	game	__ct	__ct__16DataLoad_ControlFv
 main	00199f00	480	source/stream.cpp	game	ccRequestLoadStreamGateHack	ccRequestLoadStreamGateHack__Fiii
 gcmn	0042a7f0	272	source/town04.cpp	game	__dt	__dt__10ROOTTOWN04Fv
-main	0016e060	2256	sdk	sdk	SoundMenuDisp__8ccDtMenuFv	SoundMenuDisp__8ccDtMenuFv
+main	0016e060	2256	source/dtmenu.cpp	game	SoundMenuDisp	SoundMenuDisp__8ccDtMenuFv
 main	001349a0	444	sdk	sdk	strncpy	strncpy
 gcmn	00495c50	1364	source/boss04.cpp	game	OnThinkTransfer	OnThinkTransfer__8ccBoss04Fv
 main	0012b4e8	152	sdk	sdk	sceCdNcmdDiskReady	sceCdNcmdDiskReady
@@ -2144,7 +2144,7 @@ desktop	00406f90	356	source/audio.cpp	game	StartStream	StartStream__13Audio_cont
 gcmn	00592aa0	3272	source/personal.cpp	game	Reconnoiter	Reconnoiter__4ccAIFv
 gcmn	005021d0	108	?	inline	__dt__16ccTornadeElementFv	__dt__16ccTornadeElementFv
 desktop	0040a150	664	source/mailer.cpp	game	WriteMail	WriteMail__16MailList_controlFiP10ccMailData
-main	00169f40	360	sdk	sdk	__dt__8ccDtMenuFv	__dt__8ccDtMenuFv
+main	00169f40	360	source/dtmenu.cpp	game	__dt	__dt__8ccDtMenuFv
 main	001a20b0	156	source/world_man.cpp	game	SetActiveLayer	SetActiveLayer__9WORLD_MANFi
 main	00119820	16	sdk	sdk	_iSuspendThread	_iSuspendThread
 main	00143540	212	?	inline	__dt__11ccSpotLightFv	__dt__11ccSpotLightFv
@@ -2171,7 +2171,7 @@ desktop	00409540	464	source/mailer.cpp	game	SetResPhot	SetResPhot__16MailList_co
 gcmn	00458f60	788	source/gmgate.cpp	game	__ct	__ct__8ccChgateFP7ccEntry
 gcmn	00409500	8	source/areab0.cpp	game	DrawObj2	DrawObj2__11EVENTAREAB0Fv
 desktop	00400a00	304	source/desktopMode.cpp	game	__ct	__ct__15Desktop_controlFv
-main	00170bb0	904	sdk	sdk	VoiceMenuDisp__8ccDtMenuFv	VoiceMenuDisp__8ccDtMenuFv
+main	00170bb0	904	source/dtmenu.cpp	game	VoiceMenuDisp	VoiceMenuDisp__8ccDtMenuFv
 desktop	004125c0	268	source/stfroll.cpp	game	ccThStaffRoll	ccThStaffRoll__FPv
 gcmn	00468ed0	188	source/bosseff.cpp	game	Clear	Clear__18HellSpecialExpressFv
 main	0013ba00	24	system/libcc3d.cpp	game	Init	Init__6ccPartFP11ccPartChunk
@@ -2233,7 +2233,7 @@ gcmn	0046a9b0	188	source/bosseff.cpp	game	CinemaOn	CinemaOn__19ccBossEffCinemaFa
 gcmn	0059f740	268	source/spc.cpp	game	EntrySpc	EntrySpc__5ccSPCFi
 gcmn	004e5df0	1320	source/kyviaGomora.cpp	game	Think	Think__11kyviaGomoraFv
 gcmn	004d18e0	208	source/kyvia04.cpp	game	__dt	__dt__13ccBossKyvia04Fv
-main	00171250	904	sdk	sdk	StrwinMenuDisp__8ccDtMenuFv	StrwinMenuDisp__8ccDtMenuFv
+main	00171250	904	source/dtmenu.cpp	game	StrwinMenuDisp	StrwinMenuDisp__8ccDtMenuFv
 main	001b9ca0	2492	source/menuwin.cpp	game	DispButton	DispButton__12ccMenuWindowFi
 demo	00405d20	348	source/opening.cpp	game	ChangeMainAct	ChangeMainAct__17ccOpening_ControlFi
 gcmn	005a08a0	12	source/spc.cpp	game	ccSpcConditionEffectSW	ccSpcConditionEffectSW__Fv
@@ -2247,7 +2247,7 @@ main	00122e40	1052	sdk	sdk	__ieee754_fmod	__ieee754_fmod
 gcmn	005731d0	1800	source/skill.cpp	game	Main	Main__7ccSkillFv
 gcmn	004977e0	128	source/boss05.cpp	game	TransPosB2W	TransPosB2W__8ccBoss05FPfPf
 gcmn	0045d190	12	source/boss.h	game	CheckEpitaph	CheckEpitaph__6ccBossFv
-main	0016aa10	484	sdk	sdk	SelectXY__8ccDtMenuFiiiiiii	SelectXY__8ccDtMenuFiiiiiii
+main	0016aa10	484	source/dtmenu.cpp	game	SelectXY	SelectXY__8ccDtMenuFiiiiiii
 demo	0040d670	24	source/mpeg.cpp	game	audioDecIsPreset	audioDecIsPreset__FP8AudioDec
 gcmn	004613e0	40	source/bosseff.cpp	game	ccThBossEffectDelete	ccThBossEffectDelete__FPv
 main	00155600	816	system/libhit.cpp	game	ccModelHitCheckQ	ccModelHitCheckQ__FPfPffUii
@@ -2474,10 +2474,10 @@ gcmn	00573af0	148	source/skill.cpp	game	ccSkillCheckTypeAttribute	ccSkillCheckTy
 main	001c3af0	796	source/effect.cpp	game	InitEffect	InitEffect__8ccEffectFii
 main	00119ad0	16	sdk	sdk	iDisableDmacHandler	iDisableDmacHandler
 gcmn	00465ec0	888	source/bosseff.cpp	game	__ct	__ct__20ccBossEffThunderboltFPfiisP11ThunderData
-main	0016a150	1328	sdk	sdk	Disp__8ccDtMenuFv	Disp__8ccDtMenuFv
+main	0016a150	1328	source/dtmenu.cpp	game	Disp	Disp__8ccDtMenuFv
 main	00146530	292	system/anmctrl.cpp	game	ccAnmCtrlFloat_Set	ccAnmCtrlFloat_Set__FRfRPcUiUif
 main	001197d0	16	sdk	sdk	WakeupThread	WakeupThread
-main	0016d140	904	sdk	sdk	VibrationMenuDisp__8ccDtMenuFv	VibrationMenuDisp__8ccDtMenuFv
+main	0016d140	904	source/dtmenu.cpp	game	VibrationMenuDisp	VibrationMenuDisp__8ccDtMenuFv
 main	00160400	136	system/fade.cpp	game	EntryFade	EntryFade__8ccScFadeFiiiffff
 desktop	00408350	592	source/mailer.cpp	game	MainMailer	MainMailer__16MailList_controlFv
 gcmn	005a0890	12	source/spc.cpp	game	ccSpcConditionEffectOFF	ccSpcConditionEffectOFF__Fv
@@ -2569,7 +2569,7 @@ demo	00404710	196	source/opening.cpp	game	MOVEcount	MOVEcount__17ccOpening_Contr
 gcmn	00579c50	92	source/lattice.cpp	game	ClearCnt	ClearCnt__9ccLatticeFv
 main	0010ad10	8	system/system.cpp	game	GetFrameRate	GetFrameRate__8ccSystemFv
 gcmn	0041ef30	152	source/fellow02.cpp	game	__ct	__ct__10ccFellow02Fi
-main	0016a680	224	sdk	sdk	ExceptionDisp__8ccDtMenuFv	ExceptionDisp__8ccDtMenuFv
+main	0016a680	224	source/dtmenu.cpp	game	ExceptionDisp	ExceptionDisp__8ccDtMenuFv
 main	0017ac70	248	source/sndlib.cpp	game	ccSeSetParamInu	ccSeSetParamInu__FUiP6ccChar
 gcmn	00476700	212	source/bosseff.cpp	game	_LaserHit	_LaserHit__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T
 main	0011a560	32	sdk	sdk	iEnableDmac	iEnableDmac
@@ -2651,7 +2651,7 @@ main	001a3370	1216	source/world_man.cpp	game	GetWordParamID	GetWordParamID__9WOR
 main	00138f80	108	system/libcc3d.cpp	game	__dt	__dt__7ccLightFv
 main	00159f70	148	system/thread.cpp	game	ccDeleteThread	ccDeleteThread__FP6ccTscb
 gcmn	00487220	244	source/boss02.cpp	game	__dt	__dt__13ccBoss02SlaveFv
-main	0016a0b0	156	sdk	sdk	InitMenuList__8ccDtMenuFv	InitMenuList__8ccDtMenuFv
+main	0016a0b0	156	source/dtmenu.cpp	game	InitMenuList	InitMenuList__8ccDtMenuFv
 gcmn	004ce7a0	1548	source/kyvia03.cpp	game	MegidFlame	MegidFlame__13ccBossKyvia03Fv
 main	00119ce0	16	sdk	sdk	PSMode	PSMode
 gcmn	00458df0	196	source/gmgate.cpp	game	ccSetChaosGate	ccSetChaosGate__Fv
@@ -2965,7 +2965,7 @@ gcmn	0047cdc0	568	source/boss01.cpp	game	OnThinkEpitaphWave	OnThinkEpitaphWave__
 desktop	0041a480	16	source/NameEntry.cpp	game	SearchPoint	SearchPoint__17NameEntry_ControlFv
 gcmn	0058ae50	36	source/personal.cpp	game	SysMsgEntry	SysMsgEntry__4ccAIFv
 main	0012c3a8	84	sdk	sdk	sceCdStResume	sceCdStResume
-main	001708a0	784	sdk	sdk	VoiceMenu__8ccDtMenuFv	VoiceMenu__8ccDtMenuFv
+main	001708a0	784	source/dtmenu.cpp	game	VoiceMenu	VoiceMenu__8ccDtMenuFv
 gcmn	00515580	304	source/ccnavi.cpp	game	LinkInfo	LinkInfo__6ccNaviFPsii
 gcmn	00430c90	472	source/entctrl.cpp	game	entryObject	entryObject__11ccEntryCtrlFP12ccEntryParam
 main	001bb990	152	source/menuwin.cpp	game	__dt	__dt__11ccFacePanelFv
@@ -3191,8 +3191,8 @@ gcmn	00525b40	416	source/menu.cpp	game	OpenMenu	OpenMenu__10ccMenuCtrlFi
 gcmn	00412aa0	2796	source/book.cpp	game	PadControl08	PadControl08__4BOOKFv
 gcmn	00440be0	664	source/enemy4.cpp	game	__ct	__ct__8ccEnemy4FP7ccEntry
 gcmn	0043c970	696	source/enesub.cpp	game	__ct	__ct__13ccEnemyWeaponFP13ccEnemyWpInfoP10ccEntryObj
-main	0016dc80	984	sdk	sdk	SoundMenu__8ccDtMenuFv	SoundMenu__8ccDtMenuFv
-main	0016fe70	2608	sdk	sdk	SaveMenuDisp__8ccDtMenuFv	SaveMenuDisp__8ccDtMenuFv
+main	0016dc80	984	source/dtmenu.cpp	game	SoundMenu	SoundMenu__8ccDtMenuFv
+main	0016fe70	2608	source/dtmenu.cpp	game	SaveMenuDisp	SaveMenuDisp__8ccDtMenuFv
 main	00149730	92	system/libccs.cpp	game	EndScene	EndScene__8ccStreamFv
 gcmn	00589e90	336	source/personal.cpp	game	CheckFrontObstacle	CheckFrontObstacle__4ccAIFf
 main	00171810	92	source/sdmng.cpp	game	StartReq	StartReq__9ccSaveSysFi
@@ -3285,7 +3285,7 @@ gcmn	004ad370	332	source/boss08_b.cpp	game	OnThinkNeutral	OnThinkNeutral__10ccBo
 gcmn	0051b530	372	source/uprollstr.cpp	game	Ctrl	Ctrl__11ccUprollStrFv
 gcmn	00564df0	512	source/menu.cpp	game	GtTownMenuDisp	GtTownMenuDisp__10ccMenuCtrlFv
 gcmn	004f9160	1056	source/effect2.cpp	game	__ct	__ct__17ccDarkBallElementFv
-main	0016e930	1260	sdk	sdk	ResetMenu__8ccDtMenuFv	ResetMenu__8ccDtMenuFv
+main	0016e930	1260	source/dtmenu.cpp	game	ResetMenu	ResetMenu__8ccDtMenuFv
 gcmn	0051a900	260	source/gamectrl.cpp	game	ccEntryFlyFontNum	ccEntryFlyFontNum__FiiPfffi
 main	00100150	36	cw/gcc_wrapper.c	msl	_dpfge	_dpfge
 main	00119c80	16	sdk	sdk	sceSifSetDChain	sceSifSetDChain
@@ -3366,7 +3366,7 @@ desktop	00402690	4772	source/desktopMode.cpp	game	DrawLogo	DrawLogo__15Desktop_c
 gcmn	00536f70	4544	source/menu.cpp	game	EquipmentMenu	EquipmentMenu__10ccMenuCtrlFv
 demo	0040ca10	372	source/mpeg.cpp	game	videoDecPutTs	videoDecPutTs__FP8VideoDecllPUci
 gcmn	00582930	404	source/personal.cpp	game	FollowBeacon	FollowBeacon__4ccAIFv
-main	0016f2c0	2992	sdk	sdk	SaveMenu__8ccDtMenuFv	SaveMenu__8ccDtMenuFv
+main	0016f2c0	2992	source/dtmenu.cpp	game	SaveMenu	SaveMenu__8ccDtMenuFv
 main	00105900	732	system/sysdrawenv.cpp	game	SetLightMatrix	SetLightMatrix__9ccDrawEnvFPA4_fPA4_fPf
 main	00132d88	56	sdk	sdk	_i2b	_i2b
 main	001d0540	276	source/effect.cpp	game	effCrushPot	effCrushPot__FPfi
@@ -4342,7 +4342,7 @@ gcmn	004d5a90	152	source/kyvia04.cpp	game	KyviaMagicDamage	KyviaMagicDamage__13c
 main	001062d0	76	system/syslayer.cpp	game	SetTex	SetTex__13ccRasterNoizeFUiUi
 gcmn	0040e6f0	1444	source/book.cpp	game	GetBook03Item	GetBook03Item__4BOOKFP8BOOKITEMiiii
 gcmn	00490470	352	source/boss03.cpp	game	PrepareExplode	PrepareExplode__12ccBoss03LeafFv
-main	0016ee20	364	sdk	sdk	FadeMenu__8ccDtMenuFv	FadeMenu__8ccDtMenuFv
+main	0016ee20	364	source/dtmenu.cpp	game	FadeMenu	FadeMenu__8ccDtMenuFv
 gcmn	004b2b30	20	source/boss08_c.cpp	game	OffPauseSlave	OffPauseSlave__10ccBoss08_cFv
 main	001b2dc0	192	source/evmng.cpp	game	AddTarget	AddTarget__7ccEventFP10ccEvTarget
 toppage	004038d0	604	source/bbs.cpp	game	SelectMessage	SelectMessage__11ccThBBSCtrlFv
@@ -4390,7 +4390,7 @@ gcmn	00474730	2108	source/bosseff.cpp	game	Draw	Draw__18ccBossEffTeraLaserFv
 gcmn	005198c0	84	source/gamectrl.cpp	game	ccChangeCmndTarget	ccChangeCmndTarget__FP6ccChar
 main	00106bb0	60	system/syslayer.cpp	game	SetReflex	SetReflex__16ccBufferSamplingFffUi
 gcmn	005a06d0	76	source/spc.cpp	game	ccThSpcDelete	ccThSpcDelete__FPv
-main	0016a7a0	316	sdk	sdk	OpenMenu__8ccDtMenuFs	OpenMenu__8ccDtMenuFs
+main	0016a7a0	316	source/dtmenu.cpp	game	OpenMenu	OpenMenu__8ccDtMenuFs
 gcmn	0041e1e0	560	source/fellow.cpp	game	CheckNote	CheckNote__8ccFellowFP9ccAnmNote
 gcmn	004fd2e0	488	source/effect2.cpp	game	__ct	__ct__16ccBlantchElementFv
 gcmn	0047b1e0	148	?	inline	__dt__18ccBossEffSpikeRainFv	__dt__18ccBossEffSpikeRainFv
@@ -4413,7 +4413,7 @@ gcmn	00570e80	32	source/common.cpp	game	ccGetEquipLegParam	ccGetEquipLegParam__F
 gcmn	004dcf40	452	source/kyvia04.cpp	game	EntrySlave	EntrySlave__13ccBossKyvia04Fii
 gcmn	0053d550	5424	source/menu.cpp	game	ControllerMenuDisp	ControllerMenuDisp__10ccMenuCtrlFv
 main	0014c550	120	system/libccs2.cpp	game	Decode_Morpher	Decode_Morpher__8ccStreamFv
-main	0016d6d0	1456	sdk	sdk	ScreenMenuDisp__8ccDtMenuFv	ScreenMenuDisp__8ccDtMenuFv
+main	0016d6d0	1456	source/dtmenu.cpp	game	ScreenMenuDisp	ScreenMenuDisp__8ccDtMenuFv
 main	001a4730	2592	source/message.cpp	game	Disp	Disp__9ccMessageFv
 gcmn	00491940	8	source/boss03.cpp	game	Draw	Draw__10ccLeafMarkFv
 main	001c2b40	236	source/particle.cpp	game	ccCheckParticleGenerator	ccCheckParticleGenerator__FP19ccParticleGenerator
@@ -4602,7 +4602,7 @@ gcmn	00459620	72	source/gmidol.cpp	game	ccEntryGimIdol	ccEntryGimIdol__FP7ccEntr
 gcmn	004f8de0	892	source/effect2.cpp	game	Draw	Draw__17ccDarkHandElementFv
 gcmn	005b19d0	392	source/fobject.cpp	game	Draw	Draw__6FCOVERFPf
 main	0010ad20	20	system/system.cpp	game	SetScreenMode	SetScreenMode__8ccSystemFUsUsUi
-main	00170f40	776	sdk	sdk	StrwinMenu__8ccDtMenuFv	StrwinMenu__8ccDtMenuFv
+main	00170f40	776	source/dtmenu.cpp	game	StrwinMenu	StrwinMenu__8ccDtMenuFv
 main	001bf8d0	3404	source/particle.cpp	game	Main	Main__10ccParticleFv
 gcmn	004318f0	116	source/entctrl.cpp	game	deleteAllNpc	deleteAllNpc__11ccEntryCtrlFv
 main	001a6000	216	source/message.cpp	game	ChangeInfo	ChangeInfo__9ccMessageFPcPcPcPcii
@@ -4752,7 +4752,7 @@ gcmn	004bf6b0	212	source/kyvia02.cpp	game	ccThKyvia02	ccThKyvia02__FP6ccTscb
 main	00119790	16	sdk	sdk	GetThreadId	GetThreadId
 desktop	0041ae90	28	source/NameEntry.cpp	game	SetInfoMsg	SetInfoMsg__17NameEntry_ControlFv
 gcmn	005981e0	300	source/player.cpp	game	__dt	__dt__8ccPlayerFv
-main	0016ac00	688	sdk	sdk	ccThDtMenu__FPv	ccThDtMenu__FPv
+main	0016ac00	688	source/dtmenu.cpp	game	ccThDtMenu	ccThDtMenu__FPv
 main	00115b80	272	sdk	sdk	_dispRefImage	_dispRefImage
 gcmn	00482a80	168	source/boss02.cpp	game	Pattern03	Pattern03__8ccBoss02Fi
 main	0018d7e0	188	source/strdemo.cpp	game	Ctrl	Ctrl__13ccObjPart0580Fv
@@ -5055,7 +5055,7 @@ gcmn	005aed50	216	source/field.cpp	game	CalcVertexColor	CalcVertexColor__5FIELDF
 main	00116a68	508	sdk	sdk	_id2type	_id2type
 gcmn	00479300	208	source/bosseff.cpp	game	ccBossEffThunderStormCreate	ccBossEffThunderStormCreate__FPffi
 main	0019dda0	1640	source/world_man.cpp	game	Enter	Enter__9WORLD_MANFPf
-main	0016a900	264	sdk	sdk	Select__8ccDtMenuFii	Select__8ccDtMenuFii
+main	0016a900	264	source/dtmenu.cpp	game	Select	Select__8ccDtMenuFii
 main	001046c0	40	system/sysblt.cpp	game	AddBltInfo	AddBltInfo__8ccBltGrpFP9ccBltData
 main	00100e20	408	system/sysdebug.cpp	game	MenuFunc	MenuFunc__18ccSysMenuItemOnOffFv
 gcmn	004e8c80	180	source/effect2.cpp	game	__dt	__dt__22ccEffectElementManagerFv
@@ -5241,7 +5241,7 @@ gcmn	00490c30	128	source/boss03.cpp	game	ChangeAction	ChangeAction__12ccBoss03Le
 gcmn	0058ec30	2120	source/personal.cpp	game	ChatMessageNeutral	ChatMessageNeutral__4ccAIFv
 main	00146890	388	system/anmctrl.cpp	game	ccAnmCtrlFVec3_Set	ccAnmCtrlFVec3_Set__FPfRPcUiUi
 gcmn	0059ff50	372	source/spc.cpp	game	ccGetStartPositions	ccGetStartPositions__Fiii
-main	0016a8e0	28	sdk	sdk	CheckMenuType__8ccDtMenuFv	CheckMenuType__8ccDtMenuFv
+main	0016a8e0	28	source/dtmenu.cpp	game	CheckMenuType	CheckMenuType__8ccDtMenuFv
 gcmn	005a2840	1044	source/world.cpp	game	DrawCircleOnMiniMap	DrawCircleOnMiniMap__5WORLDFiiPiPi
 gcmn	004f2950	168	source/effect2.cpp	game	__dt	__dt__23ccThunderSummonsElementFv
 gcmn	0059ab80	208	source/player.cpp	game	SetTargetDist	SetTargetDist__8ccPlayerFv

@@ -1,7 +1,7 @@
 /*
  * functable.c -- build config/functions.tsv from the retail ELF and `dwarf1 units`.
  *
- *   functable ELF UNITS.tsv config/original-asm.tsv > config/functions.tsv
+ *   functable ELF UNITS.tsv config/original-asm.tsv [config/no-debug.tsv] > config/functions.tsv
  *
  * One row per function symbol: overlay, address, size, unit, kind, name, mangled symbol.
  *   overlay  main | gcmn | demo | desktop | toppage
@@ -12,6 +12,9 @@
  *            sdk    SCE library code: prebuilt, not a target (AGENTS.md ruling)
  *            asm    hand-written assembly (ORIGINAL-ASM): an assembly file's functions, and the ones
  *                   config/original-asm.tsv lists with their evidence
+ *
+ * config/no-debug.tsv lists game code that was compiled without debug info, by address range: it gets the unit the table
+ * names and kind game. A range without a function is an error.
  *
  * Overlay membership comes from the symbol's section index; symbols with a
  * processor-specific index (MW-merged inline copies) take it from their debug unit's
@@ -147,6 +150,41 @@ static void LoadAsm( const char *path )
     fclose( f );
 }
 
+static int g_noDebug; /* the first of the no-debug ranges in g_u: they are last */
+
+static void LoadNoDebug( const char *path )
+{
+    FILE *f = fopen( path, "r" );
+    char line[2048];
+
+    if ( !f ) die( "cannot open the no-debug table" );
+    while ( fgets( line, sizeof line, f ) )
+    {
+        Unit *u = &g_u[g_nu];
+        uint32_t end;
+        int at = 0;
+
+        if ( line[0] == '#' ) continue;
+        if ( sscanf( line, "%199[^\t]\t%x\t%x\t%n", u->unit, &u->addr, &end, &at ) != 3 || !at || !line[at] || line[at] == '\n' || end <= u->addr )
+            die( "a row of the no-debug table is not unit, first, end, evidence" );
+        u->size = end - u->addr;
+        u->isRange = 1;
+        snprintf( u->ovl, sizeof u->ovl, "main" );
+        g_nu++;
+    }
+    fclose( f );
+}
+
+/* the name the debug info would give: Disp for Disp__8ccDtMenuFv */
+static const char *PlainName( const char *sym )
+{
+    static char name[256];
+    const char *p = strstr( sym + 2, "__" );
+
+    snprintf( name, sizeof name, "%.*s", p ? (int)( p - sym ) : 255, sym );
+    return name;
+}
+
 int main( int argc, char **argv )
 {
     FILE *f;
@@ -156,7 +194,7 @@ int main( int argc, char **argv )
     int secOvl[64];
     int missing = 0, sizeDiff = 0, rows = 0;
 
-    if ( argc != 4 ) { fprintf( stderr, "usage: functable ELF UNITS.tsv ORIGINAL-ASM.tsv\n" ); return 2; }
+    if ( argc != 4 && argc != 5 ) { fprintf( stderr, "usage: functable ELF UNITS.tsv ORIGINAL-ASM.tsv [NO-DEBUG.tsv]\n" ); return 2; }
     LoadAsm( argv[3] );
     f = fopen( argv[1], "rb" );
     if ( !f ) die( "cannot open ELF" );
@@ -183,6 +221,8 @@ int main( int argc, char **argv )
     if ( !symOff ) die( "no .symtab" );
     if ( !g_base ) die( "no gcmn.prg section" );
     LoadUnits( argv[2] );
+    g_noDebug = g_nu;
+    if ( argc == 5 ) LoadNoDebug( argv[4] );
 
     printf( "#overlay\taddr\tsize\tunit\tkind\tname\tsymbol\n" );
     for ( i = 0; i < symSize / 16; i++ )
@@ -202,7 +242,7 @@ int main( int argc, char **argv )
         if ( u ) u->used = 1;
         if ( !u ) /* inside an assembly unit's range? */
             for ( j = 0; j < g_nu; j++ )
-                if ( g_u[j].isRange && addr >= g_u[j].addr && addr < g_u[j].addr + g_u[j].size ) { u = &g_u[j]; break; }
+                if ( g_u[j].isRange && addr >= g_u[j].addr && addr < g_u[j].addr + g_u[j].size ) { u = &g_u[j]; u->used |= j >= g_noDebug; break; }
         if ( ovl < 0 )
         {
             if ( u ) { for ( ovl = 0; ovl < 5 && strcmp( g_ovl[ovl], u->ovl ); ovl++ ) ; }
@@ -240,12 +280,13 @@ int main( int argc, char **argv )
         else kind = "game";
         if ( u && !u->isRange && u->size != sz ) sizeDiff++;
         printf( "%s\t%08x\t%u\t%s\t%s\t%s\t%s\n", g_ovl[ovl], addr, sz, u ? u->unit : "sdk", kind,
-                u ? u->name : sym, sym );
+                !u ? sym : u - g_u >= g_noDebug ? PlainName( sym ) : u->name, sym );
         rows++;
     }
     for ( i = 0; i < (uint32_t)g_nu; i++ )
         if ( !g_u[i].used && !g_u[i].isRange ) { missing++; fprintf( stderr, "debug-only (no symbol): %s %08x %s\n", g_u[i].ovl, g_u[i].addr, g_u[i].mangled ); }
     for ( char *p = g_asm; ( p = strchr( p, '\n' ) ); p++ ) if ( p[1] && p[1] != '#' ) g_asmUsed--;
+    for ( i = (uint32_t)g_noDebug; i < (uint32_t)g_nu; i++ ) if ( !g_u[i].used ) die( "a row of the no-debug table holds no function" );
     if ( g_asmUsed ) die( "a row of the original-assembly table names no function of its unit, or has no evidence" );
     fprintf( stderr, "%d rows, %d debug functions without symbol, %d size differences\n", rows, missing, sizeDiff );
     return 0;

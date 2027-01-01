@@ -20,8 +20,8 @@ This file takes precedence over the skills' defaults. It says how the project wo
 | game | .hack//Infection Part 1, NTSC-U, `SLUS_202.67` (CyberConnect2 / Bandai, August 2002) |
 | retail inputs | `iso/SLUS_202.67` (ELF; `main` at 0x100000) and `iso/DATA/{GCMN,DEMO,DESKTOP,TOPPAGE}.PRG` |
 | overlays | Metrowerks `MWo3` files: the **whole file** loads at 0x400800, header included (0x40 bytes, then 0x40 zeros), so the first function is at 0x400880 |
-| size | 5,411 functions: 4,417 game + 45 merged inline copies (the targets: 4,462, 2.78 MB), 1 original assembly, 936 SCE SDK, 12 Metrowerks library |
-| original tree | `D:\usr\RpgUS\prog\source\*.cpp` (game) and `...\prog\system\*.cpp` (engine), 198 code units |
+| size | 5,411 functions: 4,449 game + 45 merged inline copies (the targets: 4,494, 2.82 MB), 1 original assembly, 904 SCE SDK, 12 Metrowerks library |
+| original tree | `D:\usr\RpgUS\prog\source\*.cpp` (game) and `...\prog\system\*.cpp` (engine), 198 code units; and `source/dtmenu.cpp`, without debug info (`config/no-debug.tsv`): its name is invented, no locals or lines are recorded, `menu.cpp` is its guide |
 
 **The retail ELF is not stripped.** Its symbol table (mangled C++ names), DWARF 1 debug info (types, members, parameters, locals with their
 registers), line tables and relocations are the primary evidence. No original source or SDK header survives: `include/sdk/` is rebuilt
@@ -164,7 +164,7 @@ built by `make tools`): `rules`, `dwarf1`, `dump`, `lit`, `globals`, `fcheck`, `
 
 **Running the project:** `lane start|merge|push` (Lanes), `progress` (the README's image and figures, after `check` passes on `main`), `declare-globals`
 (missing externs). `config/functions.tsv` is generated: `tools/build/dwarf1 units iso/SLUS_202.67 > build/units.tsv`, then `tools/build/functable
-iso/SLUS_202.67 build/units.tsv config/original-asm.tsv`.
+iso/SLUS_202.67 build/units.tsv config/original-asm.tsv config/no-debug.tsv`.
 
 ### What fcheck checks
 

@@ -420,6 +420,17 @@ static int Table( int argc, char **argv )
         LineUp( &d[k], &g, first, like[k], NULL );
         LineUp( &d[k], &g, from[k], like[k], first );
     }
+    /* game code without debug info: only Infection's table names its unit (config/no-debug.tsv); a Japanese disc's says sdk */
+    for ( k = 0; k < nd; k++ )
+        for ( i = 0; i < d[k].nfn; i++ )
+        {
+            Fn *x = &d[k].fn[i], *o;
+            int n;
+            if ( strcmp( x->kind, "sdk" ) ) continue;
+            for ( n = 0; n < nd; n++ )
+                for ( o = d[n].fn; o < d[n].fn + d[n].nfn; o++ )
+                    if ( !strcmp( o->sym, x->sym ) && !strcmp( o->kind, "game" ) ) { x->unit = o->unit; x->kind = o->kind; x->name = o->name; n = nd; break; }
+        }
     printf( "#overlay\taddr\tsize\tunit\tkind\tname\tsymbol\tlikeness\n" );
     for ( j = 0; j < g.nfn; j++ )
     {
