@@ -140,6 +140,12 @@ static float hitRot0120a[3][4] = {
 };
 static float hitRot0250[1][4] = { { 0.0f, 0.0f, 0.0f, 0.0f } };
 static float hitRot0301[1][4] = { { 0.0f, 30.0f, 180.0f, 0.0f } };
+#if GAME >= 2
+static float hitRot0880[4][4] = {
+    { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f },
+    { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f }
+};
+#endif
 
 // the names of the bosses' skills: the stream, its texture and the name's line
 #if GAME >= 2
@@ -3129,10 +3135,6 @@ Func_str0880
 */
 static void Func_str0880( ccTscb *tscb )
 {
-    static float hitRot0880[4][4] = {
-        { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f },
-        { 0.0f, 30.0f, 180.0f, 0.0f }, { 0.0f, 30.0f, 0.0f, 0.0f }
-    };
     ccStream *ccs;
     ccStrEffectCtrl *ectrl;
     ccRasterNoizeSDM_sc *rn;
