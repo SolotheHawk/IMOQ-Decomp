@@ -16,10 +16,10 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin series -->
 | game | functions matching | of the code bytes |
 |---|---|---|
-| **Infection** (Vol. 1) | 4,462 of 4,462 | 100% |
-| **Mutation** (Vol. 2) | 4,142 of 4,615 | 75% |
-| **Outbreak** (Vol. 3) | 3,379 of 4,688 | 47% |
-| **Quarantine** (Vol. 4) | 3,308 of 4,736 | 45% |
+| **Infection** (Vol. 1) | 4,494 of 4,494 | 100% |
+| **Mutation** (Vol. 2) | 4,173 of 4,647 | 75% |
+| **Outbreak** (Vol. 3) | 3,395 of 4,720 | 46% |
+| **Quarantine** (Vol. 4) | 3,324 of 4,768 | 45% |
 <!-- figures:end series -->
 
 Work on Mutation has begun, with its class layouts and the functions that nearly matched. Nobody has worked on Outbreak or Quarantine yet: their figures are what
@@ -28,10 +28,10 @@ the shared source gives when it is built for them.
 ### Infection
 
 <!-- figures:begin status -->
-**All 4,462 functions of Infection's own code are matched**, 100% of its 2,783,960 bytes.
+**All 4,494 functions of Infection's own code are matched**, 100% of its 2,815,260 bytes.
 
 With retail's own bytes for the vendor libraries and the data, the rebuilt executable and its four overlays are
-identical to retail's. So are all 2,322 data objects defined so far.
+identical to retail's. So are all 2,328 data objects defined so far.
 <!-- figures:end status -->
 
 - **What the total covers:** the game and its engine, in the main executable and four overlays. Sony's SDK and Metrowerks'
@@ -69,7 +69,7 @@ Two kinds of match need explaining:
   Each is marked `RULE-EXCEPTION` in the source with its evidence, and will be looked at again.
 
 <!-- figures:begin rest -->
-Today 180 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 28 are provisional.
+Today 184 matches rest on `config/uninit/`, 46 on `config/helper-regs.tsv`, and 28 are provisional.
 <!-- figures:end rest -->
 
 ## What is left
